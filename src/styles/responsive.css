@@ -978,3 +978,62 @@
 @media (max-width: 420px) {
   .threejs-viewer__stage { min-height: 280px; }
 }
+
+
+/* Runnable code playground: example selector and editor workspace */
+.playground__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 12px;
+}
+.playground__presets button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .045em;
+  text-align: left;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.playground__presets button:hover,
+.playground__presets button.is-active {
+  border-color: var(--accent1);
+  background: var(--accent1);
+  color: #fff;
+}
+.playground__presets button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.playground__description {
+  min-height: 24px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.playground__editor textarea {
+  min-height: 440px;
+  tab-size: 2;
+  font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.playground__output iframe {
+  min-height: 440px;
+}
+@media (max-width: 760px) {
+  .playground__presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .playground__presets button {
+    width: 100%;
+  }
+  .playground__editor textarea,
+  .playground__output iframe {
+    min-height: 360px;
+  }
+}
