@@ -7,6 +7,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   const [message, setMessage] = useState("Preparing the real-time 3D scene…");
   const [zoom, setZoom] = useState(5.2);
   const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
+  const renderRequestRef = useRef(null);
 
   useEffect(() => {
     let disposed = false;
@@ -15,7 +16,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let resizeObserver;
     let intersectionObserver;
     let visibilityObserver;
-    let renderRunning = false;
     let inViewport = true;
     let pageVisible = !document.hidden;
     let handleVisibilityChange;
@@ -117,27 +117,31 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         setStatus("ready");
 
         function render() {
-          if (disposed || !renderRunning || !inViewport || !pageVisible) {
-            renderRunning = false;
-            return;
-          }
+          if (disposed || !inViewport || !pageVisible) return;
           object.rotation.x = viewRef.current.rotationX;
           object.rotation.y = viewRef.current.rotationY;
           camera.position.z = viewRef.current.zoom;
           renderer.render(scene, camera);
-          animationFrame = window.requestAnimationFrame(render);
+        }
+
+        function requestRender() {
+          if (disposed || !inViewport || !pageVisible || animationFrame != null) return;
+          animationFrame = window.requestAnimationFrame(() => {
+            animationFrame = null;
+            render();
+          });
         }
 
         function updateRenderActivity() {
-          const shouldRender = !disposed && inViewport && pageVisible;
-          if (shouldRender && !renderRunning) {
-            renderRunning = true;
-            render();
-          } else if (!shouldRender && renderRunning) {
-            renderRunning = false;
+          if (!disposed && inViewport && pageVisible) {
+            requestRender();
+          } else if (animationFrame != null) {
             window.cancelAnimationFrame(animationFrame);
+            animationFrame = null;
           }
         }
+
+        renderRequestRef.current = requestRender;
 
         handleVisibilityChange = () => {
           pageVisible = !document.hidden;
@@ -184,7 +188,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(animationFrame);
+      renderRequestRef.current = null;
+      if (animationFrame != null) window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       visibilityObserver?.disconnect();
@@ -202,12 +207,14 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     if (Number.isFinite(next)) {
       viewRef.current.zoom = next;
       setZoom(next);
+      renderRequestRef.current?.();
     }
   }
 
   function resetView() {
     viewRef.current = { rotationX: -0.22, rotationY: 0.42, zoom: 5.2 };
     setZoom(5.2);
+    renderRequestRef.current?.();
   }
 
   return (
@@ -238,6 +245,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               else if (event.key === "Home") resetView();
               else return;
               event.preventDefault();
+              renderRequestRef.current?.();
             }}
             onPointerDown={(event) => {
               if (event.target !== event.currentTarget && event.target.tagName !== "CANVAS") return;
@@ -253,6 +261,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               event.currentTarget.dataset.dragY = String(event.clientY);
               viewRef.current.rotationY += (event.clientX - previousX) * 0.008;
               viewRef.current.rotationX = Math.max(-1.1, Math.min(1.1, viewRef.current.rotationX + (event.clientY - previousY) * 0.008));
+              renderRequestRef.current?.();
             }}
             onPointerUp={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
