@@ -119,7 +119,7 @@ export default function CodePlayground() {
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
-    [preview, revision]
+    [preview]
   );
 
   function chooseExample(next) {
