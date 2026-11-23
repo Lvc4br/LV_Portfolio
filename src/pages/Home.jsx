@@ -1,4 +1,5 @@
 import Hero from "../components/sections/Hero.jsx";
+import Interactive3DStage from "../components/sections/Interactive3DStage.jsx";
 import Highlights from "../components/sections/Highlights.jsx";
 import ThreeDTeaser from "../components/sections/ThreeDTeaser.jsx";
 import CodeTeaser from "../components/sections/CodeTeaser.jsx";
@@ -29,6 +30,7 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
+      <Interactive3DStage />
       <CodeTeaser />
       <ThreeDCode />
       <Skills />
