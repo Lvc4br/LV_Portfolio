@@ -172,6 +172,10 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
+          {project.sourceNotice && (
+            <p className="project-detail__notice" role="note">{project.sourceNotice}</p>
+          )}
+
           {project.prototypeFile && (
             <section className="project-detail__interactive" aria-label="Interactive project prototype">
               <div className="project-detail__interactive-heading">
@@ -232,6 +236,17 @@ export default function ProjectDetail({ area }) {
                   </section>
                 ))}
               </div>
+            </section>
+          )}
+
+          {project.codeSample && (
+            <section className="project-detail__code" aria-labelledby="project-code-title">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">{project.codeSample.language} / SOURCE EXCERPT</span>
+                <h2 id="project-code-title">{project.codeSample.title}</h2>
+              </div>
+              <pre><code>{project.codeSample.code}</code></pre>
+              <p>{project.codeSample.note}</p>
             </section>
           )}
 
