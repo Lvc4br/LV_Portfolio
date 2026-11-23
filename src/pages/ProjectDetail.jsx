@@ -13,8 +13,23 @@ function ProjectGallery({ title, images, imageLabel }) {
   }
 
   return (
-    <section\n      className="project-detail__gallery"\n      aria-label={`${title} image gallery`}\n      onKeyDown={(event) => {\n        if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }\n        if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }\n      }}\n      tabIndex={images.length > 1 ? 0 : undefined}\n    >
-      <figure\n        className="project-detail__image"\n        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0].clientX; }}\n        onTouchEnd={(event) => {\n          const delta = event.changedTouches[0].clientX - touchStartX.current;\n          if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);\n        }}\n      >
+    <section
+      className="project-detail__gallery"
+      aria-label={`${title} image gallery`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }
+        if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }
+      }}
+      tabIndex={images.length > 1 ? 0 : undefined}
+    >
+      <figure
+        className="project-detail__image"
+        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0].clientX; }}
+        onTouchEnd={(event) => {
+          const delta = event.changedTouches[0].clientX - touchStartX.current;
+          if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);
+        }}
+      >
         <img src={selectedImage.src} alt={selectedImage.alt} />
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
