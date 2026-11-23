@@ -847,3 +847,65 @@
     padding-block: 18px;
   }
 }
+
+
+/* Embedded interactive project prototypes */
+.project-detail__interactive {
+  margin-top: clamp(42px, 6vw, 72px);
+}
+
+.project-detail__interactive-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-detail__interactive-heading h2 {
+  margin-top: 12px;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.project-detail__interactive-heading > span {
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+
+.project-detail__interactive iframe {
+  display: block;
+  width: 100%;
+  height: clamp(620px, 72vw, 900px);
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  background: #f5f1eb;
+}
+
+.project-detail__interactive-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font: 11px/1.7 var(--mono);
+}
+
+@media (max-width: 760px) {
+  .project-detail__interactive-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .project-detail__interactive iframe {
+    height: 720px;
+  }
+}
+
+@media (max-width: 420px) {
+  .project-detail__interactive iframe {
+    height: 640px;
+  }
+}
