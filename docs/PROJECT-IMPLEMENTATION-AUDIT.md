@@ -124,3 +124,22 @@ A non-blocking `npm audit --json` report and a separate `npm audit --omit=dev --
 - PR #9 remains open and draft, unmerged. The latest PR metadata reports `mergeable=true`; the earlier transient `mergeable=false` state is no longer reported.
 - The recent accessibility refinements include touch-target/focus styles, a live character counter and form-feedback region, and hiding the decorative project-card arrow from assistive technology.
 - CI success does not replace browser-based responsive, WebGL, assistive-technology, or visual QA. The Figma deliverable, actual portfolio GLB assets, project evidence media, and Ice Cream Panda source verification remain outstanding.
+
+
+## Continuation checkpoint (2026-11-23, 19:34 BRT)
+
+- Current branch HEAD: `b663bdd86404a567bab8a8634da7c18d32b90aed`.
+- Latest CI run [45233873117](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45233873117) completed successfully for that exact HEAD.
+- The preceding ProjectGrid image/accessibility commit `b27cf62e4ba3c558db1beea0b512a6d573a99cdd` also passed CI in run [45233466100](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45233466100).
+- PR #9 remains open and draft; it is not merged. The base branch `main` was not changed.
+- The README documents a StackBlitz import URL for the feature branch, but this external preview has not been verified by the user. Do not present it as a working live preview. The prior Vercel preview attempt was rate-limited; no new successful deployment has been confirmed.
+- The separate `Lvc4br/Biblioteca-Blender` repository was inspected, including its current tree and older commits. Its versioned content contains only a README; no `.blend`, `.glb`, `.gltf`, texture, or other model asset was found. Its README itself says the models are not stored there currently.
+- Consequently, no original Blender model has yet been exported or integrated. The viewer and GLTF loading path are implemented, but real portfolio models remain blocked on receiving the source files (or a different repository/archive that actually contains them).
+- Figma remains a handoff file without authored frames because the available Figma MCP call limit was reached. The HTML prototype is not a substitute for the requested editable Figma design.
+
+### Next actions
+
+1. Receive the original `.blend` files or a ZIP (or the correct repository URL); inventory and verify ownership/licensing before conversion.
+2. Export selected assets to optimized GLB, preserve source files, test material/texture fidelity and mobile performance, then connect verified model URLs to the relevant project pages.
+3. Establish a preview URL that can actually be opened and verified; do not rely on untested StackBlitz/CodeSandbox links or bypass provider rate limits.
+4. Resume editable Figma authoring when the tool limit permits, then complete real-browser desktop/mobile QA and project evidence capture.
