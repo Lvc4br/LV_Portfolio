@@ -134,8 +134,8 @@ export default function ProjectDetail({ area }) {
             ← All {areaLabel} work
           </Link>
           <header className="project-detail__header">
-            <div>
-              <p className="eyebrow">{project.category} / {project.status}</p>
+            <div className="project-detail__title-block">
+              <p className="eyebrow"><span>{project.number} /</span> {project.category} <span aria-hidden="true">·</span> {project.status}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
@@ -172,24 +172,37 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
-          {project.caseStudy && (
-            <div className="project-detail__case-study">
-              {project.caseStudy.map((item) => (
-                <section key={item.title}>
-                  <span className="eyebrow">{item.title}</span>
-                  <p>{item.description}</p>
-                </section>
-              ))}
-            </div>
+          {galleryImages.length > 0 && (
+            <section className="project-detail__preview" aria-label="Project visual preview">
+              <div className="project-detail__preview-heading">
+                <span className="eyebrow">Visual exploration</span>
+                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "VIEW" : "VIEWS"}</span>
+              </div>
+              <ProjectGallery
+                key={project.id}
+                title={project.title}
+                images={galleryImages}
+                imageLabel={project.galleryLabel}
+              />
+            </section>
           )}
 
-          {galleryImages.length > 0 && (
-            <ProjectGallery
-              key={project.id}
-              title={project.title}
-              images={galleryImages}
-              imageLabel={project.galleryLabel}
-            />
+          {project.caseStudy && (
+            <section className="project-detail__story" aria-label="Project process and decisions">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">Behind the project</span>
+                <h2>Process, decisions and outcome.</h2>
+              </div>
+              <div className="project-detail__case-study">
+                {project.caseStudy.map((item, index) => (
+                  <section key={item.title}>
+                    <span className="project-detail__case-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="eyebrow">{item.title}</span>
+                    <p>{item.description}</p>
+                  </section>
+                ))}
+              </div>
+            </section>
           )}
 
           {project.video && (
