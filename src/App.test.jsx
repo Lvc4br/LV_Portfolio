@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, vi } from "vitest";
 import App from "./App.jsx";
 import Contact from "./components/sections/Contact.jsx";
+import Navbar from "./components/layout/Navbar.jsx";
 import tracker from "./lib/analytics.js";
 
 afterEach(() => {
@@ -166,6 +167,42 @@ describe("portfolio navigation", () => {
     );
 
     expect(screen.getByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+  });
+});
+
+describe("responsive navigation controls", () => {
+  it("opens the mobile navigation and closes it with Escape", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(menuButton);
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toHaveClass("is-open");
+    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("aria-expanded", "true");
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).not.toHaveClass("is-open");
+  });
+
+  it("closes the mobile navigation after selecting a destination", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(screen.getByRole("link", { name: "Work" }));
+
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
 });
 
