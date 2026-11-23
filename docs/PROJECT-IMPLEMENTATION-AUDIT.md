@@ -81,3 +81,18 @@ The branch still needs a successful CI run on its latest commit and visual QA in
 5. Confirm the SEO files are served correctly from the production deployment and that the production domain remains canonical.
 
 CI passing is necessary but does not replace these visual, content, and deployment checks.
+
+
+## Route-level SEO follow-up (2026-11-23)
+
+- Added client-side route metadata for the home page, work index, 3D index, code index, and individual project detail routes: document title, meta description, Open Graph title/description/URL, Twitter title/description, and canonical URL.
+- Unknown paths and invalid project IDs receive `noindex, follow` rather than being advertised as valid portfolio pages.
+- Expanded the static sitemap to include the published project detail routes (including in-progress and archive entries) while excluding the planned TCC placeholder.
+- Added route metadata regression tests. Latest verified CI: 12 test files and 58 tests passed; ESLint and production build passed; Vercel deployment status succeeded.
+- Limitation: this is a client-rendered SPA. Route metadata is updated after JavaScript executes; the static HTML still provides the home-page fallback metadata. A future prerender/SSR step would improve metadata delivery to crawlers that do not execute JavaScript.
+
+## Latest validation snapshot
+
+- Branch head at time of this update: `4548b925aa09906f5672b84dc604b210ee4974c2` (SEO metadata and tests).
+- PR #9 remains draft/open and unmerged; `main` remains unchanged.
+- The sitemap expansion is a subsequent commit and must pass its own CI/deployment checks before being considered validated.
