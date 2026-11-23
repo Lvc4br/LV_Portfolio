@@ -44,7 +44,7 @@ export default function Contact() {
     <section id="contact" className="section contact">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">07 / Contact</span>
+          <span className="eyebrow">08 / Contact</span>
           <div>
             <h2 className="section-title">Let’s build something clear, useful, and memorable.</h2>
             <p className="section-copy">
