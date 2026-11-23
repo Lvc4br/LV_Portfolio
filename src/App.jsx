@@ -72,7 +72,11 @@ function RouteMetadata() {
         : kind === "link"
           ? document.querySelector('link[rel="canonical"]') || Object.assign(document.createElement("link"), { rel: "canonical" })
           : document.querySelector(`meta[${key.startsWith("og:") ? "property" : "name"}="${key}"]`) ||
-            Object.assign(document.createElement("meta"), key.startsWith("og:") ? { property: key } : { name: key });
+            (() => {
+              const meta = document.createElement("meta");
+              meta.setAttribute(key.startsWith("og:") ? "property" : "name", key);
+              return meta;
+            })();
       const existed = element.isConnected;
       const oldValue = kind === "title" ? element.textContent : kind === "link" ? element.getAttribute("href") : element.getAttribute("content");
       previous.push({ element, kind, existed, oldValue });
