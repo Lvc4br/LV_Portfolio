@@ -358,18 +358,21 @@ ul {
 }
 
 .more{
-  position: relative;
-  left: 45%;
-  display: flex;
-  width: 100%;
-  max-width: 120px;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
   justify-content: center;
   align-items: center;
   background: var(--accent-gradient);
-  /* border: ; */
-  border-radius: 12px;
-  padding: 8px 12px;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font: 500 11px var(--mono);
+  letter-spacing: .04em;
+  transition: transform .2s, filter .2s;
 }
+.more:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.more:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
 
 .project-card{
   cursor:pointer
@@ -545,7 +548,7 @@ ul {
 
 /*other section*/
 .dark-section{
-  background:#0b0b0b;
+  background:var(--surface);
   border-block:1px solid var(--line)
 }
 .three-d__layout{
@@ -1045,6 +1048,9 @@ ul {
 :root[data-theme="light"] .code-window { background: var(--surface); }
 :root[data-theme="light"] .hero__grid { opacity: .22; }
 :root[data-theme="light"] .glitch { color: var(--text); }
+:root[data-theme="light"] .dark-section { background: var(--surface-2); }
+:root[data-theme="light"] .playground__editor textarea { background: #fff; color: #211d1b; }
+:root[data-theme="light"] .playground__output iframe { background: #fff; }
 
 .nav__tools { display: flex; align-items: center; gap: 18px; }
 .nav__theme {
@@ -1094,7 +1100,7 @@ ul {
 .playground__workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); background: var(--surface); }
 .playground__editor { display: grid; grid-template-rows: auto 1fr; min-width: 0; border-right: 1px solid var(--line); }
 .playground__editor > span, .playground__bar { padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); letter-spacing: .1em; }
-.playground__editor textarea { width: 100%; min-height: 360px; resize: vertical; padding: 18px; border: 0; outline: 0; background: #101010; color: #f3f3f0; font: 12px/1.65 var(--mono); tab-size: 2; }
+.playground__editor textarea { width: 100%; min-height: 360px; resize: vertical; padding: 18px; border: 0; outline: 0; background: var(--bg); color: var(--text); font: 12px/1.65 var(--mono); tab-size: 2; }
 .playground__output { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
 .playground__bar { display: flex; justify-content: space-between; gap: 10px; }
 .playground__output iframe { width: 100%; min-height: 360px; border: 0; background: #111; }
