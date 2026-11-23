@@ -1,5 +1,6 @@
 import { projects, sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
+import CodePlayground from "../components/ui/CodePlayground.jsx";
 
 export default function Programming() {
   const work = sortProjects(projects.filter((project) => project.area === "code"));
@@ -24,6 +25,7 @@ export default function Programming() {
 
       <section className="section">
         <div className="container">
+          <CodePlayground />
           <ProjectGrid projects={work} />
         </div>
       </section>
