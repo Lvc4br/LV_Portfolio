@@ -161,6 +161,12 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     };
   }, [modelUrl]);
 
+  function resetView() {
+    viewRef.current = { rotationX: -0.22, rotationY: 0.42, zoom: 5.2 };
+    const zoomControl = document.getElementById("threejs-zoom");
+    if (zoomControl) zoomControl.value = "5.2";
+  }
+
   function changeZoom(value) {
     const next = Number(value);
     if (Number.isFinite(next)) {
@@ -182,6 +188,21 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           <div
             className="threejs-viewer__stage"
             ref={mountRef}
+            role="region"
+            aria-label="Interactive 3D scene. Use arrow keys to rotate and plus or minus to zoom."
+            tabIndex={0}
+            onKeyDown={(event) => {
+              const step = event.shiftKey ? 0.18 : 0.07;
+              if (event.key === "ArrowLeft") viewRef.current.rotationY -= step;
+              else if (event.key === "ArrowRight") viewRef.current.rotationY += step;
+              else if (event.key === "ArrowUp") viewRef.current.rotationX = Math.max(-1.1, viewRef.current.rotationX - step);
+              else if (event.key === "ArrowDown") viewRef.current.rotationX = Math.min(1.1, viewRef.current.rotationX + step);
+              else if (event.key === "+" || event.key === "=") viewRef.current.zoom = Math.max(3.2, viewRef.current.zoom - 0.3);
+              else if (event.key === "-") viewRef.current.zoom = Math.min(8, viewRef.current.zoom + 0.3);
+              else if (event.key === "Home") resetView();
+              else return;
+              event.preventDefault();
+            }}
             onPointerDown={(event) => {
               if (event.target !== event.currentTarget && event.target.tagName !== "CANVAS") return;
               event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -218,6 +239,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             <p>{message}</p>
             <label htmlFor="threejs-zoom">Camera distance</label>
             <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" defaultValue="5.2" onChange={(event) => changeZoom(event.target.value)} />
+            <button className="button button--secondary" type="button" onClick={resetView}>Reset view</button>
+            <p className="threejs-viewer__note">Keyboard: arrows rotate · +/− zoom · Home resets the view.</p>
             <p className="threejs-viewer__note">The current repository has no GLB/glTF models. This procedural object validates the real-time renderer; project-specific models can be connected through the <code>modelUrl</code> property.</p>
           </div>
         </div>
