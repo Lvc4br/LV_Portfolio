@@ -55,6 +55,17 @@ jobs:
             }
           '
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --json > npm-production-audit-report.json || true
+
+      - name: Summarize production dependency audit
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const report = JSON.parse(fs.readFileSync("npm-production-audit-report.json", "utf8"));
+            console.log("npm production audit summary:", JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+          '
+
       - name: Run lint
         run: npm run lint
 
