@@ -3,7 +3,7 @@ import tracker from "../../lib/analytics.js";
 
 export default function Hero() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
     let frame = 0;
     const update = () => {
       if (frame) return;
