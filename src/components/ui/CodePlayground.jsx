@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 const examples = {
   projects: {
     label: "01 / Project catalogue",
-    description: "A small version of the portfolio catalogue: filter real project types and inspect project cards.",
+    description: "An illustrative catalogue interaction: filter sample cards by discipline. The content is a UI exercise, not a live project database.",
     code: `<main class="demo">
   <header><span>LV / SELECTED WORK</span><h1>Projects<span>.</span></h1>
     <p>Filter a small sample of the portfolio.</p></header>
@@ -15,8 +15,8 @@ const examples = {
   <section class="projects" aria-live="polite">
     <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Product visualization and material study.</p></article>
     <article data-type="3d"><small>3D / BLENDER</small><h2>Playdate Console</h2><p>Product modeling, lighting and animation.</p></article>
-    <article data-type="code"><small>WEB / REACT</small><h2>Ice Cream Panda</h2><p>Responsive website and interaction design.</p></article>
-    <article data-type="code"><small>JAVA / ETEC</small><h2>Java Fundamentals</h2><p>Programming exercises and logic.</p></article>
+    <article data-type="code"><small>WEB / UI</small><h2>Web interaction study</h2><p>Interface structure and front-end interactions.</p></article>
+    <article data-type="code"><small>PROGRAMMING / LOGIC</small><h2>Console exercises</h2><p>Input, calculations and decision-making.</p></article>
   </section>
   <p class="count" role="status">Showing 4 projects</p>
 </main>
@@ -49,7 +49,7 @@ const examples = {
   },
   product: {
     label: "02 / Product configurator",
-    description: "A small UI study with a working quantity control and live price calculation.",
+    description: "An independent interaction exercise with a working quantity control and live price calculation; the displayed price is sample data.",
     code: `<main class="product">
   <span class="eyebrow">INTERACTION STUDY / 002</span>
   <p class="category">PRODUCT VISUALIZATION</p>
@@ -85,7 +85,7 @@ const examples = {
   },
   interaction: {
     label: "03 / Motion & interaction",
-    description: "A lightweight interaction study: toggle a theme and animate a CSS object with reduced-motion support.",
+    description: "An independent interaction exercise: toggle a theme and animate a CSS object with reduced-motion support.",
     code: `<main class="stage">
   <span class="eyebrow">INTERACTION STUDY / 003</span>
   <div class="orb" aria-hidden="true"></div>
@@ -140,7 +140,7 @@ export default function CodePlayground() {
         <div>
           <span className="eyebrow">LIVE CODE / SANDBOX</span>
           <h2 id="playground-title">From code to working interface.</h2>
-          <p>Explore small, editable examples based on the kinds of work shown in this portfolio. Change the code, run it, and inspect the result in an isolated frame.</p>
+          <p>Explore illustrative, editable HTML/CSS/JavaScript exercises. They are not embedded builds of the linked projects, and Java source is shown separately on its project page rather than executed here. Change the code, run it, and inspect the result in an isolated frame.</p>
         </div>
         <button className="button button--solid" type="button" onClick={runPreview}>Run preview ↗</button>
       </div>
