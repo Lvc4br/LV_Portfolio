@@ -18,7 +18,7 @@ function RouteMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const path = pathname.replace(/\\/+$/, "") || "/";
+    const path = pathname.replace(/\/+$/, "") || "/";
     let title = "Luca Toniolo — 3D × Code";
     let description = "Portfolio of Luca Toniolo: 3D projects, front-end development, digital design, and creative technology.";
     let indexable = true;
@@ -33,7 +33,7 @@ function RouteMetadata() {
       title = "Development & UX — Luca Toniolo";
       description = "Front-end development, programming exercises, interactive prototypes, and UX projects by Luca Toniolo.";
     } else {
-      const projectMatch = path.match(/^\\/work\\/(3d|code)\\/([^/]+)$/);
+      const projectMatch = path.match(/^\/work\/(3d|code)\/([^/]+)$/);
       if (projectMatch) {
         const [, area, id] = projectMatch;
         const project = getProjectById(decodeURIComponent(id));
