@@ -169,6 +169,44 @@ describe("portfolio navigation", () => {
   });
 });
 
+describe("route metadata", () => {
+  it("sets a project-specific title, description, and canonical URL", () => {
+    render(
+      <MemoryRouter initialEntries={["/work/3d/atem-mini-pro"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(document.title).toBe("ATEM Mini Pro — Luca Toniolo");
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      "content",
+      expect.stringContaining("ATEM")
+    );
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
+    );
+    expect(document.querySelector('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
+    );
+  });
+
+  it("marks unknown routes as non-indexable", () => {
+    render(
+      <MemoryRouter initialEntries={["/rota-inexistente"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(document.title).toBe("Page Not Found — Luca Toniolo");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, follow"
+    );
+  });
+});
+
 describe("contact form", () => {
   it("submits successfully and shows a confirmation message", async () => {
     const user = userEvent.setup();
