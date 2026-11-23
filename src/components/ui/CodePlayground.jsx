@@ -1,54 +1,167 @@
 import { useMemo, useState } from "react";
 
-const starterCode = `<main class="demo">
-  <span class="eyebrow">INTERACTIVE STUDY / 001</span>
-  <h1>Ideas become<br><em>experiences.</em></h1>
-  <p>Edit this HTML and run it in an isolated preview.</p>
-  <a href="#" onclick="this.textContent='Interaction works ✓'; return false">Test interaction ↗</a>
+const examples = {
+  projects: {
+    label: "01 / Project catalogue",
+    description: "A small version of the portfolio catalogue: filter real project types and inspect project cards.",
+    code: `<main class="demo">
+  <header><span>LV / SELECTED WORK</span><h1>Projects<span>.</span></h1>
+    <p>Filter a small sample of the portfolio.</p></header>
+  <nav aria-label="Filter projects">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="3d">3D</button>
+    <button data-filter="code">Code</button>
+  </nav>
+  <section class="projects" aria-live="polite">
+    <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Product visualization and material study.</p></article>
+    <article data-type="3d"><small>3D / BLENDER</small><h2>Playdate Console</h2><p>Product modeling, lighting and animation.</p></article>
+    <article data-type="code"><small>WEB / REACT</small><h2>Ice Cream Panda</h2><p>Responsive website and interaction design.</p></article>
+    <article data-type="code"><small>JAVA / ETEC</small><h2>Java Fundamentals</h2><p>Programming exercises and logic.</p></article>
+  </section>
+  <p class="count" role="status">Showing 4 projects</p>
 </main>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 32px; background: #111; color: #f4f0eb;
-         font: 16px/1.5 system-ui, sans-serif; }
-  .eyebrow { color: #ef4351; font: 11px monospace; letter-spacing: .14em; }
-  h1 { margin: 36px 0 14px; font-size: clamp(36px, 8vw, 68px); line-height: .98; }
-  em { color: #ef4351; font-style: normal; }
-  p { color: #aaa; }
-  a { display: inline-block; margin-top: 18px; color: white; }
-</style>`;
+  *{box-sizing:border-box}body{margin:0;padding:clamp(20px,5vw,42px);background:#111318;color:#f4f1ed;font:14px/1.6 system-ui}
+  header>span,small,.count{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#ef5364}
+  h1{font-size:clamp(36px,7vw,64px);line-height:1;margin:18px 0 8px;letter-spacing:-.06em}h1 span{color:#ef5364}
+  header p{color:#a7a5a3;margin:0 0 24px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  button{border:1px solid #444650;background:transparent;color:#eee;padding:9px 14px;cursor:pointer}
+  button.active,button:hover{background:#ef5364;border-color:#ef5364;color:white}
+  .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  article{padding:18px;border:1px solid #383a43;background:#1a1c22;min-width:0}
+  article h2{font-size:18px;margin:12px 0 4px}article p{color:#aaa;margin:0}
+  .count{margin-top:18px;color:#aaa}
+  @media(max-width:520px){.projects{grid-template-columns:1fr}}
+</style>
+<script>
+  const buttons=[...document.querySelectorAll('button[data-filter]')];
+  const cards=[...document.querySelectorAll('article[data-type]')];
+  const count=document.querySelector('.count');
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const filter=button.dataset.filter;
+    buttons.forEach(item=>item.classList.toggle('active',item===button));
+    let visible=0;
+    cards.forEach(card=>{const show=filter==='all'||card.dataset.type===filter;card.hidden=!show;if(show)visible++});
+    count.textContent='Showing '+visible+' projects';
+  }));
+</script>`,
+  product: {
+    label: "02 / Product configurator",
+    description: "A small UI study with a working quantity control and live price calculation.",
+    code: `<main class="product">
+  <span class="eyebrow">INTERACTION STUDY / 002</span>
+  <p class="category">PRODUCT VISUALIZATION</p>
+  <h1>Form meets<br><em>function.</em></h1>
+  <p class="copy">A compact product card with a functional quantity selector and live total.</p>
+  <div class="order">
+    <label for="quantity">Quantity</label>
+    <div class="stepper"><button id="minus" aria-label="Decrease quantity">−</button><output id="quantity">1</output><button id="plus" aria-label="Increase quantity">+</button></div>
+    <div class="total"><span>Estimated total</span><strong id="total">R$ 249,00</strong></div>
+  </div>
+</main>
+<style>
+  *{box-sizing:border-box}body{margin:0;padding:clamp(24px,6vw,52px);background:#e9e4dc;color:#242323;font:15px/1.55 system-ui}
+  .product{max-width:540px;margin:auto}.eyebrow,.category{font:10px ui-monospace,monospace;letter-spacing:.13em}
+  .eyebrow{color:#9d3440}.category{margin-top:48px;color:#777}
+  h1{font-size:clamp(42px,8vw,76px);line-height:.95;letter-spacing:-.07em;margin:14px 0}
+  em{color:#9d3440;font-style:normal}.copy{max-width:390px;color:#666}
+  .order{margin-top:38px;padding:22px;border:1px solid #c9c1b7;background:#f4f0ea}
+  label,.total span{font:11px ui-monospace,monospace;color:#666}
+  .stepper{display:flex;align-items:center;gap:18px;margin:12px 0 24px}
+  button{width:42px;height:42px;border:1px solid #bbb;background:transparent;font-size:20px;cursor:pointer}
+  button:hover{background:#9d3440;color:#fff;border-color:#9d3440}
+  output{font-size:20px;font-variant-numeric:tabular-nums}
+  .total{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid #d6cec4}
+  .total strong{font-size:20px}
+</style>
+<script>
+  let quantity=1;const output=document.querySelector('#quantity');const total=document.querySelector('#total');
+  function update(){output.textContent=quantity;total.textContent=(quantity*249).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+  document.querySelector('#minus').addEventListener('click',()=>{quantity=Math.max(1,quantity-1);update()});
+  document.querySelector('#plus').addEventListener('click',()=>{quantity=Math.min(12,quantity+1);update()});
+</script>`,
+  },
+  interaction: {
+    label: "03 / Motion & interaction",
+    description: "A lightweight interaction study: toggle a theme and animate a CSS object with reduced-motion support.",
+    code: `<main class="stage">
+  <span class="eyebrow">INTERACTION STUDY / 003</span>
+  <div class="orb" aria-hidden="true"></div>
+  <h1>Small details.<br><em>Clear feedback.</em></h1>
+  <p>Toggle the scene or move your pointer over the object.</p>
+  <button id="toggle" aria-pressed="false">Change atmosphere</button>
+</main>
+<style>
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(24px,6vw,48px);background:#12141a;color:#f3f0ec;font:14px/1.6 system-ui;transition:background .35s,color .35s}
+  .stage{max-width:600px;margin:auto}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#ed596b}
+  .orb{width:clamp(110px,22vw,180px);aspect-ratio:1;margin:34px auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 2%,#ff8c9b 8%,#e52b49 35%,#651b36 72%,#16131d 100%);box-shadow:0 0 70px #e52b4940;transition:transform .5s}
+  .orb:hover{transform:rotate(18deg) scale(1.08)}
+  h1{font-size:clamp(38px,7vw,64px);line-height:1;letter-spacing:-.06em}em{color:#ed596b;font-style:normal}
+  p{color:#aaa}button{margin-top:18px;padding:12px 16px;border:1px solid #ed596b;background:transparent;color:inherit;cursor:pointer}
+  body.light{background:#eee8df;color:#28252a}body.light p{color:#666}body.light .orb{box-shadow:0 0 70px #e52b4960}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+<script>
+  const button=document.querySelector('#toggle');
+  button.addEventListener('click',()=>{const enabled=document.body.classList.toggle('light');button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Return to dark atmosphere':'Change atmosphere'});
+</script>`,
+  },
+};
+
+const initialExample = "projects";
 
 export default function CodePlayground() {
-  const [source, setSource] = useState(starterCode);
-  const [preview, setPreview] = useState(starterCode);
+  const [selected, setSelected] = useState(initialExample);
+  const [source, setSource] = useState(examples[initialExample].code);
+  const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
-    () => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
+    () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
     [preview, revision]
   );
+
+  function chooseExample(next) {
+    setSelected(next);
+    setSource(examples[next].code);
+    setPreview(examples[next].code);
+    setRevision((value) => value + 1);
+  }
+
+  function runPreview() {
+    setPreview(source);
+    setRevision((value) => value + 1);
+  }
 
   return (
     <section className="playground" aria-labelledby="playground-title">
       <div className="playground__heading">
         <div>
           <span className="eyebrow">LIVE CODE / SANDBOX</span>
-          <h2 id="playground-title">A small space to experiment.</h2>
-          <p>Edit the markup, run it, and see the result. The preview runs in a sandboxed frame, separate from this site.</p>
+          <h2 id="playground-title">From code to working interface.</h2>
+          <p>Explore small, editable examples based on the kinds of work shown in this portfolio. Change the code, run it, and inspect the result in an isolated frame.</p>
         </div>
-        <button className="button button--solid" type="button" onClick={() => { setPreview(source); setRevision((n) => n + 1); }}>
-          Run preview ↗
-        </button>
+        <button className="button button--solid" type="button" onClick={runPreview}>Run preview ↗</button>
       </div>
+      <div className="playground__presets" role="group" aria-label="Choose a code example">
+        {Object.entries(examples).map(([key, example]) => (
+          <button key={key} type="button" className={selected === key ? "is-active" : ""} aria-pressed={selected === key} onClick={() => chooseExample(key)}>
+            {example.label}
+          </button>
+        ))}
+      </div>
+      <p className="playground__description">{examples[selected].description}</p>
       <div className="playground__workspace">
         <label className="playground__editor">
-          <span>HTML / CSS</span>
-          <textarea spellCheck="false" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Editable HTML and CSS code" />
+          <span>HTML / CSS / JAVASCRIPT</span>
+          <textarea spellCheck="false" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Editable HTML, CSS and JavaScript code" />
         </label>
         <div className="playground__output">
-          <div className="playground__bar"><span>LIVE PREVIEW</span><span>ISOLATED FRAME</span></div>
+          <div className="playground__bar"><span>RUNNABLE PREVIEW</span><span>ISOLATED FRAME</span></div>
           <iframe key={revision} title="Sandboxed code preview" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={documentSource} />
         </div>
       </div>
-      <p className="playground__note">This is a client-side learning sandbox. Do not paste secrets or sensitive data into the editor.</p>
+      <p className="playground__note">Examples run only in this browser sandbox. Do not paste credentials, private keys, or confidential project code into the editor.</p>
     </section>
   );
 }
