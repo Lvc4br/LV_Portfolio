@@ -9,6 +9,7 @@ describe("CodePlayground", () => {
     expect(screen.getByRole("button", { name: /project catalogue/i })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText(/editable html, css and javascript code/i).value).toContain("ATEM Mini Pro");
     expect(screen.getByTitle("Sandboxed code preview")).toHaveAttribute("sandbox", "allow-scripts");
+    expect(screen.getByText(/not embedded builds of the linked projects/i)).toBeInTheDocument();
   });
 
   it("switches examples and runs edited source in the isolated preview", () => {
