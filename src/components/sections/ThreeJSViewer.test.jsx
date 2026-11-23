@@ -19,4 +19,30 @@ describe("ThreeJSViewer", () => {
     fireEvent.change(zoomControl, { target: { value: "6.4" } });
     expect(zoomControl).toHaveValue("6.4");
   });
+
+  it("disposes geometries, materials, and shared textures when a scene is released", async () => {
+    const { disposeSceneResources } = await import("./ThreeJSViewer.jsx");
+    const texture = { isTexture: true, dispose: vi.fn() };
+    const geometryDispose = vi.fn();
+    const firstMaterialDispose = vi.fn();
+    const secondMaterialDispose = vi.fn();
+    const scene = {
+      traverse(callback) {
+        callback({
+          geometry: { dispose: geometryDispose },
+          material: [
+            { map: texture, roughness: 0.4, dispose: firstMaterialDispose },
+            { normalMap: texture, dispose: secondMaterialDispose },
+          ],
+        });
+      },
+    };
+
+    disposeSceneResources(scene);
+
+    expect(geometryDispose).toHaveBeenCalledOnce();
+    expect(texture.dispose).toHaveBeenCalledOnce();
+    expect(firstMaterialDispose).toHaveBeenCalledOnce();
+    expect(secondMaterialDispose).toHaveBeenCalledOnce();
+  });
 });
