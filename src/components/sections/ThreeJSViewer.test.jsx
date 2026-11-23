@@ -45,4 +45,16 @@ describe("ThreeJSViewer", () => {
     expect(firstMaterialDispose).toHaveBeenCalledOnce();
     expect(secondMaterialDispose).toHaveBeenCalledOnce();
   });
+
+  it("supports keyboard zoom and restores the default camera with Home", () => {
+    render(<ThreeJSViewer />);
+    const stage = screen.getByRole("region", { name: /interactive 3d scene/i });
+    const zoomControl = screen.getByRole("slider", { name: /camera distance/i });
+
+    fireEvent.keyDown(stage, { key: "+" });
+    expect(zoomControl).toHaveValue("4.9");
+
+    fireEvent.keyDown(stage, { key: "Home" });
+    expect(zoomControl).toHaveValue("5.2");
+  });
 });
