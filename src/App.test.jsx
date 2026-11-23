@@ -180,7 +180,7 @@ describe("route metadata", () => {
     expect(document.title).toBe("ATEM Mini Pro — Luca Toniolo");
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
-      expect.stringContaining("ATEM")
+      expect.stringContaining("industrial form")
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",
