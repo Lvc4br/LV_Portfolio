@@ -7,7 +7,7 @@ describe("CodePlayground", () => {
     render(<CodePlayground />);
     expect(screen.getByRole("heading", { name: /from code to working interface/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /project catalogue/i })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByLabelText(/editable html, css and javascript code/i)).toHaveValue(expect.stringContaining("ATEM Mini Pro"));
+    expect(screen.getByLabelText(/editable html, css and javascript code/i).value).toContain("ATEM Mini Pro");
     expect(screen.getByTitle("Sandboxed code preview")).toHaveAttribute("sandbox", "allow-scripts");
   });
 
@@ -15,7 +15,7 @@ describe("CodePlayground", () => {
     render(<CodePlayground />);
     fireEvent.click(screen.getByRole("button", { name: /product configurator/i }));
     const editor = screen.getByLabelText(/editable html, css and javascript code/i);
-    expect(editor).toHaveValue(expect.stringContaining("Estimated total"));
+    expect(editor.value).toContain("Estimated total");
     fireEvent.change(editor, { target: { value: "<h1>Custom test</h1>" } });
     fireEvent.click(screen.getByRole("button", { name: /run preview/i }));
     expect(screen.getByTitle("Sandboxed code preview")).toHaveAttribute("srcdoc", expect.stringContaining("Custom test"));
