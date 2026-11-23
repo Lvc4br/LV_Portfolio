@@ -47,6 +47,9 @@ jobs:
                 severity: item.severity,
                 direct: item.isDirect,
                 range: item.range,
+                advisories: (item.via ?? []).map((entry) => typeof entry === "string"
+                  ? entry
+                  : { title: entry.title, url: entry.url, range: entry.range }),
                 fixAvailable: item.fixAvailable
               }));
             }
