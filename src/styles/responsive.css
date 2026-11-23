@@ -1037,3 +1037,38 @@
     min-height: 360px;
   }
 }
+
+
+/* Verifiable source excerpts on project detail pages */
+.project-detail__code { margin: 64px 0; }
+.project-detail__code pre {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 24px 0 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: 12px/1.75 var(--mono);
+  tab-size: 4;
+}
+.project-detail__code p {
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.project-detail__notice[role="note"] {
+  max-width: 900px;
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-left: 2px solid var(--accent1);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+@media (max-width: 600px) {
+  .project-detail__code { margin: 44px 0; }
+  .project-detail__code pre { padding: 16px; font-size: 11px; }
+}
