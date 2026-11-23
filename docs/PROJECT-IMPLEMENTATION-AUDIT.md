@@ -117,3 +117,10 @@ A non-blocking `npm audit --json` report and a separate `npm audit --omit=dev --
 - Added automated checks that the responsive navigation exposes its expanded state, closes with Escape, and closes after selecting a destination.
 - Existing tests cover contact form validation, pending/success/error states, gallery keyboard controls, and the 3D viewer's fallback and controls. Real browser and assistive-technology QA remains necessary.
 
+
+## Latest branch verification (2026-11-23)
+
+- HEAD `1689e5821e39dc30fe484ddc845c2f9393583e4e` was checked against GitHub Actions: CI run [45232313295](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45232313295) completed successfully.
+- PR #9 remains open and draft, unmerged. The latest PR metadata reports `mergeable=true`; the earlier transient `mergeable=false` state is no longer reported.
+- The recent accessibility refinements include touch-target/focus styles, a live character counter and form-feedback region, and hiding the decorative project-card arrow from assistive technology.
+- CI success does not replace browser-based responsive, WebGL, assistive-technology, or visual QA. The Figma deliverable, actual portfolio GLB assets, project evidence media, and Ice Cream Panda source verification remain outstanding.
