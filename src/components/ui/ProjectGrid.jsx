@@ -25,7 +25,7 @@ export default function ProjectGrid({ projects }) {
               <p className="mono">{project.category}</p>
               <h3>{project.title}</h3>
             </div>
-            <span className="project-card__arrow">↗</span>
+            <span className="project-card__arrow" aria-hidden="true">↗</span>
           </div>
           <div className="tag-row">
             {project.tools.map((t) => (
