@@ -62,3 +62,22 @@ The portfolio's generic CodePlayground contains editable HTML/CSS/JavaScript dem
 ## Remaining release blockers
 
 The branch still needs a successful CI run on its latest commit and visual QA in a real browser at desktop and mobile sizes. The Figma file still has no authored frames because the Figma MCP call limit was reached. The repository currently contains 73 raster image assets and two MP4 videos, but no GIFs or 3D model files (GLB/glTF/OBJ/FBX/STL). Do not label the project release-ready until these external/visual deliverables are addressed or explicitly accepted as deferred.
+
+
+## SEO and crawler readiness follow-up
+
+- The canonical URL, Open Graph URL/image, and Twitter image now point directly to the verified production origin, so social metadata does not depend on a Vercel environment variable being present at build time.
+- The document declares index/follow crawler behavior and a large-image preview preference.
+- `public/robots.txt` allows public crawling and references the sitemap.
+- `public/sitemap.xml` lists the home page and the three primary work indexes. Individual project detail URLs are intentionally not enumerated until the project catalog is treated as a generated sitemap source.
+- The sitemap and robots file are static assets and still require a successful deployment plus an external HTTP check to confirm their published responses.
+
+## Current remaining release blockers
+
+1. Populate the Figma file with authored foundations, components, desktop/mobile frames, and prototype connections; the current Figma document is only a handoff target because the MCP Starter call limit blocked authoring.
+2. Add verified, original 3D model assets and real project captures/GIFs where they add proof. Do not substitute generated or placeholder media for authored work.
+3. Confirm the Ice Cream Panda repository/project identity before restoring a source link or expanding its case study.
+4. Perform browser-based visual QA at desktop and mobile breakpoints, including both themes, keyboard navigation, reduced motion, real Three.js/WebGL behavior, and the published contact form.
+5. Confirm the SEO files are served correctly from the production deployment and that the production domain remains canonical.
+
+CI passing is necessary but does not replace these visual, content, and deployment checks.
