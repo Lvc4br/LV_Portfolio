@@ -6,6 +6,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Preparing the real-time 3D scene…");
+  const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
 
   useEffect(() => {
     let disposed = false;
@@ -16,9 +17,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let camera;
     let object;
     let pointer = null;
-    let rotationX = -0.22;
-    let rotationY = 0.42;
-    let zoom = 5.2;
 
     async function initialize() {
       try {
@@ -32,7 +30,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         const width = mountRef.current.clientWidth || 640;
         const height = mountRef.current.clientHeight || 440;
         camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-        camera.position.set(0, 0.4, zoom);
+        camera.position.set(0, 0.4, viewRef.current.zoom);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -112,9 +110,9 @@ export default function ThreeJSViewer({ modelUrl = null }) {
 
         function render() {
           if (disposed) return;
-          object.rotation.x = rotationX;
-          object.rotation.y = rotationY;
-          camera.position.z = zoom;
+          object.rotation.x = viewRef.current.rotationX;
+          object.rotation.y = viewRef.current.rotationY;
+          camera.position.z = viewRef.current.zoom;
           renderer.render(scene, camera);
           animationFrame = window.requestAnimationFrame(render);
         }
@@ -157,8 +155,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   function changeZoom(value) {
     const next = Number(value);
     if (Number.isFinite(next)) {
-      // The render loop reads the latest camera distance through this dataset.
-      mountRef.current?.setAttribute("data-camera-distance", String(next));
+      viewRef.current.zoom = next;
     }
   }
 
@@ -188,13 +185,13 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               const previousY = Number(event.currentTarget.dataset.dragY || event.clientY);
               event.currentTarget.dataset.dragX = String(event.clientX);
               event.currentTarget.dataset.dragY = String(event.clientY);
-              rotationY += (event.clientX - previousX) * 0.008;
-              rotationX = Math.max(-1.1, Math.min(1.1, rotationX + (event.clientY - previousY) * 0.008));
+              viewRef.current.rotationY += (event.clientX - previousX) * 0.008;
+              viewRef.current.rotationX = Math.max(-1.1, Math.min(1.1, viewRef.current.rotationX + (event.clientY - previousY) * 0.008));
             }}
             onPointerUp={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onWheel={(event) => {
-              zoom = Math.max(3.2, Math.min(8, zoom + Math.sign(event.deltaY) * 0.35));
+              viewRef.current.zoom = Math.max(3.2, Math.min(8, viewRef.current.zoom + Math.sign(event.deltaY) * 0.35));
             }}
           >
             {status !== "ready" && (
