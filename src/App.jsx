@@ -68,7 +68,7 @@ function RouteMetadata() {
 
     for (const [kind, key, value] of updates) {
       const element = kind === "title"
-        ? document.querySelector("title")
+        ? document.querySelector("title") || document.head.appendChild(document.createElement("title"))
         : kind === "link"
           ? document.querySelector('link[rel="canonical"]') || Object.assign(document.createElement("link"), { rel: "canonical" })
           : document.querySelector(`meta[${key.startsWith("og:") ? "property" : "name"}="${key}"]`) ||
