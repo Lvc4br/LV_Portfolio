@@ -56,6 +56,22 @@ describe("project detail case study", () => {
     expect(screen.getByText(/does not connect to a live ordering system/i)).toBeInTheDocument();
   });
 
+  it("shows the original Java excerpt without presenting it as browser execution", () => {
+    renderProject("/work/code/java-fundamentals-etec");
+
+    expect(screen.getByRole("heading", { name: "Java Fundamentals (ETEC)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "A1.java / arithmetic mean" })).toBeInTheDocument();
+    expect(screen.getByText(/not executed in the browser playground/i)).toBeInTheDocument();
+    expect(screen.getByText(/import java.util.Scanner/)).toBeInTheDocument();
+  });
+
+  it("withholds an unverified source link for the Ice Cream Panda project", () => {
+    renderProject("/work/code/ice-cream-panda");
+
+    expect(screen.getByText(/repository documents a separate project named Sorveteria/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /view source/i })).not.toBeInTheDocument();
+  });
+
   it("keeps the process and return navigation available", () => {
     renderProject();
 
