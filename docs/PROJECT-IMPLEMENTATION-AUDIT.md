@@ -69,7 +69,7 @@ The branch still needs a successful CI run on its latest commit and visual QA in
 - The canonical URL, Open Graph URL/image, and Twitter image now point directly to the verified production origin, so social metadata does not depend on a Vercel environment variable being present at build time.
 - The document declares index/follow crawler behavior and a large-image preview preference.
 - `public/robots.txt` allows public crawling and references the sitemap.
-- `public/sitemap.xml` lists the home page and the three primary work indexes. Individual project detail URLs are intentionally not enumerated until the project catalog is treated as a generated sitemap source.
+- `public/sitemap.xml` lists the home page, work indexes, and currently published project detail routes. The planned TCC placeholder is excluded.
 - The sitemap and robots file are static assets and still require a successful deployment plus an external HTTP check to confirm their published responses.
 
 ## Current remaining release blockers
@@ -95,4 +95,25 @@ CI passing is necessary but does not replace these visual, content, and deployme
 
 - Branch head at time of this update: `4548b925aa09906f5672b84dc604b210ee4974c2` (SEO metadata and tests).
 - PR #9 remains draft/open and unmerged; `main` remains unchanged.
-- The sitemap expansion is a subsequent commit and must pass its own CI/deployment checks before being considered validated.
+- The sitemap expansion and the latest CI workflow changes are subsequent commits; use the current PR head and latest run rather than this historical snapshot.
+
+
+## Dependency security audit (2026-11-23)
+
+A non-blocking `npm audit --json` report was added to CI so dependency risk is visible without hiding build/test results. The latest audit snapshot reports **5 advisories: 3 moderate and 2 high**, with no critical findings. npm reports a non-breaking fix path available for each affected package; no `--force` upgrade has been applied.
+
+| Package | Severity | Resolved version in lockfile | Advisory / affected range |
+|---|---:|---:|---|
+| `@eslint/config-array` | Moderate | 0.23.5 | Dependency chain through minimatch |
+| `eslint` (direct) | Moderate | 10.11.0 | Dependency chain through minimatch |
+| `minimatch` | Moderate | 10.2.6 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), affected `>=7.0.0 <11.0.1` |
+| `vite` (direct) | High | 8.3.1 | [GHSA-698v-4r3x-3vcv](https://github.com/advisories/GHSA-698v-4r3x-3vcv), [GHSA-r825-w8mm-5pxw](https://github.com/advisories/GHSA-r825-w8mm-5pxw), [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm), [GHSA-9jrq-w75r-8gcw](https://github.com/advisories/GHSA-9jrq-w75r-8gcw), [GHSA-rq7h-c2jc-7f22](https://github.com/advisories/GHSA-rq7h-c2jc-7f22), [GHSA-vfpm-58rq-9qcg](https://github.com/advisories/GHSA-vfpm-58rq-9qcg), affected `8.3.0–8.3.2` |
+| `zod` | High | 4.6.5 | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), affected `<4.6.6` |
+
+**Remediation:** update the lockfile with a normal `npm audit fix` (without `--force`), inspect the resulting dependency diff, then rerun lint, all tests, and the production build. Verify Vite's development server and preview behavior after updating. Until that is done, dependency security remains a release blocker even though the current application CI passes.
+
+## Accessibility regression coverage
+
+- Added automated checks that the responsive navigation exposes its expanded state, closes with Escape, and closes after selecting a destination.
+- Existing tests cover contact form validation, pending/success/error states, gallery keyboard controls, and the 3D viewer's fallback and controls. Real browser and assistive-technology QA remains necessary.
+
