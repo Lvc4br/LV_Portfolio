@@ -5,6 +5,7 @@ import tracker from "../lib/analytics.js";
 
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const touchStartX = useRef(0);
   const selectedImage = images[selectedIndex];
 
   function showImage(offset) {
@@ -12,8 +13,8 @@ function ProjectGallery({ title, images, imageLabel }) {
   }
 
   return (
-    <section className="project-detail__gallery" aria-label={`${title} image gallery`}>
-      <figure className="project-detail__image">
+    <section\n      className="project-detail__gallery"\n      aria-label={`${title} image gallery`}\n      onKeyDown={(event) => {\n        if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }\n        if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }\n      }}\n      tabIndex={images.length > 1 ? 0 : undefined}\n    >
+      <figure\n        className="project-detail__image"\n        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0].clientX; }}\n        onTouchEnd={(event) => {\n          const delta = event.changedTouches[0].clientX - touchStartX.current;\n          if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);\n        }}\n      >
         <img src={selectedImage.src} alt={selectedImage.alt} />
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
