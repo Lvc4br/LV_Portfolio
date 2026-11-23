@@ -100,7 +100,7 @@ CI passing is necessary but does not replace these visual, content, and deployme
 
 ## Dependency security audit (2026-11-23)
 
-A non-blocking `npm audit --json` report was added to CI so dependency risk is visible without hiding build/test results. The latest audit snapshot reports **5 advisories: 3 moderate and 2 high**, with no critical findings. npm reports a non-breaking fix path available for each affected package; no `--force` upgrade has been applied.
+A non-blocking `npm audit --json` report and a separate `npm audit --omit=dev --json` production-only report were added to CI so development-tool risk is distinguished from runtime dependency risk without hiding build/test results. Dependabot checks npm and GitHub Actions updates weekly. The latest audit snapshot reports **5 advisories: 3 moderate and 2 high**, with no critical findings. npm reports a non-breaking fix path available for each affected package; no `--force` upgrade has been applied.
 
 | Package | Severity | Resolved version in lockfile | Advisory / affected range |
 |---|---:|---:|---|
@@ -110,7 +110,7 @@ A non-blocking `npm audit --json` report was added to CI so dependency risk is v
 | `vite` (direct) | High | 8.3.1 | [GHSA-698v-4r3x-3vcv](https://github.com/advisories/GHSA-698v-4r3x-3vcv), [GHSA-r825-w8mm-5pxw](https://github.com/advisories/GHSA-r825-w8mm-5pxw), [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm), [GHSA-9jrq-w75r-8gcw](https://github.com/advisories/GHSA-9jrq-w75r-8gcw), [GHSA-rq7h-c2jc-7f22](https://github.com/advisories/GHSA-rq7h-c2jc-7f22), [GHSA-vfpm-58rq-9qcg](https://github.com/advisories/GHSA-vfpm-58rq-9qcg), affected `8.3.0–8.3.2` |
 | `zod` | High | 4.6.5 | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), affected `<4.6.6` |
 
-**Remediation:** update the lockfile with a normal `npm audit fix` (without `--force`), inspect the resulting dependency diff, then rerun lint, all tests, and the production build. Verify Vite's development server and preview behavior after updating. Until that is done, dependency security remains a release blocker even though the current application CI passes.
+**Remediation:** update the lockfile with a normal `npm audit fix` (without `--force`), inspect the resulting dependency diff, then rerun lint, all tests, and the production build. Verify Vite's development server and preview behavior after updating. The production-only audit result must be read from the latest CI run before concluding whether deployed runtime dependencies are affected. Until that is done, dependency security remains a release blocker even though the current application CI passes.
 
 ## Accessibility regression coverage
 
