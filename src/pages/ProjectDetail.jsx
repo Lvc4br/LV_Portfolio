@@ -187,6 +187,14 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
+          {project.video && (
+            <ProjectVideo
+              title={project.title}
+              video={project.video}
+              poster={project.image}
+            />
+          )}
+
           {project.caseStudy && (
             <section className="project-detail__story" aria-label="Project process and decisions">
               <div className="project-detail__story-heading">
@@ -203,14 +211,6 @@ export default function ProjectDetail({ area }) {
                 ))}
               </div>
             </section>
-          )}
-
-          {project.video && (
-            <ProjectVideo
-              title={project.title}
-              video={project.video}
-              poster={project.image}
-            />
           )}
 
           {project.realityCheck && (
