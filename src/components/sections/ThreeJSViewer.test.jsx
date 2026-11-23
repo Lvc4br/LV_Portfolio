@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
+import { disposeSceneResources } from "./threeSceneResources.js";
 
 describe("ThreeJSViewer", () => {
   it("explains the real-time 3D viewer and exposes camera controls", () => {
@@ -20,8 +21,7 @@ describe("ThreeJSViewer", () => {
     expect(zoomControl).toHaveValue("6.4");
   });
 
-  it("disposes geometries, materials, and shared textures when a scene is released", async () => {
-    const { disposeSceneResources } = await import("./ThreeJSViewer.jsx");
+  it("disposes geometries, materials, and shared textures when a scene is released", () => {
     const texture = { isTexture: true, dispose: vi.fn() };
     const geometryDispose = vi.fn();
     const firstMaterialDispose = vi.fn();
