@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import LoadingScreen from "./components/ui/LoadingScreen.jsx";
@@ -10,6 +10,89 @@ import Gallery3D from "./pages/Gallery3D.jsx";
 import Programming from "./pages/Programming.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import { getProjectById } from "./data/projects.js";
+
+const SITE_URL = "https://luca-toniolo.vercel.app";
+
+function RouteMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const path = pathname.replace(/\\/+$/, "") || "/";
+    let title = "Luca Toniolo — 3D × Code";
+    let description = "Portfolio of Luca Toniolo: 3D projects, front-end development, digital design, and creative technology.";
+    let indexable = true;
+
+    if (path === "/work") {
+      title = "Selected Work — Luca Toniolo";
+      description = "Explore selected software, 3D visualization, front-end, and creative technology projects by Luca Toniolo.";
+    } else if (path === "/work/3d") {
+      title = "3D & Visualization — Luca Toniolo";
+      description = "A collection of 3D modeling, product visualization, lighting, and digital art projects by Luca Toniolo.";
+    } else if (path === "/work/code") {
+      title = "Development & UX — Luca Toniolo";
+      description = "Front-end development, programming exercises, interactive prototypes, and UX projects by Luca Toniolo.";
+    } else {
+      const projectMatch = path.match(/^\\/work\\/(3d|code)\\/([^/]+)$/);
+      if (projectMatch) {
+        const [, area, id] = projectMatch;
+        const project = getProjectById(decodeURIComponent(id));
+        if (project && project.area === area) {
+          title = `${project.title} — Luca Toniolo`;
+          description = project.description;
+        } else {
+          title = "Project Not Found — Luca Toniolo";
+          description = "The requested project could not be found in Luca Toniolo's portfolio.";
+          indexable = false;
+        }
+      } else if (path !== "/") {
+        title = "Page Not Found — Luca Toniolo";
+        description = "The requested page could not be found in Luca Toniolo's portfolio.";
+        indexable = false;
+      }
+    }
+
+    const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
+    const updates = [
+      ["title", null, title],
+      ["name", "description", description],
+      ["name", "robots", indexable ? "index, follow, max-image-preview:large" : "noindex, follow"],
+      ["property", "og:title", title],
+      ["property", "og:description", description],
+      ["property", "og:url", canonical],
+      ["name", "twitter:title", title],
+      ["name", "twitter:description", description],
+      ["link", "canonical", canonical],
+    ];
+    const previous = [];
+
+    for (const [kind, key, value] of updates) {
+      const element = kind === "title"
+        ? document.querySelector("title")
+        : kind === "link"
+          ? document.querySelector('link[rel="canonical"]') || Object.assign(document.createElement("link"), { rel: "canonical" })
+          : document.querySelector(`meta[${key.startsWith("og:") ? "property" : "name"}="${key}"]`) ||
+            Object.assign(document.createElement("meta"), key.startsWith("og:") ? { property: key } : { name: key });
+      const existed = element.isConnected;
+      const oldValue = kind === "title" ? element.textContent : kind === "link" ? element.getAttribute("href") : element.getAttribute("content");
+      previous.push({ element, kind, existed, oldValue });
+      if (!existed) document.head.appendChild(element);
+      if (kind === "title") element.textContent = value;
+      else if (kind === "link") element.setAttribute("href", value);
+      else element.setAttribute("content", value);
+    }
+
+    return () => {
+      for (const item of previous) {
+        if (!item.existed) item.element.remove();
+        else if (item.kind === "title") item.element.textContent = item.oldValue ?? "";
+        else item.element.setAttribute(item.kind === "link" ? "href" : "content", item.oldValue ?? "");
+      }
+    };
+  }, [pathname]);
+
+  return null;
+}
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -23,6 +106,7 @@ export default function App() {
 
   return (
     <>
+      <RouteMetadata />
       {loading && <LoadingScreen onComplete={finishLoading} />}
       <Navbar />
       <main>
