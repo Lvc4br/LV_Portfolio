@@ -1,6 +1,21 @@
+import { useEffect } from "react";
 import tracker from "../../lib/analytics.js";
 
 export default function Hero() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        document.documentElement.style.setProperty("--hero-parallax-y", `${Math.min(window.scrollY * 0.16, 90)}px`);
+        frame = 0;
+      });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    return () => { window.removeEventListener("scroll", update); if (frame) window.cancelAnimationFrame(frame); document.documentElement.style.removeProperty("--hero-parallax-y"); };
+  }, []);
+
   return (
     <section id="home" className="hero">
       <div className="hero__grid" />
