@@ -42,7 +42,7 @@ export default function Code() {
         `}</style>
         <div className="container">
             <div className="section-head">
-                <span className="eyebrow">03 / Code</span>
+                <span className="eyebrow">04 / Code</span>
                 <div>
                     <h2 className="section-title">Code is how I make creative work repeatable, interactive and useful.</h2>
                     <p className="section-copy">I build web interfaces and bring my 3D and programming projects together through practical work.</p>
