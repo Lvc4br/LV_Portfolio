@@ -360,7 +360,8 @@ export const projects = [
       "A responsive storefront-style landing page for a fictional ice cream brand, designed to communicate product identity, visual hierarchy, and a polished commercial experience.",
     image: iceCreamImage,
     imageAlt: "Ice Cream Panda website screenshot",
-    repositoryUrl: "https://github.com/Lvc4br/Projetos-PW-ETEC",
+    sourceNotice:
+      "The currently linked group repository documents a separate project named Sorveteria. The source link is withheld until the correct Ice Cream Panda repository is verified.",
     gallery: [
       { src: iceCreamImage, alt: "Ice Cream Panda website screenshot" },
       { src: iceCreamModal, alt: "Ice Cream Panda project modal design" },
@@ -446,6 +447,27 @@ export const projects = [
     repositoryUrl:
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas",
     repositoryLabel: "View Java repository",
+    codeSample: {
+      title: "A1.java / arithmetic mean",
+      language: "Java",
+      note: "Original excerpt from the ETEC repository. This source is displayed for inspection; it is not executed in the browser playground.",
+      code: `import java.util.Scanner;
+
+public class A1 {
+    public static void main(String[] args) {
+        double num1, num2, num3, num4, mNum;
+        Scanner leia = new Scanner(System.in);
+
+        num1 = leia.nextDouble();
+        num2 = leia.nextDouble();
+        num3 = leia.nextDouble();
+        num4 = leia.nextDouble();
+
+        mNum = (num1 + num2 + num3 + num4) / 4;
+        System.out.println("O resultado da sua conta é " + mNum);
+    }
+}`,
+    },
     visualLabel: "JAVA / FUNDAMENTALS",
     visual: "visual--code",
     caseStudy: [
