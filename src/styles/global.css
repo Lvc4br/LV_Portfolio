@@ -1104,7 +1104,8 @@ ul {
 .playground__workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); background: var(--surface); }
 .playground__editor { display: grid; grid-template-rows: auto 1fr; min-width: 0; border-right: 1px solid var(--line); }
 .playground__editor > span, .playground__bar { padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); letter-spacing: .1em; }
-.playground__editor textarea { width: 100%; min-height: 360px; resize: vertical; padding: 18px; border: 0; outline: 0; background: var(--bg); color: var(--text); font: 12px/1.65 var(--mono); tab-size: 2; }
+.playground__editor textarea { width: 100%; min-height: 360px; resize: vertical; padding: 18px; border: 0; background: var(--bg); color: var(--text); font: 12px/1.65 var(--mono); tab-size: 2; }
+.playground__editor textarea:focus-visible { outline: 2px solid var(--accent1); outline-offset: -2px; }
 .playground__output { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
 .playground__bar { display: flex; justify-content: space-between; gap: 10px; }
 .playground__output iframe { width: 100%; min-height: 360px; border: 0; background: #111; }
