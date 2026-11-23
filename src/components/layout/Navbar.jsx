@@ -25,15 +25,6 @@ export default function Navbar() {
     setOpen(false);
   };
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [open]);
-
   const goToContact = () => {
     tracker.track("contact_click");
     closeMenu();
@@ -43,7 +34,7 @@ export default function Navbar() {
     <header className="nav">
       <div className="container nav__inner">
         <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Home">LT<span>.</span></NavLink>
-        <nav id="primary-navigation" aria-label="Main navigation" className={open ? "nav__links is-open" : "nav__links"}>
+        <nav id="primary-navigation" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu}>Work</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
           <NavLink to="/work/code" onClick={closeMenu}>Code</NavLink>
@@ -61,7 +52,6 @@ export default function Navbar() {
           {theme === "dark" ? "LIGHT +" : "DARK −"}
         </button>
         <button
-          type="button"
           className="nav__menu"
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}

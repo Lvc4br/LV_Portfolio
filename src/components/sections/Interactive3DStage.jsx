@@ -20,14 +20,6 @@ export default function Interactive3DStage() {
     });
   }
 
-  function handleStageKeyDown(event) {
-    const step = event.shiftKey ? 12 : 5;
-    if (event.key === "ArrowLeft") { event.preventDefault(); setRotation((current) => ({ ...current, y: current.y - step })); }
-    if (event.key === "ArrowRight") { event.preventDefault(); setRotation((current) => ({ ...current, y: current.y + step })); }
-    if (event.key === "ArrowUp") { event.preventDefault(); setRotation((current) => ({ ...current, x: Math.max(-70, current.x - step) })); }
-    if (event.key === "ArrowDown") { event.preventDefault(); setRotation((current) => ({ ...current, x: Math.min(70, current.x + step) })); }
-  }
-
   return (
     <section className="interactive-3d section" aria-labelledby="interactive-3d-title">
       <div className="container">
@@ -41,10 +33,8 @@ export default function Interactive3DStage() {
         <div className="interactive-3d__layout">
           <div
             className="interactive-3d__stage"
-            role="group"
-            tabIndex={0}
-            aria-label="Interactive three-dimensional abstract cube. Drag to rotate, or focus this area and use the arrow keys. Hold Shift for larger steps."
-            onKeyDown={handleStageKeyDown}
+            role="img"
+            aria-label="Interactive three-dimensional abstract cube composition. Drag horizontally and vertically to rotate."
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={() => { drag.current = null; }}
@@ -59,7 +49,7 @@ export default function Interactive3DStage() {
               <div className="interactive-3d__face face-top" />
               <div className="interactive-3d__face face-bottom" />
             </div>
-            <span className="interactive-3d__hint">DRAG OR USE ARROW KEYS TO ROTATE</span>
+            <span className="interactive-3d__hint">DRAG TO ROTATE</span>
           </div>
           <div className="interactive-3d__controls">
             <span className="eyebrow">OBJECT CONTROLS</span>
