@@ -18,7 +18,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
 
     async function initialize() {
       try {
-        const THREE = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
+        const THREE = await import("three");
         if (disposed || !mountRef.current) return;
 
         scene = new THREE.Scene();
@@ -63,7 +63,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         scene.add(object);
 
         if (modelUrl) {
-          const { GLTFLoader } = await import(/* @vite-ignore */ "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js");
+          const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
           const loader = new GLTFLoader();
           const gltf = await new Promise((resolve, reject) => loader.load(modelUrl, resolve, undefined, reject));
           if (disposed) return;
