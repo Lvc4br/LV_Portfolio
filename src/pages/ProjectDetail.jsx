@@ -172,6 +172,28 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
+          {project.prototypeFile && (
+            <section className="project-detail__interactive" aria-label="Interactive project prototype">
+              <div className="project-detail__interactive-heading">
+                <div>
+                  <span className="eyebrow">Live prototype</span>
+                  <h2>Explore the experience.</h2>
+                </div>
+                <span>INTERACTIVE / SANDBOXED</span>
+              </div>
+              <iframe
+                title={`${project.title} interactive prototype`}
+                src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                loading="lazy"
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+              />
+              <p className="project-detail__interactive-note">
+                This is an interactive prototype. It runs in an isolated frame and does not connect to a live ordering system or database.
+              </p>
+            </section>
+          )}
+
           {galleryImages.length > 0 && (
             <section className="project-detail__preview" aria-label="Project visual preview">
               <div className="project-detail__preview-heading">
