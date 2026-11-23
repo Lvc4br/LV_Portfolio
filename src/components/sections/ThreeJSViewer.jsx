@@ -165,6 +165,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           camera.aspect = nextWidth / nextHeight;
           camera.updateProjectionMatrix();
           renderer.setSize(nextWidth, nextHeight);
+          renderRequestRef.current?.();
         });
         resizeObserver?.observe(mountRef.current);
       } catch {
