@@ -3,7 +3,7 @@ export default function About() {
     <section id="about" className="section">
       <div className="container about">
         <div className="section-head">
-          <span className="eyebrow">06 / About</span>
+          <span className="eyebrow">07 / About</span>
           <div>
             <h2 className="section-title">
               I work between visual craft, digital product thinking, and front-end execution.
