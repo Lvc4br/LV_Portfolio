@@ -112,8 +112,9 @@ export default function App() {
     <>
       <RouteMetadata />
       {loading && <LoadingScreen onComplete={finishLoading} />}
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex="-1">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />
