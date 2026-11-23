@@ -12,6 +12,18 @@ Este projeto apresenta estudos e projetos selecionados em duas frentes — **Sof
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
+## Visualizar alterações sem instalar nada
+
+Para abrir uma versão navegável da branch de desenvolvimento no navegador, use o ambiente online StackBlitz:
+
+**[Abrir branch de desenvolvimento no StackBlitz](https://stackblitz.com/github/Lvc4br/LV_Portfolio/tree/feat/portfolio-experience-upgrade)**
+
+O StackBlitz importa o repositório/branch e instala as dependências no ambiente virtual. Quando o projeto terminar de iniciar, abra a pré-visualização do servidor Vite. O primeiro carregamento pode demorar; disponibilidade e compatibilidade dependem do serviço externo.
+
+Alternativas:
+- [Site publicado](https://luca-toniolo.vercel.app/) — versão de produção, que pode não conter as alterações da branch.
+- [Pull request #9](https://github.com/Lvc4br/LV_Portfolio/pull/9) — acompanhar commits e validação.
+
 ## Arquitetura
 
 A aplicação é uma SPA em React/Vite. O React Router organiza a navegação; o catálogo de projetos e os assets são mantidos no próprio repositório, sem CMS ou banco de dados para o conteúdo.
