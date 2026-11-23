@@ -28,7 +28,7 @@ export default function Navbar() {
   useEffect(() => {
     if (!open) return undefined;
     const handleEscape = (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
