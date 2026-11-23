@@ -5,10 +5,11 @@ import { describe, expect, it } from "vitest";
 import ProjectDetail from "./ProjectDetail.jsx";
 
 function renderProject(path = "/work/3d/atem-mini-pro") {
+  const area = path.startsWith("/work/code/") ? "code" : "3d";
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/work/3d/:id" element={<ProjectDetail area="3d" />} />
+        <Route path={`/work/${area}/:id`} element={<ProjectDetail area={area} />} />
       </Routes>
     </MemoryRouter>
   );
