@@ -42,6 +42,16 @@ export default function Navbar() {
           <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact}>Contact</NavLink>
         </nav>
         <button
+          className="nav__theme"
+          type="button"
+          onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          aria-pressed={theme === "light"}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+        >
+          {theme === "dark" ? "LIGHT +" : "DARK −"}
+        </button>
+        <button
           className="nav__menu"
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
