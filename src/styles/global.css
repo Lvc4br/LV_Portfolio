@@ -1020,3 +1020,48 @@ ul {
 @media(max-width:720px){
   .contact__form{margin-left:0}
 }
+
+
+/* Accessible light theme: same visual identity, inverted neutral surfaces. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f0eb;
+  --surface: #ffffff;
+  --surface-2: #e5ded5;
+  --line: rgba(28, 24, 22, .16);
+  --text: #211d1b;
+  --muted: #625b56;
+  --accent1: #a4161a;
+  --accent: #a4161a;
+  --accent-soft: #f0d9d5;
+  --accent-gradient: linear-gradient(115deg, #7f1015, #a4161a, #c12a2e, #d94b4f);
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] html { background: var(--bg); color: var(--text); }
+:root[data-theme="light"] .nav { background: rgba(243, 240, 235, .88); }
+:root[data-theme="light"] .nav__links { background: var(--bg); }
+:root[data-theme="light"] .project-card__visual,
+:root[data-theme="light"] .featured-project,
+:root[data-theme="light"] .code-window { background: var(--surface); }
+:root[data-theme="light"] .hero__grid { opacity: .22; }
+:root[data-theme="light"] .glitch { color: var(--text); }
+
+.nav__tools { display: flex; align-items: center; gap: 18px; }
+.nav__theme {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 500 10px var(--mono);
+  letter-spacing: .08em;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.nav__theme:hover { color: var(--text); border-color: var(--accent1); }
+.nav__theme:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
+@media (max-width: 720px) {
+  .nav__tools { gap: 12px; }
+  .nav__theme { min-height: 40px; }
+}
