@@ -46,6 +46,7 @@ const examples = {
     count.textContent='Showing '+visible+' projects';
   }));
 </script>`,
+  },
   product: {
     label: "02 / Product configurator",
     description: "A small UI study with a working quantity control and live price calculation.",
