@@ -1107,3 +1107,5 @@ ul {
 .playground__note { color: var(--muted); font: 10px/1.6 var(--mono); }
 @media (max-width: 760px) { .interactive-3d__layout, .playground__workspace { grid-template-columns: minmax(0, 1fr); } .interactive-3d__stage { min-height: 340px; } .playground__editor { border-right: 0; border-bottom: 1px solid var(--line); } .playground__editor textarea, .playground__output iframe { min-height: 300px; } .playground__heading { align-items: start; flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .hero__grid { transform: none; will-change: auto; } }
+
+.interactive-3d__stage:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
