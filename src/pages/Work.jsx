@@ -1,49 +1,61 @@
-import { Link } from "react-router-dom";
-import atemImage from "../assets/atem-mini-pro/atem_mini_pro.webp";
-import iceCreamImage from "../assets/ice-cream-panda/pw_project (1).webp";
+import { useMemo, useState } from "react";
+import { projects, sortProjects } from "../data/projects.js";
+import ProjectGrid from "../components/ui/ProjectGrid.jsx";
+
+const filters = [
+  { id: "all", label: "All work" },
+  { id: "3d", label: "3D" },
+  { id: "code", label: "Programming & UX" },
+];
 
 export default function Work() {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const visibleProjects = useMemo(() => {
+    const matchingProjects = activeFilter === "all"
+      ? projects
+      : projects.filter((project) => project.area === activeFilter);
+
+    return sortProjects(matchingProjects);
+  }, [activeFilter]);
+
   return (
-    <section className="section">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">Work</span>
-          <div>
-            <h1 className="section-title">Selected work.</h1>
-            <p className="section-copy">
-              Explore my 3D and programming work, including web projects shaped
-              by design and user experience.
+    <>
+      <section className="section work-index">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">01 / Selected work</span>
+            <div>
+              <h1 className="section-title">Ideas made visible.</h1>
+              <p className="section-copy">
+                A collection of 3D, programming and interface projects. Explore
+                the finished work, ongoing studies and the process behind each
+                result.
+              </p>
+            </div>
+          </div>
+
+          <div className="work-index__toolbar">
+            <div className="work-index__filters" role="group" aria-label="Filter projects">
+              {filters.map((filter) => (
+                <button
+                  key={filter.id}
+                  className="work-index__filter"
+                  type="button"
+                  aria-pressed={activeFilter === filter.id}
+                  onClick={() => setActiveFilter(filter.id)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            <p className="work-index__count" aria-live="polite" aria-atomic="true">
+              {String(visibleProjects.length).padStart(2, "0")} PROJECTS
             </p>
           </div>
+
+          <ProjectGrid projects={visibleProjects} />
         </div>
-
-        <div className="work-grid">
-          <Link className="project-card" to="/work/3d">
-            <div className="project-card__visual visual--product">
-              <img src={atemImage} alt="ATEM Mini Pro 3D render" loading="lazy" />
-              <span>01</span>
-              <i>3D</i>
-            </div>
-            <div className="project-card__body">
-              <div><p className="mono">3D</p><h3>3D Work</h3></div>
-              <span className="project-card__arrow">↗</span>
-            </div>
-          </Link>
-
-          <Link className="project-card" to="/work/code">
-            <div className="project-card__visual visual--code">
-              <img src={iceCreamImage} alt="Prévia do projeto de interface Ice Cream Panda" loading="lazy" />
-              <span>02</span>
-              <i>Code</i>
-            </div>
-            <div className="project-card__body">
-              <div><p className="mono">HTML · CSS · JavaScript</p><h3>Programming Work</h3></div>
-              <span className="project-card__arrow">↗</span>
-            </div>
-          </Link>
-
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
