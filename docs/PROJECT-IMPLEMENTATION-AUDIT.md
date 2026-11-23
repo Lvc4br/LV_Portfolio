@@ -2,7 +2,7 @@
 
 Date: 2026-11-23
 Branch reviewed: `feat/portfolio-experience-upgrade`
-Reviewed HEAD: `958c2a72ad4fd33926d520c9410dd13c5556ac75`
+Reviewed HEAD: updated after source-attribution and project-detail improvements; see current branch head in PR #9.
 
 This audit separates what is visible in the portfolio from what is verifiable in the linked source repositories. It is intentionally conservative: a screenshot or a repository link alone does not prove that a feature is implemented.
 
@@ -50,3 +50,15 @@ Source evidence:
 ## Current implementation boundary
 
 The portfolio's generic CodePlayground contains editable HTML/CSS/JavaScript demonstrations. These are portfolio teaching samples, not embedded builds of the linked Ice Cream Panda or Java repositories. The distinction should remain explicit in copy and UI.
+
+
+## Follow-up implementation on the portfolio branch
+
+- The Ice Cream Panda page no longer exposes the Sorveteria group repository as if it were a verified source for the displayed screenshots. The page now shows a transparent source note until the correct repository relationship is confirmed.
+- The Java Fundamentals detail page now displays an excerpt aligned with the original `java/listaA/A1.java` console exercise, including four prompts, four Scanner inputs, arithmetic mean calculation and output. The page explicitly says this source is for inspection and is not executed in the browser playground.
+- The playground introduction and examples now state that they are illustrative HTML/CSS/JavaScript exercises, not embedded builds of the complete linked projects. The catalogue sample uses generic sample-card names rather than implying the Ice Cream Panda and Java repositories are running inside the iframe.
+- Automated tests cover the Java source excerpt, the withheld unverified Ice Cream Panda repository link, and the playground/project boundary.
+
+## Remaining release blockers
+
+The branch still needs a successful CI run on its latest commit and visual QA in a real browser at desktop and mobile sizes. The Figma file still has no authored frames because the Figma MCP call limit was reached. The repository currently contains 73 raster image assets and two MP4 videos, but no GIFs or 3D model files (GLB/glTF/OBJ/FBX/STL). Do not label the project release-ready until these external/visual deliverables are addressed or explicitly accepted as deferred.
