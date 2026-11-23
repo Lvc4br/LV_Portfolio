@@ -13,10 +13,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let renderer;
     let animationFrame;
     let resizeObserver;
+    let intersectionObserver;
     let scene;
     let camera;
     let object;
-    let pointer = null;
 
     async function initialize() {
       try {
@@ -118,7 +118,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         }
         render();
 
-        resizeObserver = new ResizeObserver(() => {
+        if (typeof ResizeObserver !== "undefined") resizeObserver = new ResizeObserver(() => {
           if (!mountRef.current || !renderer || !camera) return;
           const nextWidth = mountRef.current.clientWidth || 1;
           const nextHeight = mountRef.current.clientHeight || 1;
@@ -126,7 +126,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           camera.updateProjectionMatrix();
           renderer.setSize(nextWidth, nextHeight);
         });
-        resizeObserver.observe(mountRef.current);
+        resizeObserver?.observe(mountRef.current);
       } catch (error) {
         if (disposed) return;
         setStatus("error");
@@ -134,12 +134,23 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       }
     }
 
-    initialize();
+    if (typeof IntersectionObserver === "undefined" || !mountRef.current) {
+      initialize();
+    } else {
+      intersectionObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          intersectionObserver.disconnect();
+          initialize();
+        }
+      }, { rootMargin: "160px" });
+      intersectionObserver.observe(mountRef.current);
+    }
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
