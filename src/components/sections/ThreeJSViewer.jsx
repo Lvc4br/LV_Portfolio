@@ -4,6 +4,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Preparing the real-time 3D scene…");
+  const [zoom, setZoom] = useState(5.2);
   const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
 
   useEffect(() => {
@@ -12,6 +13,11 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let animationFrame;
     let resizeObserver;
     let intersectionObserver;
+    let visibilityObserver;
+    let renderRunning = false;
+    let inViewport = true;
+    let pageVisible = !document.hidden;
+    let handleVisibilityChange;
     let scene;
     let camera;
     let object;
@@ -107,14 +113,42 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         setStatus("ready");
 
         function render() {
-          if (disposed) return;
+          if (disposed || !renderRunning || !inViewport || !pageVisible) {
+            renderRunning = false;
+            return;
+          }
           object.rotation.x = viewRef.current.rotationX;
           object.rotation.y = viewRef.current.rotationY;
           camera.position.z = viewRef.current.zoom;
           renderer.render(scene, camera);
           animationFrame = window.requestAnimationFrame(render);
         }
-        render();
+
+        function updateRenderActivity() {
+          const shouldRender = !disposed && inViewport && pageVisible;
+          if (shouldRender && !renderRunning) {
+            renderRunning = true;
+            render();
+          } else if (!shouldRender && renderRunning) {
+            renderRunning = false;
+            window.cancelAnimationFrame(animationFrame);
+          }
+        }
+
+        handleVisibilityChange = () => {
+          pageVisible = !document.hidden;
+          updateRenderActivity();
+        };
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        if (typeof IntersectionObserver !== "undefined") {
+          visibilityObserver = new IntersectionObserver((entries) => {
+            inViewport = entries.some((entry) => entry.isIntersecting);
+            updateRenderActivity();
+          });
+          visibilityObserver.observe(mountRef.current);
+        }
+        updateRenderActivity();
 
         if (typeof ResizeObserver !== "undefined") resizeObserver = new ResizeObserver(() => {
           if (!mountRef.current || !renderer || !camera) return;
@@ -128,7 +162,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       } catch {
         if (disposed) return;
         setStatus("error");
-        setMessage("The 3D renderer could not start. Check WebGL support and the connection to the Three.js module source.");
+        setMessage("The 3D renderer could not start. Check WebGL support and the local Three.js bundle.");
       }
     }
 
@@ -149,6 +183,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
+      visibilityObserver?.disconnect();
+      if (handleVisibilityChange) document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
@@ -161,17 +197,17 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     };
   }, [modelUrl]);
 
-  function resetView() {
-    viewRef.current = { rotationX: -0.22, rotationY: 0.42, zoom: 5.2 };
-    const zoomControl = document.getElementById("threejs-zoom");
-    if (zoomControl) zoomControl.value = "5.2";
-  }
-
-  function changeZoom(value) {
+  function updateZoom(value) {
     const next = Number(value);
     if (Number.isFinite(next)) {
       viewRef.current.zoom = next;
+      setZoom(next);
     }
+  }
+
+  function resetView() {
+    viewRef.current = { rotationX: -0.22, rotationY: 0.42, zoom: 5.2 };
+    setZoom(5.2);
   }
 
   return (
@@ -197,8 +233,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               else if (event.key === "ArrowRight") viewRef.current.rotationY += step;
               else if (event.key === "ArrowUp") viewRef.current.rotationX = Math.max(-1.1, viewRef.current.rotationX - step);
               else if (event.key === "ArrowDown") viewRef.current.rotationX = Math.min(1.1, viewRef.current.rotationX + step);
-              else if (event.key === "+" || event.key === "=") viewRef.current.zoom = Math.max(3.2, viewRef.current.zoom - 0.3);
-              else if (event.key === "-") viewRef.current.zoom = Math.min(8, viewRef.current.zoom + 0.3);
+              else if (event.key === "+" || event.key === "=") updateZoom(Math.max(3.2, viewRef.current.zoom - 0.3));
+              else if (event.key === "-") updateZoom(Math.min(8, viewRef.current.zoom + 0.3));
               else if (event.key === "Home") resetView();
               else return;
               event.preventDefault();
@@ -222,7 +258,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onWheel={(event) => {
               event.preventDefault();
-              viewRef.current.zoom = Math.max(3.2, Math.min(8, viewRef.current.zoom + Math.sign(event.deltaY) * 0.35));
+              updateZoom(Math.max(3.2, Math.min(8, viewRef.current.zoom + Math.sign(event.deltaY) * 0.35)));
             }}
           >
             {status !== "ready" && (
@@ -238,7 +274,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             <strong>Three.js · WebGL</strong>
             <p>{message}</p>
             <label htmlFor="threejs-zoom">Camera distance</label>
-            <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" defaultValue="5.2" onChange={(event) => changeZoom(event.target.value)} />
+            <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
             <button className="button button--secondary" type="button" onClick={resetView}>Reset view</button>
             <p className="threejs-viewer__note">Keyboard: arrows rotate · +/− zoom · Home resets the view.</p>
             <p className="threejs-viewer__note">The current repository has no GLB/glTF models. This procedural object validates the real-time renderer; project-specific models can be connected through the <code>modelUrl</code> property.</p>
