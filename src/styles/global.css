@@ -916,7 +916,7 @@ ul {
 .skills-grid>div{
   min-height:260px;
   padding:22px;
-  background:#0b0b0b
+  background:var(--bg)
 }
 .skills-grid span{
   display:block;
@@ -977,7 +977,7 @@ ul {
 
 /* contact section / contato */
 .contact{
-  background:#0b0b0b;
+  background:var(--bg);
   border-top:1px solid var(--line)
 }
 .contact__form{
@@ -1109,3 +1109,15 @@ ul {
 @media (prefers-reduced-motion: reduce) { .hero__grid { transform: none; will-change: auto; } }
 
 .interactive-3d__stage:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
+
+/* Theme consistency and mobile navigation refinements */
+@media (max-width: 720px) {
+  .nav__links { background: var(--bg); }
+}
+.nav__menu:focus-visible,
+.nav__links a:focus-visible,
+.project-detail__gallery-controls button:focus-visible,
+.project-detail__thumbnails button:focus-visible {
+  outline: 2px solid var(--accent1);
+  outline-offset: 4px;
+}
