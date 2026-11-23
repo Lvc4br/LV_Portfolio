@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import atemImage from "../assets/atem-mini-pro/atem_mini_pro.webp";
+import iceCreamImage from "../assets/ice-cream-panda/pw_project (1).webp";
 
 export default function Work() {
   return (
@@ -31,12 +32,12 @@ export default function Work() {
 
           <Link className="project-card" to="/work/code">
             <div className="project-card__visual visual--code">
-              <div className="project-card__placeholder project-card__placeholder--label" aria-hidden="true">HTML · CSS · JS</div>
+              <img src={iceCreamImage} alt="Prévia do projeto de interface Ice Cream Panda" loading="lazy" />
               <span>02</span>
               <i>Code</i>
             </div>
             <div className="project-card__body">
-              <div><p className="mono">Code</p><h3>Programming Work</h3></div>
+              <div><p className="mono">HTML · CSS · JavaScript</p><h3>Programming Work</h3></div>
               <span className="project-card__arrow">↗</span>
             </div>
           </Link>
