@@ -449,3 +449,140 @@
     align-self: flex-end;
   }
 }
+
+
+/* Home hero: clearer positioning and multidisciplinary scope */
+.hero__content {
+  padding-block: 112px 44px;
+}
+
+.hero__content > .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.hero__availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: rgba(10, 10, 10, .48);
+  color: var(--text);
+  font: 11px/1.5 var(--mono);
+  letter-spacing: .025em;
+}
+
+.hero__availability-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #74c69d;
+  box-shadow: 0 0 0 4px rgba(116, 198, 157, .12);
+}
+
+.hero__specialties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+  margin-top: 42px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero__specialty {
+  min-width: 0;
+  padding: 17px 22px 18px 0;
+}
+
+.hero__specialty + .hero__specialty {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.hero__specialty > span {
+  color: var(--accent1);
+  font: 11px var(--mono);
+}
+
+.hero__specialty strong {
+  display: block;
+  margin-top: 11px;
+  font-size: 15px;
+  letter-spacing: -.025em;
+}
+
+.hero__specialty p {
+  max-width: 230px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.hero__actions {
+  flex-wrap: wrap;
+}
+
+.hero__actions .button {
+  gap: 9px;
+}
+
+@media (max-width: 760px) {
+  .hero__content {
+    padding-block: 82px 28px;
+  }
+
+  .hero__specialties {
+    margin-top: 30px;
+  }
+
+  .hero__specialty {
+    padding: 14px 12px 14px 0;
+  }
+
+  .hero__specialty + .hero__specialty {
+    padding-left: 12px;
+  }
+
+  .hero__specialty strong {
+    font-size: 13px;
+  }
+
+  .hero__specialty p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__specialties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__specialty,
+  .hero__specialty + .hero__specialty {
+    padding: 13px 0;
+    border-left: 0;
+  }
+
+  .hero__specialty + .hero__specialty {
+    border-top: 1px solid var(--line);
+  }
+
+  .hero__specialty strong {
+    margin-top: 5px;
+  }
+
+  .hero__specialty p {
+    max-width: none;
+  }
+
+  .hero__availability {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+}
