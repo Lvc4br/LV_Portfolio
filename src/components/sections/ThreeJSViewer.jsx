@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-const THREE_VERSION = "0.187.0";
-
 export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
@@ -127,7 +125,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           renderer.setSize(nextWidth, nextHeight);
         });
         resizeObserver?.observe(mountRef.current);
-      } catch (error) {
+      } catch {
         if (disposed) return;
         setStatus("error");
         setMessage("The 3D renderer could not start. Check WebGL support and the connection to the Three.js module source.");
@@ -202,6 +200,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             onPointerUp={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onWheel={(event) => {
+              event.preventDefault();
               viewRef.current.zoom = Math.max(3.2, Math.min(8, viewRef.current.zoom + Math.sign(event.deltaY) * 0.35));
             }}
           >
