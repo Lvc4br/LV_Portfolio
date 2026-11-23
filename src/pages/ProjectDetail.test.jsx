@@ -42,6 +42,19 @@ describe("project detail case study", () => {
     })).toBeInTheDocument();
   });
 
+
+  it("embeds the pizzeria prototype in an isolated frame", () => {
+    renderProject("/work/code/pizzeria-site");
+
+    const prototype = screen.getByTitle("Pizzeria Website interactive prototype");
+    expect(prototype).toHaveAttribute("src", "/pizzeria-wireframes.html");
+    expect(prototype).toHaveAttribute("sandbox", "allow-scripts");
+    expect(screen.getByRole("region", {
+      name: "Interactive project prototype",
+    })).toBeInTheDocument();
+    expect(screen.getByText(/does not connect to a live ordering system/i)).toBeInTheDocument();
+  });
+
   it("keeps the process and return navigation available", () => {
     renderProject();
 
