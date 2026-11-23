@@ -80,8 +80,9 @@ export default function Contact() {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={MAX_CHARS}
               rows={3}
+              aria-describedby="contact-message-count"
             />
-            <span className="char-count">
+            <span className="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
               {message.length} / {MAX_CHARS}
             </span>
           </label>
@@ -90,8 +91,10 @@ export default function Contact() {
             {sending ? "Sending..." : "Send message →"}
           </button>
 
-          {sent && <p role="status">Your message was sent successfully.</p>}
-          {error && <p role="alert">{error}</p>}
+          <div className="contact__feedback" aria-live="polite" aria-atomic="true">
+            {sent && <p role="status">Your message was sent successfully.</p>}
+            {error && <p role="alert">{error}</p>}
+          </div>
         </form>
       </div>
     </section>
