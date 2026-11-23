@@ -1125,3 +1125,9 @@ ul {
   outline: 2px solid var(--accent1);
   outline-offset: 4px;
 }
+
+
+/* Keyboard accessibility: bypass repeated navigation and focus the main landmark. */
+.skip-link { position: fixed; z-index: 1000; top: 12px; left: 12px; transform: translateY(-160%); padding: 12px 16px; border: 2px solid var(--accent1); background: var(--bg); color: var(--text); font: 12px var(--mono); }
+.skip-link:focus { transform: translateY(0); outline: 2px solid var(--text); outline-offset: 3px; }
+#main-content:focus { outline: none; }
