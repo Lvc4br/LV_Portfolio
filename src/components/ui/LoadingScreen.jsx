@@ -43,7 +43,7 @@ export default function LoadingScreen({ onComplete }) {
         <span>{progress}%</span>
       </div>
       <div className="loader__mark" aria-hidden="true">
-        3D<span>×</span>CODE
+        3D<span>×</span>CÓDIGO
       </div>
       <div className="loader__bar" aria-hidden="true">
         <span style={{ width: `${progress}%` }} />
