@@ -6,7 +6,7 @@ import { disposeSceneResources } from "./threeSceneResources.js";
 describe("ThreeJSViewer", () => {
   it("shows the interactive 3D showcase even when no model asset is supplied", () => {
     render(<ThreeJSViewer />);
-    expect(screen.getByText(/a model you can actually explore/i)).toBeInTheDocument();
+    expect(screen.getByText(/um modelo que você pode explorar de verdade/i)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /interactive 3d scene/i })).toBeInTheDocument();
   });
 
