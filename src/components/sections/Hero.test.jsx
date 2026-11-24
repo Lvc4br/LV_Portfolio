@@ -4,6 +4,7 @@ import Hero from "./Hero.jsx";
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("home hero", () => {
@@ -26,6 +27,39 @@ describe("home hero", () => {
 
   });
 
+
+  it("pauses and resumes autoplay when the reduced-motion preference changes", async () => {
+    vi.useFakeTimers();
+    let onPreferenceChange;
+    const preference = {
+      matches: false,
+      addEventListener: (_event, callback) => { onPreferenceChange = callback; },
+      removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal("matchMedia", vi.fn(() => preference));
+
+    const { container } = render(<Hero />);
+    const slides = container.querySelectorAll(".hero__slide");
+
+    await act(async () => {
+      vi.advanceTimersByTime(7000);
+    });
+    expect(slides[1]).toHaveClass("is-active");
+
+    preference.matches = true;
+    await act(async () => {
+      onPreferenceChange({ matches: true });
+      vi.advanceTimersByTime(14000);
+    });
+    expect(slides[1]).toHaveClass("is-active");
+
+    preference.matches = false;
+    await act(async () => {
+      onPreferenceChange({ matches: false });
+      vi.advanceTimersByTime(7000);
+    });
+    expect(slides[0]).toHaveClass("is-active");
+  });
 
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
