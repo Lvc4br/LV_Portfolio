@@ -118,4 +118,25 @@ export const ptBRProjectContent = {
     description: "Projeto de conclusão do curso técnico da ETEC em planejamento. O escopo e as tecnologias ainda não foram definidos; os detalhes serão adicionados conforme o projeto evoluir.",
     visualLabel: "Projeto futuro da ETEC"
   }
+
+  "nexo-analytics": {
+    title: "Nexo Analytics",
+    description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions.",
+    visualLabel: "React · FastAPI · Telemetria"
+  },
+  "java-lab": {
+    title: "Java Lab",
+    description: "Biblioteca web para consultar, editar e executar exercícios Java diretamente no navegador, com integração à API Judge0 CE e CI no GitHub Actions.",
+    visualLabel: "Java · Execução no navegador"
+  },
+  "sfi": {
+    title: "SFI — Sistema Financeiro Inteligente",
+    description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. A stack planejada é Python/FastAPI, PostgreSQL e React.",
+    visualLabel: "Finanças · Em desenvolvimento"
+  },
+  "universal-cicd": {
+    title: "Universal CI/CD",
+    description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
+    visualLabel: "PowerShell · Pipelines"
+  },
 };
