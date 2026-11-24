@@ -116,7 +116,7 @@ export default function ProjectDetail({ area }) {
   }
 
   const route = `/work/${area}`;
-  const areaLabel = area === "3d" ? "3D" : "programming";
+  const areaLabel = area === "3d" ? "3D" : "programação";
   const relatedProjects = projects.filter(
     (item) => item.area === area && item.id !== project.id
   );
