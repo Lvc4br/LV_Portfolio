@@ -39,6 +39,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/work/code");
 
     await user.click(screen.getByRole("link", { name: /java fundamentals \(etec\)/i }));
+    await screen.findByRole("heading", { name: /java fundamentals \(etec\)/i });
 
     expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
