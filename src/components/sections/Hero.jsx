@@ -136,7 +136,7 @@ export default function Hero() {
       <div className="hero__grid" aria-hidden="true" />
       <div className="container hero__content">
         <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Tecnologia criativa · São Paulo, Brasil</p>
-        <h1 id="hero-title">3D <span>×</span> CODE</h1>
+        <h1 id="hero-title">3D <span>×</span> CÓDIGO</h1>
         <p className="hero__lead">
           Conecto <strong>pensamento visual, software e interatividade</strong> para transformar ideias
           em experiências digitais claras e funcionais — do conceito inicial à interface final.
