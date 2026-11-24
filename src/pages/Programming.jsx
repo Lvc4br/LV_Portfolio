@@ -10,7 +10,7 @@ export default function Programming() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Programming</span>
+            <span className="eyebrow">Programação</span>
             <div>
               <h1 className="section-title">Todos os projetos de programação.</h1>
               <p className="section-copy">
