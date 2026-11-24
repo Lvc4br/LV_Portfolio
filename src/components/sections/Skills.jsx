@@ -5,15 +5,15 @@ const groups=[
     ['Dados e fluxo de trabalho','Neon','Git','GitHub','VS Programação']
 ];
 export default function Skills(){
-    return <section classNome="section dark-section">
-        <div classNome="container">
-            <div classNome="section-head">
-                <span classNome="eyebrow">06 / Competências</span>
+    return <section className="section dark-section">
+        <div className="container">
+            <div className="section-head">
+                <span className="eyebrow">06 / Competências</span>
                 <div>
-                    <h2 classNome="section-title">Ferramentas são meios. O que importa é o que construo com elas.</h2>
+                    <h2 className="section-title">Ferramentas são meios. O que importa é o que construo com elas.</h2>
                 </div>
             </div>
-            <div classNome="skills-grid">
+            <div className="skills-grid">
                 {groups.map(([title,...skills])=>
                     <div key={title}>
                         <span>{title}</span>
