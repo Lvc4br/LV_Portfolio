@@ -101,7 +101,7 @@ describe("home hero", () => {
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
 
-    expect(screen.getByRole("heading", { name: /3d × code/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
     expect(screen.getByText("3D e visualização")).toBeInTheDocument();
     expect(screen.getByText("Front-end e UX")).toBeInTheDocument();
     expect(screen.getByText("Automação e programação")).toBeInTheDocument();
@@ -121,6 +121,6 @@ describe("home hero", () => {
   it("labels the section for assistive technology", () => {
     render(<Hero />);
 
-    expect(screen.getByRole("region", { name: /3d × code/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /3d × código/i })).toBeInTheDocument();
   });
 });
