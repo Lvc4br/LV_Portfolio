@@ -5,7 +5,7 @@
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de preparação: `fix/mobile-scroll-performance-ptbr`
 - PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), ainda em rascunho
-- Head auditado: `a97ff7ddf8d90fba871bf9dfb911ad6b0eaef501`
+- Head auditado: `3b6e70481b35b3a4252fc091ca3c7687b8dd9edf`
 - Base preservada: `main` em `35c7c5d`
 - Produção: deployment `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, commit `35c7c5d`, status `READY`
 - Nenhum merge ou novo deploy de produção foi realizado.
@@ -24,7 +24,7 @@
 
 ## Verificações concluídas
 
-- **CI do head final aprovado:** execução [#45410634301](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410634301), no commit `ee505e7`, terminou com sucesso. Instalação, auditorias informativas, lint, testes e build foram concluídos. O build executou também o novo gerador de HTML pré-renderizado por rota.
+- **CI do head final aprovado:** execução [#45410762472](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410762472), no commit `3b6e704`, terminou com sucesso. Instalação, auditorias informativas, lint, testes e build foram concluídos. O build executou também o novo gerador de HTML pré-renderizado por rota.
 - 11 projetos cadastrados e 11 entradas correspondentes no conteúdo pt-BR.
 - As 14 rotas do sitemap responderam com HTTP 200 na produção.
 - `robots.txt`, `sitemap.xml`, favicon, imagem Open Graph e PDF do currículo responderam com HTTP 200.
@@ -34,8 +34,8 @@
 ## Pendências antes de publicar
 
 1. **Preview do head final:** não foi encontrada uma deployment Preview para `a97ff7d`. A última Preview READY conhecida é anterior às alterações finais. A Vercel já havia bloqueado novas Previews pelo limite diário `api-deployments-free-per-day`; verificar novamente quando a cota estiver disponível.
-2. **Dependências de desenvolvimento:** a auditoria anterior apontou 5 vulnerabilidades (3 moderadas e 2 altas) em dependências de desenvolvimento. No lockfile do head atual permanecem Vite `8.3.1`, Zod `4.6.5`, ESLint `10.11.0` e Minimatch `10.2.6`. Atualizar de forma controlada e repetir `npm audit`. A etapa atual do workflow usa `|| true`, portanto registra os avisos sem reprovar o CI; sucesso do CI não significa ausência de vulnerabilidades. A auditoria de produção anterior apontou zero vulnerabilidades.
-3. **SEO por rota:** foi adicionado `scripts/prerender-routes.js`, executado após `vite build`. O script usa as rotas do sitemap e o conteúdo pt-BR dos projetos para gerar HTML estático com título, descrição, canonical e metadados sociais específicos. O CI do head `ee505e7` aprovou o build. Ainda falta validar por HTTP na Preview que a Vercel entrega os arquivos estáticos de cada rota em vez do fallback da SPA.
+2. **Dependências de desenvolvimento:** a execução [#45410762472](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410762472) confirmou 5 vulnerabilidades de desenvolvimento: 3 moderadas e 2 altas; a auditoria de produção encontrou zero. Os pacotes afetados são `@eslint/config-array` (moderada), `eslint` (moderada), `minimatch` (moderada), `vite` (alta) e `zod` (alta). O workflow usa `|| true` nas auditorias, portanto registra os avisos sem reprovar o CI; sucesso do CI não significa ausência de vulnerabilidades. O PR Dependabot #16 atualiza Vite para `8.3.8`, ESLint para `10.15.0`, `@eslint/config-array` para `0.23.6` e Minimatch para `11.0.9`; o CI dessa branch confirmou que restou somente a vulnerabilidade alta de Zod `<4.6.6` (fix disponível). Não integrar o PR #16 diretamente: ele parte da `main` e seu conjunto de arquivos não contém as alterações de preparação do PR #19. Portar/gerar o lockfile atualizado sobre a branch de preparação e atualizar Zod para `>=4.6.6`, depois repetir `npm audit`.
+3. **SEO por rota:** foi adicionado `scripts/prerender-routes.js`, executado após `vite build`. O script usa as rotas do sitemap e o conteúdo pt-BR dos projetos para gerar HTML estático com título, descrição, canonical e metadados sociais específicos. O CI do head `3b6e704` aprovou o build. Ainda falta validar por HTTP na Preview que a Vercel entrega os arquivos estáticos de cada rota em vez do fallback da SPA.
 4. **Teste visual real:** testar desktop e celular, incluindo rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro e formulário. A checagem HTTP e os testes jsdom não substituem teste em navegador/aparelho real.
 5. **Contato:** fazer um envio real controlado pelo formulário e confirmar recebimento no serviço Getform.
 6. **Privacidade:** publicar uma política de privacidade clara para o formulário e a medição de analytics, informando dados coletados e finalidade.
