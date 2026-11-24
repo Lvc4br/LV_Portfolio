@@ -258,7 +258,7 @@ describe("contact form", () => {
 
     expect(screen.getByRole("button", { name: /enviando/i })).toBeDisabled();
     resolveRequest({ ok: true });
-    expect(await screen.findByRole("status")).toHaveTextContent(/sent successfully/i);
+    expect(await screen.findByRole("status")).toHaveTextContent(/mensagem foi enviada com sucesso/i);
     expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeEnabled();
   });
 
