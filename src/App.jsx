@@ -19,19 +19,19 @@ function RouteMetadata() {
 
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
-    let title = "Luca Toniolo — 3D × Code";
-    let description = "Portfolio of Luca Toniolo: 3D projects, front-end development, digital design, and creative technology.";
+    let title = "Luca Toniolo — 3D × Código";
+    let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
     let indexable = true;
 
     if (path === "/work") {
-      title = "Selected Work — Luca Toniolo";
-      description = "Explore selected software, 3D visualization, front-end, and creative technology projects by Luca Toniolo.";
+      title = "Projetos selecionados — Luca Toniolo";
+      description = "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.";
     } else if (path === "/work/3d") {
-      title = "3D & Visualization — Luca Toniolo";
-      description = "A collection of 3D modeling, product visualization, lighting, and digital art projects by Luca Toniolo.";
+      title = "3D e visualização — Luca Toniolo";
+      description = "Uma coleção de projetos de modelagem 3D, visualização de produtos, iluminação e arte digital de Luca Toniolo.";
     } else if (path === "/work/code") {
-      title = "Development & UX — Luca Toniolo";
-      description = "Front-end development, programming exercises, interactive prototypes, and UX projects by Luca Toniolo.";
+      title = "Desenvolvimento e UX — Luca Toniolo";
+      description = "Projetos de desenvolvimento front-end, exercícios de programação, protótipos interativos e UX de Luca Toniolo.";
     } else {
       const projectMatch = path.match(/^\/work\/(3d|code)\/([^/]+)$/);
       if (projectMatch) {
@@ -41,13 +41,13 @@ function RouteMetadata() {
           title = `${project.title} — Luca Toniolo`;
           description = project.description;
         } else {
-          title = "Project Not Found — Luca Toniolo";
-          description = "The requested project could not be found in Luca Toniolo's portfolio.";
+          title = "Projeto não encontrado — Luca Toniolo";
+          description = "O projeto solicitado não foi encontrado no portfólio de Luca Toniolo.";
           indexable = false;
         }
       } else if (path !== "/") {
-        title = "Page Not Found — Luca Toniolo";
-        description = "The requested page could not be found in Luca Toniolo's portfolio.";
+        title = "Página não encontrada — Luca Toniolo";
+        description = "A página solicitada não foi encontrada no portfólio de Luca Toniolo.";
         indexable = false;
       }
     }
@@ -112,10 +112,10 @@ export default function App() {
     <>
       <RouteMetadata />
       {loading && <LoadingScreen onComplete={finishLoading} />}
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content" >Pular para o conteúdo principal</a>
       <Navbar />
       <main id="main-content" tabIndex="-1">
-        <Suspense fallback={<div className="container section" role="status" aria-live="polite">Loading page…</div>}>
+        <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />
