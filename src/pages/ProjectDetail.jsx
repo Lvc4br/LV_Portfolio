@@ -144,7 +144,7 @@ export default function ProjectDetail({ area }) {
           </Link>
           <header className="project-detail__header">
             <div className="project-detail__title-block">
-              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
+              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
@@ -298,7 +298,7 @@ export default function ProjectDetail({ area }) {
             )}
             <section>
               <span className="eyebrow">Situação</span>
-              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
+              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
             </section>
           </div>
         </div>
@@ -316,7 +316,7 @@ export default function ProjectDetail({ area }) {
             <div className="project-detail__links">
               {relatedProjects.map((item) => (
                 <Link key={item.id} to={`/work/${area}/${item.id}`}>
-                  <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[item.status] ?? item.status)}</span>
+                  <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[item.status] ?? item.status)}</span>
                   <strong>{ptBRProjectContent[item.id]?.title || item.title}</strong>
                   <span aria-hidden="true">↗</span>
                 </Link>
