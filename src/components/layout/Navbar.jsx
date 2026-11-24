@@ -46,24 +46,24 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [open]);
 
-  const goToContato = () => {
+  const goToContact = () => {
     tracker.track("contact_click");
     closeMenu();
   };
 
   return (
-    <header classNome="nav">
-      <div classNome="container nav__inner">
-        <NavLink classNome="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Início">LT<span>.</span></NavLink>
-        <nav id="primary-navigation" aria-label="Navegação principal" classNome={open ? "nav__links is-open" : "nav__links"}>
+    <header className="nav">
+      <div className="container nav__inner">
+        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Início">LT<span>.</span></NavLink>
+        <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu}>Projetos</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
           <NavLink to="/work/code" onClick={closeMenu}>Programação</NavLink>
-          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} classNome={() => activeSection === "about" ? "active" : ""}>Sobre</NavLink>
-          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContato} classNome={() => activeSection === "contact" ? "active" : ""}>Contato</NavLink>
+          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""}>Sobre</NavLink>
+          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""}>Contato</NavLink>
         </nav>
         <button
-          classNome="nav__theme"
+          className="nav__theme"
           type="button"
           onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
@@ -74,7 +74,7 @@ export default function Navbar() {
         </button>
         <button
           type="button"
-          classNome="nav__menu"
+          className="nav__menu"
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
           aria-controls="primary-navigation"
