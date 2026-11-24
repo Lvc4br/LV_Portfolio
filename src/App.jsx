@@ -11,6 +11,7 @@ const Gallery3D = lazy(() => import("./pages/Gallery3D.jsx"));
 const Programming = lazy(() => import("./pages/Programming.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+const Resume = lazy(() => import("./pages/Resume.jsx"));
 import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
@@ -25,7 +26,10 @@ function RouteMetadata() {
     let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
     let indexable = true;
 
-    if (path === "/work") {
+    if (path === "/curriculo") {
+      title = "Currículo — Luca Toniolo";
+      description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
+    } else if (path === "/work") {
       title = "Projetos selecionados — Luca Toniolo";
       description = "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.";
     } else if (path === "/work/3d") {
@@ -122,6 +126,7 @@ export default function App() {
         <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/curriculo" element={<Resume />} />
           <Route path="/work" element={<Work />} />
           <Route path="/work/3d" element={<Gallery3D />} />
           <Route path="/work/3d/:id" element={<ProjectDetail area="3d" />} />
