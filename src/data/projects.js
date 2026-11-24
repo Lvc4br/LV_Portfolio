@@ -70,30 +70,30 @@ export const projects = [
     description:
       "Estudo de visualização de produto com foco na forma industrial, clareza dos materiais e composição precisa para um equipamento real.",
     image: atemImage,
-    imageAlt: "3D render of an ATEM Mini Pro video switcher",
+    imageAlt: "Renderização 3D de um switcher de vídeo ATEM Mini Pro",
     gallery: [
-      { src: atemImage, alt: "Three-quarter render of an ATEM Mini Pro video switcher" },
-      { src: atemAngleTwo, alt: "Alternative angled render of the ATEM Mini Pro" },
-      { src: atemAngleThree, alt: "Low-angle render of the ATEM Mini Pro" },
-      { src: atemTopView, alt: "Top view of the ATEM Mini Pro controls" },
-      { src: atemRearPorts, alt: "Rear ports and connections on the ATEM Mini Pro" },
+      { src: atemImage, alt: "Renderização em três quartos de um switcher ATEM Mini Pro" },
+      { src: atemAngleTwo, alt: "Vista alternativa em ângulo do ATEM Mini Pro" },
+      { src: atemAngleThree, alt: "Renderização do ATEM Mini Pro em ângulo baixo" },
+      { src: atemTopView, alt: "Vista superior dos controles do ATEM Mini Pro" },
+      { src: atemRearPorts, alt: "Portas e conexões traseiras do ATEM Mini Pro" },
     ],
     visual: "visual--product",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Re-create the ATEM Mini Pro as a clear product visualization. The portfolio documents the exterior form and visible controls and connections; it does not claim manufacturing tolerances or a production-ready CAD model.",
+          "Recriar o ATEM Mini Pro como uma visualização clara de produto. O portfólio documenta a forma externa, os controles e as conexões visíveis; não se trata de um modelo CAD com tolerâncias industriais ou pronto para fabricação.",
       },
       {
-        title: "3D process and decisions",
+        title: "Processo 3D e decisões",
         description:
-          "The model is presented with a restrained dark housing, contrasting buttons, and soft studio lighting. Camera choices balance a three-quarter product view with direct evidence of the top controls and rear I/O, so the silhouette and functional layout remain legible.",
+          "O modelo utiliza uma carcaça escura e discreta, botões contrastantes e iluminação suave de estúdio. Os enquadramentos equilibram uma vista em três quartos com registros dos controles superiores e das conexões traseiras, mantendo a silhueta e a organização funcional legíveis.",
       },
       {
-        title: "Verifiable result",
+        title: "Resultado verificável",
         description:
-          "The gallery contains five views: the main product angle, two alternate angles, a top view of the controls, and a rear view of the connections. Together they document both the overall form and details hidden from a single hero render.",
+          "A galeria reúne cinco vistas: o ângulo principal do produto, dois ângulos alternativos, uma vista superior dos controles e uma vista traseira das conexões. Em conjunto, documentam a forma geral e detalhes que não aparecem em uma única renderização.",
       },
     ],
   },
@@ -108,34 +108,34 @@ export const projects = [
     description:
       "Conceito de console portátil compacto com manivela, apresentado por renderizações que destacam a estrutura amarela, os controles, a tela e sua silhueta característica.",
     image: handheldImage,
-    imageAlt: "Front view of a yellow crank-powered handheld console",
+    imageAlt: "Vista frontal de um console portátil amarelo com manivela",
     video: {
       src: "videos/playdate-360.mp4",
-      title: "Playdate 360-degree render",
+      title: "Renderização 360° do Playdate",
     },
     gallery: [
-      { src: handheldImage, alt: "Front view of the yellow handheld console" },
-      { src: handheldBack, alt: "Back panel of the handheld console" },
-      { src: handheldCenter, alt: "Three-quarter view of the handheld console" },
-      { src: handheldLeft, alt: "Side view of the handheld console" },
-      { src: handheldUp, alt: "Front detail of the handheld console screen and controls" },
+      { src: handheldImage, alt: "Vista frontal do console portátil amarelo" },
+      { src: handheldBack, alt: "Painel traseiro do console portátil" },
+      { src: handheldCenter, alt: "Vista em três quartos do console portátil" },
+      { src: handheldLeft, alt: "Vista lateral do console portátil" },
+      { src: handheldUp, alt: "Detalhe frontal da tela e dos controles do console portátil" },
     ],
     visual: "visual--product",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Develop a compact crank-powered handheld console concept and present it through clear product views that communicate its proportions, controls, and screen.",
+          "Desenvolver o conceito de um console portátil compacto com manivela e apresentá-lo por meio de vistas claras que comuniquem suas proporções, controles e tela.",
       },
       {
-        title: "Visual direction",
+        title: "Direção visual",
         description:
-          "The composition uses contrast, material separation, and a strong silhouette to communicate a confident product language. The final image aims to feel tactile, intentional, and commercially polished.",
+          "A composição utiliza contraste, diferenciação de materiais e uma silhueta marcante para comunicar uma linguagem de produto consistente. A imagem final busca transmitir materialidade, intenção e acabamento visual profissional.",
       },
       {
-        title: "What this project shows",
+        title: "O que este projeto demonstra",
         description:
-          "This render demonstrates the ability to transform an idea into a coherent 3D product concept using Blender, lighting, and thoughtful presentation choices.",
+          "Esta renderização demonstra a capacidade de transformar uma ideia em um conceito de produto 3D coerente, utilizando Blender, iluminação e escolhas cuidadosas de apresentação.",
       },
     ],
   },
@@ -146,55 +146,55 @@ export const projects = [
     category: "3D",
     area: "3d",
     status: "Em andamento",
-    tools: ["Blender", "Architecture study", "Historical references"],
+    tools: ["Blender", "Architecture study", "Referência históricas"],
     description:
       "Estudo de reconstrução 3D do Coliseu fundamentado em plantas arquitetônicas e referências arqueológicas, com o objetivo de compreender sua geometria, circulação e organização vertical. O projeto é conduzido como um processo de modelagem baseado em pesquisa e evidências, não como uma restauração histórica definitiva.",
     image: colosseumPlan,
-    imageAlt: "Colosseum plan-by-level study and architectural reconstruction sheets",
-    galleryLabel: "Historical reference",
+    imageAlt: "Estudo de plantas por nível do Coliseu e pranchas de reconstrução arquitetônica",
+    galleryLabel: "Referência histórica",
     galleryNotice:
-      "The 3D reconstruction is still in progress. This gallery contains source plates used for research; it does not show the current model.",
+      "A reconstrução 3D ainda está em andamento. Esta galeria reúne pranchas de referência utilizadas na pesquisa; elas não representam o modelo atual.",
     gallery: [
-      { src: colosseumPlan, alt: "General plan by levels of the Colosseum" },
-      { src: colosseumFacade, alt: "Main elevation and façade study of the Colosseum" },
-      { src: colosseumSection, alt: "General cross-section of the Colosseum" },
-      { src: colosseumDetail, alt: "Detailed elevation and cross-section of the façade" },
-      { src: colosseumGround, alt: "Ground level reconstruction study" },
-      { src: colosseumGroundFloor, alt: "Ground floor plan and circulation analysis" },
-      { src: colosseumLevelOne, alt: "First access level analysis" },
-      { src: colosseumFirstFloor, alt: "First floor reconstruction study" },
-      { src: colosseumLevelTwo, alt: "Second-floor access and arrival study" },
-      { src: colosseumSecond, alt: "Second floor architectural study" },
-      { src: colosseumThird, alt: "Third floor reconstruction study" },
-      { src: colosseumAxonometric, alt: "Axonometric view of the Colosseum ensemble" },
+      { src: colosseumPlan, alt: "Planta geral dos níveis do Coliseu" },
+      { src: colosseumFacade, alt: "Estudo da elevação principal e da fachada do Coliseu" },
+      { src: colosseumSection, alt: "Corte geral do Coliseu" },
+      { src: colosseumDetail, alt: "Elevação detalhada e corte da fachada" },
+      { src: colosseumGround, alt: "Estudo de reconstrução do nível do solo" },
+      { src: colosseumGroundFloor, alt: "Planta do térreo e análise de circulação" },
+      { src: colosseumLevelOne, alt: "Análise do primeiro nível de acesso" },
+      { src: colosseumFirstFloor, alt: "Estudo de reconstrução do primeiro pavimento" },
+      { src: colosseumLevelTwo, alt: "Estudo de acesso e chegada ao segundo pavimento" },
+      { src: colosseumSecond, alt: "Estudo arquitetônico do segundo pavimento" },
+      { src: colosseumThird, alt: "Estudo de reconstrução do terceiro pavimento" },
+      { src: colosseumAxonometric, alt: "Vista axonométrica do conjunto do Coliseu" },
     ],
-    visualLabel: "Research in progress",
+    visualLabel: "Pesquisa em andamento",
     visual: "visual--colosseum",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "The goal is to reconstruct the Colosseum digitally through a careful reading of its footprint, seating distribution, circulation paths, and vertical sequencing, using architectural reference plates and historical analysis to guide the work.",
+          "O objetivo é reconstruir digitalmente o Coliseu por meio da leitura cuidadosa de sua implantação, distribuição das arquibancadas, percursos de circulação e organização vertical, utilizando pranchas arquitetônicas e análise histórica como base.",
       },
       {
-        title: "Method and sources",
+        title: "Método e fontes",
         description:
-          "The project is built from a set of architectural plates showing the general plan by levels, facade elevations, sectional cuts, access routes, and axonometric studies. These references were used to decode the elliptical geometry, concentric seating rings, service circulation, and layered organization of the amphitheatre.",
+          "O projeto parte de pranchas arquitetônicas com plantas gerais por nível, elevações de fachadas, cortes, rotas de acesso e estudos axonométricos. Essas referências ajudam a compreender a geometria elíptica, os anéis concêntricos das arquibancadas, a circulação de serviço e a organização em camadas do anfiteatro.",
       },
       {
-        title: "Production and interpretation",
+        title: "Produção e interpretação",
         description:
-          "The 3D reconstruction is under construction. The architectural plates guide the modeling of the elliptical form, seating rings, circulation, and vertical levels; interpretations will be identified as the model develops.",
+          "A reconstrução 3D está em desenvolvimento. As pranchas arquitetônicas orientam a modelagem da forma elíptica, dos anéis de arquibancadas, da circulação e dos níveis verticais; as interpretações serão identificadas conforme o modelo evoluir.",
       },
       {
-        title: "Evidence in the project",
+        title: "Evidências do projeto",
         description:
-          "The current gallery contains 12 historical reference plates covering plans, elevations, sections, circulation, and an axonometric view. They document the research stage; the axonometric image is a source reference, not a render of the model. The 3D result will be added as the reconstruction progresses.",
+          "A galeria atual contém 12 pranchas históricas de referência, abrangendo plantas, elevações, cortes, circulação e uma vista axonométrica. Elas documentam a etapa de pesquisa; a imagem axonométrica é uma referência, não uma renderização do modelo. O resultado 3D será adicionado conforme a reconstrução avançar.",
       },
       {
-        title: "What this project shows",
+        title: "O que este projeto demonstra",
         description:
-          "At this stage, the published work shows the reference gathering and architectural analysis behind the project. The modeling is still in progress, so the finished 3D structure is not presented yet.",
+          "Nesta etapa, o material publicado apresenta o levantamento de referências e a análise arquitetônica que fundamentam o projeto. A modelagem ainda está em andamento, portanto a estrutura 3D final ainda não está disponível.",
       },
     ],
   },
@@ -205,44 +205,44 @@ export const projects = [
     category: "3D",
     area: "3d",
     status: "Em andamento",
-    tools: ["Blender", "Concept design", "AI-assisted briefing"],
+    tools: ["Blender", "Design conceitual", "Briefing com apoio de IA"],
     description:
       "Conceito de joalheria desenvolvido em torno de uma trilogia de anéis florais inspirada nas etapas do amor: namoro, noivado e casamento. O projeto utiliza painéis de referências e uma apresentação conceitual estruturada para conectar narrativa emocional, escolhas de materiais, linguagem formal e composição sofisticada.",
     image: jewelryBoard,
-    imageAlt: "Constelação Floral jewelry concept board with moodboards and design references",
+    imageAlt: "Prancha conceitual da Constelação Floral com painéis visuais e referências de design",
     gallery: [
-      { src: jewelryBoard, alt: "Constelação Floral concept board" },
-      { src: jewelryMoodboardOne, alt: "Jewelry moodboard with concept references" },
-      { src: jewelryMoodboardTwo, alt: "Second jewelry moodboard with material references" },
-      { src: jewelryMoodboardThree, alt: "Third jewelry moodboard with design references" },
+      { src: jewelryBoard, alt: "Prancha conceitual Constelação Floral" },
+      { src: jewelryMoodboardOne, alt: "Painel de referências conceituais de joalheria" },
+      { src: jewelryMoodboardTwo, alt: "Segundo painel de joalheria com referências de materiais" },
+      { src: jewelryMoodboardThree, alt: "Terceiro painel de joalheria com referências de design" },
     ],
-    visualLabel: "Concept in progress",
+    visualLabel: "Conceito em desenvolvimento",
     visual: "visual--jewelry",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Translate a romantic narrative into a luxury jewelry concept where the metaphor of a star becoming a flower becomes a symbolic progression toward long-term commitment, expressed through organic forms, materials, and refined composition.",
+          "Traduzir uma narrativa romântica em um conceito de joalheria sofisticada, no qual a metáfora de uma estrela que se transforma em flor representa a evolução de um relacionamento rumo a um compromisso duradouro, expressa por formas orgânicas, materiais e composição refinada.",
       },
       {
-        title: "Concept and visual direction",
+        title: "Conceito e direção visual",
         description:
-          "The collection is structured in three stages: Namoro, Noivado and Casamento. Each ring combines floral stems, star-like sparkle, and sculptural balance to represent emotional growth, while materials such as rose gold, white gold, morganite, and diamonds reinforce the sense of elegance and symbolism.",
+          "A coleção é estruturada em três etapas: namoro, noivado e casamento. Cada anel combina hastes florais, brilho em forma de estrela e equilíbrio escultural para representar o amadurecimento afetivo. Materiais como ouro rosé, ouro branco, morganita e diamantes reforçam a elegância e o simbolismo.",
       },
       {
-        title: "Research and production process",
+        title: "Pesquisa e processo de desenvolvimento",
         description:
-          "The concept was developed from reference images, visual moodboards, and a briefing workflow that helped organize the form language, composition, and material story before final refinement. This kept the project honest and structured: more like a design development process than a purely decorative presentation.",
+          "O conceito foi desenvolvido a partir de imagens de referência, painéis visuais e um fluxo de briefing que ajudou a organizar a linguagem formal, a composição e a narrativa dos materiais antes do refinamento final. Isso manteve o projeto estruturado como um processo de desenvolvimento de design, e não apenas como uma apresentação decorativa.",
       },
       {
-        title: "Project evidence",
+        title: "Registros do projeto",
         description:
-          "The work combines the central concept board with supporting references, moodboards, and design studies that show the evolution of the collection's storytelling. The project remains in progress, but the narrative and design direction are already clearly defined.",
+          "O trabalho reúne a prancha conceitual central, referências complementares, painéis visuais e estudos de design que mostram a evolução da narrativa da coleção. O projeto continua em andamento, mas sua história e direção visual já estão definidas.",
       },
       {
-        title: "Current scope",
+        title: "Escopo atual",
         description:
-          "This is a concept-stage jewelry project, not a finalized production set. The design language is coherent and documented, but the collection still requires further material refinement, final renders, and a more complete manufacturing-oriented validation process.",
+          "Este é um projeto de joalheria em fase conceitual, não uma coleção finalizada para produção. A linguagem de design está documentada e coerente, mas ainda são necessários refinamento dos materiais, renderizações finais e um processo mais completo de validação voltado à fabricação.",
       },
     ],
   },
@@ -257,22 +257,22 @@ export const projects = [
     description:
       "Estudo de renderização de uma clássica garrafa de refrigerante em vidro, utilizando reflexos, condensação e iluminação de estúdio controlada para destacar o material e a silhueta.",
     image: cocaColaDark,
-    imageAlt: "Glass Coca-Cola bottle render against a dark studio background",
+    imageAlt: "Renderização de garrafa de vidro da Coca-Cola em fundo escuro de estúdio",
     gallery: [
-      { src: cocaColaDark, alt: "Glass bottle with condensation in a dark studio scene" },
-      { src: cocaColaWarm, alt: "Warm-lit glass bottle render with reflective droplets" },
+      { src: cocaColaDark, alt: "Garrafa de vidro com condensação em cena de estúdio escura" },
+      { src: cocaColaWarm, alt: "Renderização de garrafa de vidro com iluminação quente e gotas refletivas" },
     ],
     visual: "visual--product",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Create a focused product visualization that communicates the shape and glass material of a bottled soft drink through a restrained studio composition.",
+          "Criar uma visualização de produto que comunique a forma e o material de vidro de uma garrafa de refrigerante por meio de uma composição de estúdio equilibrada.",
       },
       {
-        title: "Visual direction",
+        title: "Direção visual",
         description:
-          "Dark backgrounds, controlled highlights, and condensation details bring attention to the bottle surface while creating two distinct lighting moods.",
+          "Fundos escuros, reflexos controlados e detalhes de condensação destacam a superfície da garrafa e criam duas atmosferas de iluminação distintas.",
       },
     ],
   },
@@ -287,28 +287,28 @@ export const projects = [
     description:
       "Coleção de renderizações de cenas planetárias que explora escala, iluminação atmosférica, detalhes de superfície e composição, acompanhada por um estudo em wireframe.",
     image: planetarySystem,
-    imageAlt: "Planet and smaller moon composed against a dark space background",
+    imageAlt: "Planeta e lua menor em composição sobre fundo espacial escuro",
     gallery: [
-      { src: planetarySystem, alt: "Planetary system composition with a large planet and smaller moon" },
-      { src: planetMoonWide, alt: "Wide view of a planet and its moon in space" },
-      { src: planetMoonTall, alt: "Tall composition of a planet and moon" },
-      { src: planetMoonDark, alt: "Dark planetary composition with a backlit moon" },
-      { src: planetCloseup, alt: "Close view of a textured planet in shadow" },
-      { src: planetOrbitClose, alt: "Close planetary view with a nearby orbiting body" },
-      { src: planetMaterial, alt: "Abstract gray planetary material and sphere study" },
-      { src: planetWireframe, alt: "Orange wireframe sphere study against a black background" },
+      { src: planetarySystem, alt: "Composição de sistema planetário com um planeta grande e uma lua menor" },
+      { src: planetMoonWide, alt: "Vista ampla de um planeta e sua lua no espaço" },
+      { src: planetMoonTall, alt: "Composição vertical de um planeta e sua lua" },
+      { src: planetMoonDark, alt: "Composição planetária escura com lua em contraluz" },
+      { src: planetCloseup, alt: "Vista aproximada de planeta texturizado em sombra" },
+      { src: planetOrbitClose, alt: "Vista aproximada de planeta com corpo celeste em órbita" },
+      { src: planetMaterial, alt: "Estudo abstrato de material planetário cinza e esfera" },
+      { src: planetWireframe, alt: "Estudo de esfera em wireframe laranja sobre fundo preto" },
     ],
     visual: "visual--colosseum",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Explore planetary forms and their relationship to light, scale, and negative space across a series of scene compositions.",
+          "Explorar formas planetárias e sua relação com luz, escala e espaço negativo em uma série de composições de cena.",
       },
       {
-        title: "Process and presentation",
+        title: "Processo e apresentação",
         description:
-          "The collection brings together finished space scenes, close-up studies, a material exploration, and a wireframe view to show both the rendered result and the underlying form.",
+          "A coleção reúne cenas espaciais finalizadas, estudos aproximados, exploração de materiais e uma vista em wireframe, apresentando tanto o resultado renderizado quanto a estrutura das formas.",
       },
     ],
   },
@@ -323,28 +323,28 @@ export const projects = [
     description:
       "Conjunto de renderizações de estúdio que estuda um feixe de laser luminoso ao atingir e atravessar formas geométricas simples, com ênfase em brilho, faíscas e iluminação dramática.",
     image: laserCube,
-    imageAlt: "Glowing laser beam striking a geometric block in a studio scene",
+    imageAlt: "Feixe de laser luminoso atingindo um bloco geométrico em cena de estúdio",
     video: {
       src: "videos/laser-study.mp4",
-      title: "Laser animation render",
+      title: "Renderização da animação de laser",
     },
     gallery: [
-      { src: laserCube, alt: "Laser beam striking a geometric block" },
-      { src: laserImpact, alt: "Close-up of sparks at the laser impact point" },
-      { src: laserForms, alt: "Laser beam passing through multiple geometric forms" },
-      { src: laserBeam, alt: "Close detail of a bright laser beam" },
+      { src: laserCube, alt: "Feixe de laser atingindo um bloco geométrico" },
+      { src: laserImpact, alt: "Detalhe das faíscas no ponto de impacto do laser" },
+      { src: laserForms, alt: "Feixe de laser atravessando várias formas geométricas" },
+      { src: laserBeam, alt: "Detalhe aproximado de um feixe de laser luminoso" },
     ],
     visual: "visual--product",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Study how a concentrated light source can become the focal point of a minimal scene through glow, sparks, and interaction with geometric surfaces.",
+          "Estudar como uma fonte de luz concentrada pode se tornar o ponto focal de uma cena minimalista por meio de brilho, faíscas e interação com superfícies geométricas.",
       },
       {
-        title: "Visual direction",
+        title: "Direção visual",
         description:
-          "The images move between a wider composition and close details, balancing the bright beam against restrained studio backgrounds and simple forms.",
+          "As imagens alternam entre composições amplas e detalhes aproximados, equilibrando o feixe luminoso com fundos de estúdio discretos e formas simples.",
       },
     ],
   },
@@ -359,39 +359,39 @@ export const projects = [
     description:
       "Página inicial responsiva, no formato de vitrine virtual, para uma marca fictícia de sorvetes, criada para comunicar identidade de produto, hierarquia visual e uma experiência comercial refinada.",
     image: iceCreamImage,
-    imageAlt: "Ice Cream Panda website screenshot",
+    imageAlt: "Captura de tela do site Ice Cream Panda",
     sourceNotice:
-      "The currently linked group repository documents a separate project named Sorveteria. The source link is withheld until the correct Ice Cream Panda repository is verified.",
+      "O repositório de grupo atualmente vinculado documenta um projeto diferente, chamado Sorveteria. O link do código-fonte ficará indisponível até que o repositório correto do Ice Cream Panda seja confirmado.",
     gallery: [
-      { src: iceCreamImage, alt: "Ice Cream Panda website screenshot" },
-      { src: iceCreamModal, alt: "Ice Cream Panda project modal design" },
+      { src: iceCreamImage, alt: "Captura de tela do site Ice Cream Panda" },
+      { src: iceCreamModal, alt: "Design do modal do projeto Ice Cream Panda" },
     ],
     visual: "visual--code",
     caseStudy: [
       {
-        title: "Project objective",
+        title: "Objetivo do projeto",
         description:
-          "Create a responsive storefront-style landing page with a memorable visual identity, strong hierarchy, and a smooth user journey for a fictional brand in the food and lifestyle space.",
+          "Criar uma página inicial responsiva, no formato de vitrine virtual, com identidade visual marcante, hierarquia clara e navegação fluida para uma marca fictícia do segmento de alimentação e estilo de vida.",
       },
       {
-        title: "What I designed and built",
+        title: "O que projetei e desenvolvi",
         description:
-          "The project focuses on product storytelling, accessible content structure, and a clean front-end layout that feels light, friendly, and easy to explore on mobile and desktop.",
+          "O projeto prioriza a apresentação dos produtos, uma estrutura de conteúdo acessível e um layout front-end limpo, leve, acolhedor e fácil de explorar em celulares e computadores.",
       },
       {
-        title: "Implementation choices",
+        title: "Decisões de implementação",
         description:
-          "The interface is built with semantic HTML, lightweight JavaScript interactions, and CSS-driven styling to deliver a polished visual rhythm, readable content, and consistent layout behavior.",
+          "A interface utiliza HTML semântico, interações leves em JavaScript e estilos em CSS para oferecer ritmo visual refinado, conteúdo legível e comportamento consistente do layout.",
       },
       {
-        title: "Academic context",
+        title: "Contexto acadêmico",
         description:
-          "This project was developed as part of ETEC web programming coursework with Bianca and Fred. The group repository README identifies the team and links to the project files.",
+          "Este projeto foi desenvolvido como parte das atividades de programação web da ETEC, em equipe com Bianca e Fred. O README do repositório do grupo identifica a equipe e contém os links para os arquivos do projeto.",
       },
       {
-        title: "Current scope",
+        title: "Escopo atual",
         description:
-          "This is a complete front-end concept and not a full e-commerce system. It demonstrates interface quality, responsive thinking, and the ability to translate a commercial idea into a clean, consistent web experience.",
+          "Este é um conceito front-end completo, não um sistema de comércio eletrônico. Ele demonstra qualidade de interface, pensamento responsivo e capacidade de transformar uma ideia comercial em uma experiência web limpa e consistente.",
       },
     ],
   },
@@ -410,24 +410,24 @@ export const projects = [
     visual: "visual--code",
     caseStudy: [
       {
-        title: "Goal and user flow",
+        title: "Objetivo e fluxo do usuário",
         description:
-          "Help customers discover a pizza and understand how to order, while keeping dine-in reservations separate from delivery and pickup. The clickable prototype covers Home, Menu, Product, My Order, About, and Locations.",
+          "Ajudar clientes a descobrir opções de pizza e entender como fazer pedidos, mantendo reservas para consumo no local separadas de entrega e retirada. O protótipo clicável contempla Início, Cardápio, Produto, Meu pedido, Sobre e Unidades.",
       },
       {
-        title: "Wireframes and responsive decisions",
+        title: "Wireframes e decisões responsivas",
         description:
-          "Each of the six pages has a desktop frame at 1440 px and a mobile frame at 390 px, for 12 wireframes total. The mobile mode uses a compact menu and sticky order action; the menu keeps filters touch-scrollable, while product and order screens separate choices and totals into readable steps.",
+          "Cada uma das seis páginas possui um quadro desktop de 1440 px e um quadro mobile de 390 px, totalizando 12 wireframes. A versão mobile utiliza um menu compacto e uma ação de pedido fixa; os filtros do cardápio permitem rolagem por toque, enquanto as telas de produto e pedido organizam escolhas e valores em etapas legíveis.",
       },
       {
-        title: "Technical and scope decisions",
+        title: "Decisões técnicas e de escopo",
         description:
-          "The wireframes use shared layout patterns and a reusable component library to make page structure consistent. Prices, addresses, contact information, and order actions are explicitly placeholders: this is an interactive low-fidelity UX prototype, not a connected ordering system.",
+          "Os wireframes utilizam padrões de layout compartilhados e uma biblioteca reutilizável de componentes para manter a estrutura das páginas consistente. Preços, endereços, contatos e ações de pedido são espaços reservados: este é um protótipo interativo de UX em baixa fidelidade, não um sistema de pedidos conectado.",
       },
       {
-        title: "Verifiable deliverables and next step",
+        title: "Entregas verificáveis e próximos passos",
         description:
-          "The preview lets visitors switch among all six page flows and compare desktop with mobile layouts. The next measurable step is to replace placeholders with validated brand and business content, then implement and test the responsive front end before integrating real order data.",
+          "A prévia permite alternar entre os fluxos das seis páginas e comparar os layouts desktop e mobile. O próximo passo mensurável é substituir os espaços reservados por conteúdo validado da marca e do negócio, implementar e testar o front-end responsivo e, depois, integrar dados reais de pedidos.",
       },
     ],
   },
@@ -440,7 +440,7 @@ export const projects = [
     status: "Arquivo",
     tools: ["Java", "Scanner", "Conditionals"],
     image: javaCover,
-    imageAlt: "Close-up photograph of syntax-highlighted code on a computer screen.",
+    imageAlt: "Fotografia aproximada de código com realce de sintaxe na tela de um computador.",
     galleryLabel: "Imagem de capa",
     description:
       "Arquivo acadêmico de exercícios de Java em console do curso técnico da ETEC, abrangendo entrada e saída de dados, operações aritméticas e estruturas de decisão. As listas D e F são desafios resolvidos utilizando apenas estruturas if.",
@@ -458,13 +458,13 @@ public class A1 {
         double num1, num2, num3, num4, mNum;
         Scanner leia = new Scanner(System.in);
 
-        System.out.println("escreva a primeira nota;");
+        System.out.println("digite a primeira nota;");
         num1 = leia.nextDouble();
-        System.out.println("escreva a segunda nota;");
+        System.out.println("digite a segunda nota;");
         num2 = leia.nextDouble();
-        System.out.println("escreva a terceira nota;");
+        System.out.println("digite a terceira nota;");
         num3 = leia.nextDouble();
-        System.out.println("escreva a quarta nota;");
+        System.out.println("digite a quarta nota;");
         num4 = leia.nextDouble();
 
         mNum = (num1 + num2 + num3 + num4) / 4;
@@ -473,7 +473,7 @@ public class A1 {
     }
 }`,
     },
-    visualLabel: "JAVA / FUNDAMENTALS",
+    visualLabel: "JAVA / FUNDAMENTOS",
     visual: "visual--code",
     caseStudy: [
       {
