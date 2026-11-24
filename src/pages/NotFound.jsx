@@ -6,13 +6,13 @@ export default function NotFound() {
     <section className="section not-found">
       <div className="container">
         <div className="not-found__content">
-          <p className="eyebrow">404 / Page not found</p>
-          <h1 className="section-title">This page doesn't exist.</h1>
+          <p className="eyebrow">404 / Página não encontrada</p>
+          <h1 className="section-title">Esta página não existe.</h1>
           <p className="section-copy">
-            The link may be outdated, or the page may have moved.
+            O link pode estar desatualizado ou a página pode ter mudado de endereço.
           </p>
           <Link className="button button--solid" to="/">
-            Return home
+            Voltar ao início
           </Link>
         </div>
       </div>
