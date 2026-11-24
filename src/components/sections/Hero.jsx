@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import tracker from "../../lib/analytics.js";
 
 const disciplines = [
-  { number: "01", title: "3D & visualization", detail: "Modeling, materials and visual storytelling" },
-  { number: "02", title: "Front-end & UX", detail: "Interfaces, responsive systems and interaction" },
-  { number: "03", title: "Automation & code", detail: "Tools, workflows and practical software" },
+  { title: "3D & visualization", detail: "Modeling, materials and visual storytelling" },
+  { title: "Front-end & UX", detail: "Interfaces, responsive systems and interaction" },
+  { title: "Automation & code", detail: "Tools, workflows and practical software" },
 ];
 
 const heroImages = [
@@ -123,8 +123,8 @@ export default function Hero() {
         </div>
         <div className="hero__specialties" aria-label="Areas of work">
           {disciplines.map((discipline) => (
-            <div className="hero__specialty" key={discipline.number}>
-              <span>{discipline.number}</span>
+            <div className="hero__specialty" key={discipline.title}>
+              
               <strong>{discipline.title}</strong>
               <p>{discipline.detail}</p>
             </div>
