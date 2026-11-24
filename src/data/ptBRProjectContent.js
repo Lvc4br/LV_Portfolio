@@ -1,5 +1,6 @@
 export const ptBRProjectContent = {
   "atem-mini-pro": {
+    title: "Visualização ATEM Mini Pro",
     imageAlt: "Renderização 3D de um switcher de vídeo ATEM Mini Pro", gallery: [{ alt: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro" }, { alt: "Renderização do ATEM Mini Pro por um ângulo alternativo" }, { alt: "Renderização do ATEM Mini Pro em ângulo baixo" }, { alt: "Vista superior dos controles do ATEM Mini Pro" }, { alt: "Portas e conexões traseiras do ATEM Mini Pro" }],
     description: "Estudo de visualização de produto com foco em forma industrial, clareza dos materiais e composição precisa para um equipamento real.",
     caseStudy: [
@@ -9,6 +10,7 @@ export const ptBRProjectContent = {
     ]
   },
   "handheld-console": {
+    title: "Console Playdate",
     imageAlt: "Vista frontal de um console portátil amarelo com manivela", gallery: [{ alt: "Vista frontal do console portátil amarelo" }, { alt: "Painel traseiro do console portátil" }, { alt: "Vista em três quartos do console portátil" }, { alt: "Vista lateral do console portátil" }, { alt: "Detalhe frontal da tela e dos controles do console" }],
     description: "Conceito de console portátil compacto acionado por manivela, apresentado em renderizações de produto que destacam a carcaça amarela, os controles, a tela e a silhueta característica.",
     caseStudy: [
@@ -18,6 +20,7 @@ export const ptBRProjectContent = {
     ]
   },
   "colosseum": {
+    title: "Coliseu",
     imageAlt: "Estudo de plantas por nível do Coliseu e pranchas de reconstrução arquitetônica", galleryLabel: "Referências históricas", gallery: [{ alt: "Planta geral do Coliseu por níveis" }, { alt: "Estudo da elevação principal e da fachada do Coliseu" }, { alt: "Corte geral do Coliseu" }, { alt: "Detalhe da elevação e do corte da fachada" }, { alt: "Estudo de reconstrução do nível do solo" }, { alt: "Planta do térreo e análise de circulação" }, { alt: "Análise do primeiro nível de acesso" }, { alt: "Estudo de reconstrução do primeiro andar" }, { alt: "Estudo de acesso e chegada ao segundo andar" }, { alt: "Estudo arquitetônico do segundo andar" }, { alt: "Estudo de reconstrução do terceiro andar" }, { alt: "Vista axonométrica do conjunto do Coliseu" }],
     description: "Estudo de reconstrução 3D do Coliseu com base em plantas arquitetônicas e referências arqueológicas, para compreender sua geometria, circulação e organização vertical. É um processo de modelagem fundamentado em pesquisa, não uma restauração histórica finalizada.",
     galleryNotice: "A reconstrução 3D ainda está em andamento. Esta galeria reúne pranchas de referência utilizadas na pesquisa; elas não representam o modelo 3D atual.",
@@ -31,6 +34,7 @@ export const ptBRProjectContent = {
     ]
   },
   "jewelry": {
+    title: "Constelação Floral",
     imageAlt: "Painel conceitual da joalheria Constelação Floral com moodboards e referências de design", gallery: [{ alt: "Painel conceitual da Constelação Floral" }, { alt: "Moodboard de joalheria com referências conceituais" }, { alt: "Segundo moodboard de joalheria com referências de materiais" }, { alt: "Terceiro moodboard de joalheria com referências de design" }],
     description: "Conceito de joalheria desenvolvido em torno de uma trilogia de anéis florais inspirada na evolução do amor: Namoro, Noivado e Casamento. O projeto utiliza painéis de referências e uma apresentação estruturada para conectar narrativa emocional, materiais, formas e composição de luxo.",
     visualLabel: "Conceito em desenvolvimento",
@@ -43,6 +47,7 @@ export const ptBRProjectContent = {
     ]
   },
   "coca-cola-bottle": {
+    title: "Garrafa Coca-Cola",
     imageAlt: "Renderização de garrafa de vidro da Coca-Cola em fundo escuro de estúdio", gallery: [{ alt: "Garrafa de vidro com condensação em cena de estúdio escura" }, { alt: "Renderização de garrafa de vidro com iluminação quente e gotas reflexivas" }],
     description: "Estudo de renderização de produto de uma clássica garrafa de refrigerante de vidro, utilizando reflexos, condensação e iluminação de estúdio controlada para destacar o material e a silhueta.",
     caseStudy: [
@@ -51,6 +56,7 @@ export const ptBRProjectContent = {
     ]
   },
   "planetary-scene": {
+    title: "Cena planetária",
     imageAlt: "Planeta e lua menor em composição sobre fundo espacial escuro", gallery: [{ alt: "Composição de sistema planetário com um planeta grande e uma lua menor" }, { alt: "Vista ampla de um planeta e sua lua no espaço" }, { alt: "Composição vertical de um planeta e sua lua" }, { alt: "Composição planetária escura com lua iluminada por trás" }, { alt: "Vista aproximada de um planeta texturizado na sombra" }, { alt: "Vista planetária aproximada com um corpo em órbita" }, { alt: "Estudo abstrato de material planetário cinza e esfera" }, { alt: "Estudo de esfera em malha laranja sobre fundo preto" }],
     description: "Coleção de renderizações de cenas planetárias que explora escala, iluminação atmosférica, detalhes de superfície e composição, acompanhada por um estudo de malha da cena.",
     caseStudy: [
@@ -59,6 +65,7 @@ export const ptBRProjectContent = {
     ]
   },
   "laser-study": {
+    title: "Estudo de interação com laser",
     imageAlt: "Feixe de laser luminoso atingindo um bloco geométrico em cena de estúdio", gallery: [{ alt: "Feixe de laser atingindo um bloco geométrico" }, { alt: "Detalhe das faíscas no ponto de impacto do laser" }, { alt: "Feixe de laser atravessando múltiplas formas geométricas" }, { alt: "Detalhe aproximado de um feixe de laser luminoso" }],
     description: "Conjunto de renderizações de estúdio que estuda um feixe de laser luminoso ao atingir e atravessar formas geométricas simples, com ênfase em brilho, faíscas e iluminação dramática.",
     caseStudy: [
@@ -67,6 +74,7 @@ export const ptBRProjectContent = {
     ]
   },
   "ice-cream-panda": {
+    title: "Ice Cream Panda",
     imageAlt: "Captura de tela do site Ice Cream Panda", gallery: [{ alt: "Captura de tela do site Ice Cream Panda" }, { alt: "Design do modal do projeto Ice Cream Panda" }],
     description: "Página inicial responsiva no estilo de uma loja virtual para uma marca fictícia de sorvetes, criada para comunicar identidade de produto, hierarquia visual e uma experiência comercial refinada.",
     sourceNotice: "O repositório de grupo atualmente vinculado documenta um projeto separado chamado Sorveteria. O link do código-fonte não é exibido até que o repositório correto do Ice Cream Panda seja confirmado.",
@@ -79,6 +87,7 @@ export const ptBRProjectContent = {
     ]
   },
   "pizzeria-site": {
+    title: "Site da pizzaria",
     description: "Projeto da ETEC para uma pizzaria fictícia de bairro. A etapa atual reúne briefing, arquitetura da informação, seis páginas em wireframes para desktop e celular (12 telas ao todo) e uma biblioteca reutilizável de componentes no Figma. Ainda não é um sistema funcional de pedidos: o próximo passo é transformar as decisões de UX validadas em uma implementação front-end responsiva e, posteriormente, adicionar um fluxo conectado a banco de dados.",
     visualLabel: "Pizzaria · UX/UI",
     caseStudy: [
@@ -89,6 +98,7 @@ export const ptBRProjectContent = {
     ]
   },
   "java-fundamentals-etec": {
+    title: "Fundamentos de Java (ETEC)",
     description: "Arquivo acadêmico de exercícios de Java em console do curso técnico da ETEC, abordando entrada e saída de dados, operações aritméticas e tomada de decisão. As listas D e F reúnem desafios resolvidos utilizando apenas estruturas if.",
     repositoryLabel: "Ver repositório Java",
     codeSample: { title: "A1.java / média aritmética", note: "Trecho original do repositório da ETEC. O código é exibido para consulta e não é executado no ambiente de programação do navegador." },
@@ -101,6 +111,7 @@ export const ptBRProjectContent = {
     ]
   },
   "tcc-etec": {
+    title: "TCC da ETEC",
     description: "Projeto de conclusão do curso técnico da ETEC em planejamento. O escopo e as tecnologias ainda não foram definidos; os detalhes serão adicionados conforme o projeto evoluir.",
     visualLabel: "Projeto futuro da ETEC"
   }
