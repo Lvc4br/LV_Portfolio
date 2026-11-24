@@ -43,7 +43,7 @@ export default function Interactive3DStage() {
             className="interactive-3d__stage"
             role="group"
             tabIndex={0}
-            aria-label="Interactive three-dimensional abstract cube. Drag to rotate, or focus this area and use the arrow keys. Hold Shift for larger steps."
+            aria-label="Cubo abstrato tridimensional interativo. Arraste para girar ou selecione esta área e use as setas do teclado. Segure Shift para movimentos maiores."
             onKeyDown={handleStageKeyDown}
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
