@@ -1,14 +1,14 @@
 export default function Sobre() {
   return (
-    <section id="about" classNome="section">
-      <div classNome="container about">
-        <div classNome="section-head">
-          <span classNome="eyebrow">07 / Sobre</span>
+    <section id="about" className="section">
+      <div className="container about">
+        <div className="section-head">
+          <span className="eyebrow">07 / Sobre</span>
           <div>
-            <h2 classNome="section-title">
+            <h2 className="section-title">
               Atuo na interseção entre criação visual, pensamento de produto digital e desenvolvimento front-end.
             </h2>
-            <p classNome="section-copy">
+            <p className="section-copy">
               Meu processo começa pelo raciocínio visual — forma, hierarquia e clareza — e segue
               para o código, transformando ideias em experiências úteis e responsivas. Gosto
               de projetos que conectam estética a decisões reais de produto.
@@ -16,7 +16,7 @@ export default function Sobre() {
           </div>
         </div>
 
-        <div classNome="timeline">
+        <div className="timeline">
           <div>
             <span>01 / 3D</span>
             <strong>Comunicação visual</strong>
