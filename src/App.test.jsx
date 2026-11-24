@@ -44,7 +44,7 @@ describe("portfolio navigation", () => {
 
     expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /fotografia aproximada de código com realce de sintaxe na tela de um computador/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/lists d and f are challenges solved using only if statements/i)).toHaveLength(2);
+    expect(screen.getAllByText(/as listas d e f reúnem desafios resolvidos utilizando apenas estruturas if/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
@@ -54,13 +54,13 @@ describe("portfolio navigation", () => {
   it("renders the ATEM Mini Pro and Playdate image galleries", async () => {
     await renderAppAt("/work/3d/atem-mini-pro");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(5);
     cleanup();
 
     await renderAppAt("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: /console playdate/i })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(5);
   });
 
   it.each([
@@ -71,14 +71,14 @@ describe("portfolio navigation", () => {
     await renderAppAt(path);
 
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(imageCount);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(imageCount);
   });
 
   it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(12);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(12);
     expect(screen.getByRole("button", { name: /mostrar imagem 10: estudo arquitetônico do segundo andar/i }))
       .toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
@@ -113,7 +113,7 @@ describe("portfolio navigation", () => {
   it("renders the jewelry concept board and supporting references", async () => {
     await renderAppAt("/work/3d/jewelry");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(4);
     expect(screen.getByAltText(/constelação floral concept board/i)).toBeInTheDocument();
   });
 
@@ -171,10 +171,10 @@ describe("route metadata", () => {
   it("sets a project-specific title, description, and canonical URL", async () => {
     await renderAppAt("/work/3d/atem-mini-pro");
 
-    expect(document.title).toBe("ATEM Mini Pro — Luca Toniolo");
+    expect(document.title).toBe("Visualização ATEM Mini Pro — Luca Toniolo");
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
-      expect.stringContaining("industrial form")
+      expect.stringContaining("forma industrial")
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",
@@ -189,7 +189,7 @@ describe("route metadata", () => {
   it("marks unknown routes as non-indexable", async () => {
     await renderAppAt("/rota-inexistente");
 
-    expect(document.title).toBe("Page Not Found — Luca Toniolo");
+    expect(document.title).toBe("Página não encontrada — Luca Toniolo");
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
       "content",
       "noindex, follow"
