@@ -24,7 +24,7 @@ export default function Footer() {
             GitHub ↗
           </a>
           <a href="#contact" onClick={goToContact}>
-            Contact ↗
+            Contato ↗
           </a>
           <a href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
             LinkedIn ↗
@@ -40,7 +40,7 @@ export default function Footer() {
           </a>
         </div>
         <div className="footer__meta">
-          <span>São Paulo, Brazil</span>
+          <span>São Paulo, Brasil</span>
           <span>© {new Date().getFullYear()} Luca Toniolo</span>
         </div>
       </div>
