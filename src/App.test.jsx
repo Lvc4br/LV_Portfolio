@@ -38,14 +38,14 @@ describe("portfolio navigation", () => {
     const user = userEvent.setup();
     await renderAppAt("/work/code");
 
-    await user.click(screen.getByRole("link", { name: /java fundamentals \(etec\)/i }));
+    await user.click(screen.getByRole("link", { name: /fundamentos de java \(etec\)/i }));
     // Wait for the detail route, not the same project title in the listing card.
     await screen.findByRole("link", { name: /todos os projetos de programação/i });
 
-    expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
     expect(screen.getAllByText(/listas d e f são desafios resolvidos utilizando apenas estruturas if/i)).toHaveLength(2);
-    expect(screen.getByRole("link", { name: /view java repository/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
     );
