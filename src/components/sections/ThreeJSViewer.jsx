@@ -43,7 +43,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
-        renderer.domElement.setAttribute("aria-label", "Interactive Three.js 3D object. Drag to rotate and use the mouse wheel or scale controls to zoom.");
+        renderer.domElement.setAttribute("aria-label", "Objeto 3D interativo em Three.js. Arraste para girar e use a roda do mouse ou os controles de escala para aproximar e afastar.");
         mountRef.current.replaceChildren(renderer.domElement);
 
         scene.add(new THREE.HemisphereLight(0xdce7ff, 0x171015, 2.1));
