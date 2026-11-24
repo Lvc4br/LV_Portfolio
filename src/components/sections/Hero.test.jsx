@@ -1,7 +1,29 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { vi } from "vitest";
 import Hero from "./Hero.jsx";
 
 describe("home hero", () => {
+
+  it("automatically changes the decorative hero image every seven seconds", async () => {
+    vi.useFakeTimers();
+    const { container } = render(<Hero />);
+    const slides = container.querySelectorAll(".hero__slide");
+
+    expect(slides).toHaveLength(2);
+    expect(slides[0]).toHaveClass("is-active");
+    expect(slides[1]).not.toHaveClass("is-active");
+
+    await act(async () => {
+      vi.advanceTimersByTime(7000);
+    });
+
+    expect(slides[0]).not.toHaveClass("is-active");
+    expect(slides[1]).toHaveClass("is-active");
+
+    vi.useRealTimers();
+  });
+
+
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
 
