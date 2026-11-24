@@ -25,7 +25,7 @@ describe("portfolio navigation", () => {
   it("renders the home page at the root path", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { name: /3d × code/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
   });
 
   it("renders the programming page at /work/code", async () => {
@@ -43,7 +43,7 @@ describe("portfolio navigation", () => {
     await screen.findByRole("link", { name: /todos os projetos de programação/i });
 
     expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /código com realce de sintaxe/i })).toBeInTheDocument();
     expect(screen.getAllByText(/listas d e f são desafios resolvidos utilizando apenas estruturas if/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
@@ -82,7 +82,7 @@ describe("portfolio navigation", () => {
     expect(screen.getByRole("button", { name: /mostrar imagem 10: second floor architectural study/i }))
       .toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
-    expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /elevação principal/i })).toBeInTheDocument();
   });
 
   it("resets the selected image when navigating to another project", async () => {
@@ -90,11 +90,11 @@ describe("portfolio navigation", () => {
     await renderAppAt("/work/3d/atem-mini-pro");
 
     await user.click(screen.getByRole("button", { name: /mostrar imagem 3:/i }));
-    expect(screen.getByRole("img", { name: /low-angle render/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /renderização do atem mini pro em ângulo baixo/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /colosseum/i }));
 
-    expect(screen.getByRole("img", { name: /general plan by levels/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /planta geral dos níveis do coliseu/i })).toBeInTheDocument();
     expect(screen.getByText("1 / 12")).toBeInTheDocument();
   });
 
@@ -102,19 +102,19 @@ describe("portfolio navigation", () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
 
-    await user.click(screen.getByRole("img", { name: /general plan by levels/i }));
+    await user.click(screen.getByRole("img", { name: /planta geral dos níveis do coliseu/i }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /enlarge image:/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Próxima imagem" }));
-    expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /elevação principal/i })).toBeInTheDocument();
   });
 
   it("renders the jewelry concept board and supporting references", async () => {
     await renderAppAt("/work/3d/jewelry");
 
     expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(4);
-    expect(screen.getByAltText(/constelação floral concept board/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/prancha conceitual constelação floral/i)).toBeInTheDocument();
   });
 
   it("includes the modal image in the Ice Cream Panda project gallery", async () => {
