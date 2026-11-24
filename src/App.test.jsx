@@ -79,7 +79,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/work/3d/colosseum");
 
     expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(12);
-    expect(screen.getByRole("button", { name: /mostrar imagem 10: second floor architectural study/i }))
+    expect(screen.getByRole("button", { name: /mostrar imagem 10: estudo arquitetônico do segundo pavimento/i }))
       .toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
     expect(screen.getByRole("img", { name: /elevação principal/i })).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("portfolio navigation", () => {
   it("includes the modal image in the Ice Cream Panda project gallery", async () => {
     await renderAppAt("/work/code/ice-cream-panda");
 
-    expect(screen.getByRole("button", { name: /mostrar imagem 2: ice cream panda project modal design/i }))
+    expect(screen.getByRole("button", { name: /mostrar imagem 2: design do modal do projeto ice cream panda/i }))
       .toBeInTheDocument();
   });
 
