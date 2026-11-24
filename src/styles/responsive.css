@@ -68,7 +68,7 @@
 }
 
 @media (max-width: 1024px) {
-  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section {
     padding-block: 100px;
   }
@@ -926,7 +926,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   background: #101114;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
 }
 .threejs-viewer__stage:active { cursor: grabbing; }
