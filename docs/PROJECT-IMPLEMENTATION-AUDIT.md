@@ -143,3 +143,13 @@ A non-blocking `npm audit --json` report and a separate `npm audit --omit=dev --
 2. Export selected assets to optimized GLB, preserve source files, test material/texture fidelity and mobile performance, then connect verified model URLs to the relevant project pages.
 3. Establish a preview URL that can actually be opened and verified; do not rely on untested StackBlitz/CodeSandbox links or bypass provider rate limits.
 4. Resume editable Figma authoring when the tool limit permits, then complete real-browser desktop/mobile QA and project evidence capture.
+
+
+## Blender archive access continuation (2026-11-23)
+
+- Corrected asset-source location: the Blender projects are organized inside the release archive `3d.7z`, under folders such as `3d/coliseu/arquivo.blend`, rather than in the ordinary Git tree.
+- Release asset identified: `https://github.com/Lvc4br/Biblioteca-Blender/releases/download/v1.0.0/3d.7z` (~51 MB).
+- Added `docs/BLENDER-LIBRARY-IMPORT-WORKFLOW.md` describing inventory, preview, selection, export and QA.
+- Attempted to download the release archive from the working container; network DNS resolution for `github.com` was unavailable. Blender and 7z extraction tools are also not installed in this container. No archive extraction or model export is claimed.
+- CI run [45309220594](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45309220594) passed on commit `ec71c830c992d6661a9ac289fe20639d58d16216`.
+- PR #9 remains draft/open and unmerged; `main` is unchanged.
