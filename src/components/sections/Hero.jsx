@@ -138,8 +138,8 @@ export default function Hero() {
         <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Tecnologia criativa · São Paulo, Brasil</p>
         <h1 id="hero-title">3D <span>×</span> CODE</h1>
         <p className="hero__lead">
-          I connect <strong>visual thinking, software and interaction</strong> to turn ideas
-          into clear, functional digital experiences — from the first concept to the final interface.
+          Conecto <strong>pensamento visual, software e interação</strong> para transformar ideias
+          em experiências digitais claras e funcionais — do primeiro conceito à interface final.
         </p>
         <div className="hero__availability">
           <span className="hero__availability-dot" aria-hidden="true" />
