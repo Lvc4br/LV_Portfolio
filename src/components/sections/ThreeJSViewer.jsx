@@ -3,73 +3,94 @@ import { disposeSceneResources } from "./threeSceneResources.js";
 
 export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
-  const [status, setStatus] = useState("loading");
-  const [message, setMessage] = useState("Preparando a cena 3D em tempo real…");
+  const [activated, setActivated] = useState(false);
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("A visualização 3D só será inicializada quando você solicitar.");
   const [zoom, setZoom] = useState(5.2);
   const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
   const renderRequestRef = useRef(null);
 
   useEffect(() => {
+    if (!activated) return undefined;
+
     let disposed = false;
     let renderer;
-    let animationFrame;
     let resizeObserver;
-    let intersectionObserver;
     let visibilityObserver;
-    let inViewport = true;
-    let pageVisible = !document.hidden;
-    let handleVisibilityChange;
     let scene;
     let camera;
     let object;
+    let animationFrame = null;
+    let pageVisible = !document.hidden;
+    let inViewport = true;
+    let handleVisibilityChange;
+    let handleContextLost;
+
+    const requestRender = () => {
+      if (disposed || !renderer || !inViewport || !pageVisible || animationFrame !== null) return;
+      animationFrame = window.requestAnimationFrame(() => {
+        animationFrame = null;
+        if (disposed || !renderer || !scene || !camera || !object) return;
+        object.rotation.x = viewRef.current.rotationX;
+        object.rotation.y = viewRef.current.rotationY;
+        camera.position.z = viewRef.current.zoom;
+        renderer.render(scene, camera);
+      });
+    };
 
     async function initialize() {
       try {
         const THREE = await import("three");
         if (disposed || !mountRef.current) return;
 
+        const width = Math.max(1, mountRef.current.clientWidth || 640);
+        const height = Math.max(1, mountRef.current.clientHeight || 440);
         scene = new THREE.Scene();
         scene.background = new THREE.Color("#101114");
         scene.fog = new THREE.Fog("#101114", 8, 18);
 
-        const width = mountRef.current.clientWidth || 640;
-        const height = mountRef.current.clientHeight || 440;
         camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
         camera.position.set(0, 0.4, viewRef.current.zoom);
 
-        const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
         renderer = new THREE.WebGLRenderer({
-          antialias: !isSmallScreen,
+          antialias: false,
           alpha: false,
-          powerPreference: isSmallScreen ? "low-power" : "high-performance",
+          powerPreference: "low-power",
+          failIfMajorPerformanceCaveat: true,
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.25 : 1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-        renderer.domElement.setAttribute("aria-label", "Objeto 3D interativo em Three.js. Arraste para girar e use a roda do mouse ou o controle de escala para aproximar.");
+        renderer.toneMappingExposure = 1.05;
+        renderer.domElement.setAttribute("aria-label", "Objeto 3D interativo em Three.js. Arraste para girar e use os controles para aproximar.");
         mountRef.current.replaceChildren(renderer.domElement);
 
-        scene.add(new THREE.HemisphereLight(0xdce7ff, 0x171015, 2.1));
-        const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
+        handleContextLost = (event) => {
+          event.preventDefault();
+          if (disposed) return;
+          setStatus("error");
+          setMessage("O navegador interrompeu a sessão gráfica 3D. A página continua disponível; recarregue para tentar novamente.");
+          if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        };
+        renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
+
+        scene.add(new THREE.HemisphereLight(0xdce7ff, 0x171015, 1.6));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
         keyLight.position.set(4, 5, 6);
         scene.add(keyLight);
-        const rimLight = new THREE.PointLight(0xe52b49, 26, 12);
+        const rimLight = new THREE.PointLight(0xe52b49, 12, 12);
         rimLight.position.set(-4, 1.5, -2);
         scene.add(rimLight);
 
         const floor = new THREE.Mesh(
-          new THREE.CircleGeometry(5.5, 64),
-          new THREE.MeshStandardMaterial({ color: "#191b20", roughness: 0.92, metalness: 0.05 })
+          new THREE.CircleGeometry(5.5, 32),
+          new THREE.MeshStandardMaterial({ color: "#191b20", roughness: 0.95, metalness: 0.02 })
         );
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -1.7;
         scene.add(floor);
-
-        const grid = new THREE.GridHelper(10, 24, 0x393b43, 0x25272e);
-        grid.position.y = -1.68;
-        scene.add(grid);
 
         object = new THREE.Group();
         scene.add(object);
@@ -92,121 +113,97 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           object.add(model);
           setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
-          const material = new THREE.MeshPhysicalMaterial({
+          const material = new THREE.MeshStandardMaterial({
             color: "#b8bdc7",
-            metalness: 0.78,
-            roughness: 0.23,
-            clearcoat: 0.9,
-            clearcoatRoughness: 0.18,
+            metalness: 0.62,
+            roughness: 0.32,
           });
-          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, isSmallScreen ? 120 : 180, isSmallScreen ? 18 : 28, 2, 3), material);
+          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), material);
           object.add(knot);
-
           const accent = new THREE.Mesh(
-            new THREE.TorusGeometry(1.43, 0.025, 10, isSmallScreen ? 80 : 120),
+            new THREE.TorusGeometry(1.43, 0.025, 8, 64),
             new THREE.MeshBasicMaterial({ color: "#e52b49" })
           );
           accent.rotation.x = Math.PI * 0.36;
           accent.rotation.y = Math.PI * 0.18;
           object.add(accent);
-
-          const core = new THREE.Mesh(
-            new THREE.SphereGeometry(0.12, 24, 24),
-            new THREE.MeshStandardMaterial({ color: "#e52b49", emissive: "#5c0718", metalness: 0.35, roughness: 0.25 })
-          );
-          object.add(core);
-          setMessage("Estudo procedural em Three.js. Adicione um arquivo GLB/glTF para exibir aqui um modelo do portfólio.");
+          object.add(new THREE.Mesh(
+            new THREE.SphereGeometry(0.12, 16, 16),
+            new THREE.MeshStandardMaterial({ color: "#e52b49", emissive: "#3c0712", roughness: 0.35 })
+          ));
+          setMessage("Estudo procedural em Three.js. Modelos GLB/glTF poderão ser conectados aqui.");
         }
 
         if (disposed) return;
         setStatus("ready");
-
-        function render() {
-          if (disposed || !inViewport || !pageVisible) return;
-          object.rotation.x = viewRef.current.rotationX;
-          object.rotation.y = viewRef.current.rotationY;
-          camera.position.z = viewRef.current.zoom;
-          renderer.render(scene, camera);
-        }
-
-        function requestRender() {
-          if (disposed || !inViewport || !pageVisible || animationFrame != null) return;
-          animationFrame = window.requestAnimationFrame(() => {
-            animationFrame = null;
-            render();
-          });
-        }
-
-        function updateRenderActivity() {
-          if (!disposed && inViewport && pageVisible) {
-            requestRender();
-          } else if (animationFrame != null) {
-            window.cancelAnimationFrame(animationFrame);
-            animationFrame = null;
-          }
-        }
-
         renderRequestRef.current = requestRender;
 
         handleVisibilityChange = () => {
           pageVisible = !document.hidden;
-          updateRenderActivity();
+          if (pageVisible) requestRender();
+          else if (animationFrame !== null) {
+            window.cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+          }
         };
         document.addEventListener("visibilitychange", handleVisibilityChange);
 
         if (typeof IntersectionObserver !== "undefined") {
           visibilityObserver = new IntersectionObserver((entries) => {
             inViewport = entries.some((entry) => entry.isIntersecting);
-            updateRenderActivity();
+            if (inViewport) requestRender();
+            else if (animationFrame !== null) {
+              window.cancelAnimationFrame(animationFrame);
+              animationFrame = null;
+            }
           });
           visibilityObserver.observe(mountRef.current);
         }
-        updateRenderActivity();
 
-        if (typeof ResizeObserver !== "undefined") resizeObserver = new ResizeObserver(() => {
-          if (!mountRef.current || !renderer || !camera) return;
-          const nextWidth = mountRef.current.clientWidth || 1;
-          const nextHeight = mountRef.current.clientHeight || 1;
-          camera.aspect = nextWidth / nextHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(nextWidth, nextHeight);
-          renderRequestRef.current?.();
-        });
-        resizeObserver?.observe(mountRef.current);
-      } catch {
+        if (typeof ResizeObserver !== "undefined") {
+          resizeObserver = new ResizeObserver(() => {
+            if (!mountRef.current || !renderer || !camera) return;
+            const nextWidth = Math.max(1, mountRef.current.clientWidth || 1);
+            const nextHeight = Math.max(1, mountRef.current.clientHeight || 1);
+            camera.aspect = nextWidth / nextHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nextWidth, nextHeight);
+            requestRender();
+          });
+          resizeObserver.observe(mountRef.current);
+        }
+        requestRender();
+      } catch (error) {
         if (disposed) return;
+        renderer?.dispose();
+        renderer?.domElement?.remove();
+        disposeSceneResources(scene);
         setStatus("error");
-        setMessage("Não foi possível iniciar o renderizador 3D. Verifique o suporte a WebGL e o pacote local do Three.js.");
+        setMessage("Não foi possível iniciar o 3D neste navegador. O restante do portfólio continua funcionando normalmente.");
       }
     }
 
-    if (typeof IntersectionObserver === "undefined" || !mountRef.current) {
-      initialize();
-    } else {
-      intersectionObserver = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          intersectionObserver.disconnect();
-          initialize();
-        }
-      }, { rootMargin: "160px" });
-      intersectionObserver.observe(mountRef.current);
-    }
+    setStatus("loading");
+    setMessage("Preparando a visualização 3D sob demanda…");
+    initialize();
 
     return () => {
       disposed = true;
       renderRequestRef.current = null;
-      if (animationFrame != null) window.cancelAnimationFrame(animationFrame);
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
       visibilityObserver?.disconnect();
       if (handleVisibilityChange) document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (renderer?.domElement && handleContextLost) {
+        renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
+      }
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
       }
       disposeSceneResources(scene);
     };
-  }, [modelUrl]);
+  }, [activated, modelUrl]);
 
   function updateZoom(value) {
     const next = Number(value);
@@ -223,7 +220,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     renderRequestRef.current?.();
   }
 
-
   return (
     <section className="threejs-viewer section" aria-labelledby="threejs-viewer-title">
       <div className="container">
@@ -231,7 +227,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           <span className="eyebrow">03 / 3D EM TEMPO REAL</span>
           <div>
             <h2 className="section-title" id="threejs-viewer-title">Um modelo que você pode explorar de verdade.</h2>
-            <p className="section-copy">Renderizado com Three.js. Arraste para orbitar o objeto e use o controle de escala para ajustar a câmera.</p>
+            <p className="section-copy">Renderizado com Three.js. Ative a cena quando quiser explorar o objeto em 3D.</p>
           </div>
         </div>
         <div className="threejs-viewer__layout">
@@ -255,13 +251,13 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               renderRequestRef.current?.();
             }}
             onPointerDown={(event) => {
-              if (event.target !== event.currentTarget && event.target.tagName !== "CANVAS") return;
+              if (!activated || (event.target !== event.currentTarget && event.target.tagName !== "CANVAS")) return;
               event.currentTarget.setPointerCapture?.(event.pointerId);
               event.currentTarget.dataset.dragX = String(event.clientX);
               event.currentTarget.dataset.dragY = String(event.clientY);
             }}
             onPointerMove={(event) => {
-              if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) return;
+              if (!activated || !event.currentTarget.hasPointerCapture?.(event.pointerId)) return;
               const previousX = Number(event.currentTarget.dataset.dragX || event.clientX);
               const previousY = Number(event.currentTarget.dataset.dragY || event.clientY);
               event.currentTarget.dataset.dragX = String(event.clientX);
@@ -273,14 +269,23 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             onPointerUp={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
             onWheel={(event) => {
+              if (!activated) return;
               event.preventDefault();
               updateZoom(Math.max(3.2, Math.min(8, viewRef.current.zoom + Math.sign(event.deltaY) * 0.35)));
             }}
           >
-            {status !== "ready" && (
+            {!activated && (
+              <div className="threejs-viewer__status">
+                <span className="eyebrow">VISUALIZAÇÃO 3D SOB DEMANDA</span>
+                <p>A cena 3D não será carregada durante a rolagem. Ative somente quando quiser explorar.</p>
+                <button className="button button--solid" type="button" onClick={() => setActivated(true)}>Ativar visualização 3D</button>
+              </div>
+            )}
+            {activated && status !== "ready" && (
               <div className="threejs-viewer__status" role="status">
-                <span className="eyebrow">{status === "error" ? "WEBGL INDISPONÍVEL" : "CARREGANDO CENA 3D"}</span>
+                <span className="eyebrow">{status === "error" ? "3D INDISPONÍVEL" : "CARREGANDO CENA 3D"}</span>
                 <p>{message}</p>
+                {status === "error" && <button className="button button--secondary" type="button" onClick={() => { setActivated(false); setStatus("idle"); }}>Voltar ao modo seguro</button>}
               </div>
             )}
             {status === "ready" && <span className="threejs-viewer__hint">ARRASTE PARA GIRAR · ROLE PARA APROXIMAR</span>}
@@ -289,11 +294,17 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             <span className="eyebrow">DETALHES DA CENA</span>
             <strong>Three.js · WebGL</strong>
             <p>{message}</p>
-            <label htmlFor="threejs-zoom">Distância da câmera</label>
-            <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
-            <button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
+            {activated && status === "ready" ? (
+              <>
+                <label htmlFor="threejs-zoom">Distância da câmera</label>
+                <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
+                <button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
+                <button className="button" type="button" onClick={() => { setActivated(false); setStatus("idle"); }}>Desativar visualização 3D</button>
+              </>
+            ) : (
+              <p className="threejs-viewer__note">A cena gráfica permanece desligada até sua ativação, preservando recursos do navegador durante a navegação.</p>
+            )}
             <p className="threejs-viewer__note">Teclado: setas giram · +/− aproximam · Home restaura a visualização.</p>
-            <p className="threejs-viewer__note">O repositório ainda não contém modelos GLB/glTF. Este objeto procedural valida o renderizador em tempo real; modelos específicos de cada projeto poderão ser conectados pela propriedade <code>modelUrl</code>.</p>
           </div>
         </div>
       </div>
