@@ -219,7 +219,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     renderRequestRef.current?.();
   }
 
-  if (!modelUrl) return null;
 
   return (
     <section className="threejs-viewer section" aria-labelledby="threejs-viewer-title">
