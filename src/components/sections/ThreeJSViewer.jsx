@@ -265,8 +265,16 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               viewRef.current.rotationX = Math.max(-1.1, Math.min(1.1, viewRef.current.rotationX + (event.clientY - previousY) * 0.008));
               renderRequestRef.current?.();
             }}
-            onPointerUp={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
-            onPointerCancel={(event) => event.currentTarget.releasePointerCapture?.(event.pointerId)}
+            onPointerUp={(event) => {
+              if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              }
+            }}
+            onPointerCancel={(event) => {
+              if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              }
+            }}
             onWheel={(event) => {
               if (!activated) return;
               event.preventDefault();
