@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
+import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 
 function ProjectGallery({ title, images, imageLabel }) {
@@ -15,7 +16,7 @@ function ProjectGallery({ title, images, imageLabel }) {
   return (
     <section
       className="project-detail__gallery"
-      aria-label={`${title} image gallery`}
+      aria-label={`Galeria de imagens de ${title}`}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }
         if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }
@@ -70,7 +71,7 @@ function ProjectGallery({ title, images, imageLabel }) {
 
 function ProjectVideo({ title, video, poster }) {
   return (
-    <section className="project-detail__video" aria-label={`${title} video render`}>
+    <section className="project-detail__video" aria-label={`Vídeo de ${title}`}>
       <h2 className="eyebrow">{video.title}</h2>
       <video
         controls
@@ -91,7 +92,8 @@ function ProjectVideo({ title, video, poster }) {
 
 export default function ProjectDetail({ area }) {
   const { id } = useParams();
-  const project = getProjectById(id);
+  const projectData = getProjectById(id);
+  const project = projectData ? { ...projectData, ...ptBRProjectContent[projectData.id] } : null;
   const projectId = project?.area === area ? project.id : null;
   const lastTrackedProjectId = useRef(null);
 
@@ -135,7 +137,7 @@ export default function ProjectDetail({ area }) {
           </Link>
           <header className="project-detail__header">
             <div className="project-detail__title-block">
-              <p className="eyebrow"><span>{project.number} /</span> {project.category} <span aria-hidden="true">·</span> {project.status}</p>
+              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
@@ -199,7 +201,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.area === "3d" && (
-            <section className="project-detail__model" aria-label="Interactive 3D model viewer placeholder">
+            <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
                 <span>GLB / GLTF</span>
@@ -283,13 +285,13 @@ export default function ProjectDetail({ area }) {
               <section>
                 <span className="eyebrow">Ferramentas</span>
                 <div className="tag-row">
-                  {project.tools.map((tool) => <span key={tool}>{tool}</span>)}
+                  {project.tools.map((tool) => <span key={tool}>{({ "Architecture study": "Estudo arquitetônico", "Historical references": "Referências históricas", "Concept design": "Design conceitual", "AI-assisted briefing": "Briefing com apoio de IA", Conditionals: "Estruturas condicionais" }[tool] ?? tool)}</span>)}
                 </div>
               </section>
             )}
             <section>
               <span className="eyebrow">Situação</span>
-              <p>{project.status}</p>
+              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
             </section>
           </div>
         </div>
