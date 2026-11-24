@@ -106,7 +106,11 @@ export default function Hero() {
     syncParallax();
 
     return () => {
-      section.removeEventListener("pointermove", onPointerMove);\n      section.removeEventListener("pointerleave", onPointerLeave);\n      if (frame) window.cancelAnimationFrame(frame);\n      section.style.removeProperty("--hero-depth-x");\n      section.style.removeProperty("--hero-depth-y");\n      motionPreference?.removeEventListener?.("change", syncParallax);
+      section.removeEventListener("pointermove", onPointerMove);
+      section.removeEventListener("pointerleave", onPointerLeave);
+      if (frame) window.cancelAnimationFrame(frame);
+      section.style.removeProperty("--hero-depth-x");
+      section.style.removeProperty("--hero-depth-y");\n      motionPreference?.removeEventListener?.("change", syncParallax);
       if (listening) window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
       document.documentElement.style.removeProperty("--hero-parallax-y");
