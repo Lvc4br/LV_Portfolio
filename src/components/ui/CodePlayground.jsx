@@ -110,7 +110,7 @@ const examples = {
   },
 };
 
-const initialExample = "projects";
+const initialExample = "projetos";
 
 export default function CodePlayground() {
   const [selected, setSelected] = useState(initialExample);
