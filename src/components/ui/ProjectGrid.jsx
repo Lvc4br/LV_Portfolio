@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
 
 export default function ProjectGrid({ projects }) {
   return (
@@ -13,13 +14,13 @@ export default function ProjectGrid({ projects }) {
             {project.image ? (
               <img
                 src={project.image}
-                alt={project.imageAlt || `Prévia de ${project.title}`}
+                alt={ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Prévia de ${project.title}`}
                 loading="lazy"
                 decoding="async"
               />
             ) : (
               <div className={`project-card__placeholder project-card__placeholder--${project.id}`} aria-hidden="true">
-                {project.visualLabel}
+                {ptBRProjectContent[project.id]?.visualLabel || project.visualLabel}
               </div>
             )}
           </div>
