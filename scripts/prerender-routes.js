@@ -5,8 +5,8 @@ import { ptBRProjectContent } from "../src/data/ptBRProjectContent.js";
 const siteUrl = (process.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app").replace(/\/+$/, "");
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const template = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
-const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^<]+<\/loc>/g)]
-  .map(([entry]) => entry.replace(/^<loc>https?:\/\/[^/]+/, "").replace(/<\/loc>$/, "") || "/");
+const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(([, url]) => new URL(url).pathname);
 
 const pageMetadata = {
   "/": {
@@ -36,33 +36,39 @@ function escapeHtml(value) {
 }
 
 function replaceMeta(html, attribute, key, content) {
-  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}="${escapedKey}")[^>]*>`, "s");
-  const replacement = `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`;
-  if (!pattern.test(html)) throw new Error(`Meta tag ausente: ${attribute}=${key}`);
-  return html.replace(pattern, replacement);
+  const tags = html.match(/<meta\b[^>]*>/g) || [];
+  const current = tags.find((tag) => tag.includes(attribute + '="' + key + '"'));
+  if (!current) throw new Error("Meta tag ausente: " + attribute + "=" + key);
+  const replacement = '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(content) + '" />';
+  return html.replace(current, replacement);
 }
 
 function renderMetadata(path) {
-  const projectMatch = path.match(/^\\/work\\/(3d|code)\\/([^/]+)$/);
+  const projectMatch = path.match(/^\/work\/(3d|code)\/([^/]+)$/);
   let metadata = pageMetadata[path];
 
   if (projectMatch) {
-    const [, area, id] = projectMatch;
+    const id = projectMatch[2];
     const project = ptBRProjectContent[id];
     if (!project?.title || !project?.description) {
-      throw new Error(`Conteúdo pt-BR ausente para a rota ${path}`);
+      throw new Error("Conteúdo pt-BR ausente para a rota " + path);
     }
     metadata = {
-      title: `${project.title} — Luca Toniolo`,
+      title: project.title + " — Luca Toniolo",
       description: project.description,
     };
   }
 
-  if (!metadata) throw new Error(`Rota do sitemap sem metadados: ${path}`);
+  if (!metadata) throw new Error("Rota do sitemap sem metadados: " + path);
 
-  const canonical = `${siteUrl}${path === "/" ? "/" : path}`;
-  let html = template.replace(/<title>[\\s\\S]*?<\\/title>/, `<title>${escapeHtml(metadata.title)}</title>`);
+  const canonical = siteUrl + (path === "/" ? "/" : path);
+  const titleStart = template.indexOf("<title>");
+  const titleEnd = template.indexOf("</title>", titleStart);
+  if (titleStart < 0 || titleEnd < 0) throw new Error("Title ausente no HTML base.");
+  let html = template.slice(0, titleStart) +
+    "<title>" + escapeHtml(metadata.title) + "</title>" +
+    template.slice(titleEnd + "</title>".length);
+
   html = replaceMeta(html, "name", "description", metadata.description);
   html = replaceMeta(html, "name", "robots", "index, follow, max-image-preview:large");
   html = replaceMeta(html, "property", "og:title", metadata.title);
@@ -71,9 +77,10 @@ function renderMetadata(path) {
   html = replaceMeta(html, "name", "twitter:title", metadata.title);
   html = replaceMeta(html, "name", "twitter:description", metadata.description);
 
-  const canonicalPattern = /<link\\b(?=[^>]*\\brel="canonical")[^>]*>/s;
-  if (!canonicalPattern.test(html)) throw new Error("Link canonical ausente no HTML base.");
-  html = html.replace(canonicalPattern, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
+  const linkTags = html.match(/<link\b[^>]*>/g) || [];
+  const canonicalTag = linkTags.find((tag) => tag.includes('rel="canonical"'));
+  if (!canonicalTag) throw new Error("Link canonical ausente no HTML base.");
+  html = html.replace(canonicalTag, '<link rel="canonical" href="' + escapeHtml(canonical) + '" />');
   return html;
 }
 
@@ -82,7 +89,7 @@ for (const path of new Set(paths)) {
   const outputPath = path === "/" ? join("dist", "index.html") : join("dist", path.slice(1), "index.html");
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html, "utf8");
-  console.log(`Pré-renderizado: ${path}`);
+  console.log("Pré-renderizado: " + path);
 }
 
-console.log(`Pré-renderização concluída: ${new Set(paths).size} rotas.`);
+console.log("Pré-renderização concluída: " + new Set(paths).size + " rotas.");
