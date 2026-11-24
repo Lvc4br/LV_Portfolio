@@ -10,20 +10,20 @@ export default function Highlights() {
   ].filter(Boolean);
 
   return (
-    <section id="work" className="section work">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">01 / Work</span>
+    <section id="work" classNome="section work">
+      <div classNome="container">
+        <div classNome="section-head">
+          <span classNome="eyebrow">01 / Projetos</span>
           <div>
-            <h2 className="section-title">Selected work that shows how I think, design, and build.</h2>
-            <p className="section-copy">
-              A focused selection of the strongest projects, chosen to highlight visual thinking,
-              technical organization, and a balanced mix of 3D craft and front-end execution.
+            <h2 classNome="section-title">Projetos que mostram como penso, projeto e desenvolvo.</h2>
+            <p classNome="section-copy">
+              Uma seleção dos principais projetos, destacando pensamento visual,
+              organização técnica e a combinação entre criação 3D e desenvolvimento front-end.
             </p>
           </div>
         </div>
         <ProjectGrid projects={highlights} />
-        <Link to="/work" className="more">Explore all projects</Link>
+        <Link to="/work" classNome="more">Ver todos os projetos</Link>
       </div>
     </section>
   );
