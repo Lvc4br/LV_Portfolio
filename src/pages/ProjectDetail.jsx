@@ -93,7 +93,12 @@ function ProjectVideo({ title, video, poster }) {
 export default function ProjectDetail({ area }) {
   const { id } = useParams();
   const projectData = getProjectById(id);
-  const project = projectData ? { ...projectData, ...ptBRProjectContent[projectData.id] } : null;
+  const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
+  const project = projectData ? {
+    ...projectData,
+    ...localizedContent,
+    gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
+  } : null;
   const projectId = project?.area === area ? project.id : null;
   const lastTrackedProjectId = useRef(null);
 
@@ -188,7 +193,7 @@ export default function ProjectDetail({ area }) {
                 <span>INTERATIVO / ISOLADO</span>
               </div>
               <iframe
-                title={`${project.title} interactive prototype`}
+                title={`Protótipo interativo de ${project.title}`}
                 src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
                 loading="lazy"
                 sandbox="allow-scripts"
