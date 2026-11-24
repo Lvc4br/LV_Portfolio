@@ -43,7 +43,7 @@ describe("portfolio navigation", () => {
     await screen.findByRole("link", { name: /todos os projetos de programação/i });
 
     expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /fotografia de código em destaque em uma tela de computador/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /fotografia aproximada de código com realce de sintaxe na tela de um computador/i })).toBeInTheDocument();
     expect(screen.getAllByText(/lists d and f are challenges solved using only if statements/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
