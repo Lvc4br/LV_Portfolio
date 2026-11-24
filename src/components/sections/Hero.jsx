@@ -55,18 +55,40 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let listening = false;
+
     const update = () => {
-      if (frame) return;
+      if (frame || motionPreference?.matches) return;
       frame = window.requestAnimationFrame(() => {
         document.documentElement.style.setProperty("--hero-parallax-y", `${Math.min(window.scrollY * 0.16, 90)}px`);
         frame = 0;
       });
     };
-    window.addEventListener("scroll", update, { passive: true });
+
+    const syncParallax = () => {
+      if (motionPreference?.matches) {
+        if (listening) window.removeEventListener("scroll", update);
+        listening = false;
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        document.documentElement.style.removeProperty("--hero-parallax-y");
+        return;
+      }
+
+      if (!listening) {
+        window.addEventListener("scroll", update, { passive: true });
+        listening = true;
+      }
+    };
+
+    motionPreference?.addEventListener?.("change", syncParallax);
+    syncParallax();
+
     return () => {
-      window.removeEventListener("scroll", update);
+      motionPreference?.removeEventListener?.("change", syncParallax);
+      if (listening) window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
       document.documentElement.style.removeProperty("--hero-parallax-y");
     };
