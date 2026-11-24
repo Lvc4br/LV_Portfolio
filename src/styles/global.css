@@ -1156,3 +1156,18 @@ ul {
   .button:hover, .more:hover { transform: none; }
   .project-card:hover .project-card__visual { transform: none; }
 }
+
+
+/* Portfolio UX review: responsive hero, card balance and contact visibility */
+.hero__content { padding-bottom: clamp(48px, 8vh, 100px); }
+.hero__specialties { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.hero__specialty { min-width: 0; }
+.hero__actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+.work-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.project-card__visual { position:relative; }
+.project-card__body p { font-size:12px; }
+.three-d__list a { display:grid; grid-template-columns:50px 1fr 20px; align-items:center; min-height:72px; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.three-d__list a:hover strong { color:var(--accent1); }
+.contact__links { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 28px calc(120px + 40px); }
+.contact__links a { display:inline-flex; min-height:44px; align-items:center; color:var(--text); border-bottom:1px solid var(--accent1); }
+@media(max-width:760px){ .hero__specialties,.work-grid { grid-template-columns:1fr; } .contact__links { margin-left:0; } }
