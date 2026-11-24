@@ -23,13 +23,13 @@ export default function Work() {
       <section className="section work-index">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">01 / Selected work</span>
+            <span className="eyebrow">01 / Projetos selecionados</span>
             <div>
-              <h1 className="section-title">Ideas made visible.</h1>
+              <h1 className="section-title">Ideias que ganham forma.</h1>
               <p className="section-copy">
-                A collection of 3D, programming and interface projects. Explore
-                the finished work, ongoing studies and the process behind each
-                result.
+                Uma coleção de projetos de 3D, programação e interfaces. Explore
+                trabalhos concluídos, estudos em andamento e o processo por trás de cada
+                resultado.
               </p>
             </div>
           </div>
@@ -49,7 +49,7 @@ export default function Work() {
               ))}
             </div>
             <p className="work-index__count" aria-live="polite" aria-atomic="true">
-              {String(visibleProjects.length).padStart(2, "0")} PROJECTS
+              {String(visibleProjects.length).padStart(2, "0")} PROJETOS
             </p>
           </div>
 
