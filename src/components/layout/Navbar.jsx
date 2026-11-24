@@ -66,11 +66,11 @@ export default function Navbar() {
           className="nav__theme"
           type="button"
           onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
-          aria-label={`Switch to ${theme === "dark" ? "claro" : "escuro"}}
+          aria-label={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`}
           aria-pressed={theme === "light"}
-          title={`Switch to ${theme === "dark" ? "claro" : "escuro"}}
+          title={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`}
         >
-          {theme === "dark" ? "LIGHT +" : "DARK −"}
+          {theme === "dark" ? "CLARO +" : "ESCURO −"}
         </button>
         <button
           type="button"
