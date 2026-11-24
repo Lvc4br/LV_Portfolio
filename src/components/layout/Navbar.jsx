@@ -22,7 +22,18 @@ export default function Navbar() {
     }
   }, [theme]);
 
-  useEffect(() => {\n    const sections = ["about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);\n    if (!sections.length || typeof IntersectionObserver === "undefined") return undefined;\n    const observer = new IntersectionObserver((entries) => {\n      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];\n      if (visible) setActiveSection(visible.target.id);\n    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });\n    sections.forEach((section) => observer.observe(section));\n    return () => observer.disconnect();\n  }, []);\n\n  const closeMenu = () => {
+  useEffect(() => {
+    const sections = ["about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const closeMenu = () => {
     setOpen(false);
   };
 
