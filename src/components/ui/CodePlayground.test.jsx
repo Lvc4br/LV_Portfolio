@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import CodePlayground from "./CodePlayground.jsx";
 
 describe("CodePlayground", () => {
-  it("starts with an executable catálogo de projetos example", () => {
+  it("starts with an exemplo executável de catálogo de projetos", () => {
     render(<CodePlayground />);
     expect(screen.getByRole("heading", { name: /do código à interface funcional/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /catálogo de projetos/i })).toHaveAttribute("aria-pressed", "true");
