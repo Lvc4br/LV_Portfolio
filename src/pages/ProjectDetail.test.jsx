@@ -59,7 +59,7 @@ describe("project detail case study", () => {
   it("shows the original Java excerpt without presenting it as browser execution", () => {
     renderProject("/work/code/java-fundamentals-etec");
 
-    expect(screen.getByRole("heading", { name: "Java Fundamentals (ETEC)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Java: fundamentos (ETEC)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "A1.java / média aritmética" })).toBeInTheDocument();
     expect(screen.getByText(/não é executado no ambiente de programação do navegador/i)).toBeInTheDocument();
     expect(screen.getByText(/import java.util.Scanner/)).toBeInTheDocument();
