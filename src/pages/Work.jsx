@@ -3,9 +3,9 @@ import { projects, sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 
 const filters = [
-  { id: "all", label: "All work" },
+  { id: "all", label: "Todos os projetos" },
   { id: "3d", label: "3D" },
-  { id: "code", label: "Programming & UX" },
+  { id: "code", label: "Programação & UX" },
 ];
 
 export default function Work() {
@@ -35,7 +35,7 @@ export default function Work() {
           </div>
 
           <div className="work-index__toolbar">
-            <div className="work-index__filters" role="group" aria-label="Filter projects">
+            <div className="work-index__filters" role="group" aria-label="Filtrar projetos">
               {filters.map((filter) => (
                 <button
                   key={filter.id}
