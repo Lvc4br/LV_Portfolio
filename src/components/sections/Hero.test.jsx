@@ -28,7 +28,7 @@ describe("home hero", () => {
   });
 
 
-  it("pauses and currículos autoplay when the reduced-motion preference changes", async () => {
+  it("pauses and resumes autoplay when the reduced-motion preference changes", async () => {
     vi.useFakeTimers();
     const listeners = new Set();
     const preference = {
