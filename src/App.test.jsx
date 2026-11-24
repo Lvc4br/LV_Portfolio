@@ -31,7 +31,7 @@ describe("portfolio navigation", () => {
   it("renders the programming page at /work/code", async () => {
     await renderAppAt("/work/code");
 
-    expect(screen.getByRole("heading", { name: /all programming work\./i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /todos os projetos de programação\./i })).toBeInTheDocument();
   });
 
   it("presents the Java exercises as an archive and identifies the if-only challenges", async () => {
@@ -40,11 +40,11 @@ describe("portfolio navigation", () => {
 
     await user.click(screen.getByRole("link", { name: /java fundamentals \(etec\)/i }));
     // Wait for the detail route, not the same project title in the listing card.
-    await screen.findByRole("link", { name: /all programming work/i });
+    await screen.findByRole("link", { name: /todos os projetos de programação/i });
 
     expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/lists d and f are challenges solved using only if statements/i)).toHaveLength(2);
+    expect(screen.getAllByText(/listas d e f são desafios resolvidos utilizando apenas estruturas if/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /view java repository/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
@@ -54,13 +54,13 @@ describe("portfolio navigation", () => {
   it("renders the ATEM Mini Pro and Playdate image galleries", async () => {
     await renderAppAt("/work/3d/atem-mini-pro");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(5);
     cleanup();
 
     await renderAppAt("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: /playdate console/i })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(5);
   });
 
   it.each([
@@ -71,17 +71,17 @@ describe("portfolio navigation", () => {
     await renderAppAt(path);
 
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(imageCount);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(imageCount);
   });
 
   it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(12);
-    expect(screen.getByRole("button", { name: /show image 10: second floor architectural study/i }))
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(12);
+    expect(screen.getByRole("button", { name: /mostrar imagem 10: second floor architectural study/i }))
       .toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /show image 2:/i }));
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
     expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
   });
 
@@ -89,7 +89,7 @@ describe("portfolio navigation", () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/atem-mini-pro");
 
-    await user.click(screen.getByRole("button", { name: /show image 3:/i }));
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 3:/i }));
     expect(screen.getByRole("img", { name: /low-angle render/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /colosseum/i }));
@@ -106,28 +106,28 @@ describe("portfolio navigation", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /enlarge image:/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Next image" }));
+    await user.click(screen.getByRole("button", { name: "Próxima imagem" }));
     expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
   });
 
   it("renders the jewelry concept board and supporting references", async () => {
     await renderAppAt("/work/3d/jewelry");
 
-    expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(4);
     expect(screen.getByAltText(/constelação floral concept board/i)).toBeInTheDocument();
   });
 
   it("includes the modal image in the Ice Cream Panda project gallery", async () => {
     await renderAppAt("/work/code/ice-cream-panda");
 
-    expect(screen.getByRole("button", { name: /show image 2: ice cream panda project modal design/i }))
+    expect(screen.getByRole("button", { name: /mostrar imagem 2: ice cream panda project modal design/i }))
       .toBeInTheDocument();
   });
 
   it("renders a 404 page for invalid routes", async () => {
     await renderAppAt("/rota-inexistente");
 
-    expect(screen.getByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /esta página não existe/i })).toBeInTheDocument();
   });
 });
 
@@ -144,12 +144,12 @@ describe("responsive navigation controls", () => {
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
 
     await user.click(menuButton);
-    expect(screen.getByRole("navigation", { name: "Main navigation" })).toHaveClass("is-open");
-    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("navigation", { name: "Navegação principal" })).toHaveClass("is-open");
+    expect(screen.getByRole("button", { name: "Fechar" })).toHaveAttribute("aria-expanded", "true");
 
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("navigation", { name: "Main navigation" })).not.toHaveClass("is-open");
+    expect(screen.getByRole("navigation", { name: "Navegação principal" })).not.toHaveClass("is-open");
   });
 
   it("closes the mobile navigation after selecting a destination", async () => {
@@ -161,7 +161,7 @@ describe("responsive navigation controls", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.click(screen.getByRole("link", { name: "Work" }));
+    await user.click(screen.getByRole("link", { name: "Projetos" }));
 
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
@@ -174,7 +174,7 @@ describe("route metadata", () => {
     expect(document.title).toBe("ATEM Mini Pro — Luca Toniolo");
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
-      expect.stringContaining("industrial form")
+      expect.stringContaining("visualização de produto")
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",
@@ -189,7 +189,7 @@ describe("route metadata", () => {
   it("marks unknown routes as non-indexable", async () => {
     await renderAppAt("/rota-inexistente");
 
-    expect(document.title).toBe("Page Not Found — Luca Toniolo");
+    expect(document.title).toBe("Página não encontrada — Luca Toniolo");
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
       "content",
       "noindex, follow"
@@ -205,12 +205,12 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Hello, I would like to talk about a project.");
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Hello, I would like to talk about a project.");
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(/your message was sent successfully/i);
+    expect(await screen.findByRole("status")).toHaveTextContent(/mensagem foi enviada com sucesso/i);
     expect(trackSpy.mock.calls).toEqual([["contact_submit"]]);
   });
 
@@ -221,12 +221,12 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "This should fail");
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "This should fail");
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/could not be sent/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
     expect(trackSpy).not.toHaveBeenCalled();
   });
 
@@ -236,12 +236,12 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/could not be sent/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
     expect(trackSpy).not.toHaveBeenCalled();
   });
 
@@ -251,15 +251,15 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveRequest = resolve; })));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
-    expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /enviando/i })).toBeDisabled();
     resolveRequest({ ok: true });
     expect(await screen.findByRole("status")).toHaveTextContent(/sent successfully/i);
-    expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeEnabled();
   });
 
   it("uses native required and email validation before sending", async () => {
@@ -267,15 +267,15 @@ describe("contact form", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<Contact />);
-    const form = screen.getByRole("button", { name: /send message/i }).closest("form");
+    const form = screen.getByRole("button", { name: /enviar mensagem/i }).closest("form");
 
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "not-an-email");
-    await user.type(screen.getByLabelText(/message/i), "Hello");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "not-an-email");
+    await user.type(screen.getByLabelText(/mensagem/i), "Hello");
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -285,15 +285,15 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    expect(screen.getByLabelText(/name/i)).toHaveValue("");
-    expect(screen.getByLabelText(/email/i)).toHaveValue("");
-    expect(screen.getByLabelText(/message/i)).toHaveValue("");
+    expect(screen.getByLabelText(/nome/i)).toHaveValue("");
+    expect(screen.getByLabelText(/e-mail/i)).toHaveValue("");
+    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
   });
 });
