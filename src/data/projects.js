@@ -48,7 +48,8 @@ export const projectStatusOrder = {
   Complete: 1,
   "In progress": 2,
   Planned: 3,
-  Archive: 4,\n  Unspecified: 5,
+  Archive: 4,
+  Unspecified: 5,
 };
 
 export function sortProjects(projectList) {
