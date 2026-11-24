@@ -70,7 +70,7 @@ export default function Navbar() {
           aria-pressed={theme === "light"}
           title={`Ativar tema ${theme === "dark" ? "claro" : "escuro"}`}
         >
-          {theme === "dark" ? "LIGHT +" : "DARK −"}
+          {theme === "dark" ? "CLARO +" : "ESCURO −"}
         </button>
         <button
           type="button"
