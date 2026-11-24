@@ -44,7 +44,7 @@ describe("portfolio navigation", () => {
 
     expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /fotografia aproximada de código com realce de sintaxe na tela de um computador/i })).toBeInTheDocument();
-    expect(screen.getByText(/as listas d e f reúnem desafios resolvidos utilizando apenas estruturas if/i)).toBeInTheDocument();
+    expect(screen.getByText(/as listas d e f apresentam desafios resolvidos utilizando apenas estruturas if/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
@@ -114,7 +114,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/work/3d/jewelry");
 
     expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(4);
-    expect(screen.getByAltText(/constelação floral concept board/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/painel conceitual da constelação floral/i)).toBeInTheDocument();
   });
 
   it("includes the modal image in the Ice Cream Panda project gallery", async () => {
