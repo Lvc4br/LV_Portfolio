@@ -98,6 +98,8 @@ export default function ProjectDetail({ area }) {
     ...projectData,
     ...localizedContent,
     gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
+    video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
+    codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
   const projectId = project?.area === area ? project.id : null;
   const lastTrackedProjectId = useRef(null);
