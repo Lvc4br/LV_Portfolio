@@ -243,6 +243,9 @@ ul {
   overflow: hidden;
   mask-image: linear-gradient(to bottom, transparent, black 50%, black 95%, transparent);
   pointer-events: none;
+  transform: translate3d(calc(var(--hero-depth-x, 0px) * -0.65), calc(var(--hero-parallax-y, 0px) + var(--hero-depth-y, 0px) * -0.65), 0) scale(1.08);
+  transition: transform 180ms ease-out;
+  will-change: transform;
 }
 
 .hero__slide {
@@ -252,6 +255,7 @@ ul {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transform: translate3d(var(--hero-depth-x, 0px), calc(var(--hero-depth-y, 0px) + var(--hero-parallax-y, 0px)), 0) scale(1.14);
   opacity: 0;
   transition: opacity 1.4s ease-in-out;
 }
@@ -1114,7 +1118,7 @@ ul {
 .playground__output iframe { width: 100%; min-height: 360px; border: 0; background: #111; }
 .playground__note { color: var(--muted); font: 10px/1.6 var(--mono); }
 @media (max-width: 760px) { .interactive-3d__layout, .playground__workspace { grid-template-columns: minmax(0, 1fr); } .interactive-3d__stage { min-height: 340px; } .playground__editor { border-right: 0; border-bottom: 1px solid var(--line); } .playground__editor textarea, .playground__output iframe { min-height: 300px; } .playground__heading { align-items: start; flex-direction: column; } }
-@media (prefers-reduced-motion: reduce) { .hero__carousel { transform: none; will-change: auto; } }
+@media (prefers-reduced-motion: reduce) { .hero__carousel, .hero__slide { transform: none; will-change: auto; } }
 
 .interactive-3d__stage:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
 
