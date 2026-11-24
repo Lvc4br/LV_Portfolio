@@ -22,7 +22,7 @@ describe("project detail case study", () => {
     expect(screen.getByRole("heading", { name: "Visualização ATEM Mini Pro" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Prévia visual do projeto" })).toBeInTheDocument();
     expect(screen.getByRole("img", {
-      name: "Three-quarter render of an ATEM Mini Pro video switcher",
+      name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
@@ -33,13 +33,13 @@ describe("project detail case study", () => {
 
     await user.click(screen.getByRole("button", { name: "Próxima imagem" }));
     expect(screen.getByRole("img", {
-      name: "Alternative angled render of the ATEM Mini Pro",
+      name: "Renderização do ATEM Mini Pro por um ângulo alternativo",
     })).toBeInTheDocument();
     expect(screen.getByText("2 / 5")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Imagem anterior" }));
     expect(screen.getByRole("img", {
-      name: "Three-quarter render of an ATEM Mini Pro video switcher",
+      name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
     })).toBeInTheDocument();
   });
 
@@ -47,11 +47,11 @@ describe("project detail case study", () => {
   it("embeds the pizzeria prototype in an isolated frame", () => {
     renderProject("/work/code/pizzeria-site");
 
-    const prototype = screen.getByTitle("Pizzeria Website interactive prototype");
+    const prototype = screen.getByTitle("Protótipo interativo de Site da pizzaria");
     expect(prototype).toHaveAttribute("src", "/pizzeria-wireframes.html");
     expect(prototype).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.getByRole("region", {
-      name: "Interactive project prototype",
+      name: "Protótipo interativo do projeto",
     })).toBeInTheDocument();
     expect(screen.getByText(/não se conecta a um sistema real de pedidos/i)).toBeInTheDocument();
   });
@@ -79,7 +79,7 @@ describe("project detail case study", () => {
       name: "Processo e decisões do projeto",
     })).toBeInTheDocument();
     expect(screen.getByRole("heading", {
-      name: "Process, decisions and outcome.",
+      name: "Processo, decisões e resultado.",
     })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /todos os projetos de 3d/i })).toHaveAttribute("href", "/work/3d");
   });
