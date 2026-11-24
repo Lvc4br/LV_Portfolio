@@ -42,10 +42,10 @@ export default function Code() {
         `}</style>
         <div className="container">
             <div className="section-head">
-                <span className="eyebrow">04 / Code</span>
+                <span className="eyebrow">04 / Código</span>
                 <div>
-                    <h2 className="section-title">Code is how I make creative work repeatable, interactive and useful.</h2>
-                    <p className="section-copy">I build web interfaces and bring my 3D and programming projects together through practical work.</p>
+                    <h2 className="section-title">É por meio do código que torno o trabalho criativo reproduzível, interativo e útil.</h2>
+                    <p className="section-copy">Desenvolvo interfaces web e conecto meus projetos de 3D e programação por meio de aplicações práticas.</p>
                 </div>
             </div>
             <div className="code__layout">
@@ -62,19 +62,19 @@ export default function Code() {
                     <div>
                         <span>01</span>
                         <strong>Python</strong>
-                        <p>Automation, tools and Blender workflows.</p>
+                        <p>Automação, ferramentas e fluxos de trabalho no Blender.</p>
                     </div>
                     <div>
                         <span>02</span>
                         <strong>JavaScript / React</strong>
-                        <p>Interfaces, components and interactive web experiences.</p>
+                        <p>Interfaces, componentes e experiências web interativas.</p>
                     </div>
                     <div>
                         <span>03</span>
                         <strong>HTML / CSS / JavaScript</strong>
-                        <p>Responsive web interfaces, including a website for an ice cream shop.</p>
+                        <p>Interfaces web responsivas, incluindo um site para uma sorveteria.</p>
                     </div>
-                    <a className="button" href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">View GitHub ↗</a>
+                    <a className="button" href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">Ver GitHub ↗</a>
                 </div>
             </div>
         </div>
