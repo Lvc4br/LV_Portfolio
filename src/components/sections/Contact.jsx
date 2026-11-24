@@ -41,22 +41,22 @@ export default function Contato() {
   }
 
   return (
-    <section id="contact" classNome="section contact">
-      <div classNome="container">
-        <div classNome="section-head">
-          <span classNome="eyebrow">08 / Contato</span>
+    <section id="contact" className="section contact">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">08 / Contato</span>
           <div>
-            <h2 classNome="section-title">Vamos construir algo claro, útil e marcante.</h2>
-            <p classNome="section-copy">
+            <h2 className="section-title">Vamos construir algo claro, útil e marcante.</h2>
+            <p className="section-copy">
               Estou aberto a estágios, oportunidades júnior em front-end e colaborações entre design e desenvolvimento,
               especialmente em projetos que valorizem pensamento visual e clareza de produto.
             </p>
           </div>
         </div>
 
-        <div classNome="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Currículo ↗</a></div>
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Currículo ↗</a></div>
 
-        <form classNome="contact__form" onSubmit={handleSubmit}>
+        <form className="contact__form" onSubmit={handleSubmit}>
           <label>
             Nome
             <input required name="name" autoComplete="name" placeholder="Seu nome" />
@@ -84,16 +84,16 @@ export default function Contato() {
               rows={3}
               aria-describedby="contact-message-count"
             />
-            <span classNome="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
+            <span className="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
               {message.length} / {MAX_CHARS}
             </span>
           </label>
 
-          <button classNome="button button--solid" type="submit" disabled={sending}>
+          <button className="button button--solid" type="submit" disabled={sending}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
 
-          <div classNome="contact__feedback" aria-live="polite" aria-atomic="true">
+          <div className="contact__feedback" aria-live="polite" aria-atomic="true">
             {sent && <p role="status">Sua mensagem foi enviada com sucesso.</p>}
             {error && <p role="alert">{error}</p>}
           </div>
