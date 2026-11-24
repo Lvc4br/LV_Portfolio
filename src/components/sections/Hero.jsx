@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import tracker from "../../lib/analytics.js";
 
 const disciplines = [
@@ -7,7 +7,53 @@ const disciplines = [
   { number: "03", title: "Automation & code", detail: "Tools, workflows and practical software" },
 ];
 
+const heroImages = [
+  { src: new URL("../../assets/untitled.webp", import.meta.url).href, alt: "" },
+  { src: new URL("../../assets/Untitled2.webp", import.meta.url).href, alt: "" },
+];
+
 export default function Hero() {
+  const carouselRef = useRef(null);
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel || heroImages.length < 2) return undefined;
+
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) return undefined;
+
+    let timer = null;
+    let isInView = true;
+
+    const syncTimer = () => {
+      window.clearInterval(timer);
+      timer = null;
+      if (isInView && document.visibilityState === "visible") {
+        timer = window.setInterval(() => {
+          setActiveImage((current) => (current + 1) % heroImages.length);
+        }, 7000);
+      }
+    };
+
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+          isInView = entry.isIntersecting;
+          syncTimer();
+        }, { threshold: 0.1 })
+      : null;
+
+    observer?.observe(carousel);
+    document.addEventListener("visibilitychange", syncTimer);
+    syncTimer();
+
+    return () => {
+      window.clearInterval(timer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+    };
+  }, []);
+
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
     let frame = 0;
@@ -28,6 +74,19 @@ export default function Hero() {
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
+      <div className="hero__carousel" ref={carouselRef} aria-hidden="true">
+        {heroImages.map((image, index) => (
+          <img
+            className={`hero__slide${index === activeImage ? " is-active" : ""}`}
+            key={image.src}
+            src={image.src}
+            alt={image.alt}
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "auto"}
+            decoding="async"
+          />
+        ))}
+      </div>
       <div className="hero__grid" aria-hidden="true" />
       <div className="container hero__content">
         <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Creative technology · São Paulo, Brazil</p>
