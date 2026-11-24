@@ -8,7 +8,7 @@ describe("CodePlayground", () => {
     expect(screen.getByRole("heading", { name: /do código à interface funcional/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /catálogo de projetos/i })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText(/código editável em html, css e javascript/i).value).toContain("ATEM Mini Pro");
-    expect(screen.getByTitle("Sandboxed code preview")).toHaveAttribute("sandbox", "allow-scripts");
+    expect(screen.getByTitle("Prévia isolada do código")).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.getByText(/não são versões incorporadas dos projetos apresentados/i)).toBeInTheDocument();
   });
 
@@ -16,9 +16,9 @@ describe("CodePlayground", () => {
     render(<CodePlayground />);
     fireEvent.click(screen.getByRole("button", { name: /configurador de produto/i }));
     const editor = screen.getByLabelText(/código editável em html, css e javascript/i);
-    expect(editor.value).toContain("Estimated total");
+    expect(editor.value).toContain("Total estimado");
     fireEvent.change(editor, { target: { value: "<h1>Custom test</h1>" } });
     fireEvent.click(screen.getByRole("button", { name: /executar prévia/i }));
-    expect(screen.getByTitle("Sandboxed code preview")).toHaveAttribute("srcdoc", expect.stringContaining("Custom test"));
+    expect(screen.getByTitle("Prévia isolada do código")).toHaveAttribute("srcdoc", expect.stringContaining("Custom test"));
   });
 });
