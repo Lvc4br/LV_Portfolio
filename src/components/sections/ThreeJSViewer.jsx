@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
 export default function ThreeJSViewer({ modelUrl = null }) {
+  if (!modelUrl) return null; // Do not expose developer-oriented placeholder without a real portfolio asset.
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Preparing the real-time 3D scene…");
