@@ -10,6 +10,7 @@ export const ptBRProjectContent = {
     ]
   },
   "handheld-console": {
+    video: { title: "Renderização 360° do console Playdate" },
     title: "Console Playdate",
     imageAlt: "Vista frontal de um console portátil amarelo com manivela", gallery: [{ alt: "Vista frontal do console portátil amarelo" }, { alt: "Painel traseiro do console portátil" }, { alt: "Vista em três quartos do console portátil" }, { alt: "Vista lateral do console portátil" }, { alt: "Detalhe frontal da tela e dos controles do console" }],
     description: "Conceito de console portátil compacto acionado por manivela, apresentado em renderizações de produto que destacam a carcaça amarela, os controles, a tela e a silhueta característica.",
@@ -65,6 +66,7 @@ export const ptBRProjectContent = {
     ]
   },
   "laser-study": {
+    video: { title: "Renderização da animação de laser" },
     title: "Estudo de interação com laser",
     imageAlt: "Feixe de laser luminoso atingindo um bloco geométrico em cena de estúdio", gallery: [{ alt: "Feixe de laser atingindo um bloco geométrico" }, { alt: "Detalhe das faíscas no ponto de impacto do laser" }, { alt: "Feixe de laser atravessando múltiplas formas geométricas" }, { alt: "Detalhe aproximado de um feixe de laser luminoso" }],
     description: "Conjunto de renderizações de estúdio que estuda um feixe de laser luminoso ao atingir e atravessar formas geométricas simples, com ênfase em brilho, faíscas e iluminação dramática.",
