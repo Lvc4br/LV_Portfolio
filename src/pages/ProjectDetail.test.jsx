@@ -22,7 +22,7 @@ describe("project detail case study", () => {
     expect(screen.getByRole("heading", { name: "ATEM Mini Pro" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Prévia visual do projeto" })).toBeInTheDocument();
     expect(screen.getByRole("img", {
-      name: "Three-quarter render of an ATEM Mini Pro video switcher",
+      name: "Renderização em três quartos de um switcher ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("05 VISTAS")).toBeInTheDocument();
   });
@@ -33,13 +33,13 @@ describe("project detail case study", () => {
 
     await user.click(screen.getByRole("button", { name: "Próxima imagem" }));
     expect(screen.getByRole("img", {
-      name: "Alternative angled render of the ATEM Mini Pro",
+      name: "Vista alternativa em ângulo do ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("2 / 5")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Imagem anterior" }));
     expect(screen.getByRole("img", {
-      name: "Three-quarter render of an ATEM Mini Pro video switcher",
+      name: "Renderização em três quartos de um switcher ATEM Mini Pro",
     })).toBeInTheDocument();
   });
 
@@ -68,8 +68,8 @@ describe("project detail case study", () => {
   it("withholds an unverified source link for the Ice Cream Panda project", () => {
     renderProject("/work/code/ice-cream-panda");
 
-    expect(screen.getByText(/repositório documenta um projeto diferente, chamado Sorveteria/i)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /view source/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/projeto diferente, chamado Sorveteria/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /ver código-fonte/i })).not.toBeInTheDocument();
   });
 
   it("keeps the process and return navigation available", () => {
