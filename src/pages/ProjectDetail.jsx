@@ -192,7 +192,7 @@ export default function ProjectDetail({ area }) {
                   <span className="eyebrow">Protótipo interativo</span>
                   <h2>Explore a experiência.</h2>
                 </div>
-                <span>INTERATIVO / ISOLADO</span>
+                <span>PROTÓTIPO ISOLADO</span>
               </div>
               <iframe
                 title={`Protótipo interativo de ${project.title}`}
