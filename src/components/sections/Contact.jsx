@@ -69,7 +69,7 @@ export default function Contato() {
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="seuemail@exemplo.com"
             />
           </label>
 
