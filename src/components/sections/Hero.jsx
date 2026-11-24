@@ -1,26 +1,118 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import tracker from "../../lib/analytics.js";
 
 const disciplines = [
-  { number: "01", title: "3D & visualization", detail: "Modeling, materials and visual storytelling" },
-  { number: "02", title: "Front-end & UX", detail: "Interfaces, responsive systems and interaction" },
-  { number: "03", title: "Automation & code", detail: "Tools, workflows and practical software" },
+  { title: "3D & visualization", detail: "Modeling, materials and visual storytelling" },
+  { title: "Front-end & UX", detail: "Interfaces, responsive systems and interaction" },
+  { title: "Automation & code", detail: "Tools, workflows and practical software" },
+];
+
+const heroImages = [
+  { src: new URL("../../assets/untitled.webp", import.meta.url).href, alt: "" },
+  { src: new URL("../../assets/Untitled2.webp", import.meta.url).href, alt: "" },
 ];
 
 export default function Hero() {
+  const carouselRef = useRef(null);
+  const [activeImage, setActiveImage] = useState(0);
+
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    const carousel = carouselRef.current;
+    if (!carousel || heroImages.length < 2) return undefined;
+
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let timer = null;
+    let isInView = true;
+
+    const syncTimer = () => {
+      window.clearInterval(timer);
+      timer = null;
+      if (!motionPreference?.matches && isInView && document.visibilityState === "visible") {
+        timer = window.setInterval(() => {
+          setActiveImage((current) => (current + 1) % heroImages.length);
+        }, 7000);
+      }
+    };
+
+    const observer = "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+          isInView = entry.isIntersecting;
+          syncTimer();
+        }, { threshold: 0.1 })
+      : null;
+
+    observer?.observe(carousel);
+    document.addEventListener("visibilitychange", syncTimer);
+    motionPreference?.addEventListener?.("change", syncTimer);
+    syncTimer();
+
+    return () => {
+      window.clearInterval(timer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+      motionPreference?.removeEventListener?.("change", syncTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = carouselRef.current?.parentElement;
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!section || motionPreference?.matches) return undefined;
     let frame = 0;
-    const update = () => {
+    const onPointerMove = (event) => {
       if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const bounds = section.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+        section.style.setProperty("--hero-depth-x", (x * 12).toFixed(2) + "px");
+        section.style.setProperty("--hero-depth-y", (y * 10).toFixed(2) + "px");
+        frame = 0;
+      });
+    };
+    const onPointerLeave = () => {
+      section.style.setProperty("--hero-depth-x", "0px");
+      section.style.setProperty("--hero-depth-y", "0px");
+    };
+    section.addEventListener("pointermove", onPointerMove, { passive: true });
+    section.addEventListener("pointerleave", onPointerLeave);
+    let listening = false;
+
+    const update = () => {
+      if (frame || motionPreference?.matches) return;
       frame = window.requestAnimationFrame(() => {
         document.documentElement.style.setProperty("--hero-parallax-y", `${Math.min(window.scrollY * 0.16, 90)}px`);
         frame = 0;
       });
     };
-    window.addEventListener("scroll", update, { passive: true });
+
+    const syncParallax = () => {
+      if (motionPreference?.matches) {
+        if (listening) window.removeEventListener("scroll", update);
+        listening = false;
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        document.documentElement.style.removeProperty("--hero-parallax-y");
+        return;
+      }
+
+      if (!listening) {
+        window.addEventListener("scroll", update, { passive: true });
+        listening = true;
+      }
+    };
+
+    motionPreference?.addEventListener?.("change", syncParallax);
+    syncParallax();
+
     return () => {
-      window.removeEventListener("scroll", update);
+      section.removeEventListener("pointermove", onPointerMove);
+      section.removeEventListener("pointerleave", onPointerLeave);
+      if (frame) window.cancelAnimationFrame(frame);
+      section.style.removeProperty("--hero-depth-x");
+      section.style.removeProperty("--hero-depth-y");
+      motionPreference?.removeEventListener?.("change", syncParallax);
+      if (listening) window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
       document.documentElement.style.removeProperty("--hero-parallax-y");
     };
@@ -28,6 +120,19 @@ export default function Hero() {
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
+      <div className="hero__carousel" ref={carouselRef} aria-hidden="true">
+        {heroImages.map((image, index) => (
+          <img
+            className={`hero__slide${index === activeImage ? " is-active" : ""}`}
+            key={image.src}
+            src={image.src}
+            alt={image.alt}
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : "auto"}
+            decoding="async"
+          />
+        ))}
+      </div>
       <div className="hero__grid" aria-hidden="true" />
       <div className="container hero__content">
         <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Creative technology · São Paulo, Brazil</p>
@@ -42,8 +147,8 @@ export default function Hero() {
         </div>
         <div className="hero__specialties" aria-label="Areas of work">
           {disciplines.map((discipline) => (
-            <div className="hero__specialty" key={discipline.number}>
-              <span>{discipline.number}</span>
+            <div className="hero__specialty" key={discipline.title}>
+              
               <strong>{discipline.title}</strong>
               <p>{discipline.detail}</p>
             </div>

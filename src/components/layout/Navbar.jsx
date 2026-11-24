@@ -4,6 +4,7 @@ import tracker from "../../lib/analytics.js";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem("portfolio-theme") || "dark";
@@ -20,6 +21,17 @@ export default function Navbar() {
       // Theme remains available for the current session when storage is blocked.
     }
   }, [theme]);
+
+  useEffect(() => {
+    const sections = ["about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   const closeMenu = () => {
     setOpen(false);
@@ -47,8 +59,8 @@ export default function Navbar() {
           <NavLink to="/work" end onClick={closeMenu}>Work</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
           <NavLink to="/work/code" onClick={closeMenu}>Code</NavLink>
-          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu}>About</NavLink>
-          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact}>Contact</NavLink>
+          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""}>About</NavLink>
+          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""}>Contact</NavLink>
         </nav>
         <button
           className="nav__theme"
