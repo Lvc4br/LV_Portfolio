@@ -11,6 +11,7 @@ const Programming = lazy(() => import("./pages/Programming.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 import { getProjectById } from "./data/projects.js";
+import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
 const SITE_URL = "https://luca-toniolo.vercel.app";
 
@@ -38,8 +39,9 @@ function RouteMetadata() {
         const [, area, id] = projectMatch;
         const project = getProjectById(decodeURIComponent(id));
         if (project && project.area === area) {
-          title = `${project.title} — Luca Toniolo`;
-          description = project.description;
+          const localizedProject = { ...project, ...ptBRProjectContent[project.id] };
+          title = `${localizedProject.title ?? project.title} — Luca Toniolo`;
+          description = localizedProject.description ?? project.description;
         } else {
           title = "Projeto não encontrado — Luca Toniolo";
           description = "O projeto solicitado não foi encontrado no portfólio de Luca Toniolo.";
