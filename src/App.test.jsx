@@ -44,7 +44,7 @@ describe("portfolio navigation", () => {
 
     expect(screen.getByRole("heading", { name: /fundamentos de java \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /fotografia aproximada de código com realce de sintaxe na tela de um computador/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/as listas d e f reúnem desafios resolvidos utilizando apenas estruturas if/i)).toHaveLength(2);
+    expect(screen.getByText(/as listas d e f reúnem desafios resolvidos utilizando apenas estruturas if/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
@@ -64,9 +64,9 @@ describe("portfolio navigation", () => {
   });
 
   it.each([
-    ["/work/3d/coca-cola-bottle", "Coca-Cola Bottle", 2],
-    ["/work/3d/planetary-scene", "Planetary Scene", 8],
-    ["/work/3d/laser-study", "Laser Interaction Study", 4],
+    ["/work/3d/coca-cola-bottle", "Garrafa Coca-Cola", 2],
+    ["/work/3d/planetary-scene", "Cena planetária", 8],
+    ["/work/3d/laser-study", "Estudo de interação com laser", 4],
   ])("renders the %s project gallery", async (path, title, imageCount) => {
     await renderAppAt(path);
 
