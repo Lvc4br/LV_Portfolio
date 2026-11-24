@@ -20,16 +20,14 @@ export default function Hero() {
     const carousel = carouselRef.current;
     if (!carousel || heroImages.length < 2) return undefined;
 
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reducedMotion) return undefined;
-
+    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let timer = null;
     let isInView = true;
 
     const syncTimer = () => {
       window.clearInterval(timer);
       timer = null;
-      if (isInView && document.visibilityState === "visible") {
+      if (!motionPreference?.matches && isInView && document.visibilityState === "visible") {
         timer = window.setInterval(() => {
           setActiveImage((current) => (current + 1) % heroImages.length);
         }, 7000);
@@ -45,12 +43,14 @@ export default function Hero() {
 
     observer?.observe(carousel);
     document.addEventListener("visibilitychange", syncTimer);
+    motionPreference?.addEventListener?.("change", syncTimer);
     syncTimer();
 
     return () => {
       window.clearInterval(timer);
       observer?.disconnect();
       document.removeEventListener("visibilitychange", syncTimer);
+      motionPreference?.removeEventListener?.("change", syncTimer);
     };
   }, []);
 
