@@ -13,10 +13,10 @@ const examples = {
     <button data-filter="code">Código</button>
   </nav>
   <section class="projects" aria-live="polite">
-    <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Product visualization and material study.</p></article>
-    <article data-type="3d"><small>3D / BLENDER</small><h2>Playdate Console</h2><p>Product modeling, lighting and animation.</p></article>
-    <article data-type="code"><small>WEB / UI</small><h2>Web interaction study</h2><p>Interface structure and front-end interactions.</p></article>
-    <article data-type="code"><small>PROGRAMMING / LOGIC</small><h2>Console exercises</h2><p>Input, calculations and decision-making.</p></article>
+    <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Visualização de produto e estudo de materiais.</p></article>
+    <article data-type="3d"><small>3D / BLENDER</small><h2>Console Playdate</h2><p>Modelagem de produto, iluminação e animação.</p></article>
+    <article data-type="code"><small>WEB / UI</small><h2>Estudo de interação web</h2><p>Estrutura de interface e interações front-end.</p></article>
+    <article data-type="code"><small>PROGRAMAÇÃO / LÓGICA</small><h2>Exercícios de console</h2><p>Entrada de dados, cálculos e tomada de decisão.</p></article>
   </section>
   <p class="count" role="status">Exibindo 4 projetos</p>
 </main>
@@ -53,7 +53,7 @@ const examples = {
     code: `<main class="product">
   <span class="eyebrow">ESTUDO DE INTERAÇÃO / 002</span>
   <p class="category">VISUALIZAÇÃO DE PRODUTO</p>
-  <h1>Form meets<br><em>function.</em></h1>
+  <h1>Forma e<br><em>função.</em></h1>
   <p class="copy">Um cartão de produto compacto com seletor de quantidade funcional e total atualizado em tempo real.</p>
   <div class="order">
     <label for="quantity">Quantidade</label>
