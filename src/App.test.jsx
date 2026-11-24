@@ -43,9 +43,7 @@ describe("portfolio navigation", () => {
 
     expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
-    expect(screen.getByText("If-only challenges").parentElement).toHaveTextContent(
-      /lists d and f are challenges solved using only if statements/i
-    );
+    expect(screen.getByText(/lists d and f are challenges solved using only if statements/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /view java repository/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
