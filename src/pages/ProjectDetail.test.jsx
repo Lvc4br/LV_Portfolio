@@ -19,7 +19,7 @@ describe("project detail case study", () => {
   it("prioritizes the project preview and exposes its image gallery", () => {
     renderProject();
 
-    expect(screen.getByRole("heading", { name: "ATEM Mini Pro" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Visualização ATEM Mini Pro" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Prévia visual do projeto" })).toBeInTheDocument();
     expect(screen.getByRole("img", {
       name: "Three-quarter render of an ATEM Mini Pro video switcher",
