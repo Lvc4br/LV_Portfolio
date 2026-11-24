@@ -38,7 +38,10 @@ describe("project catalogue integrity", () => {
       if (project.image) {
         expect(project.imageAlt?.trim(), project.id).toBeTruthy();
       } else if (project.status !== "Planned") {
-        expect(project.prototypeFile, project.id).toBeTruthy();
+        expect(
+          project.prototypeFile || project.visualLabel,
+          `${project.id} needs a prototype or an honest visual placeholder`
+        ).toBeTruthy();
       }
     });
   });
