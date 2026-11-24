@@ -30,7 +30,7 @@ describe("work index", () => {
 
     await user.click(screen.getByRole("button", { name: "3D" }));
     expect(screen.getByText("07 PROJETOS")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /colosseum/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /coliseu/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /ice cream panda/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /programação e ux/i }));
