@@ -59,7 +59,7 @@ describe("portfolio navigation", () => {
 
     await renderAppAt("/work/3d/handheld-console");
 
-    expect(screen.getByRole("heading", { name: /console playdate/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Console Playdate" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(5);
   });
 
