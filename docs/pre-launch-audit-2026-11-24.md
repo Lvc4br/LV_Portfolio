@@ -33,14 +33,15 @@
 
 1. **CI do head atual:** os commits posteriores a `3070167` incluem correção de pointer capture, teste de cobertura pt-BR, Error Boundary e ajuste do workflow. A execução desses commits ainda precisa ser confirmada.
 2. **Preview atualizada:** a última Preview READY é do commit `c97ea3f`, anterior às alterações finais. A Vercel bloqueou novas Previews pelo limite diário `api-deployments-free-per-day`.
-3. **Dependências de desenvolvimento:** a auditoria do commit `3070167` apontou 5 vulnerabilidades (3 moderadas e 2 altas) em dependências de desenvolvimento. A auditoria de dependências de produção apontou zero. Atualizar e repetir a auditoria antes de encerrar a preparação.
-4. **Teste visual real:** testar desktop e celular, incluindo rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro e formulário. A checagem HTTP e os testes jsdom não substituem teste em navegador/aparelho real.
+3. **Dependências de desenvolvimento:** a auditoria do commit `3070167` apontou 5 vulnerabilidades (3 moderadas e 2 altas) em dependências de desenvolvimento. Os pacotes afetados são `eslint`, `@eslint/config-array`, `minimatch`, `vite` e `zod`. Os avisos incluem falhas de segurança no Vite 8.3.0–8.3.2 e no Zod abaixo de 4.6.6. A auditoria de dependências de produção apontou zero. Uma branch Dependabot contém atualizações para Vite/ESLint/minimatch, mas não resolve a versão vulnerável do Zod; não misturar essa branch divergente sem validação. Atualizar e repetir a auditoria antes de encerrar a preparação.
+4. **SEO por rota:** a inspeção do HTML inicial de cinco rotas confirmou que todas recebem o mesmo título, descrição e canonical da Home. O componente atualiza os metadados no cliente, mas o HTML inicial não é específico por rota. Implementar pré-renderização por rota/SSR ou outra estratégia compatível antes de considerar SEO por página concluído.
+5. **Teste visual real:** testar desktop e celular, incluindo rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro e formulário. A checagem HTTP e os testes jsdom não substituem teste em navegador/aparelho real.
 5. **Contato:** fazer um envio real controlado pelo formulário e confirmar recebimento no serviço Getform.
 6. **Privacidade:** publicar uma política de privacidade clara para o formulário e a medição de analytics, informando dados coletados e finalidade.
 
 ## Melhorias recomendadas
 
-- Gerar HTML pré-renderizado por rota (ou adotar SSR) para que título, descrição e canonical específicos estejam presentes no HTML inicial para mecanismos de busca e prévias sociais. Hoje esses metadados são atualizados no cliente após a hidratação.
+- Gerar HTML pré-renderizado por rota (ou adotar SSR) para que título, descrição e canonical específicos estejam presentes no HTML inicial para mecanismos de busca e prévias sociais. A checagem do HTML inicial confirmou que atualmente todas as rotas recebem os metadados da Home; a atualização por rota acontece no cliente.
 - Avaliar compressão/otimização adicional do chunk Three.js, mantendo o carregamento sob demanda.
 - Ao adicionar os modelos GLB, validar tamanho, texturas, materiais, escala, centralização e fallback individual por projeto.
 - Se um domínio próprio for adotado, atualizar canonical, sitemap, Open Graph, Twitter Card e `VITE_SITE_URL` em conjunto.
