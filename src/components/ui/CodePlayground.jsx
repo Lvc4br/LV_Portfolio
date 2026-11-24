@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 
 const examples = {
-  projetos: {
+  projects: {
     label: "01 / Catálogo de projetos",
     description: "Uma interação ilustrativa de catálogo: filtre cartões de exemplo por área. O conteúdo é um exercício de interface, não um banco de dados real do portfólio.",
     code: `<main class="demo">
-  <header><span>LV / SELECTED WORK</span><h1>Projetos<span>.</span></h1>
+  <header><span>LV / PROJETOS EM DESTAQUE</span><h1>Projetos<span>.</span></h1>
     <p>Filtre uma pequena amostra do portfólio.</p></header>
   <nav aria-label="Filtrar projetos">
     <button class="active" data-filter="all">Todos</button>
@@ -15,8 +15,8 @@ const examples = {
   <section class="projects" aria-live="polite">
     <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Visualização de produto e estudo de materiais.</p></article>
     <article data-type="3d"><small>3D / BLENDER</small><h2>Playdate Console</h2><p>Modelagem de produto, iluminação e animação.</p></article>
-    <article data-type="code"><small>WEB / UI</small><h2>Web interaction study</h2><p>Estrutura de interface e interações front-end.</p></article>
-    <article data-type="code"><small>PROGRAMMING / LOGIC</small><h2>Exercícios de console</h2><p>Entrada de dados, cálculos e estruturas de decisão.</p></article>
+    <article data-type="code"><small>WEB / INTERFACE</small><h2>Estudo de interação web</h2><p>Estrutura de interface e interações front-end.</p></article>
+    <article data-type="code"><small>PROGRAMAÇÃO / LÓGICA</small><h2>Exercícios de console</h2><p>Entrada de dados, cálculos e estruturas de decisão.</p></article>
   </section>
   <p class="count" role="status">Exibindo 4 projetos</p>
 </main>
@@ -35,8 +35,8 @@ const examples = {
   @media(max-width:520px){.projects{grid-template-columns:1fr}}
 </style>
 <script>
-  const buttons=[...document.querySelectorTodos('button[data-filter]')];
-  const cards=[...document.querySelectorTodos('article[data-type]')];
+  const buttons=[...document.querySelectorAll('button[data-filter]')];
+  const cards=[...document.querySelectorAll('article[data-type]')];
   const count=document.querySelector('.count');
   buttons.forEach(button=>button.addEventListener('click',()=>{
     const filter=button.dataset.filter;
@@ -51,10 +51,10 @@ const examples = {
     label: "02 / Configurador de produto",
     description: "Exercício independente de interação com controle de quantidade funcional e cálculo de preço em tempo real; o valor exibido é apenas demonstrativo.",
     code: `<main class="product">
-  <span class="eyebrow">INTERACTION STUDY / 002</span>
-  <p class="category">PRODUCT VISUALIZATION</p>
-  <h1>Form meets<br><em>function.</em></h1>
-  <p class="copy">A compact product card with a functional quantity selector and live total.</p>
+  <span class="eyebrow">ESTUDO DE INTERAÇÃO / 002</span>
+  <p class="category">VISUALIZAÇÃO DE PRODUTO</p>
+  <h1>Forma e<br><em>função.</em></h1>
+  <p class="copy">Um cartão de produto compacto com seletor de quantidade funcional e total atualizado em tempo real.</p>
   <div class="order">
     <label for="quantity">Quantidade</label>
     <div class="stepper"><button id="minus" aria-label="Diminuir quantidade">−</button><output id="quantity">1</output><button id="plus" aria-label="Aumentar quantidade">+</button></div>
@@ -84,13 +84,13 @@ const examples = {
 </script>`,
   },
   interaction: {
-    label: "03 / Motion & interaction",
-    description: "An independent interaction exercise: toggle a theme and animate a CSS object with reduced-motion support.",
+    label: "03 / Movimento e interatividade",
+    description: "Exercício independente de interação: alterne o tema e anime um objeto em CSS com suporte à preferência por movimento reduzido.",
     code: `<main class="stage">
-  <span class="eyebrow">INTERACTION STUDY / 003</span>
+  <span class="eyebrow">ESTUDO DE INTERAÇÃO / 003</span>
   <div class="orb" aria-hidden="true"></div>
-  <h1>Small details.<br><em>Clear feedback.</em></h1>
-  <p>Toggle the scene or move your pointer over the object.</p>
+  <h1>Pequenos detalhes.<br><em>Retorno claro.</em></h1>
+  <p>Alterne o tema da cena ou mova o ponteiro sobre o objeto.</p>
   <button id="toggle" aria-pressed="false">Alterar atmosfera</button>
 </main>
 <style>
@@ -112,10 +112,10 @@ const examples = {
 
 const initialExample = "projects";
 
-export default function ProgramaçãoPlayground() {
+export default function CodePlayground() {
   const [selected, setSelected] = useState(initialExample);
   const [source, setSource] = useState(examples[initialExample].code);
-  const [preview, setPrévia] = useState(examples[initialExample].code);
+  const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
@@ -125,12 +125,12 @@ export default function ProgramaçãoPlayground() {
   function chooseExample(next) {
     setSelected(next);
     setSource(examples[next].code);
-    setPrévia(examples[next].code);
+    setPreview(examples[next].code);
     setRevision((value) => value + 1);
   }
 
-  function runPrévia() {
-    setPrévia(source);
+  function runPreview() {
+    setPreview(source);
     setRevision((value) => value + 1);
   }
 
@@ -138,11 +138,11 @@ export default function ProgramaçãoPlayground() {
     <section className="playground" aria-labelledby="playground-title">
       <div className="playground__heading">
         <div>
-          <span className="eyebrow">LIVE CODE / SANDBOX</span>
-          <h2 id="playground-title">From code to working interface.</h2>
-          <p>Explore illustrative, editable HTML/CSS/JavaScript exercises. They are not embedded builds of the linked projetos, and Java source is shown separately on its project page rather than executed here. Change the code, run it, and inspect the result in an isolated frame.</p>
+          <span className="eyebrow">CÓDIGO AO VIVO / AMBIENTE ISOLADO</span>
+          <h2 id="playground-title">Do código à interface funcional.</h2>
+          <p>Explore illustrative, editable HTML/CSS/JavaScript exercises. Eles não são versões incorporadas dos projetos vinculados, and Java source is shown separately on its project page rather than executed here. Altere o código, execute-o e inspecione o resultado em um quadro isolado.</p>
         </div>
-        <button className="button button--solid" type="button" onClick={runPrévia}>Run preview ↗</button>
+        <button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button>
       </div>
       <div className="playground__presets" role="group" aria-label="Escolha um exemplo de código">
         {Object.entries(examples).map(([key, example]) => (
@@ -158,11 +158,11 @@ export default function ProgramaçãoPlayground() {
           <textarea spellCheck="false" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Código HTML, CSS e JavaScript editável" />
         </label>
         <div className="playground__output">
-          <div className="playground__bar"><span>RUNNABLE PREVIEW</span><span>ISOLATED FRAME</span></div>
+          <div className="playground__bar"><span>PRÉVIA EXECUTÁVEL</span><span>QUADRO ISOLADO</span></div>
           <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={documentSource} />
         </div>
       </div>
-      <p className="playground__note">Examples run only in this browser sandbox. Do not paste credentials, private keys, or confidential project code into the editor.</p>
+      <p className="playground__note">Os exemplos são executados apenas neste ambiente isolado do navegador. Não cole credenciais, chaves privadas ou código confidencial no editor.</p>
     </section>
   );
 }
