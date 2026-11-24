@@ -90,7 +90,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/work/3d/atem-mini-pro");
 
     await user.click(screen.getByRole("button", { name: /mostrar imagem 3:/i }));
-    expect(screen.getByRole("img", { name: /renderização em ângulo baixo/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /renderização do atem mini pro em ângulo baixo/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: /coliseu/i }));
 
