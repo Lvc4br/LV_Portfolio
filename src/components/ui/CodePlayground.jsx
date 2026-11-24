@@ -5,7 +5,7 @@ const examples = {
     label: "01 / Catálogo de projetos",
     description: "Uma interação ilustrativa de catálogo: filtre cartões de exemplo por área. O conteúdo é um exercício de interface, não um banco de dados real do portfólio.",
     code: `<main class="demo">
-  <header><span>LV / SELECTED WORK</span><h1>Projects<span>.</span></h1>
+  <header><span>LV / SELECTED WORK</span><h1>Projetos<span>.</span></h1>
     <p>Filtre uma pequena amostra do portfólio.</p></header>
   <nav aria-label="Filtrar projetos">
     <button class="active" data-filter="all">Todos</button>
@@ -16,7 +16,7 @@ const examples = {
     <article data-type="3d"><small>3D / BLENDER</small><h2>ATEM Mini Pro</h2><p>Visualização de produto e estudo de materiais.</p></article>
     <article data-type="3d"><small>3D / BLENDER</small><h2>Playdate Console</h2><p>Modelagem de produto, iluminação e animação.</p></article>
     <article data-type="code"><small>WEB / UI</small><h2>Web interaction study</h2><p>Estrutura de interface e interações front-end.</p></article>
-    <article data-type="code"><small>PROGRAMMING / LOGIC</small><h2>Console exercises</h2><p>Entrada de dados, cálculos e estruturas de decisão.</p></article>
+    <article data-type="code"><small>PROGRAMMING / LOGIC</small><h2>Exercícios de console</h2><p>Entrada de dados, cálculos e estruturas de decisão.</p></article>
   </section>
   <p class="count" role="status">Exibindo 4 projetos</p>
 </main>
@@ -35,8 +35,8 @@ const examples = {
   @media(max-width:520px){.projects{grid-template-columns:1fr}}
 </style>
 <script>
-  const buttons=[...document.querySelectorAll('button[data-filter]')];
-  const cards=[...document.querySelectorAll('article[data-type]')];
+  const buttons=[...document.querySelectorTodos('button[data-filter]')];
+  const cards=[...document.querySelectorTodos('article[data-type]')];
   const count=document.querySelector('.count');
   buttons.forEach(button=>button.addEventListener('click',()=>{
     const filter=button.dataset.filter;
@@ -112,10 +112,10 @@ const examples = {
 
 const initialExample = "projects";
 
-export default function CodePlayground() {
+export default function ProgramaçãoPlayground() {
   const [selected, setSelected] = useState(initialExample);
   const [source, setSource] = useState(examples[initialExample].code);
-  const [preview, setPreview] = useState(examples[initialExample].code);
+  const [preview, setPrévia] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
@@ -125,12 +125,12 @@ export default function CodePlayground() {
   function chooseExample(next) {
     setSelected(next);
     setSource(examples[next].code);
-    setPreview(examples[next].code);
+    setPrévia(examples[next].code);
     setRevision((value) => value + 1);
   }
 
-  function runPreview() {
-    setPreview(source);
+  function runPrévia() {
+    setPrévia(source);
     setRevision((value) => value + 1);
   }
 
@@ -142,7 +142,7 @@ export default function CodePlayground() {
           <h2 id="playground-title">From code to working interface.</h2>
           <p>Explore illustrative, editable HTML/CSS/JavaScript exercises. They are not embedded builds of the linked projetos, and Java source is shown separately on its project page rather than executed here. Change the code, run it, and inspect the result in an isolated frame.</p>
         </div>
-        <button className="button button--solid" type="button" onClick={runPreview}>Run preview ↗</button>
+        <button className="button button--solid" type="button" onClick={runPrévia}>Run preview ↗</button>
       </div>
       <div className="playground__presets" role="group" aria-label="Escolha um exemplo de código">
         {Object.entries(examples).map(([key, example]) => (
