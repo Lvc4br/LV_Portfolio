@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
 export default function ThreeJSViewer({ modelUrl = null }) {
-  if (!modelUrl) return null; // Do not expose developer-oriented placeholder without a real portfolio asset.
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Preparing the real-time 3D scene…");
@@ -11,6 +10,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   const renderRequestRef = useRef(null);
 
   useEffect(() => {
+    if (!modelUrl) return undefined;
     let disposed = false;
     let renderer;
     let animationFrame;
@@ -218,6 +218,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     setZoom(5.2);
     renderRequestRef.current?.();
   }
+
+  if (!modelUrl) return null;
 
   return (
     <section className="threejs-viewer section" aria-labelledby="threejs-viewer-title">
