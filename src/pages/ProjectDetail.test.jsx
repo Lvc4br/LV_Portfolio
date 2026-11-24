@@ -20,24 +20,24 @@ describe("project detail case study", () => {
     renderProject();
 
     expect(screen.getByRole("heading", { name: "ATEM Mini Pro" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Project visual preview" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Prévia visual do projeto" })).toBeInTheDocument();
     expect(screen.getByRole("img", {
       name: "Three-quarter render of an ATEM Mini Pro video switcher",
     })).toBeInTheDocument();
-    expect(screen.getByText("05 VIEWS")).toBeInTheDocument();
+    expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
   it("changes the selected image with accessible gallery controls", async () => {
     const user = userEvent.setup();
     renderProject();
 
-    await user.click(screen.getByRole("button", { name: "Next image" }));
+    await user.click(screen.getByRole("button", { name: "Próxima imagem" }));
     expect(screen.getByRole("img", {
       name: "Alternative angled render of the ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("2 / 5")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Previous image" }));
+    await user.click(screen.getByRole("button", { name: "Imagem anterior" }));
     expect(screen.getByRole("img", {
       name: "Three-quarter render of an ATEM Mini Pro video switcher",
     })).toBeInTheDocument();
@@ -53,22 +53,22 @@ describe("project detail case study", () => {
     expect(screen.getByRole("region", {
       name: "Interactive project prototype",
     })).toBeInTheDocument();
-    expect(screen.getByText(/does not connect to a live ordering system/i)).toBeInTheDocument();
+    expect(screen.getByText(/não se conecta a um sistema real de pedidos/i)).toBeInTheDocument();
   });
 
   it("shows the original Java excerpt without presenting it as browser execution", () => {
     renderProject("/work/code/java-fundamentals-etec");
 
     expect(screen.getByRole("heading", { name: "Java Fundamentals (ETEC)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "A1.java / arithmetic mean" })).toBeInTheDocument();
-    expect(screen.getByText(/not executed in the browser playground/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "A1.java / média aritmética" })).toBeInTheDocument();
+    expect(screen.getByText(/não é executado no ambiente de programação do navegador/i)).toBeInTheDocument();
     expect(screen.getByText(/import java.util.Scanner/)).toBeInTheDocument();
   });
 
   it("withholds an unverified source link for the Ice Cream Panda project", () => {
     renderProject("/work/code/ice-cream-panda");
 
-    expect(screen.getByText(/repository documents a separate project named Sorveteria/i)).toBeInTheDocument();
+    expect(screen.getByText(/repositório atualmente vinculado documenta um projeto separado chamado Sorveteria/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /view source/i })).not.toBeInTheDocument();
   });
 
@@ -76,11 +76,11 @@ describe("project detail case study", () => {
     renderProject();
 
     expect(screen.getByRole("region", {
-      name: "Project process and decisions",
+      name: "Processo e decisões do projeto",
     })).toBeInTheDocument();
     expect(screen.getByRole("heading", {
       name: "Process, decisions and outcome.",
     })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /all 3d work/i })).toHaveAttribute("href", "/work/3d");
+    expect(screen.getByRole("link", { name: /todos os projetos de 3d/i })).toHaveAttribute("href", "/work/3d");
   });
 });
