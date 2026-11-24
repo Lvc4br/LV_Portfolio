@@ -24,7 +24,7 @@
 
 ## Verificações concluídas
 
-- **CI do head final aprovado:** execução [#45409533299](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45409533299), no commit `a97ff7d`, terminou com sucesso. Instalação, auditorias informativas, lint, testes e build foram concluídos.
+- **CI do head final aprovado:** execução [#45410634301](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410634301), no commit `ee505e7`, terminou com sucesso. Instalação, auditorias informativas, lint, testes e build foram concluídos. O build executou também o novo gerador de HTML pré-renderizado por rota.
 - 11 projetos cadastrados e 11 entradas correspondentes no conteúdo pt-BR.
 - As 14 rotas do sitemap responderam com HTTP 200 na produção.
 - `robots.txt`, `sitemap.xml`, favicon, imagem Open Graph e PDF do currículo responderam com HTTP 200.
@@ -35,14 +35,14 @@
 
 1. **Preview do head final:** não foi encontrada uma deployment Preview para `a97ff7d`. A última Preview READY conhecida é anterior às alterações finais. A Vercel já havia bloqueado novas Previews pelo limite diário `api-deployments-free-per-day`; verificar novamente quando a cota estiver disponível.
 2. **Dependências de desenvolvimento:** a auditoria anterior apontou 5 vulnerabilidades (3 moderadas e 2 altas) em dependências de desenvolvimento. No lockfile do head atual permanecem Vite `8.3.1`, Zod `4.6.5`, ESLint `10.11.0` e Minimatch `10.2.6`. Atualizar de forma controlada e repetir `npm audit`. A etapa atual do workflow usa `|| true`, portanto registra os avisos sem reprovar o CI; sucesso do CI não significa ausência de vulnerabilidades. A auditoria de produção anterior apontou zero vulnerabilidades.
-3. **SEO por rota:** a inspeção do HTML inicial de cinco rotas confirmou que todas recebem o mesmo título, descrição e canonical da Home. O componente atualiza os metadados no cliente, mas o HTML inicial não é específico por rota. Implementar pré-renderização por rota/SSR ou outra estratégia compatível antes de considerar SEO por página concluído.
+3. **SEO por rota:** foi adicionado `scripts/prerender-routes.js`, executado após `vite build`. O script usa as rotas do sitemap e o conteúdo pt-BR dos projetos para gerar HTML estático com título, descrição, canonical e metadados sociais específicos. O CI do head `ee505e7` aprovou o build. Ainda falta validar por HTTP na Preview que a Vercel entrega os arquivos estáticos de cada rota em vez do fallback da SPA.
 4. **Teste visual real:** testar desktop e celular, incluindo rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro e formulário. A checagem HTTP e os testes jsdom não substituem teste em navegador/aparelho real.
 5. **Contato:** fazer um envio real controlado pelo formulário e confirmar recebimento no serviço Getform.
 6. **Privacidade:** publicar uma política de privacidade clara para o formulário e a medição de analytics, informando dados coletados e finalidade.
 
 ## Melhorias recomendadas
 
-- Gerar HTML pré-renderizado por rota (ou adotar SSR) para que título, descrição e canonical específicos estejam presentes no HTML inicial para mecanismos de busca e prévias sociais.
+- Validar a entrega dos HTMLs pré-renderizados por rota na Preview e manter os metadados atualizados quando o conteúdo ou o domínio mudar.
 - Avaliar compressão/otimização adicional do chunk Three.js, mantendo o carregamento sob demanda.
 - Ao adicionar os modelos GLB, validar tamanho, texturas, materiais, escala, centralização e fallback individual por projeto.
 - Se um domínio próprio for adotado, atualizar canonical, sitemap, Open Graph, Twitter Card e `VITE_SITE_URL` em conjunto.
@@ -52,6 +52,7 @@
 - [ ] Dependências atualizadas e nova auditoria sem vulnerabilidades relevantes.
 - [x] CI aprovado no head final da branch.
 - [ ] Preview READY gerada a partir exatamente do head final.
+- [ ] Confirmar por HTTP title, description, canonical e Open Graph específicos nas rotas pré-renderizadas.
 - [ ] Revisão visual e funcional em desktop e celular.
 - [ ] Teste real do formulário e confirmação de recebimento.
 - [ ] Revisão final do conteúdo e da política de privacidade.
