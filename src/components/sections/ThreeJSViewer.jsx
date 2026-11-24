@@ -274,7 +274,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           >
             {status !== "ready" && (
               <div className="threejs-viewer__status" role="status">
-                <span className="eyebrow">{status === "error" ? "WEBGL UNAVAILABLE" : "LOADING 3D SCENE"}</span>
+                <span className="eyebrow">{status === "error" ? "WEBGL INDISPONÍVEL" : "CARREGANDO CENA 3D"}</span>
                 <p>{message}</p>
               </div>
             )}
