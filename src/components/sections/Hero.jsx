@@ -110,7 +110,8 @@ export default function Hero() {
       section.removeEventListener("pointerleave", onPointerLeave);
       if (frame) window.cancelAnimationFrame(frame);
       section.style.removeProperty("--hero-depth-x");
-      section.style.removeProperty("--hero-depth-y");\n      motionPreference?.removeEventListener?.("change", syncParallax);
+      section.style.removeProperty("--hero-depth-y");
+      motionPreference?.removeEventListener?.("change", syncParallax);
       if (listening) window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
       document.documentElement.style.removeProperty("--hero-parallax-y");
