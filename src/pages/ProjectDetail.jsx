@@ -315,7 +315,7 @@ export default function ProjectDetail({ area }) {
               {relatedProjects.map((item) => (
                 <Link key={item.id} to={`/work/${area}/${item.id}`}>
                   <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[item.status] ?? item.status)}</span>
-                  <strong>{item.title}</strong>
+                  <strong>{ptBRProjectContent[item.id]?.title || item.title}</strong>
                   <span aria-hidden="true">↗</span>
                 </Link>
               ))}
