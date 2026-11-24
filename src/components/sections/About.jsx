@@ -3,10 +3,10 @@ export default function About() {
     <section id="about" className="section">
       <div className="container about">
         <div className="section-head">
-          <span className="eyebrow">07 / About</span>
+          <span className="eyebrow">07 / Sobre</span>
           <div>
             <h2 className="section-title">
-              I work between visual craft, digital product thinking, and front-end execution.
+              Atuo entre criação visual, pensamento de produto digital e desenvolvimento front-end.
             </h2>
             <p className="section-copy">
               My process starts with visual reasoning — form, hierarchy, and clarity — and then
@@ -19,7 +19,7 @@ export default function About() {
         <div className="timeline">
           <div>
             <span>01 / 3D</span>
-            <strong>Visual communication</strong>
+            <strong>Comunicação visual</strong>
             <p>
               Blender studies, material exploration, product presentation, and design-focused
               visual thinking.
@@ -27,7 +27,7 @@ export default function About() {
           </div>
           <div>
             <span>02 / WEB</span>
-            <strong>Interface and front-end</strong>
+            <strong>Interfaces e front-end</strong>
             <p>
               HTML, CSS, JavaScript, responsive layouts, and interfaces built with structure and
               clarity in mind.
