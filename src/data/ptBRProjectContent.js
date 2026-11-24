@@ -117,8 +117,7 @@ export const ptBRProjectContent = {
     title: "TCC da ETEC",
     description: "Projeto de conclusão do curso técnico da ETEC em planejamento. O escopo e as tecnologias ainda não foram definidos; os detalhes serão adicionados conforme o projeto evoluir.",
     visualLabel: "Projeto futuro da ETEC"
-  }
-
+  },
   "nexo-analytics": {
     title: "Nexo Analytics",
     description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions.",
