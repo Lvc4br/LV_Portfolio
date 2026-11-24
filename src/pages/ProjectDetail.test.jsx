@@ -68,7 +68,7 @@ describe("project detail case study", () => {
   it("withholds an unverified source link for the Ice Cream Panda project", () => {
     renderProject("/work/code/ice-cream-panda");
 
-    expect(screen.getByText(/repositório atualmente vinculado documenta um projeto separado chamado Sorveteria/i)).toBeInTheDocument();
+    expect(screen.getByText(/repositório de grupo atualmente vinculado documenta um projeto separado chamado Sorveteria/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /view source/i })).not.toBeInTheDocument();
   });
 
