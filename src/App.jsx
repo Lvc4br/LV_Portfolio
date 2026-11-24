@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import LoadingScreen from "./components/ui/LoadingScreen.jsx";
 
-import Home from "./pages/Home.jsx";
-import Work from "./pages/Work.jsx";
-import Gallery3D from "./pages/Gallery3D.jsx";
-import Programming from "./pages/Programming.jsx";
-import ProjectDetail from "./pages/ProjectDetail.jsx";
-import NotFound from "./pages/NotFound.jsx";
+const Home = lazy(() => import("./pages/Home.jsx"));
+const Work = lazy(() => import("./pages/Work.jsx"));
+const Gallery3D = lazy(() => import("./pages/Gallery3D.jsx"));
+const Programming = lazy(() => import("./pages/Programming.jsx"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 import { getProjectById } from "./data/projects.js";
 
 const SITE_URL = "https://luca-toniolo.vercel.app";
@@ -115,6 +115,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Navbar />
       <main id="main-content" tabIndex="-1">
+        <Suspense fallback={<div className="container section" role="status" aria-live="polite">Loading page…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />
@@ -131,6 +132,7 @@ export default function App() {
           <Route path="/programacao" element={<Navigate to="/work/code" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </main>
       <Footer />
     </>
