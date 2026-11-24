@@ -34,7 +34,7 @@ export default function Sobre() {
             </p>
           </div>
           <div>
-            <span>03 / NOW</span>
+            <span>03 / ATUAL</span>
             <strong>Do design ao código</strong>
             <p>
               Combino pensamento tridimensional com lógica de interfaces para criar experiências digitais
