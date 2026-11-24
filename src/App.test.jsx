@@ -59,7 +59,7 @@ describe("portfolio navigation", () => {
 
     await renderAppAt("/work/3d/handheld-console");
 
-    expect(screen.getByRole("heading", { name: /playdate console/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /console playdate/i })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
   });
 
@@ -92,7 +92,7 @@ describe("portfolio navigation", () => {
     await user.click(screen.getByRole("button", { name: /mostrar imagem 3:/i }));
     expect(screen.getByRole("img", { name: /renderização em ângulo baixo/i })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: /colosseum/i }));
+    await user.click(screen.getByRole("link", { name: /coliseu/i }));
 
     expect(screen.getByRole("img", { name: /planta geral do coliseu por níveis/i })).toBeInTheDocument();
     expect(screen.getByText("1 / 12")).toBeInTheDocument();
