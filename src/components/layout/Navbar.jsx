@@ -54,7 +54,7 @@ export default function Navbar() {
   return (
     <header className="nav">
       <div className="container nav__inner">
-        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Home">LT<span>.</span></NavLink>
+        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Início">LT<span>.</span></NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu} >Projetos</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
