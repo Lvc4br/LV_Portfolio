@@ -47,7 +47,7 @@ describe("project detail case study", () => {
   it("embeds the pizzeria prototype in an isolated frame", () => {
     renderProject("/work/code/pizzeria-site");
 
-    const prototype = screen.getByTitle("Pizzeria Website interactive prototype");
+    const prototype = screen.getByTitle("Protótipo interativo de Pizzeria Website");
     expect(prototype).toHaveAttribute("src", "/pizzeria-wireframes.html");
     expect(prototype).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.getByRole("region", {
