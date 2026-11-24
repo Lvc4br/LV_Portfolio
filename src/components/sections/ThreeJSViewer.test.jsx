@@ -4,10 +4,10 @@ import ThreeJSViewer from "./ThreeJSViewer.jsx";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
 describe("ThreeJSViewer", () => {
-  it("does not expose the viewer until a model asset is provided", () => {
-    const { container } = render(<ThreeJSViewer />);
-    expect(container).toBeEmptyDOMElement();
-    expect(screen.queryByRole("region", { name: /interactive 3d scene/i })).not.toBeInTheDocument();
+  it("shows the interactive 3D showcase even when no model asset is supplied", () => {
+    render(<ThreeJSViewer />);
+    expect(screen.getByText(/a model you can actually explore/i)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /interactive 3d scene/i })).toBeInTheDocument();
   });
 
   it("disposes geometries, materials, and shared textures when a scene is released", () => {
