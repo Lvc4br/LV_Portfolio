@@ -36,7 +36,7 @@ describe("work index", () => {
     await user.click(screen.getByRole("button", { name: /programação e ux/i }));
     expect(screen.getByText("04 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ice cream panda/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /java fundamentals/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /todos os projetos/i }));
