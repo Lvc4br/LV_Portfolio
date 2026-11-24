@@ -18,7 +18,7 @@ async function renderAppAt(path) {
       <App />
     </MemoryRouter>
   );
-  await screen.findByRole("heading");
+  await screen.findByRole("heading", { level: 1 });
 }
 
 describe("portfolio navigation", () => {
