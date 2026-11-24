@@ -119,11 +119,11 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="home" classNome="hero" aria-labelledby="hero-title">
-      <div classNome="hero__carousel" ref={carouselRef} aria-hidden="true">
+    <section id="home" className="hero" aria-labelledby="hero-title">
+      <div className="hero__carousel" ref={carouselRef} aria-hidden="true">
         {heroImages.map((image, index) => (
           <img
-            classNome={`hero__slide${index === activeImage ? " is-active" : ""}`}
+            className={`hero__slide${index === activeImage ? " is-active" : ""}`}
             key={image.src}
             src={image.src}
             alt={image.alt}
@@ -133,37 +133,37 @@ export default function Hero() {
           />
         ))}
       </div>
-      <div classNome="hero__grid" aria-hidden="true" />
-      <div classNome="container hero__content">
-        <p classNome="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Creative technology · São Paulo, Brasil</p>
+      <div className="hero__grid" aria-hidden="true" />
+      <div className="container hero__content">
+        <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Creative technology · São Paulo, Brasil</p>
         <h1 id="hero-title">3D <span>×</span> CODE</h1>
-        <p classNome="hero__lead">
+        <p className="hero__lead">
           Conecto <strong>pensamento visual, software e interatividade</strong> para transformar ideias
           em experiências digitais claras e funcionais — do conceito inicial à interface final.
         </p>
-        <div classNome="hero__availability">
-          <span classNome="hero__availability-dot" aria-hidden="true" />
+        <div className="hero__availability">
+          <span className="hero__availability-dot" aria-hidden="true" />
           Aberto a oportunidades para profissionais em início de carreira e colaborações entre design e desenvolvimento
         </div>
-        <div classNome="hero__specialties" aria-label="Áreas de atuação">
+        <div className="hero__specialties" aria-label="Áreas de atuação">
           {disciplines.map((discipline) => (
-            <div classNome="hero__specialty" key={discipline.title}>
+            <div className="hero__specialty" key={discipline.title}>
               
               <strong>{discipline.title}</strong>
               <p>{discipline.detail}</p>
             </div>
           ))}
         </div>
-        <div classNome="hero__actions">
-          <a classNome="button button--solid" href="#work">Ver projetos em destaque <span aria-hidden="true">↓</span></a>
-          <a classNome="button" href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} onClick={() => tracker.track("resume_open")} target="_blank" rel="noreferrer">
+        <div className="hero__actions">
+          <a className="button button--solid" href="#work">Ver projetos em destaque <span aria-hidden="true">↓</span></a>
+          <a className="button" href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} onClick={() => tracker.track("resume_open")} target="_blank" rel="noreferrer">
             Currículo <span aria-hidden="true">↗</span>
           </a>
-          <a classNome="button" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
+          <a className="button" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
             LinkedIn <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <div classNome="hero__bottom">
+        <div className="hero__bottom">
           <span>LUCA TONIOLO</span>
           <span>3D / FRONT-END / AUTOMAÇÃO / DESIGN</span>
         </div>
