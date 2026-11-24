@@ -12,8 +12,8 @@ describe("work index", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: /ideas made visible/i })).toBeInTheDocument();
-    expect(screen.getByText("11 PROJECTS")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /ideias que ganham forma/i })).toBeInTheDocument();
+    expect(screen.getByText("11 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toHaveAttribute(
       "href",
       "/work/3d/atem-mini-pro"
@@ -29,18 +29,18 @@ describe("work index", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "3D" }));
-    expect(screen.getByText("07 PROJECTS")).toBeInTheDocument();
+    expect(screen.getByText("07 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /colosseum/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /ice cream panda/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /programming & ux/i }));
-    expect(screen.getByText("04 PROJECTS")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /programação e ux/i }));
+    expect(screen.getByText("04 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ice cream panda/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /java fundamentals/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /all work/i }));
-    expect(screen.getByText("11 PROJECTS")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /todos os projetos/i }));
+    expect(screen.getByText("11 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
   });
 });
