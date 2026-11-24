@@ -13,7 +13,7 @@ export default function ProjectGrid({ projects }) {
             {project.image ? (
               <img
                 src={project.image}
-                alt={project.imageAlt || `Preview of ${project.title}`}
+                alt={project.imageAlt || `Prévia de ${project.title}`}
                 loading="lazy"
                 decoding="async"
               />
