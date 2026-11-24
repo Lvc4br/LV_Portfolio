@@ -55,8 +55,27 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
+    const section = carouselRef.current?.parentElement;
     const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!section || motionPreference?.matches) return undefined;
     let frame = 0;
+    const onPointerMove = (event) => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const bounds = section.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+        section.style.setProperty("--hero-depth-x", (x * 12).toFixed(2) + "px");
+        section.style.setProperty("--hero-depth-y", (y * 10).toFixed(2) + "px");
+        frame = 0;
+      });
+    };
+    const onPointerLeave = () => {
+      section.style.setProperty("--hero-depth-x", "0px");
+      section.style.setProperty("--hero-depth-y", "0px");
+    };
+    section.addEventListener("pointermove", onPointerMove, { passive: true });
+    section.addEventListener("pointerleave", onPointerLeave);
     let listening = false;
 
     const update = () => {
@@ -87,7 +106,7 @@ export default function Hero() {
     syncParallax();
 
     return () => {
-      motionPreference?.removeEventListener?.("change", syncParallax);
+      section.removeEventListener("pointermove", onPointerMove);\n      section.removeEventListener("pointerleave", onPointerLeave);\n      if (frame) window.cancelAnimationFrame(frame);\n      section.style.removeProperty("--hero-depth-x");\n      section.style.removeProperty("--hero-depth-y");\n      motionPreference?.removeEventListener?.("change", syncParallax);
       if (listening) window.removeEventListener("scroll", update);
       if (frame) window.cancelAnimationFrame(frame);
       document.documentElement.style.removeProperty("--hero-parallax-y");
