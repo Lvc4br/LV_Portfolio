@@ -27,7 +27,7 @@ export default function ProjectGrid({ projects }) {
           <div className="project-card__body">
             <div>
               <p className="mono">{({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} · {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
-              <h3>{project.title}</h3>
+              <h3>{ptBRProjectContent[project.id]?.title || project.title}</h3>
             </div>
             <span className="project-card__arrow" aria-hidden="true">↗</span>
           </div>
