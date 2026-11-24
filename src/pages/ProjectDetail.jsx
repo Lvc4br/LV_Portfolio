@@ -186,7 +186,7 @@ export default function ProjectDetail({ area }) {
                 <span>INTERATIVO / ISOLADO</span>
               </div>
               <iframe
-                title={`${project.title} interactive prototype`}
+                title={`Protótipo interativo de ${project.title}`}
                 src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
                 loading="lazy"
                 sandbox="allow-scripts"
