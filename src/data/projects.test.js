@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { projects, projectStatusOrder, sortProjects } from "./projects.js";
+import { ptBRProjectContent } from "./ptBRProjectContent.js";
 
 describe("project catalogue integrity", () => {
+  it("provides Brazilian Portuguese content for every published project", () => {
+    const projectIds = projects.map(({ id }) => id);
+
+    expect(Object.keys(ptBRProjectContent).sort()).toEqual([...projectIds].sort());
+
+    projects.forEach((project) => {
+      const localized = ptBRProjectContent[project.id];
+      expect(localized?.title?.trim(), `${project.id} needs a Portuguese title`).toBeTruthy();
+      expect(localized?.description?.trim(), `${project.id} needs a Portuguese description`).toBeTruthy();
+    });
+  });
+
   it("uses unique, URL-safe project identifiers", () => {
     const ids = projects.map(({ id }) => id);
 
