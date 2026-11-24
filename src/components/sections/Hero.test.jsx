@@ -1,6 +1,10 @@
 import { act, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 import Hero from "./Hero.jsx";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("home hero", () => {
 
@@ -20,7 +24,6 @@ describe("home hero", () => {
     expect(slides[0]).not.toHaveClass("is-active");
     expect(slides[1]).toHaveClass("is-active");
 
-    vi.useRealTimers();
   });
 
 
