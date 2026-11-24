@@ -235,34 +235,35 @@ ul {
   border-bottom:1px solid var(--line); 
 }
 
-.hero__grid { 
-  position:absolute; 
-  inset:0; 
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  mask-image:linear-gradient(to bottom,transparent,black 50%,black 95%,transparent);
-  background-image: url(../assets/untitled.webp);
+.hero__carousel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, black 50%, black 95%, transparent);
+  pointer-events: none;
+}
+
+.hero__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 1.4s ease-in-out;
+}
+
+.hero__slide.is-active {
   opacity: .60;
 }
 
-.hero__grid::before {
-  content: "";
+.hero__grid {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  mask-image:linear-gradient(to bottom,transparent,black 50%,black 95%,transparent);
-  background-image: url(../assets/Untitled2.webp);
-  opacity: 0;
-  animation: crossfade 20s ease-in-out infinite;
-}
-
-@keyframes crossfade {
-  0%, 45%  { opacity: 0; }
-  50%, 95% { opacity: 1; }
-  100%     { opacity: 0; }
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgba(215,25,50,.12), transparent 58%);
+  pointer-events: none;
 }
 
 /*efeito de luz de fundo*/
@@ -1050,7 +1051,7 @@ ul {
 :root[data-theme="light"] .project-card__visual,
 :root[data-theme="light"] .featured-project,
 :root[data-theme="light"] .code-window { background: var(--surface); }
-:root[data-theme="light"] .hero__grid { opacity: .22; }
+:root[data-theme="light"] .hero__slide.is-active { opacity: .22; }
 :root[data-theme="light"] .glitch { color: var(--text); }
 :root[data-theme="light"] .dark-section { background: var(--surface-2); }
 :root[data-theme="light"] .playground__editor textarea { background: #fff; color: #211d1b; }
@@ -1078,7 +1079,7 @@ ul {
 
 
 /* Interactive 3D composition */
-.hero__grid { transform: translate3d(0, var(--hero-parallax-y, 0px), 0) scale(1.04); will-change: transform; }
+.hero__carousel { transform: translate3d(0, var(--hero-parallax-y, 0px), 0) scale(1.04); will-change: transform; }
 .interactive-3d { overflow: hidden; }
 .interactive-3d__layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, .7fr); gap: 42px; align-items: center; }
 .interactive-3d__stage { position: relative; min-height: 430px; overflow: hidden; border: 1px solid var(--line); background: var(--stage-bg); perspective: 900px; touch-action: pan-y; cursor: grab; user-select: none; }
@@ -1111,7 +1112,7 @@ ul {
 .playground__output iframe { width: 100%; min-height: 360px; border: 0; background: #111; }
 .playground__note { color: var(--muted); font: 10px/1.6 var(--mono); }
 @media (max-width: 760px) { .interactive-3d__layout, .playground__workspace { grid-template-columns: minmax(0, 1fr); } .interactive-3d__stage { min-height: 340px; } .playground__editor { border-right: 0; border-bottom: 1px solid var(--line); } .playground__editor textarea, .playground__output iframe { min-height: 300px; } .playground__heading { align-items: start; flex-direction: column; } }
-@media (prefers-reduced-motion: reduce) { .hero__grid { transform: none; will-change: auto; } }
+@media (prefers-reduced-motion: reduce) { .hero__carousel { transform: none; will-change: auto; } }
 
 .interactive-3d__stage:focus-visible { outline: 2px solid var(--accent1); outline-offset: 4px; }
 
