@@ -33,11 +33,11 @@ function ProjectGallery({ title, images, imageLabel }) {
         <img src={selectedImage.src} alt={selectedImage.alt} />
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
-            <button type="button" onClick={() => showImage(-1)} aria-label="Previous image">
+            <button type="button" onClick={() => showImage(-1)} aria-label="Imagem anterior">
               ←
             </button>
             <span aria-live="polite">{selectedIndex + 1} / {images.length}</span>
-            <button type="button" onClick={() => showImage(1)} aria-label="Next image">
+            <button type="button" onClick={() => showImage(1)} aria-label="Próxima imagem">
               →
             </button>
           </div>
@@ -49,14 +49,14 @@ function ProjectGallery({ title, images, imageLabel }) {
       </figure>
 
       {images.length > 1 && (
-        <div className="project-detail__thumbnails" aria-label="Choose an image">
+        <div className="project-detail__thumbnails" aria-label="Escolher uma imagem">
           {images.map((image, index) => (
             <button
               key={`${title}-${image.alt}`}
               className={index === selectedIndex ? "is-active" : ""}
               type="button"
               onClick={() => setSelectedIndex(index)}
-              aria-label={`Show image ${index + 1}: ${image.alt}`}
+              aria-label={`Mostrar imagem ${index + 1}: ${image.alt}`}
               aria-pressed={index === selectedIndex}
             >
               <img src={image.src} alt="" loading="lazy" />
@@ -83,7 +83,7 @@ function ProjectVideo({ title, video, poster }) {
           src={`${import.meta.env.BASE_URL}${video.src}`}
           type="video/mp4"
         />
-        Your browser does not support HTML video.
+        Seu navegador não oferece suporte a vídeo HTML.
       </video>
     </section>
   );
@@ -155,7 +155,7 @@ export default function ProjectDetail({ area }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  View interactive wireframes ↗
+                  Ver protótipo interativo ↗
                 </a>
               )}
               {project.repositoryUrl && (
@@ -166,7 +166,7 @@ export default function ProjectDetail({ area }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {project.repositoryLabel ?? "View source & team credits"} ↗
+                  {project.repositoryLabel ?? "Ver código-fonte e créditos da equipe"} ↗
                 </a>
               )}
             </div>
@@ -180,10 +180,10 @@ export default function ProjectDetail({ area }) {
             <section className="project-detail__interactive" aria-label="Interactive project prototype">
               <div className="project-detail__interactive-heading">
                 <div>
-                  <span className="eyebrow">Live prototype</span>
-                  <h2>Explore the experience.</h2>
+                  <span className="eyebrow">Protótipo interativo</span>
+                  <h2>Explore a experiência.</h2>
                 </div>
-                <span>INTERACTIVE / SANDBOXED</span>
+                <span>INTERATIVO / ISOLADO</span>
               </div>
               <iframe
                 title={`${project.title} interactive prototype`}
@@ -193,7 +193,7 @@ export default function ProjectDetail({ area }) {
                 referrerPolicy="no-referrer"
               />
               <p className="project-detail__interactive-note">
-                This is an interactive prototype. It runs in an isolated frame and does not connect to a live ordering system or database.
+                Este é um protótipo interativo. Ele funciona em um ambiente isolado e não se conecta a um sistema real de pedidos ou banco de dados.
               </p>
             </section>
           )}
@@ -207,21 +207,21 @@ export default function ProjectDetail({ area }) {
               <div className="project-detail__model-placeholder">
                 <span className="project-detail__model-cross" aria-hidden="true">×</span>
                 <div>
-                  <span className="eyebrow">3D ASSET PENDING</span>
-                  <h2>Interactive model preview</h2>
-                  <p>The exported 3D model will be placed here. This placeholder is temporary.</p>
+                  <span className="eyebrow">MODELO 3D PENDENTE</span>
+                  <h2>Prévia interativa do modelo</h2>
+                  <p>O modelo 3D exportado será inserido aqui. Este espaço reservado é temporário.</p>
                 </div>
                 <span className="project-detail__model-corner" aria-hidden="true">3D</span>
               </div>
-              <p className="project-detail__model-note">The viewer slot is reserved for this project. Once the GLB/glTF export is available, this placeholder can be replaced with the interactive Three.js model.</p>
+              <p className="project-detail__model-note">Este espaço está reservado para o visualizador deste projeto. Quando o arquivo GLB/glTF estiver disponível, o espaço reservado será substituído pelo modelo interativo em Three.js.</p>
             </section>
           )}
 
           {galleryImages.length > 0 && (
             <section className="project-detail__preview" aria-label="Project visual preview">
               <div className="project-detail__preview-heading">
-                <span className="eyebrow">Visual exploration</span>
-                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "VIEW" : "VIEWS"}</span>
+                <span className="eyebrow">Exploração visual</span>
+                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "VISTA" : "VISTAS"}</span>
               </div>
               <ProjectGallery
                 key={project.id}
@@ -243,8 +243,8 @@ export default function ProjectDetail({ area }) {
           {project.caseStudy && (
             <section className="project-detail__story" aria-label="Project process and decisions">
               <div className="project-detail__story-heading">
-                <span className="eyebrow">Behind the project</span>
-                <h2>Process, decisions and outcome.</h2>
+                <span className="eyebrow">Por trás do projeto</span>
+                <h2>Processo, decisões e resultado.</h2>
               </div>
               <div className="project-detail__case-study">
                 {project.caseStudy.map((item, index) => (
@@ -261,7 +261,7 @@ export default function ProjectDetail({ area }) {
           {project.codeSample && (
             <section className="project-detail__code" aria-labelledby="project-code-title">
               <div className="project-detail__story-heading">
-                <span className="eyebrow">{project.codeSample.language} / SOURCE EXCERPT</span>
+                <span className="eyebrow">{project.codeSample.language} / TRECHO DO CÓDIGO-FONTE</span>
                 <h2 id="project-code-title">{project.codeSample.title}</h2>
               </div>
               <pre><code>{project.codeSample.code}</code></pre>
@@ -272,7 +272,7 @@ export default function ProjectDetail({ area }) {
           {project.realityCheck && (
             <div className="project-detail__case-study">
               <section>
-                <span className="eyebrow">Reality check</span>
+                <span className="eyebrow">Escopo real</span>
                 <p>{project.realityCheck}</p>
               </section>
             </div>
@@ -281,7 +281,7 @@ export default function ProjectDetail({ area }) {
           <div className="project-detail__facts">
             {project.tools.length > 0 && (
               <section>
-                <span className="eyebrow">Tools</span>
+                <span className="eyebrow">Ferramentas</span>
                 <div className="tag-row">
                   {project.tools.map((tool) => <span key={tool}>{tool}</span>)}
                 </div>
@@ -299,7 +299,7 @@ export default function ProjectDetail({ area }) {
         <section className="section project-detail__related">
           <div className="container">
             <div className="section-head">
-              <span className="eyebrow">More work</span>
+              <span className="eyebrow">Mais projetos</span>
               <div>
                 <h2 className="section-title">More {areaLabel} projects.</h2>
               </div>
