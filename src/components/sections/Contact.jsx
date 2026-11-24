@@ -26,7 +26,7 @@ export default function Contact() {
       });
 
       if (!response.ok) {
-        throw new Error("The contact service rejected the submission.");
+        throw new Error("O serviço de contato recusou o envio.");
       }
 
       form.reset();
