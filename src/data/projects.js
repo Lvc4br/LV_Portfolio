@@ -45,10 +45,10 @@ import jewelryMoodboardThree from "../assets/jewelry/moodboard-3.webp";
 import javaCover from "../assets/java/etec-java-cover.jpg";
 
 export const projectStatusOrder = {
-  Complete: 1,
-  "In progress": 2,
-  Planned: 3,
-  Archive: 4,
+  Concluído: 1,
+  "Em andamento": 2,
+  Planejado: 3,
+  Arquivo: 4,
 };
 
 export function sortProjects(projectList) {
@@ -65,10 +65,10 @@ export const projects = [
     title: "ATEM Mini Pro",
     category: "3D",
     area: "3d",
-    status: "Complete",
+    status: "Concluído",
     tools: ["Blender"],
     description:
-      "A product visualization study focused on industrial form, material clarity, and disciplined composition for a real hardware object.",
+      "Estudo de visualização de produto com foco na forma industrial, clareza dos materiais e composição precisa para um equipamento real.",
     image: atemImage,
     imageAlt: "3D render of an ATEM Mini Pro video switcher",
     gallery: [
@@ -103,10 +103,10 @@ export const projects = [
     title: "Playdate Console",
     category: "3D",
     area: "3d",
-    status: "Complete",
+    status: "Concluído",
     tools: ["Blender"],
     description:
-      "A compact crank-powered handheld console concept, presented through a set of product renders that highlight its yellow enclosure, controls, screen, and distinctive silhouette.",
+      "Conceito de console portátil compacto com manivela, apresentado por renderizações que destacam a estrutura amarela, os controles, a tela e sua silhueta característica.",
     image: handheldImage,
     imageAlt: "Front view of a yellow crank-powered handheld console",
     video: {
@@ -145,10 +145,10 @@ export const projects = [
     title: "Colosseum",
     category: "3D",
     area: "3d",
-    status: "In progress",
+    status: "Em andamento",
     tools: ["Blender", "Architecture study", "Historical references"],
     description:
-      "A historically grounded 3D reconstruction study of the Colosseum, developed from architectural plans and archaeological references to understand its geometry, circulation system, and vertical organization. The project is treated as a research-based modeling process grounded in evidence, not as a final historical restoration.",
+      "Estudo de reconstrução 3D do Coliseu fundamentado em plantas arquitetônicas e referências arqueológicas, com o objetivo de compreender sua geometria, circulação e organização vertical. O projeto é conduzido como um processo de modelagem baseado em pesquisa e evidências, não como uma restauração histórica definitiva.",
     image: colosseumPlan,
     imageAlt: "Colosseum plan-by-level study and architectural reconstruction sheets",
     galleryLabel: "Historical reference",
@@ -204,10 +204,10 @@ export const projects = [
     title: "Constelação Floral",
     category: "3D",
     area: "3d",
-    status: "In progress",
+    status: "Em andamento",
     tools: ["Blender", "Concept design", "AI-assisted briefing"],
     description:
-      "A jewelry concept developed around a floral ring trilogy inspired by the progression of love: Namoro, Noivado and Casamento. The project uses moodboards, design references, and a structured concept presentation to connect emotional storytelling with material decisions, form language, and luxury-oriented composition.",
+      "Conceito de joalheria desenvolvido em torno de uma trilogia de anéis florais inspirada nas etapas do amor: namoro, noivado e casamento. O projeto utiliza painéis de referências e uma apresentação conceitual estruturada para conectar narrativa emocional, escolhas de materiais, linguagem formal e composição sofisticada.",
     image: jewelryBoard,
     imageAlt: "Constelação Floral jewelry concept board with moodboards and design references",
     gallery: [
@@ -252,10 +252,10 @@ export const projects = [
     title: "Coca-Cola Bottle",
     category: "3D",
     area: "3d",
-    status: "Complete",
+    status: "Concluído",
     tools: ["Blender"],
     description:
-      "A product-rendering study of a classic glass soda bottle, using reflections, condensation, and controlled studio lighting to emphasize the material and silhouette.",
+      "Estudo de renderização de uma clássica garrafa de refrigerante em vidro, utilizando reflexos, condensação e iluminação de estúdio controlada para destacar o material e a silhueta.",
     image: cocaColaDark,
     imageAlt: "Glass Coca-Cola bottle render against a dark studio background",
     gallery: [
@@ -282,10 +282,10 @@ export const projects = [
     title: "Planetary Scene",
     category: "3D",
     area: "3d",
-    status: "Complete",
+    status: "Concluído",
     tools: ["Blender"],
     description:
-      "A collection of planetary scene renders exploring scale, atmospheric lighting, surface detail, and composition, accompanied by a wireframe study of the scene.",
+      "Coleção de renderizações de cenas planetárias que explora escala, iluminação atmosférica, detalhes de superfície e composição, acompanhada por um estudo em wireframe.",
     image: planetarySystem,
     imageAlt: "Planet and smaller moon composed against a dark space background",
     gallery: [
@@ -318,10 +318,10 @@ export const projects = [
     title: "Laser Interaction Study",
     category: "3D",
     area: "3d",
-    status: "Complete",
+    status: "Concluído",
     tools: ["Blender"],
     description:
-      "A set of studio renders studying a bright laser beam as it meets and passes through simple geometric forms, with emphasis on glow, sparks, and dramatic lighting.",
+      "Conjunto de renderizações de estúdio que estuda um feixe de laser luminoso ao atingir e atravessar formas geométricas simples, com ênfase em brilho, faíscas e iluminação dramática.",
     image: laserCube,
     imageAlt: "Glowing laser beam striking a geometric block in a studio scene",
     video: {
@@ -354,10 +354,10 @@ export const projects = [
     title: "Ice Cream Panda",
     category: "Code",
     area: "code",
-    status: "Complete",
+    status: "Concluído",
     tools: ["HTML", "JavaScript", "CSS"],
     description:
-      "A responsive storefront-style landing page for a fictional ice cream brand, designed to communicate product identity, visual hierarchy, and a polished commercial experience.",
+      "Página inicial responsiva, no formato de vitrine virtual, para uma marca fictícia de sorvetes, criada para comunicar identidade de produto, hierarquia visual e uma experiência comercial refinada.",
     image: iceCreamImage,
     imageAlt: "Ice Cream Panda website screenshot",
     sourceNotice:
@@ -401,10 +401,10 @@ export const projects = [
     title: "Pizzeria Website",
     category: "Web / UX/UI",
     area: "code",
-    status: "In progress",
+    status: "Em andamento",
     tools: ["Figma", "HTML", "CSS", "JavaScript"],
     description:
-      "An ETEC project for a fictional neighborhood pizzeria. The current stage includes the brief, information architecture, six page wireframes in desktop and mobile sizes (12 frames total), and a reusable Figma component library. This is not a working ordering system yet; the next step is to turn the validated UX decisions into a responsive front-end implementation and, later, add database-backed flow.",
+      "Projeto da ETEC para uma pizzaria fictícia de bairro. A etapa atual inclui o briefing, a arquitetura da informação, wireframes de seis páginas em versões desktop e mobile (12 quadros ao todo) e uma biblioteca reutilizável de componentes no Figma. Ainda não é um sistema de pedidos funcional; o próximo passo é transformar as decisões de UX em uma implementação front-end responsiva e, posteriormente, adicionar fluxos conectados a um banco de dados.",
     prototypeFile: "pizzeria-wireframes.html",
     visualLabel: "Pizzeria · UX/UI",
     visual: "visual--code",
@@ -434,23 +434,23 @@ export const projects = [
   {
     id: "java-fundamentals-etec",
     number: "11",
-    title: "Java Fundamentals (ETEC)",
+    title: "Fundamentos de Java (ETEC)",
     category: "Java / Console",
     area: "code",
-    status: "Archive",
+    status: "Arquivo",
     tools: ["Java", "Scanner", "Conditionals"],
     image: javaCover,
     imageAlt: "Close-up photograph of syntax-highlighted code on a computer screen.",
-    galleryLabel: "Cover image",
+    galleryLabel: "Imagem de capa",
     description:
-      "An academic archive of Java console exercises from the ETEC technical course, covering input and output, arithmetic, and decision-making. Lists D and F are challenges solved using only if statements.",
+      "Arquivo acadêmico de exercícios de Java em console do curso técnico da ETEC, abrangendo entrada e saída de dados, operações aritméticas e estruturas de decisão. As listas D e F são desafios resolvidos utilizando apenas estruturas if.",
     repositoryUrl:
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas",
-    repositoryLabel: "View Java repository",
+    repositoryLabel: "Ver repositório Java",
     codeSample: {
-      title: "A1.java / arithmetic mean",
+      title: "A1.java / média aritmética",
       language: "Java",
-      note: "Original excerpt from the ETEC repository. This source is displayed for inspection; it is not executed in the browser playground.",
+      note: "Trecho original do repositório da ETEC. Este código é exibido para consulta, mas não é executado no ambiente interativo do navegador.",
       code: `import java.util.Scanner;
 
 public class A1 {
@@ -477,24 +477,24 @@ public class A1 {
     visual: "visual--code",
     caseStudy: [
       {
-        title: "Repository scope",
+        title: "Escopo do repositório",
         description:
-          "This repository collects individual console exercises grouped by assignment lists. It is an academic learning archive rather than a single standalone application.",
+          "Este repositório reúne exercícios individuais de console, organizados por listas de atividades. É um arquivo acadêmico de aprendizagem, não uma aplicação independente.",
       },
       {
-        title: "Programming foundations",
+        title: "Fundamentos de programação",
         description:
-          "The exercises practice console input with Scanner, variables, arithmetic calculations, formatted output, and basic Java program structure.",
+          "Os exercícios praticam entrada de dados pelo console com Scanner, variáveis, cálculos aritméticos, saída formatada e a estrutura básica de programas Java.",
       },
       {
-        title: "If-only challenges",
+        title: "Desafios com estruturas if",
         description:
-          "Lists D and F are challenges solved using only if statements, practicing decisions based on comparisons and input values.",
+          "As listas D e F são desafios resolvidos utilizando apenas estruturas if, exercitando decisões com base em comparações e valores de entrada.",
       },
       {
-        title: "Learning progression",
+        title: "Evolução do aprendizado",
         description:
-          "Together, the exercises document progress in procedural Java and applying programming logic to small, well-defined problems during the ETEC course.",
+          "Em conjunto, os exercícios documentam a evolução no Java procedural e a aplicação da lógica de programação a problemas pequenos e bem definidos durante o curso da ETEC.",
       },
     ],
   },
@@ -504,11 +504,11 @@ public class A1 {
     title: "TCC Etec",
     category: "Code",
     area: "code",
-    status: "Planned",
+    status: "Planejado",
     tools: [],
     description:
-      "A planned ETEC graduation project. Its scope and technology choices are not final; details will be added as the project develops.",
-    visualLabel: "Future ETEC project",
+      "Projeto de conclusão de curso da ETEC em planejamento. O escopo e as escolhas tecnológicas ainda não foram definidos; os detalhes serão adicionados conforme o desenvolvimento avançar.",
+    visualLabel: "Projeto futuro da ETEC",
     visual: "visual--tool",
   },
 ];
