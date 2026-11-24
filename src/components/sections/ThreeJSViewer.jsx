@@ -10,7 +10,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   const renderRequestRef = useRef(null);
 
   useEffect(() => {
-    if (!modelUrl) return undefined;
     let disposed = false;
     let renderer;
     let animationFrame;
