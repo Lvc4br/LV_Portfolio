@@ -11,10 +11,10 @@ export default function Gallery3D() {
           <div className="section-head">
             <span className="eyebrow">3D</span>
             <div>
-              <h1 className="section-title">All 3D work.</h1>
+              <h1 className="section-title">Todos os projetos 3D.</h1>
               <p className="section-copy">
-                Modeling, materials, lighting and procedural workflows — a
-                growing collection of 3D studies and full scenes.
+                Modelagem, materiais, iluminação e fluxos procedurais — uma
+                coleção em expansão de estudos 3D e cenas completas.
               </p>
             </div>
           </div>
