@@ -25,7 +25,7 @@ describe("portfolio navigation", () => {
   it("renders the home page at the root path", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { name: /3d × code/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
   });
 
   it("renders the programming page at /work/code", async () => {
@@ -43,7 +43,7 @@ describe("portfolio navigation", () => {
     await screen.findByRole("link", { name: /todos os projetos de programação/i });
 
     expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /fotografia de código em destaque em uma tela de computador/i })).toBeInTheDocument();
     expect(screen.getAllByText(/lists d and f are challenges solved using only if statements/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /ver repositório java/i })).toHaveAttribute(
       "href",
@@ -205,9 +205,9 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Hello, I would like to talk about a project.");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Hello, I would like to talk about a project.");
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(/sua mensagem foi enviada com sucesso/i);
@@ -221,9 +221,9 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "This should fail");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "This should fail");
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
@@ -236,9 +236,9 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
@@ -251,9 +251,9 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveRequest = resolve; })));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(screen.getByRole("button", { name: /enviando/i })).toBeDisabled();
@@ -273,9 +273,9 @@ describe("contact form", () => {
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "not-an-email");
-    await user.type(screen.getByLabelText(/message/i), "Hello");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "not-an-email");
+    await user.type(screen.getByLabelText(/mensagem/i), "Hello");
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -285,15 +285,15 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/name/i), "Luca");
-    await user.type(screen.getByLabelText(/email/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/message/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/nome/i), "Luca");
+    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    expect(screen.getByLabelText(/name/i)).toHaveValue("");
-    expect(screen.getByLabelText(/email/i)).toHaveValue("");
-    expect(screen.getByLabelText(/message/i)).toHaveValue("");
+    expect(screen.getByLabelText(/nome/i)).toHaveValue("");
+    expect(screen.getByLabelText(/e-mail/i)).toHaveValue("");
+    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
   });
 });
