@@ -198,6 +198,25 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
+          {project.area === "3d" && (
+            <section className="project-detail__model" aria-label="Interactive 3D model viewer placeholder">
+              <div className="project-detail__model-heading">
+                <span className="eyebrow">Interactive 3D / Three.js</span>
+                <span>GLB / GLTF</span>
+              </div>
+              <div className="project-detail__model-placeholder">
+                <span className="project-detail__model-cross" aria-hidden="true">×</span>
+                <div>
+                  <span className="eyebrow">3D ASSET PENDING</span>
+                  <h2>Interactive model preview</h2>
+                  <p>The exported 3D model will be placed here. This placeholder is temporary.</p>
+                </div>
+                <span className="project-detail__model-corner" aria-hidden="true">3D</span>
+              </div>
+              <p className="project-detail__model-note">The viewer slot is reserved for this project. Once the GLB/glTF export is available, this placeholder can be replaced with the interactive Three.js model.</p>
+            </section>
+          )}
+
           {galleryImages.length > 0 && (
             <section className="project-detail__preview" aria-label="Project visual preview">
               <div className="project-detail__preview-heading">

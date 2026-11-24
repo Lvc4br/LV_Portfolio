@@ -22,12 +22,10 @@ export default function ProjectGrid({ projects }) {
                 {project.visualLabel}
               </div>
             )}
-            <span>{project.number}</span>
-            <i>{project.status}</i>
           </div>
           <div className="project-card__body">
             <div>
-              <p className="mono">{project.category}</p>
+              <p className="mono">{project.category} · {project.status}</p>
               <h3>{project.title}</h3>
             </div>
             <span className="project-card__arrow" aria-hidden="true">↗</span>
