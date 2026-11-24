@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import LoadingScreen from "./components/ui/LoadingScreen.jsx";
+import RouteErrorBoundary from "./components/ui/RouteErrorBoundary.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const Work = lazy(() => import("./pages/Work.jsx"));
@@ -117,6 +118,7 @@ export default function App() {
       <a className="skip-link" href="#main-content" >Pular para o conteúdo principal</a>
       <Navbar />
       <main id="main-content" tabIndex="-1">
+        <RouteErrorBoundary>
         <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -135,6 +137,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </main>
       <Footer />
     </>
