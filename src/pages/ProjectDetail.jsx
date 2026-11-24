@@ -15,7 +15,7 @@ function ProjectGallery({ title, images, imageLabel }) {
   return (
     <section
       className="project-detail__gallery"
-      aria-label={`${title} image gallery`}
+      aria-label={`Galeria de imagens: ${title}`}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }
         if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }
@@ -70,7 +70,7 @@ function ProjectGallery({ title, images, imageLabel }) {
 
 function ProjectVideo({ title, video, poster }) {
   return (
-    <section className="project-detail__video" aria-label={`${title} video render`}>
+    <section className="project-detail__video" aria-label={`Vídeo de ${title}`}>
       <h2 className="eyebrow">{video.title}</h2>
       <video
         controls
@@ -131,7 +131,7 @@ export default function ProjectDetail({ area }) {
       <section className="section project-detail">
         <div className="container">
           <Link className="project-detail__back" to={route}>
-            ← All {areaLabel} work
+            ← Todos os projetos de {areaLabel}
           </Link>
           <header className="project-detail__header">
             <div className="project-detail__title-block">
@@ -177,7 +177,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.prototypeFile && (
-            <section className="project-detail__interactive" aria-label="Interactive project prototype">
+            <section className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
               <div className="project-detail__interactive-heading">
                 <div>
                   <span className="eyebrow">Protótipo interativo</span>
@@ -199,10 +199,10 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.area === "3d" && (
-            <section className="project-detail__model" aria-label="Interactive 3D model viewer placeholder">
+            <section className="project-detail__model" aria-label="Espaço reservado para o visualizador 3D interativo">
               <div className="project-detail__model-heading">
-                <span className="eyebrow">Interactive 3D / Three.js</span>
-                <span>GLB / GLTF</span>
+                <span className="eyebrow">3D interativo / Three.js</span>
+                <span>GLB / glTF</span>
               </div>
               <div className="project-detail__model-placeholder">
                 <span className="project-detail__model-cross" aria-hidden="true">×</span>
@@ -218,7 +218,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {galleryImages.length > 0 && (
-            <section className="project-detail__preview" aria-label="Project visual preview">
+            <section className="project-detail__preview" aria-label="Prévia visual do projeto">
               <div className="project-detail__preview-heading">
                 <span className="eyebrow">Exploração visual</span>
                 <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "VISTA" : "VISTAS"}</span>
@@ -241,7 +241,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.caseStudy && (
-            <section className="project-detail__story" aria-label="Project process and decisions">
+            <section className="project-detail__story" aria-label="Processo e decisões do projeto">
               <div className="project-detail__story-heading">
                 <span className="eyebrow">Por trás do projeto</span>
                 <h2>Processo, decisões e resultado.</h2>
@@ -301,7 +301,7 @@ export default function ProjectDetail({ area }) {
             <div className="section-head">
               <span className="eyebrow">Mais projetos</span>
               <div>
-                <h2 className="section-title">More {areaLabel} projects.</h2>
+                <h2 className="section-title">Mais projetos de {areaLabel}.</h2>
               </div>
             </div>
             <div className="project-detail__links">
