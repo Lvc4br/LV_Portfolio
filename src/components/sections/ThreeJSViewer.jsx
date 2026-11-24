@@ -173,7 +173,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           resizeObserver.observe(mountRef.current);
         }
         requestRender();
-      } catch (error) {
+      } catch {
         if (disposed) return;
         renderer?.dispose();
         renderer?.domElement?.remove();
@@ -183,8 +183,6 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       }
     }
 
-    setStatus("loading");
-    setMessage("Preparando a visualização 3D sob demanda…");
     initialize();
 
     return () => {
@@ -278,7 +276,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               <div className="threejs-viewer__status">
                 <span className="eyebrow">VISUALIZAÇÃO 3D SOB DEMANDA</span>
                 <p>A cena 3D não será carregada durante a rolagem. Ative somente quando quiser explorar.</p>
-                <button className="button button--solid" type="button" onClick={() => setActivated(true)}>Ativar visualização 3D</button>
+                <button className="button button--solid" type="button" onClick={() => { setStatus("loading"); setMessage("Preparando a visualização 3D sob demanda…"); setActivated(true); }}>Ativar visualização 3D</button>
               </div>
             )}
             {activated && status !== "ready" && (
