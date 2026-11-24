@@ -74,7 +74,7 @@ describe("portfolio navigation", () => {
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(imageCount);
   });
 
-  it("renders the Colosseum gallery and allows selecting an image", async async () => {
+  it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
 
@@ -85,7 +85,7 @@ describe("portfolio navigation", () => {
     expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
   });
 
-  it("resets the selected image when navigating to another project", async async () => {
+  it("resets the selected image when navigating to another project", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/atem-mini-pro");
 
@@ -98,7 +98,7 @@ describe("portfolio navigation", () => {
     expect(screen.getByText("1 / 12")).toBeInTheDocument();
   });
 
-  it("does not zoom project images and keeps gallery navigation available", async async () => {
+  it("does not zoom project images and keeps gallery navigation available", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
 
@@ -132,7 +132,7 @@ describe("portfolio navigation", () => {
 });
 
 describe("responsive navigation controls", () => {
-  it("opens the mobile navigation and closes it with Escape", async async () => {
+  it("opens the mobile navigation and closes it with Escape", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -152,7 +152,7 @@ describe("responsive navigation controls", () => {
     expect(screen.getByRole("navigation", { name: "Main navigation" })).not.toHaveClass("is-open");
   });
 
-  it("closes the mobile navigation after selecting a destination", async async () => {
+  it("closes the mobile navigation after selecting a destination", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -198,7 +198,7 @@ describe("route metadata", () => {
 });
 
 describe("contact form", () => {
-  it("submits successfully and shows a confirmation message", async async () => {
+  it("submits successfully and shows a confirmation message", async () => {
     const user = userEvent.setup();
     const trackSpy = vi.spyOn(tracker, "track");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
@@ -214,7 +214,7 @@ describe("contact form", () => {
     expect(trackSpy.mock.calls).toEqual([["contact_submit"]]);
   });
 
-  it("shows an error message when the request fails", async async () => {
+  it("shows an error message when the request fails", async () => {
     const user = userEvent.setup();
     const trackSpy = vi.spyOn(tracker, "track");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Network error")));
@@ -230,7 +230,7 @@ describe("contact form", () => {
     expect(trackSpy).not.toHaveBeenCalled();
   });
 
-  it("shows an error when the server responds with a non-success status", async async () => {
+  it("shows an error when the server responds with a non-success status", async () => {
     const user = userEvent.setup();
     const trackSpy = vi.spyOn(tracker, "track");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
@@ -245,7 +245,7 @@ describe("contact form", () => {
     expect(trackSpy).not.toHaveBeenCalled();
   });
 
-  it("disables submission while the request is pending", async async () => {
+  it("disables submission while the request is pending", async () => {
     const user = userEvent.setup();
     let resolveRequest;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveRequest = resolve; })));
@@ -262,7 +262,7 @@ describe("contact form", () => {
     expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled();
   });
 
-  it("uses native required and email validation before sending", async async () => {
+  it("uses native required and email validation before sending", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -280,7 +280,7 @@ describe("contact form", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("clears the form fields after a successful submission", async async () => {
+  it("clears the form fields after a successful submission", async () => {
     const user = userEvent.setup();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     render(<Contact />);
