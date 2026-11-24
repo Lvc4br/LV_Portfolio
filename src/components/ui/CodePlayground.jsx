@@ -140,7 +140,7 @@ export default function CodePlayground() {
         <div>
           <span className="eyebrow">CÓDIGO AO VIVO / AMBIENTE DE TESTE</span>
           <h2 id="playground-title">Do código à interface funcional.</h2>
-          <p>Explore illustrative, editable HTML/CSS/JavaScript exercises. They are not embedded builds of the linked projetos, and Java source is shown separately on its project page rather than executed here. Change the code, run it, and inspect the result in an isolated frame.</p>
+          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Edite o código, execute-o e confira o resultado em um quadro isolado.</p>
         </div>
         <button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button>
       </div>
