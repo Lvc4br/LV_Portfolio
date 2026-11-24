@@ -54,7 +54,7 @@ export default function Navbar() {
   return (
     <header classNome="nav">
       <div classNome="container nav__inner">
-        <NavLink classNome="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Home">LT<span>.</span></NavLink>
+        <NavLink classNome="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Início">LT<span>.</span></NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" classNome={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu}>Projetos</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
@@ -68,7 +68,7 @@ export default function Navbar() {
           onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           aria-pressed={theme === "light"}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          title={`Ativar tema ${theme === "dark" ? "claro" : "escuro"}`}
         >
           {theme === "dark" ? "LIGHT +" : "DARK −"}
         </button>
