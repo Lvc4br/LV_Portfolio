@@ -1187,3 +1187,17 @@ ul {
 .tag-row span, .project-card__body .mono { font-size: 12px; }
 [data-theme="light"] .hero__availability { color: #242424; background: #f0f0f0; }
 [data-theme="light"] .hero__availability a { color: #242424; }
+
+
+/* Per-project 3D asset slot: temporary crossed placeholder until GLB exports arrive. */
+.project-detail__model { margin: clamp(32px, 6vw, 72px) 0; }
+.project-detail__model-heading { display:flex; justify-content:space-between; gap:16px; margin-bottom:14px; color:var(--muted); font:11px var(--mono); text-transform:uppercase; }
+.project-detail__model-placeholder { min-height:clamp(260px, 40vw, 520px); position:relative; display:grid; place-items:center; text-align:center; overflow:hidden; border:1px dashed var(--line); background:radial-gradient(ellipse at center, rgba(215,25,50,.09), transparent 65%), var(--surface, var(--bg)); padding:28px; }
+.project-detail__model-placeholder::before,.project-detail__model-placeholder::after { content:""; position:absolute; inset:0; background:linear-gradient(135deg, transparent 49.9%, var(--line) 50%, transparent 50.1%); opacity:.45; pointer-events:none; }
+.project-detail__model-placeholder::after { transform:scaleX(-1); }
+.project-detail__model-placeholder > div { position:relative; z-index:1; max-width:480px; padding:24px; background:color-mix(in srgb, var(--bg) 85%, transparent); }
+.project-detail__model-placeholder h2 { margin:12px 0; font-size:clamp(22px, 4vw, 40px); }
+.project-detail__model-placeholder p,.project-detail__model-note { color:var(--muted); }
+.project-detail__model-cross { position:absolute; z-index:1; left:18px; top:12px; font-size:clamp(40px, 6vw, 76px); line-height:1; color:var(--accent-text, var(--accent1)); opacity:.8; }
+.project-detail__model-corner { position:absolute; z-index:1; right:18px; bottom:16px; font:12px var(--mono); color:var(--muted); }
+.project-detail__model-note { font:11px/1.7 var(--mono); margin-top:12px; }
