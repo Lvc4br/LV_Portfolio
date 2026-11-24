@@ -230,7 +230,7 @@ export default function ProjectDetail({ area }) {
             <section className="project-detail__preview" aria-label="Prévia visual do projeto">
               <div className="project-detail__preview-heading">
                 <span className="eyebrow">Exploração visual</span>
-                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "IMAGEM" : "IMAGEMS"}</span>
+                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "IMAGEM" : "IMAGENS"}</span>
               </div>
               <ProjectGallery
                 key={project.id}
