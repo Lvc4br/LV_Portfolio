@@ -8,7 +8,7 @@ const template = await readFile(new URL("../dist/index.html", import.meta.url), 
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(url).pathname);
 
-const pageMetadata = {
+const pageMetadata = {\n  "/curriculo": {\n    title: "Currículo — Luca Toniolo",\n    description: "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.",\n  },
   "/": {
     title: "Luca Toniolo — 3D × Código",
     description: "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e experiências web com foco em clareza e execução criativa.",
