@@ -10,7 +10,7 @@
   --text: #f3f3f0; 
   --muted: #9a9a96; 
   --accent1: #d71932;
-  --accent: #d71932;
+  --accent: #d71932;\n  --accent-text: #f05a68;
   --accent-gradient: linear-gradient(115deg, #660708ff, #a4161aff, #ba181bff, #e5383bff);
   /* --accent: #d71932; */
   /* --accent: #4BFFF3; */
@@ -1171,3 +1171,9 @@ ul {
 .contact__links { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 28px calc(120px + 40px); }
 .contact__links a { display:inline-flex; min-height:44px; align-items:center; color:var(--text); border-bottom:1px solid var(--accent1); }
 @media(max-width:760px){ .hero__specialties,.work-grid { grid-template-columns:1fr; } .contact__links { margin-left:0; } }
+
+/* Accessibility and responsive improvements */
+.tag-row span, .project-card__body .mono { font-size: 12px; }
+@media (prefers-color-scheme: light) { }
+[data-theme="light"] .hero__availability { color: #242424; background: #f0f0f0; }
+[data-theme="light"] .hero__availability a { color: #242424; }
