@@ -5,7 +5,7 @@ import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 const filters = [
   { id: "all", label: "Todos os projetos" },
   { id: "3d", label: "3D" },
-  { id: "code", label: "Programação & UX" },
+  { id: "code", label: "Programação e UX" },
 ];
 
 export default function Work() {
