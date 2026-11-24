@@ -98,6 +98,7 @@ export const ptBRProjectContent = {
     ]
   },
   "java-fundamentals-etec": {
+    imageAlt: "Fotografia aproximada de código com realce de sintaxe na tela de um computador.",
     title: "Fundamentos de Java (ETEC)",
     description: "Arquivo acadêmico de exercícios de Java em console do curso técnico da ETEC, abordando entrada e saída de dados, operações aritméticas e tomada de decisão. As listas D e F reúnem desafios resolvidos utilizando apenas estruturas if.",
     repositoryLabel: "Ver repositório Java",
