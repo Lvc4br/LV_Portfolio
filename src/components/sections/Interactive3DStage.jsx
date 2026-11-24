@@ -32,10 +32,10 @@ export default function Interactive3DStage() {
     <section className="interactive-3d section" aria-labelledby="interactive-3d-title">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">03 / INTERACTIVE STUDY</span>
+          <span className="eyebrow">03 / ESTUDO INTERATIVO</span>
           <div>
-            <h2 className="section-title" id="interactive-3d-title">A different angle changes everything.</h2>
-            <p className="section-copy">Explore this lightweight real-time 3D composition. Drag to rotate and use the control to change its scale.</p>
+            <h2 className="section-title" id="interactive-3d-title">Um novo ângulo muda tudo.</h2>
+            <p className="section-copy">Explore esta composição 3D leve em tempo real. Arraste para girar e use o controle para alterar a escala.</p>
           </div>
         </div>
         <div className="interactive-3d__layout">
@@ -59,14 +59,14 @@ export default function Interactive3DStage() {
               <div className="interactive-3d__face face-top" />
               <div className="interactive-3d__face face-bottom" />
             </div>
-            <span className="interactive-3d__hint">DRAG OR USE ARROW KEYS TO ROTATE</span>
+            <span className="interactive-3d__hint">ARRASTE OU USE AS SETAS PARA GIRAR</span>
           </div>
           <div className="interactive-3d__controls">
-            <span className="eyebrow">OBJECT CONTROLS</span>
-            <label htmlFor="object-scale">Scale <strong>{zoom.toFixed(1)}×</strong></label>
+            <span className="eyebrow">CONTROLES DO OBJETO</span>
+            <label htmlFor="object-scale">Escala <strong>{zoom.toFixed(1)}×</strong></label>
             <input id="object-scale" type="range" min="0.65" max="1.35" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} />
-            <button className="button" type="button" onClick={() => { setRotation({ x: -22, y: 32 }); setZoom(1); }}>Reset view ↺</button>
-            <p>Prototype: CSS 3D transforms. A dedicated Three.js model viewer can be added when production-ready GLB/glTF assets are available.</p>
+            <button className="button" type="button" onClick={() => { setRotation({ x: -22, y: 32 }); setZoom(1); }}>Redefinir visualização ↺</button>
+            <p>Protótipo: transformações 3D em CSS. Um visualizador dedicado em Three.js poderá ser integrado quando os arquivos GLB/glTF finais estiverem disponíveis.</p>
           </div>
         </div>
       </div>
