@@ -37,8 +37,13 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
         camera.position.set(0, 0.4, viewRef.current.zoom);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isSmallScreen,
+          alpha: false,
+          powerPreference: isSmallScreen ? "low-power" : "high-performance",
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.25 : 1.75));
         renderer.setSize(width, height);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -94,11 +99,11 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             clearcoat: 0.9,
             clearcoatRoughness: 0.18,
           });
-          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 180, 28, 2, 3), material);
+          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, isSmallScreen ? 120 : 180, isSmallScreen ? 18 : 28, 2, 3), material);
           object.add(knot);
 
           const accent = new THREE.Mesh(
-            new THREE.TorusGeometry(1.43, 0.025, 12, 120),
+            new THREE.TorusGeometry(1.43, 0.025, 10, isSmallScreen ? 80 : 120),
             new THREE.MeshBasicMaterial({ color: "#e52b49" })
           );
           accent.rotation.x = Math.PI * 0.36;
