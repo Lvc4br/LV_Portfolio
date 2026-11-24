@@ -233,9 +233,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             className="threejs-viewer__stage"
             ref={mountRef}
             role="region"
-            aria-label="Cena 3D interativa. Use as setas para girar e as teclas mais ou menos para aproximar."
+            aria-label="Cena 3D interativa. Após ativar, use as setas para girar e as teclas mais ou menos para aproximar."
             tabIndex={0}
             onKeyDown={(event) => {
+              if (!activated) return;
               const step = event.shiftKey ? 0.18 : 0.07;
               if (event.key === "ArrowLeft") viewRef.current.rotationY -= step;
               else if (event.key === "ArrowRight") viewRef.current.rotationY += step;
