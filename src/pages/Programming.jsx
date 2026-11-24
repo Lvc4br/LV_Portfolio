@@ -10,13 +10,13 @@ export default function Programming() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Programming</span>
+            <span className="eyebrow">Programação</span>
             <div>
-              <h1 className="section-title">All programming work.</h1>
+              <h1 className="section-title">Todos os projetos de programação.</h1>
               <p className="section-copy">
-                Completed projects come first, followed by ongoing work, future
-                concepts, and archived learning material. This keeps academic
-                exercises distinct from standalone applications.
+                Os projetos concluídos aparecem primeiro, seguidos pelos trabalhos em andamento,
+                conceitos futuros e materiais de estudo arquivados. Assim, os exercícios
+                acadêmicos ficam separados das aplicações independentes.
               </p>
             </div>
           </div>

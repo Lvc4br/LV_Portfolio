@@ -26,7 +26,7 @@ export default function Contact() {
       });
 
       if (!response.ok) {
-        throw new Error("The contact service rejected the submission.");
+        throw new Error("O serviço de contato recusou o envio.");
       }
 
       form.reset();
@@ -34,7 +34,7 @@ export default function Contact() {
       setSent(true);
       tracker.track("contact_submit");
     } catch {
-      setError("The message could not be sent. Please try again or contact me via LinkedIn.");
+      setError("Não foi possível enviar a mensagem. Tente novamente ou entre em contato pelo LinkedIn.");
     } finally {
       setSending(false);
     }
@@ -44,37 +44,37 @@ export default function Contact() {
     <section id="contact" className="section contact">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">08 / Contact</span>
+          <span className="eyebrow">08 / Contato</span>
           <div>
-            <h2 className="section-title">Let’s build something clear, useful, and memorable.</h2>
+            <h2 className="section-title">Vamos construir algo claro, útil e memorável.</h2>
             <p className="section-copy">
-              I’m open to internships, junior front-end opportunities, and design-to-code
-              collaborations where visual thinking and product clarity matter.
+              Estou aberto a estágios, oportunidades júnior em front-end e colaborações de design à programação
+              em que pensamento visual e clareza de produto sejam importantes.
             </p>
           </div>
         </div>
 
-        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Resume ↗</a></div>
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Currículo ↗</a></div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
-            Name
-            <input required name="name" autoComplete="name" placeholder="Your name" />
+            Nome
+            <input required name="name" autoComplete="name" placeholder="Seu nome" />
           </label>
 
           <label>
-            Email
+            E-mail
             <input
               required
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="voce@exemplo.com"
             />
           </label>
 
           <label>
-            Message
+            Mensagem
             <textarea
               required
               name="message"
@@ -90,11 +90,11 @@ export default function Contact() {
           </label>
 
           <button className="button button--solid" type="submit" disabled={sending}>
-            {sending ? "Sending..." : "Send message →"}
+            {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
 
           <div className="contact__feedback" aria-live="polite" aria-atomic="true">
-            {sent && <p role="status">Your message was sent successfully.</p>}
+            {sent && <p role="status">Sua mensagem foi enviada com sucesso.</p>}
             {error && <p role="alert">{error}</p>}
           </div>
         </form>

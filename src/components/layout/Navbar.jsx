@@ -54,23 +54,23 @@ export default function Navbar() {
   return (
     <header className="nav">
       <div className="container nav__inner">
-        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Home">LT<span>.</span></NavLink>
-        <nav id="primary-navigation" aria-label="Main navigation" className={open ? "nav__links is-open" : "nav__links"}>
-          <NavLink to="/work" end onClick={closeMenu}>Work</NavLink>
+        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Início">LT<span>.</span></NavLink>
+        <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
+          <NavLink to="/work" end onClick={closeMenu} >Projetos</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
-          <NavLink to="/work/code" onClick={closeMenu}>Code</NavLink>
-          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""}>About</NavLink>
-          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""}>Contact</NavLink>
+          <NavLink to="/work/code" onClick={closeMenu} >Código</NavLink>
+          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""} >Sobre</NavLink>
+          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""} >Contato</NavLink>
         </nav>
         <button
           className="nav__theme"
           type="button"
           onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          aria-label={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`}
           aria-pressed={theme === "light"}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          title={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`}
         >
-          {theme === "dark" ? "LIGHT +" : "DARK −"}
+          {theme === "dark" ? "CLARO +" : "ESCURO −"}
         </button>
         <button
           type="button"
@@ -79,7 +79,7 @@ export default function Navbar() {
           aria-expanded={open}
           aria-controls="primary-navigation"
         >
-          {open ? "Close" : "Menu"}
+          {open ? "Fechar" : "Menu"}
         </button>
       </div>
     </header>

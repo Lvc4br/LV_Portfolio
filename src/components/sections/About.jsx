@@ -3,15 +3,15 @@ export default function About() {
     <section id="about" className="section">
       <div className="container about">
         <div className="section-head">
-          <span className="eyebrow">07 / About</span>
+          <span className="eyebrow">07 / Sobre</span>
           <div>
             <h2 className="section-title">
-              I work between visual craft, digital product thinking, and front-end execution.
+              Atuo entre criação visual, pensamento de produto digital e desenvolvimento front-end.
             </h2>
             <p className="section-copy">
-              My process starts with visual reasoning — form, hierarchy, and clarity — and then
-              moves into code to turn that thinking into usable, responsive experiences. I like
-              work that connects aesthetics with real product decisions.
+              Meu processo começa pelo raciocínio visual — forma, hierarquia e clareza — e depois
+              segue para o código, transformando essas ideias em experiências úteis e responsivas. Gosto
+              de projetos que conectam estética a decisões reais de produto.
             </p>
           </div>
         </div>
@@ -19,26 +19,26 @@ export default function About() {
         <div className="timeline">
           <div>
             <span>01 / 3D</span>
-            <strong>Visual communication</strong>
+            <strong>Comunicação visual</strong>
             <p>
-              Blender studies, material exploration, product presentation, and design-focused
-              visual thinking.
+              Estudos no Blender, exploração de materiais, apresentação de produtos e pensamento
+              visual orientado ao design.
             </p>
           </div>
           <div>
             <span>02 / WEB</span>
-            <strong>Interface and front-end</strong>
+            <strong>Interfaces e front-end</strong>
             <p>
-              HTML, CSS, JavaScript, responsive layouts, and interfaces built with structure and
-              clarity in mind.
+              HTML, CSS, JavaScript, layouts responsivos e interfaces desenvolvidas com foco em
+              estrutura e clareza.
             </p>
           </div>
           <div>
             <span>03 / NOW</span>
             <strong>Design-to-code</strong>
             <p>
-              I combine 3D thinking with interface logic to create digital work that feels intentional,
-              coherent, and useful in real contexts.
+              Combino pensamento 3D com lógica de interfaces para criar trabalhos digitais intencionais,
+              coerentes e úteis em contextos reais.
             </p>
           </div>
         </div>

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import tracker from "../../lib/analytics.js";
 
 const disciplines = [
-  { title: "3D & visualization", detail: "Modeling, materials and visual storytelling" },
-  { title: "Front-end & UX", detail: "Interfaces, responsive systems and interaction" },
-  { title: "Automation & code", detail: "Tools, workflows and practical software" },
+  { title: "3D e visualização", detail: "Modelagem, materiais e narrativa visual" },
+  { title: "Front-end e UX", detail: "Interfaces, sistemas responsivos e interação" },
+  { title: "Automação e programação", detail: "Ferramentas, fluxos de trabalho e software" },
 ];
 
 const heroImages = [
@@ -135,17 +135,17 @@ export default function Hero() {
       </div>
       <div className="hero__grid" aria-hidden="true" />
       <div className="container hero__content">
-        <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Creative technology · São Paulo, Brazil</p>
-        <h1 id="hero-title">3D <span>×</span> CODE</h1>
+        <p className="eyebrow">Luca Toniolo <span aria-hidden="true">/</span> Tecnologia criativa · São Paulo, Brasil</p>
+        <h1 id="hero-title">3D <span>×</span> CÓDIGO</h1>
         <p className="hero__lead">
-          I connect <strong>visual thinking, software and interaction</strong> to turn ideas
-          into clear, functional digital experiences — from the first concept to the final interface.
+          Conecto <strong>pensamento visual, software e interação</strong> para transformar ideias
+          em experiências digitais claras e funcionais — do primeiro conceito à interface final.
         </p>
         <div className="hero__availability">
           <span className="hero__availability-dot" aria-hidden="true" />
-          Open to junior opportunities and design-to-code collaborations
+          Aberto a oportunidades júnior e colaborações de design à programação
         </div>
-        <div className="hero__specialties" aria-label="Areas of work">
+        <div className="hero__specialties" aria-label="Áreas de atuação">
           {disciplines.map((discipline) => (
             <div className="hero__specialty" key={discipline.title}>
               
@@ -155,9 +155,9 @@ export default function Hero() {
           ))}
         </div>
         <div className="hero__actions">
-          <a className="button button--solid" href="#work">Explore selected work <span aria-hidden="true">↓</span></a>
+          <a className="button button--solid" href="#work">Ver projetos selecionados <span aria-hidden="true">↓</span></a>
           <a className="button" href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} onClick={() => tracker.track("resume_open")} target="_blank" rel="noreferrer">
-            Resume <span aria-hidden="true">↗</span>
+            Currículo <span aria-hidden="true">↗</span>
           </a>
           <a className="button" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
             LinkedIn <span aria-hidden="true">↗</span>
@@ -165,7 +165,7 @@ export default function Hero() {
         </div>
         <div className="hero__bottom">
           <span>LUCA TONIOLO</span>
-          <span>3D / FRONT-END / AUTOMATION / DESIGN</span>
+          <span>3D / FRONT-END / AUTOMAÇÃO / DESIGN</span>
         </div>
       </div>
     </section>

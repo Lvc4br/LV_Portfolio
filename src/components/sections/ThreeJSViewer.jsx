@@ -4,7 +4,7 @@ import { disposeSceneResources } from "./threeSceneResources.js";
 export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
   const [status, setStatus] = useState("loading");
-  const [message, setMessage] = useState("Preparing the real-time 3D scene…");
+  const [message, setMessage] = useState("Preparando a cena 3D em tempo real…");
   const [zoom, setZoom] = useState(5.2);
   const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
   const renderRequestRef = useRef(null);
@@ -43,7 +43,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
-        renderer.domElement.setAttribute("aria-label", "Interactive Three.js 3D object. Drag to rotate and use the mouse wheel or scale controls to zoom.");
+        renderer.domElement.setAttribute("aria-label", "Objeto 3D interativo em Three.js. Arraste para girar e use a roda do mouse ou o controle de escala para aproximar.");
         mountRef.current.replaceChildren(renderer.domElement);
 
         scene.add(new THREE.HemisphereLight(0xdce7ff, 0x171015, 2.1));
@@ -85,7 +85,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           const maxDimension = Math.max(size.x, size.y, size.z) || 1;
           model.scale.setScalar(2.4 / maxDimension);
           object.add(model);
-          setMessage("GLB/glTF model loaded. Drag to inspect it.");
+          setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
           const material = new THREE.MeshPhysicalMaterial({
             color: "#b8bdc7",
@@ -110,7 +110,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             new THREE.MeshStandardMaterial({ color: "#e52b49", emissive: "#5c0718", metalness: 0.35, roughness: 0.25 })
           );
           object.add(core);
-          setMessage("Procedural Three.js study. Add a GLB/glTF asset to display a portfolio model here.");
+          setMessage("Estudo procedural em Three.js. Adicione um arquivo GLB/glTF para exibir aqui um modelo do portfólio.");
         }
 
         if (disposed) return;
@@ -171,7 +171,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       } catch {
         if (disposed) return;
         setStatus("error");
-        setMessage("The 3D renderer could not start. Check WebGL support and the local Three.js bundle.");
+        setMessage("Não foi possível iniciar o renderizador 3D. Verifique o suporte a WebGL e o pacote local do Three.js.");
       }
     }
 
@@ -223,10 +223,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     <section className="threejs-viewer section" aria-labelledby="threejs-viewer-title">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">03 / REAL-TIME 3D</span>
+          <span className="eyebrow">03 / 3D EM TEMPO REAL</span>
           <div>
-            <h2 className="section-title" id="threejs-viewer-title">A model you can actually explore.</h2>
-            <p className="section-copy">Rendered with Three.js. Drag to orbit the object and use the scale control to move the camera.</p>
+            <h2 className="section-title" id="threejs-viewer-title">Um modelo que você pode explorar de verdade.</h2>
+            <p className="section-copy">Renderizado com Three.js. Arraste para orbitar o objeto e use o controle de escala para ajustar a câmera.</p>
           </div>
         </div>
         <div className="threejs-viewer__layout">
@@ -234,7 +234,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             className="threejs-viewer__stage"
             ref={mountRef}
             role="region"
-            aria-label="Interactive 3D scene. Use arrow keys to rotate and plus or minus to zoom."
+            aria-label="Cena 3D interativa. Use as setas para girar e as teclas mais ou menos para aproximar."
             tabIndex={0}
             onKeyDown={(event) => {
               const step = event.shiftKey ? 0.18 : 0.07;
@@ -274,21 +274,21 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           >
             {status !== "ready" && (
               <div className="threejs-viewer__status" role="status">
-                <span className="eyebrow">{status === "error" ? "WEBGL UNAVAILABLE" : "LOADING 3D SCENE"}</span>
+                <span className="eyebrow">{status === "error" ? "WEBGL INDISPONÍVEL" : "CARREGANDO CENA 3D"}</span>
                 <p>{message}</p>
               </div>
             )}
-            {status === "ready" && <span className="threejs-viewer__hint">DRAG TO ROTATE · SCROLL TO ZOOM</span>}
+            {status === "ready" && <span className="threejs-viewer__hint">ARRASTE PARA GIRAR · ROLE PARA APROXIMAR</span>}
           </div>
           <div className="threejs-viewer__controls">
-            <span className="eyebrow">SCENE DETAILS</span>
+            <span className="eyebrow">DETALHES DA CENA</span>
             <strong>Three.js · WebGL</strong>
             <p>{message}</p>
-            <label htmlFor="threejs-zoom">Camera distance</label>
+            <label htmlFor="threejs-zoom">Distância da câmera</label>
             <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
-            <button className="button button--secondary" type="button" onClick={resetView}>Reset view</button>
-            <p className="threejs-viewer__note">Keyboard: arrows rotate · +/− zoom · Home resets the view.</p>
-            <p className="threejs-viewer__note">The current repository has no GLB/glTF models. This procedural object validates the real-time renderer; project-specific models can be connected through the <code>modelUrl</code> property.</p>
+            <button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
+            <p className="threejs-viewer__note">Teclado: setas giram · +/− aproximam · Home restaura a visualização.</p>
+            <p className="threejs-viewer__note">O repositório ainda não contém modelos GLB/glTF. Este objeto procedural valida o renderizador em tempo real; modelos específicos de cada projeto poderão ser conectados pela propriedade <code>modelUrl</code>.</p>
           </div>
         </div>
       </div>

@@ -37,7 +37,7 @@ describe("social link analytics", () => {
 
     unmount();
     render(<CodeTeaser />);
-    fireEvent.click(screen.getByRole("link", { name: /view github/i }));
+    fireEvent.click(screen.getByRole("link", { name: /ver github/i }));
     expect(trackSpy).toHaveBeenLastCalledWith("github_click");
   });
 });

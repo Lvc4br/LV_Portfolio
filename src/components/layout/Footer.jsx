@@ -17,14 +17,14 @@ export default function Footer() {
           <div className="footer__logo">
             LUCA TONIOLO<span>.</span>
           </div>
-          <p>3D × CODE</p>
+          <p>3D × CÓDIGO</p>
         </div>
         <div className="footer__links">
           <a href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
           <a href="#contact" onClick={goToContact}>
-            Contact ↗
+            Contato ↗
           </a>
           <a href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
             LinkedIn ↗
@@ -40,7 +40,7 @@ export default function Footer() {
           </a>
         </div>
         <div className="footer__meta">
-          <span>São Paulo, Brazil</span>
+          <span>São Paulo, Brasil</span>
           <span>© {new Date().getFullYear()} Luca Toniolo</span>
         </div>
       </div>

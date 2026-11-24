@@ -101,17 +101,17 @@ describe("home hero", () => {
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
 
-    expect(screen.getByRole("heading", { name: /3d × code/i })).toBeInTheDocument();
-    expect(screen.getByText("3D & visualization")).toBeInTheDocument();
-    expect(screen.getByText("Front-end & UX")).toBeInTheDocument();
-    expect(screen.getByText("Automation & code")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
+    expect(screen.getByText("3D e visualização")).toBeInTheDocument();
+    expect(screen.getByText("Front-end e UX")).toBeInTheDocument();
+    expect(screen.getByText("Automação e programação")).toBeInTheDocument();
   });
 
-  it("provides clear paths to work, resume and LinkedIn", () => {
+  it("provides clear paths to work, currículo and LinkedIn", () => {
     render(<Hero />);
 
-    expect(screen.getByRole("link", { name: /explore selected work/i })).toHaveAttribute("href", "#work");
-    expect(screen.getByRole("link", { name: /resume/i })).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: /ver projetos selecionados/i })).toHaveAttribute("href", "#work");
+    expect(screen.getByRole("link", { name: /currículo/i })).toHaveAttribute("target", "_blank");
     expect(screen.getByRole("link", { name: /linkedin/i })).toHaveAttribute(
       "href",
       "https://www.linkedin.com/in/luca-toniolo/"
@@ -121,6 +121,6 @@ describe("home hero", () => {
   it("labels the section for assistive technology", () => {
     render(<Hero />);
 
-    expect(screen.getByRole("region", { name: /3d × code/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /3d × código/i })).toBeInTheDocument();
   });
 });

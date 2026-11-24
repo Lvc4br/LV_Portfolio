@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
 
 export default function ProjectGrid({ projects }) {
   return (
@@ -13,20 +14,20 @@ export default function ProjectGrid({ projects }) {
             {project.image ? (
               <img
                 src={project.image}
-                alt={project.imageAlt || `Preview of ${project.title}`}
+                alt={ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Prévia de ${project.title}`}
                 loading="lazy"
                 decoding="async"
               />
             ) : (
               <div className={`project-card__placeholder project-card__placeholder--${project.id}`} aria-hidden="true">
-                {project.visualLabel}
+                {ptBRProjectContent[project.id]?.visualLabel || project.visualLabel}
               </div>
             )}
           </div>
           <div className="project-card__body">
             <div>
-              <p className="mono">{project.category} · {project.status}</p>
-              <h3>{project.title}</h3>
+              <p className="mono">{({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} · {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
+              <h3>{ptBRProjectContent[project.id]?.title || project.title}</h3>
             </div>
             <span className="project-card__arrow" aria-hidden="true">↗</span>
           </div>

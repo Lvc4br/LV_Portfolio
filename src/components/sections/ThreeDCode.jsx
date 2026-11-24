@@ -4,10 +4,10 @@ export default function ThreeDCode(){
             <span className="eyebrow">3D × Code</span>
             <div className="hybrid__content">
                 <h2 >
-                    3D, code and interaction — built with intention.
+                    3D, código e interação — desenvolvidos com propósito.
                 </h2>
-                <p>I combine visual exploration and software to build practical, interactive experiences.</p>
-                <a className="button button--solid" href="#work">Explore selected work ↗</a>
+                <p>Combino exploração visual e software para criar experiências práticas e interativas.</p>
+                <a className="button button--solid" href="#work">Ver projetos selecionados ↗</a>
             </div>
         </div>
     </section>}
