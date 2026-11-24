@@ -5,6 +5,7 @@ import tracker from "../lib/analytics.js";
 
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const touchStartX = useRef(0);
   const selectedImage = images[selectedIndex];
 
   function showImage(offset) {
@@ -12,8 +13,23 @@ function ProjectGallery({ title, images, imageLabel }) {
   }
 
   return (
-    <section className="project-detail__gallery" aria-label={`${title} image gallery`}>
-      <figure className="project-detail__image">
+    <section
+      className="project-detail__gallery"
+      aria-label={`${title} image gallery`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }
+        if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }
+      }}
+      tabIndex={images.length > 1 ? 0 : undefined}
+    >
+      <figure
+        className="project-detail__image"
+        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0].clientX; }}
+        onTouchEnd={(event) => {
+          const delta = event.changedTouches[0].clientX - touchStartX.current;
+          if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);
+        }}
+      >
         <img src={selectedImage.src} alt={selectedImage.alt} />
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
@@ -118,8 +134,8 @@ export default function ProjectDetail({ area }) {
             ← All {areaLabel} work
           </Link>
           <header className="project-detail__header">
-            <div>
-              <p className="eyebrow">{project.category} / {project.status}</p>
+            <div className="project-detail__title-block">
+              <p className="eyebrow"><span>{project.number} /</span> {project.category} <span aria-hidden="true">·</span> {project.status}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
@@ -156,24 +172,64 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
-          {project.caseStudy && (
-            <div className="project-detail__case-study">
-              {project.caseStudy.map((item) => (
-                <section key={item.title}>
-                  <span className="eyebrow">{item.title}</span>
-                  <p>{item.description}</p>
-                </section>
-              ))}
-            </div>
+          {project.sourceNotice && (
+            <p className="project-detail__notice" role="note">{project.sourceNotice}</p>
+          )}
+
+          {project.prototypeFile && (
+            <section className="project-detail__interactive" aria-label="Interactive project prototype">
+              <div className="project-detail__interactive-heading">
+                <div>
+                  <span className="eyebrow">Live prototype</span>
+                  <h2>Explore the experience.</h2>
+                </div>
+                <span>INTERACTIVE / SANDBOXED</span>
+              </div>
+              <iframe
+                title={`${project.title} interactive prototype`}
+                src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                loading="lazy"
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+              />
+              <p className="project-detail__interactive-note">
+                This is an interactive prototype. It runs in an isolated frame and does not connect to a live ordering system or database.
+              </p>
+            </section>
+          )}
+
+          {project.area === "3d" && (
+            <section className="project-detail__model" aria-label="Interactive 3D model viewer placeholder">
+              <div className="project-detail__model-heading">
+                <span className="eyebrow">Interactive 3D / Three.js</span>
+                <span>GLB / GLTF</span>
+              </div>
+              <div className="project-detail__model-placeholder">
+                <span className="project-detail__model-cross" aria-hidden="true">×</span>
+                <div>
+                  <span className="eyebrow">3D ASSET PENDING</span>
+                  <h2>Interactive model preview</h2>
+                  <p>The exported 3D model will be placed here. This placeholder is temporary.</p>
+                </div>
+                <span className="project-detail__model-corner" aria-hidden="true">3D</span>
+              </div>
+              <p className="project-detail__model-note">The viewer slot is reserved for this project. Once the GLB/glTF export is available, this placeholder can be replaced with the interactive Three.js model.</p>
+            </section>
           )}
 
           {galleryImages.length > 0 && (
-            <ProjectGallery
-              key={project.id}
-              title={project.title}
-              images={galleryImages}
-              imageLabel={project.galleryLabel}
-            />
+            <section className="project-detail__preview" aria-label="Project visual preview">
+              <div className="project-detail__preview-heading">
+                <span className="eyebrow">Visual exploration</span>
+                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "VIEW" : "VIEWS"}</span>
+              </div>
+              <ProjectGallery
+                key={project.id}
+                title={project.title}
+                images={galleryImages}
+                imageLabel={project.galleryLabel}
+              />
+            </section>
           )}
 
           {project.video && (
@@ -182,6 +238,35 @@ export default function ProjectDetail({ area }) {
               video={project.video}
               poster={project.image}
             />
+          )}
+
+          {project.caseStudy && (
+            <section className="project-detail__story" aria-label="Project process and decisions">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">Behind the project</span>
+                <h2>Process, decisions and outcome.</h2>
+              </div>
+              <div className="project-detail__case-study">
+                {project.caseStudy.map((item, index) => (
+                  <section key={item.title}>
+                    <span className="project-detail__case-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="eyebrow">{item.title}</span>
+                    <p>{item.description}</p>
+                  </section>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {project.codeSample && (
+            <section className="project-detail__code" aria-labelledby="project-code-title">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">{project.codeSample.language} / SOURCE EXCERPT</span>
+                <h2 id="project-code-title">{project.codeSample.title}</h2>
+              </div>
+              <pre><code>{project.codeSample.code}</code></pre>
+              <p>{project.codeSample.note}</p>
+            </section>
           )}
 
           {project.realityCheck && (

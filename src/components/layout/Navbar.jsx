@@ -1,13 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import tracker from "../../lib/analytics.js";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("portfolio-theme") || "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      // Theme remains available for the current session when storage is blocked.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const sections = ["about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   const closeMenu = () => {
     setOpen(false);
   };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [open]);
 
   const goToContact = () => {
     tracker.track("contact_click");
@@ -18,14 +55,25 @@ export default function Navbar() {
     <header className="nav">
       <div className="container nav__inner">
         <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LT. — Home">LT<span>.</span></NavLink>
-        <nav id="primary-navigation" className={open ? "nav__links is-open" : "nav__links"}>
+        <nav id="primary-navigation" aria-label="Main navigation" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu}>Work</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
           <NavLink to="/work/code" onClick={closeMenu}>Code</NavLink>
-          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu}>About</NavLink>
-          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact}>Contact</NavLink>
+          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""}>About</NavLink>
+          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""}>Contact</NavLink>
         </nav>
         <button
+          className="nav__theme"
+          type="button"
+          onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          aria-pressed={theme === "light"}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+        >
+          {theme === "dark" ? "LIGHT +" : "DARK −"}
+        </button>
+        <button
+          type="button"
           className="nav__menu"
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}

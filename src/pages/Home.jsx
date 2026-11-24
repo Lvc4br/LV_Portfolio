@@ -1,8 +1,8 @@
 import Hero from "../components/sections/Hero.jsx";
+import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 import Highlights from "../components/sections/Highlights.jsx";
 import ThreeDTeaser from "../components/sections/ThreeDTeaser.jsx";
 import CodeTeaser from "../components/sections/CodeTeaser.jsx";
-import ThreeDCode from "../components/sections/ThreeDCode.jsx";
 import Skills from "../components/sections/Skills.jsx";
 import About from "../components/sections/About.jsx";
 import Contact from "../components/sections/Contact.jsx";
@@ -29,8 +29,8 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
+      <ThreeJSViewer />
       <CodeTeaser />
-      <ThreeDCode />
       <Skills />
       <About />
       <Contact />

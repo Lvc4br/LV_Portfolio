@@ -44,7 +44,7 @@ export default function Contact() {
     <section id="contact" className="section contact">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">07 / Contact</span>
+          <span className="eyebrow">08 / Contact</span>
           <div>
             <h2 className="section-title">Let’s build something clear, useful, and memorable.</h2>
             <p className="section-copy">
@@ -53,6 +53,8 @@ export default function Contact() {
             </p>
           </div>
         </div>
+
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Resume ↗</a></div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
@@ -80,8 +82,9 @@ export default function Contact() {
               onChange={(event) => setMessage(event.target.value)}
               maxLength={MAX_CHARS}
               rows={3}
+              aria-describedby="contact-message-count"
             />
-            <span className="char-count">
+            <span className="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
               {message.length} / {MAX_CHARS}
             </span>
           </label>
@@ -90,8 +93,10 @@ export default function Contact() {
             {sending ? "Sending..." : "Send message →"}
           </button>
 
-          {sent && <p role="status">Your message was sent successfully.</p>}
-          {error && <p role="alert">{error}</p>}
+          <div className="contact__feedback" aria-live="polite" aria-atomic="true">
+            {sent && <p role="status">Your message was sent successfully.</p>}
+            {error && <p role="alert">{error}</p>}
+          </div>
         </form>
       </div>
     </section>

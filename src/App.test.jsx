@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, vi } from "vitest";
 import App from "./App.jsx";
 import Contact from "./components/sections/Contact.jsx";
+import Navbar from "./components/layout/Navbar.jsx";
 import tracker from "./lib/analytics.js";
 
 afterEach(() => {
@@ -11,63 +12,52 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+async function renderAppAt(path) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>
+  );
+  await screen.findByRole("heading", { level: 1 });
+}
+
 describe("portfolio navigation", () => {
-  it("renders the home page at the root path", () => {
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <App />
-      </MemoryRouter>
-    );
+  it("renders the home page at the root path", async () => {
+    await renderAppAt("/");
 
     expect(screen.getByRole("heading", { name: /3d × code/i })).toBeInTheDocument();
   });
 
-  it("renders the programming page at /work/code", () => {
-    render(
-      <MemoryRouter initialEntries={["/work/code"]}>
-        <App />
-      </MemoryRouter>
-    );
+  it("renders the programming page at /work/code", async () => {
+    await renderAppAt("/work/code");
 
     expect(screen.getByRole("heading", { name: /all programming work\./i })).toBeInTheDocument();
   });
 
   it("presents the Java exercises as an archive and identifies the if-only challenges", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/work/code"]}>
-        <App />
-      </MemoryRouter>
-    );
+    await renderAppAt("/work/code");
 
     await user.click(screen.getByRole("link", { name: /java fundamentals \(etec\)/i }));
+    // Wait for the detail route, not the same project title in the listing card.
+    await screen.findByRole("link", { name: /all programming work/i });
 
     expect(screen.getByRole("heading", { name: /java fundamentals \(etec\)/i })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /syntax-highlighted code on a computer screen/i })).toBeInTheDocument();
-    expect(screen.getByText("If-only challenges").parentElement).toHaveTextContent(
-      /lists d and f are challenges solved using only if statements/i
-    );
+    expect(screen.getAllByText(/lists d and f are challenges solved using only if statements/i)).toHaveLength(2);
     expect(screen.getByRole("link", { name: /view java repository/i })).toHaveAttribute(
       "href",
       "https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas"
     );
   });
 
-  it("renders the ATEM Mini Pro and Playdate image galleries", () => {
-    const { unmount } = render(
-      <MemoryRouter initialEntries={["/work/3d/atem-mini-pro"]}>
-        <App />
-      </MemoryRouter>
-    );
+  it("renders the ATEM Mini Pro and Playdate image galleries", async () => {
+    await renderAppAt("/work/3d/atem-mini-pro");
 
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
-    unmount();
+    cleanup();
 
-    render(
-      <MemoryRouter initialEntries={["/work/3d/handheld-console"]}>
-        <App />
-      </MemoryRouter>
-    );
+    await renderAppAt("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: /playdate console/i })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(5);
@@ -77,12 +67,8 @@ describe("portfolio navigation", () => {
     ["/work/3d/coca-cola-bottle", "Coca-Cola Bottle", 2],
     ["/work/3d/planetary-scene", "Planetary Scene", 8],
     ["/work/3d/laser-study", "Laser Interaction Study", 4],
-  ])("renders the %s project gallery", (path, title, imageCount) => {
-    render(
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    );
+  ])("renders the %s project gallery", async (path, title, imageCount) => {
+    await renderAppAt(path);
 
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(imageCount);
@@ -90,11 +76,7 @@ describe("portfolio navigation", () => {
 
   it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/work/3d/colosseum"]}>
-        <App />
-      </MemoryRouter>
-    );
+    await renderAppAt("/work/3d/colosseum");
 
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(12);
     expect(screen.getByRole("button", { name: /show image 10: second floor architectural study/i }))
@@ -105,11 +87,7 @@ describe("portfolio navigation", () => {
 
   it("resets the selected image when navigating to another project", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/work/3d/atem-mini-pro"]}>
-        <App />
-      </MemoryRouter>
-    );
+    await renderAppAt("/work/3d/atem-mini-pro");
 
     await user.click(screen.getByRole("button", { name: /show image 3:/i }));
     expect(screen.getByRole("img", { name: /low-angle render/i })).toBeInTheDocument();
@@ -122,11 +100,7 @@ describe("portfolio navigation", () => {
 
   it("does not zoom project images and keeps gallery navigation available", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/work/3d/colosseum"]}>
-        <App />
-      </MemoryRouter>
-    );
+    await renderAppAt("/work/3d/colosseum");
 
     await user.click(screen.getByRole("img", { name: /general plan by levels/i }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -136,36 +110,90 @@ describe("portfolio navigation", () => {
     expect(screen.getByRole("img", { name: /main elevation/i })).toBeInTheDocument();
   });
 
-  it("renders the jewelry concept board and supporting references", () => {
-    render(
-      <MemoryRouter initialEntries={["/work/3d/jewelry"]}>
-        <App />
-      </MemoryRouter>
-    );
+  it("renders the jewelry concept board and supporting references", async () => {
+    await renderAppAt("/work/3d/jewelry");
 
     expect(screen.getAllByRole("button", { name: /show image/i })).toHaveLength(4);
     expect(screen.getByAltText(/constelação floral concept board/i)).toBeInTheDocument();
   });
 
-  it("includes the modal image in the Ice Cream Panda project gallery", () => {
-    render(
-      <MemoryRouter initialEntries={["/work/code/ice-cream-panda"]}>
-        <App />
-      </MemoryRouter>
-    );
+  it("includes the modal image in the Ice Cream Panda project gallery", async () => {
+    await renderAppAt("/work/code/ice-cream-panda");
 
     expect(screen.getByRole("button", { name: /show image 2: ice cream panda project modal design/i }))
       .toBeInTheDocument();
   });
 
-  it("renders a 404 page for invalid routes", () => {
+  it("renders a 404 page for invalid routes", async () => {
+    await renderAppAt("/rota-inexistente");
+
+    expect(screen.getByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+  });
+});
+
+describe("responsive navigation controls", () => {
+  it("opens the mobile navigation and closes it with Escape", async () => {
+    const user = userEvent.setup();
     render(
-      <MemoryRouter initialEntries={["/rota-inexistente"]}>
-        <App />
+      <MemoryRouter>
+        <Navbar />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: /this page doesn't exist/i })).toBeInTheDocument();
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(menuButton);
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toHaveClass("is-open");
+    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("aria-expanded", "true");
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).not.toHaveClass("is-open");
+  });
+
+  it("closes the mobile navigation after selecting a destination", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(screen.getByRole("link", { name: "Work" }));
+
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("route metadata", () => {
+  it("sets a project-specific title, description, and canonical URL", async () => {
+    await renderAppAt("/work/3d/atem-mini-pro");
+
+    expect(document.title).toBe("ATEM Mini Pro — Luca Toniolo");
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      "content",
+      expect.stringContaining("industrial form")
+    );
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
+    );
+    expect(document.querySelector('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
+    );
+  });
+
+  it("marks unknown routes as non-indexable", async () => {
+    await renderAppAt("/rota-inexistente");
+
+    expect(document.title).toBe("Page Not Found — Luca Toniolo");
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, follow"
+    );
   });
 });
 

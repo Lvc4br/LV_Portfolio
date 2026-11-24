@@ -11,21 +11,24 @@ export default function ProjectGrid({ projects }) {
         >
           <div className={`project-card__visual ${project.visual}`}>
             {project.image ? (
-              <img src={project.image} alt={project.imageAlt} loading="lazy" />
+              <img
+                src={project.image}
+                alt={project.imageAlt || `Preview of ${project.title}`}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <div className={`project-card__placeholder project-card__placeholder--${project.id}`} aria-hidden="true">
                 {project.visualLabel}
               </div>
             )}
-            <span>{project.number}</span>
-            <i>{project.status}</i>
           </div>
           <div className="project-card__body">
             <div>
-              <p className="mono">{project.category}</p>
+              <p className="mono">{project.category} · {project.status}</p>
               <h3>{project.title}</h3>
             </div>
-            <span className="project-card__arrow">↗</span>
+            <span className="project-card__arrow" aria-hidden="true">↗</span>
           </div>
           <div className="tag-row">
             {project.tools.map((t) => (

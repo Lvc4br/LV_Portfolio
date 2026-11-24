@@ -17,8 +17,8 @@ export default function LoadingScreen({ onComplete }) {
     let frame;
     let completionTimer;
 
-    const tick = (now) => {
-      const value = Math.min(100, Math.round(((now - start) / 850) * 100));
+    const tick = () => {
+      const value = Math.min(100, Math.max(0, Math.round(((performance.now() - start) / 850) * 100)));
       setProgress(value);
 
       if (value < 100) {
