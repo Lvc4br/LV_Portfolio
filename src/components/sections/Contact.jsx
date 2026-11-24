@@ -3,11 +3,11 @@ import tracker from "../../lib/analytics.js";
 
 const MAX_CHARS = 280;
 
-export default function Contact() {
+export default function Contato() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMensagem] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -26,44 +26,44 @@ export default function Contact() {
       });
 
       if (!response.ok) {
-        throw new Error("The contact service rejected the submission.");
+        throw new Error("O serviço de contato recusou o envio.");
       }
 
       form.reset();
-      setMessage("");
+      setMensagem("");
       setSent(true);
       tracker.track("contact_submit");
     } catch {
-      setError("The message could not be sent. Please try again or contact me via LinkedIn.");
+      setError("Não foi possível enviar a mensagem. Tente novamente ou entre em contato pelo LinkedIn.");
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <section id="contact" className="section contact">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">08 / Contact</span>
+    <section id="contact" classNome="section contact">
+      <div classNome="container">
+        <div classNome="section-head">
+          <span classNome="eyebrow">08 / Contato</span>
           <div>
-            <h2 className="section-title">Let’s build something clear, useful, and memorable.</h2>
-            <p className="section-copy">
-              I’m open to internships, junior front-end opportunities, and design-to-code
-              collaborations where visual thinking and product clarity matter.
+            <h2 classNome="section-title">Vamos construir algo claro, útil e marcante.</h2>
+            <p classNome="section-copy">
+              Estou aberto a estágios, oportunidades júnior em front-end e colaborações entre design e desenvolvimento,
+              especialmente em projetos que valorizem pensamento visual e clareza de produto.
             </p>
           </div>
         </div>
 
-        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Resume ↗</a></div>
+        <div classNome="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Currículo ↗</a></div>
 
-        <form className="contact__form" onSubmit={handleSubmit}>
+        <form classNome="contact__form" onSubmit={handleSubmit}>
           <label>
-            Name
-            <input required name="name" autoComplete="name" placeholder="Your name" />
+            Nome
+            <input required name="name" autoComplete="name" placeholder="Seu nome" />
           </label>
 
           <label>
-            Email
+            E-mail
             <input
               required
               type="email"
@@ -74,27 +74,27 @@ export default function Contact() {
           </label>
 
           <label>
-            Message
+            Mensagem
             <textarea
               required
               name="message"
               value={message}
-              onChange={(event) => setMessage(event.target.value)}
+              onChange={(event) => setMensagem(event.target.value)}
               maxLength={MAX_CHARS}
               rows={3}
               aria-describedby="contact-message-count"
             />
-            <span className="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
+            <span classNome="char-count" id="contact-message-count" aria-live="polite" aria-atomic="true">
               {message.length} / {MAX_CHARS}
             </span>
           </label>
 
-          <button className="button button--solid" type="submit" disabled={sending}>
-            {sending ? "Sending..." : "Send message →"}
+          <button classNome="button button--solid" type="submit" disabled={sending}>
+            {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
 
-          <div className="contact__feedback" aria-live="polite" aria-atomic="true">
-            {sent && <p role="status">Your message was sent successfully.</p>}
+          <div classNome="contact__feedback" aria-live="polite" aria-atomic="true">
+            {sent && <p role="status">Sua mensagem foi enviada com sucesso.</p>}
             {error && <p role="alert">{error}</p>}
           </div>
         </form>
