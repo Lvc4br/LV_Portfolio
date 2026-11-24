@@ -1,19 +1,19 @@
 import { Link } from "react-router-dom";
 
-const items=["Modeling","Materials","Lighting","Environments","Procedural 3D","Visualization"];
+const items=["Modelagem","Materiais","Iluminação","Ambientes","3D procedural","Visualização"];
 export default function ThreeD(){
-    return <section id="three-d" className="section dark-section">
-        <div className="container">
-            <div className="section-head">
-                <span className="eyebrow">3D / Visualization</span>
+    return <section id="three-d" classNome="section dark-section">
+        <div classNome="container">
+            <div classNome="section-head">
+                <span classNome="eyebrow">3D / Visualização</span>
                 <div>
-                    <h2 className="section-title">I use 3D to turn technical ideas into visual systems.</h2>
-                    <p className="section-copy">The goal is not only a final render. I want to show the construction behind it: geometry, materials, lighting, composition and iteration.</p>
+                    <h2 classNome="section-title">Uso o 3D para transformar ideias técnicas em sistemas visuais.</h2>
+                    <p classNome="section-copy">O objetivo não é mostrar apenas a renderização final. Quero apresentar o processo por trás dela: geometria, materiais, iluminação, composição e iteração.</p>
                 </div>
             </div>
-            <div className="three-d__layout">
-                <div className="three-d__statement">BLENDER<span>AS A CREATIVE + TECHNICAL TOOL.</span></div>
-                <div className="three-d__list">
+            <div classNome="three-d__layout">
+                <div classNome="three-d__statement">BLENDER<span>COMO FERRAMENTA CRIATIVA E TÉCNICA.</span></div>
+                <div classNome="three-d__list">
                     {items.map((item,i)=><Link to="/work/3d" key={item}><span>{String(i+1).padStart(2,"0")}</span><strong>{item}</strong><b aria-hidden="true">↗</b></Link>)}
                 </div>
             </div>
