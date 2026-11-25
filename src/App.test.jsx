@@ -205,9 +205,9 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/mensagem/i), "Hello, I would like to talk about a project.");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/^mensagem/i), "Hello, I would like to talk about a project.");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
@@ -222,9 +222,9 @@ describe("contact form", () => {
 
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/mensagem/i), "This should fail");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/^mensagem/i), "This should fail");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
@@ -238,9 +238,9 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/^mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
@@ -254,9 +254,9 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveRequest = resolve; })));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/^mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
@@ -277,9 +277,9 @@ describe("contact form", () => {
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "not-an-email");
-    await user.type(screen.getByLabelText(/mensagem/i), "Hello");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "not-an-email");
+    await user.type(screen.getByLabelText(/^mensagem/i), "Hello");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -290,16 +290,16 @@ describe("contact form", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
     render(<Contact />);
 
-    await user.type(screen.getByLabelText(/nome/i), "Luca");
-    await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
-    await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.type(screen.getByLabelText(/^nome/i), "Luca");
+    await user.type(screen.getByLabelText(/^e-mail/i), "luca@example.com");
+    await user.type(screen.getByLabelText(/^mensagem/i), "Please contact me.");
     await user.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toBeInTheDocument();
-    expect(screen.getByLabelText(/nome/i)).toHaveValue("");
-    expect(screen.getByLabelText(/e-mail/i)).toHaveValue("");
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
+    expect(screen.getByLabelText(/^nome/i)).toHaveValue("");
+    expect(screen.getByLabelText(/^e-mail/i)).toHaveValue("");
+    expect(screen.getByLabelText(/^mensagem/i)).toHaveValue("");
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
   });
 });
