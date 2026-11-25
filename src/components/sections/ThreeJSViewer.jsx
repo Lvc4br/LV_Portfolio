@@ -46,7 +46,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   }, []);
 
   async function full() {
-    try { if (document.fullscreenElement) await document.exitFullscreen(); else await layout.current?.requestFullscreen?.(); }
+    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); else if (!document.fullscreenElement) await layout.current?.requestFullscreen?.(); }
     catch { setMessage("Tela cheia indisponível."); }
   }
   function reset() {
