@@ -64,7 +64,7 @@ const examples = {
 <style>
   *{box-sizing:border-box}body{margin:0;padding:clamp(24px,6vw,52px);background:#F0EFEC;color:#24272B;font:15px/1.55 system-ui}
   .product{max-width:540px;margin:auto}.eyebrow,.category{font:10px ui-monospace,monospace;letter-spacing:.13em}
-  .eyebrow{color:#58616B}.category{margin-top:48px;color:#747C84}
+  .eyebrow{color:#58616B}.category{margin-top:48px;color:#666E76}
   h1{font-size:clamp(42px,8vw,76px);line-height:.95;letter-spacing:-.07em;margin:14px 0}
   em{color:#58616B;font-style:normal}.copy{max-width:390px;color:#555D65}
   .order{margin-top:38px;padding:22px;border:1px solid #D2D0CA;background:#FAF9F6}
