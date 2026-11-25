@@ -1,7 +1,31 @@
 import { useState } from "react";
 import "../styles/resume.css";
 
+const ANALYTICS_OPT_OUT_KEY = "portfolio-analytics-opt-out";
+
+function readAnalyticsPreference() {
+  try {
+    return localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export default function Privacy() {
+  const [analyticsDisabled, setAnalyticsDisabled] = useState(readAnalyticsPreference);
+  const [requiresReload, setRequiresReload] = useState(false);
+
+  function updateAnalyticsPreference(disabled) {
+    try {
+      localStorage.setItem(ANALYTICS_OPT_OUT_KEY, String(disabled));
+    } catch {
+      // The global flag still applies for this page session when storage is blocked.
+    }
+    window.__nexoAnalyticsDisabled = disabled;
+    setAnalyticsDisabled(disabled);
+    setRequiresReload(!disabled);
+  }
+
   return (
     <div className="resume-page section privacy-page">
       <div className="container resume-page__container">
@@ -11,7 +35,7 @@ export default function Privacy() {
           <p className="resume-page__role">
             Como os dados são tratados neste portfólio e no formulário de contato.
           </p>
-          <p className="resume-page__muted">Última atualização: 24 de novembro de 2026</p>
+          <p className="resume-page__muted">Última atualização: 25 de novembro de 2026</p>
         </header>
 
         <section className="resume-page__section">
@@ -66,7 +90,23 @@ export default function Privacy() {
             </a>.
           </p>
 
-          <h3>Rastreador Nexo</h3>\n          <div className="privacy-analytics-control" role="group" aria-label="Preferência de métricas Nexo">\n            <p>{analyticsDisabled ? "Métricas Nexo desativadas neste navegador." : "Métricas Nexo estão habilitadas, salvo o sinal Do Not Track."}</p>\n            <button className="button button--secondary" type="button" onClick={() => updateAnalyticsPreference(!analyticsDisabled)} aria-pressed={analyticsDisabled}>\n              {analyticsDisabled ? "Reativar métricas Nexo" : "Desativar métricas Nexo"}\n            </button>\n            {analyticsDisabled && <p role="status">A preferência foi salva. Para reativar métricas, recarregue a página depois de escolher reativar.</p>}\n          </div>
+          <h3>Rastreador Nexo</h3>
+          <div className="privacy-analytics-control" role="group" aria-label="Preferência de métricas Nexo">
+            <p>{analyticsDisabled ? "Métricas Nexo desativadas neste navegador." : "Métricas Nexo estão habilitadas, salvo o sinal Do Not Track."}</p>
+            <button
+              className="button button--secondary"
+              type="button"
+              onClick={() => updateAnalyticsPreference(!analyticsDisabled)}
+              aria-pressed={analyticsDisabled}
+            >
+              {analyticsDisabled ? "Reativar métricas Nexo" : "Desativar métricas Nexo"}
+            </button>
+            {requiresReload && (
+              <p role="status">
+                A preferência foi salva. Recarregue a página para inicializar novamente o rastreador.
+              </p>
+            )}
+          </div>
           <p>
             O portfólio também possui um rastreador Nexo configurado para registrar
             visualizações de página, nomes de eventos, duração aproximada da página e
@@ -76,10 +116,11 @@ export default function Privacy() {
             o nome, o e-mail ou o texto digitado no formulário para esse endpoint.
           </p>
           <p>
-            Os eventos são enviados ao serviço de coleta Nexo configurado para o site.
-            A hospedagem e o prazo de retenção desses eventos dependem da configuração
-            desse serviço de coleta; por isso, não é informado aqui um prazo fixo que
-            não possa ser confirmado pelo código do portfólio.
+            A preferência acima controla apenas o rastreador Nexo; ela não desativa o
+            Vercel Web Analytics. Os eventos Nexo são enviados ao serviço de coleta
+            configurado para o site. A hospedagem e o prazo de retenção dependem da
+            configuração desse serviço, portanto não é informado aqui um prazo fixo
+            que não possa ser confirmado pelo código do portfólio.
           </p>
         </section>
 
