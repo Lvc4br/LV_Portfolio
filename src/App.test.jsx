@@ -208,6 +208,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
     await user.type(screen.getByLabelText(/mensagem/i), "Hello, I would like to talk about a project.");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(/sua mensagem foi enviada com sucesso/i);
@@ -224,6 +225,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
     await user.type(screen.getByLabelText(/mensagem/i), "This should fail");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
@@ -239,6 +241,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
     await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível enviar/i);
@@ -254,6 +257,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
     await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(screen.getByRole("button", { name: /enviando/i })).toBeDisabled();
@@ -276,6 +280,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "not-an-email");
     await user.type(screen.getByLabelText(/mensagem/i), "Hello");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     expect(form).not.toBeValid();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -288,6 +293,7 @@ describe("contact form", () => {
     await user.type(screen.getByLabelText(/nome/i), "Luca");
     await user.type(screen.getByLabelText(/e-mail/i), "luca@example.com");
     await user.type(screen.getByLabelText(/mensagem/i), "Please contact me.");
+    await user.click(screen.getByRole("checkbox", { name: /li e concordo/i }));
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(await screen.findByRole("status")).toBeInTheDocument();
