@@ -17,7 +17,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_SITE_URL: https://luca-toniolo.vercel.app
+      VITE_SITE_URL: https://lvc4br.github.io
 
     steps:
       - name: Checkout repository
