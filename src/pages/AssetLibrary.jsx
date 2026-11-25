@@ -92,8 +92,8 @@ export default function AssetLibrary() {
     event.target.value = "";
     if (!file) return;
     const extension = file.name.split(".").pop()?.toLowerCase();
-    if (!["glb", "gltf"].includes(extension)) {
-      setMessage("Formato não suportado. Importe um arquivo .glb ou .gltf.");
+    if (extension !== "glb") {
+      setMessage("Nesta versão, importe arquivos .glb. O suporte a .gltf com dependências externas será adicionado em uma etapa posterior.");
       return;
     }
     try {
@@ -170,7 +170,7 @@ export default function AssetLibrary() {
           <button className="button button--solid" type="button" onClick={() => fileInputRef.current?.click()}>Importar GLB / GLTF</button>
           <button className="button button--secondary" type="button" onClick={handleCatalogExport}>Exportar catálogo JSON</button>
           <button className="button button--secondary" type="button" onClick={() => catalogInputRef.current?.click()}>Importar catálogo JSON</button>
-          <input ref={fileInputRef} type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden onChange={handleModelImport} />
+          <input ref={fileInputRef} type="file" accept=".glb,model/gltf-binary" hidden onChange={handleModelImport} />
           <input ref={catalogInputRef} type="file" accept=".json,application/json" hidden onChange={handleCatalogImport} />
         </div>
 
