@@ -168,6 +168,8 @@ export async function importCatalogFile(file) {
       ...item,
       sourceId: item.id || null,
       id: newId,
+      // Catalog JSON contains metadata only; never trust a path or URL imported from it.
+      file: null,
       relations: Array.isArray(item.relations) ? item.relations : [],
       tags: Array.isArray(item.tags) ? item.tags : [],
       fileBlob: null,
