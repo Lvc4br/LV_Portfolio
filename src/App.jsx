@@ -17,7 +17,7 @@ const Privacy = lazy(() => import("./pages/Privacy.jsx"));
 import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://lvc4br.github.io";
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function RouteMetadata() {
