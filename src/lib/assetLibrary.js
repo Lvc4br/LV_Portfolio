@@ -1,5 +1,5 @@
 import seedCatalog from "../../assets/catalog.json";
-import cubeModelUrl from "../../assets/cubo.glb";
+import cubeModelUrl from "../../assets/cubo.glb?url";
 
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
