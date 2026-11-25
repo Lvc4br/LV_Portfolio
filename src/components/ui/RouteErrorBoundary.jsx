@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { Link } from "react-router-dom";
 
 export default class RouteErrorBoundary extends Component {
   state = { hasError: false };
@@ -26,7 +27,7 @@ export default class RouteErrorBoundary extends Component {
                 <button className="button button--solid" type="button" onClick={() => window.location.reload()}>
                   Recarregar página
                 </button>
-                <a className="button" href="/">Voltar ao início</a>
+                <Link className="button" to="/">Voltar ao início</Link>
               </div>
             </div>
           </div>
