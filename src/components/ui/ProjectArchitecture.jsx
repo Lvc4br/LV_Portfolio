@@ -33,13 +33,14 @@ const architectureByProject = {
   },
   "universal-cicd": {
     title: "Pipeline de automação",
-    status: "Orquestração em desenvolvimento",
-    note: "Fluxo resumido da versão descrita no portfólio. A cobertura de cada linguagem deve ser comprovada com repositórios de teste e resultados reproduzíveis.",
+    status: "Versão experimental 0.5.0-dev",
+    note: "PowerShell 7.2+ coordena o fluxo. A matriz inicial cobre 16 ecossistemas com maturidade variável; a execução exige aprovação, mas não oferece sandbox. Publicação remota e deploy ainda não estão implementados.",
     nodes: [
-      { title: "Detecção", detail: "Identifica estrutura e stack" },
-      { title: "PowerShell", detail: "Coordena as etapas do pipeline" },
-      { title: "Toolchains", detail: "Python, JS/TS, Go, Rust, .NET e Java" },
-      { title: "Relatório JSON", detail: "Registra resultado e status" },
+      { title: "Detecção", detail: "Reconhece marcadores e evidências" },
+      { title: "Planejamento", detail: "Gera etapas sem executar comandos" },
+      { title: "Aprovação", detail: "Execução real exige -Approve" },
+      { title: "Adaptadores", detail: "Etapas específicas por ecossistema" },
+      { title: "Relatório JSON", detail: "Captura saída, status e resultado" },
     ],
   },
 };
