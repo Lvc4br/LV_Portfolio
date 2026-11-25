@@ -27,6 +27,15 @@ describe("project catalogue integrity", () => {
     });
   });
 
+  it("links the Universal CI/CD study to its source and documents an approval-gated excerpt", () => {
+    const project = projects.find(({ id }) => id === "universal-cicd");
+
+    expect(project.repositoryUrl).toBe("https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-");
+    expect(project.codeSample.language).toBe("PowerShell");
+    expect(project.codeSample.code).toContain("-Approve");
+    expect(project.codeSample.code).toContain("-TimeoutSeconds");
+  });
+
   it("uses unique, URL-safe project identifiers", () => {
     const ids = projects.map(({ id }) => id);
 
