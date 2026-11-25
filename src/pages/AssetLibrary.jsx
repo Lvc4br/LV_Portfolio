@@ -1,265 +1,103 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
-import {
-  createAssetDocument,
-  exportCatalog,
-  getAssetFile,
-  importCatalogFile,
-  listAssets,
-  removeAsset,
-  saveAsset,
-  validateGlbFile,
-} from "../lib/assetLibrary.js";
+import { createAssetDocument, exportCatalog, getAssetFile, importCatalogFile, listAssets, removeAsset, saveAsset, validateGlbFile } from "../lib/assetLibrary.js";
+import "../styles/asset-library.css";
 
-const formatBytes = (bytes = 0) => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
-function documentPreview(asset) {
-  const document = { ...asset };
-  delete document.fileBlob;
-  return JSON.stringify(document, null, 2);
-}
+const bytes = (n = 0) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+const documentText = (asset) => { const copy = { ...asset }; delete copy.fileBlob; return JSON.stringify(copy, null, 2); };
 
 export default function AssetLibrary() {
-  const [assets, setAssets] = useState([]);
-  const [selectedId, setSelectedId] = useState("cube-test-001");
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
-  const [busy, setBusy] = useState(true);
-  const [message, setMessage] = useState("");
-  const [modelUrl, setModelUrl] = useState(null);
-  const [selectedDocument, setSelectedDocument] = useState(null);
-  const fileInputRef = useRef(null);
-  const catalogInputRef = useRef(null);
-  const objectUrlRef = useRef(null);
+  const [assets, setAssets] = useState([]), [selectedId, setSelectedId] = useState("cube-test-001");
+  const [query, setQuery] = useState(""), [category, setCategory] = useState("all"), [busy, setBusy] = useState(true), [message, setMessage] = useState("Carregando catálogo…");
+  const [modelUrl, setModelUrl] = useState(null), [documentOpen, setDocumentOpen] = useState(false);
+  const fileRef = useRef(null), jsonRef = useRef(null), objectUrl = useRef(null);
 
-  const refresh = useCallback(async (preferredId) => {
+  async function refresh(preferred) {
     setBusy(true);
     try {
-      const records = await listAssets();
-      setAssets(records);
-      setSelectedId((current) => preferredId || (records.some((item) => item.id === current) ? current : records[0]?.id || ""));
-      setMessage(records.length ? `${records.length} asset(s) disponíveis na biblioteca.` : "A biblioteca está vazia. Importe seu primeiro modelo.");
-    } catch (error) {
-      setMessage(error.message || "Não foi possível abrir a biblioteca.");
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+      const records = await listAssets(); setAssets(records);
+      setSelectedId((current) => preferred || (records.some((item) => item.id === current) ? current : records[0]?.id || ""));
+      setMessage(records.length + " asset(s) na biblioteca local.");
+    } catch (error) { setMessage(error.message || "Não foi possível abrir a biblioteca."); }
+    finally { setBusy(false); }
+  }
+  useEffect(() => { refresh(); }, []);
+  const categories = useMemo(() => [...new Set(assets.map((item) => item.category).filter(Boolean))].sort(), [assets]);
+  const filtered = useMemo(() => assets.filter((item) => (category === "all" || item.category === category) && [item.name, item.category, item.format, ...(item.tags || [])].join(" ").toLowerCase().includes(query.trim().toLowerCase())), [assets, category, query]);
+  const selected = filtered.find((item) => item.id === selectedId) || filtered[0] || null;
 
   useEffect(() => {
-    let cancelled = false;
-    async function loadLibrary() {
-      try {
-        const records = await listAssets();
-        if (cancelled) return;
-        setAssets(records);
-        setSelectedId((current) => records.some((item) => item.id === current) ? current : records[0]?.id || "");
-        setMessage(records.length ? `${records.length} asset(s) disponíveis na biblioteca.` : "A biblioteca está vazia. Importe seu primeiro modelo.");
-      } catch (error) {
-        if (!cancelled) setMessage(error.message || "Não foi possível abrir a biblioteca.");
-      } finally {
-        if (!cancelled) setBusy(false);
-      }
-    }
-    loadLibrary();
-    return () => { cancelled = true; };
-  }, []);
-
-  const categories = useMemo(() => [...new Set(assets.map((asset) => asset.category).filter(Boolean))].sort(), [assets]);
-  const filtered = useMemo(() => assets.filter((asset) => {
-    const matchesCategory = category === "all" || asset.category === category;
-    const searchable = [asset.name, asset.category, asset.format, ...(asset.tags || [])].join(" ").toLowerCase();
-    return matchesCategory && searchable.includes(query.trim().toLowerCase());
-  }), [assets, category, query]);
-  const selected = filtered.find((asset) => asset.id === selectedId) || filtered[0] || null;
-
-  useEffect(() => {
-    function resolveModel() {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-      if (!selected) {
-        setSelectedDocument(null);
-        setModelUrl(null);
-        return;
-      }
-      setSelectedDocument(selected);
-      if (selected.fileBlob instanceof Blob) {
-        const url = URL.createObjectURL(selected.fileBlob);
-        objectUrlRef.current = url;
-        setModelUrl(url);
-      } else {
-        setModelUrl(selected.file || null);
-      }
-    }
-    resolveModel();
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+    if (!selected) { setModelUrl(null); return; }
+    if (selected.id === "cube-test-001") { setModelUrl(null); return; }
+    if (selected.fileBlob instanceof Blob) { objectUrl.current = URL.createObjectURL(selected.fileBlob); setModelUrl(objectUrl.current); }
+    else setModelUrl(selected.file || null);
+    return () => { if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); };
   }, [selected]);
 
-  useEffect(() => () => {
-    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-  }, []);
-
-  async function handleModelImport(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    if (extension !== "glb") {
-      setMessage("Nesta versão, importe arquivos .glb. O suporte a .gltf com dependências externas será adicionado em uma etapa posterior.");
-      return;
-    }
-    try {
-      await validateGlbFile(file);
-      const asset = createAssetDocument(file);
-      await saveAsset(asset, file);
-      await refresh(asset.id);
-      setMessage(`“${asset.name}” foi importado e salvo neste navegador.`);
-    } catch (error) {
-      setMessage(error.message || "Falha ao importar o modelo.");
-    }
+  async function importModel(event) {
+    const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
+    try { await validateGlbFile(file); const asset = createAssetDocument(file); await saveAsset(asset, file); await refresh(asset.id); setMessage("Modelo importado e salvo neste navegador."); }
+    catch (error) { setMessage(error.message || "Falha ao importar GLB."); }
+  }
+  async function importJson(event) {
+    const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
+    try { const count = await importCatalogFile(file); await refresh(); setMessage(count + " documento(s) importado(s). Arquivos 3D precisam ser importados separadamente."); }
+    catch (error) { setMessage(error.message || "Falha ao importar catálogo."); }
+  }
+  async function exportJson() {
+    try { const blob = await exportCatalog(assets), url = URL.createObjectURL(blob), link = document.createElement("a"); link.href = url; link.download = "atelier-silver-catalog.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setMessage("Catálogo JSON exportado."); }
+    catch (error) { setMessage(error.message || "Falha ao exportar catálogo."); }
+  }
+  async function download() {
+    try { const blob = await getAssetFile(selected), url = URL.createObjectURL(blob), link = document.createElement("a"); link.href = url; link.download = selected.metadata?.fileName || selected.name + ".glb"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    catch (error) { setMessage(error.message || "Não foi possível baixar o modelo."); }
+  }
+  async function copyDocument() {
+    try { await navigator.clipboard.writeText(documentText(selected)); setMessage("Metadados copiados."); }
+    catch { setMessage("A cópia não está disponível neste navegador."); }
+  }
+  async function removeSelected() {
+    if (!selected || selected.id === "cube-test-001" || !window.confirm("Excluir " + selected.name + " da biblioteca local?")) return;
+    try { await removeAsset(selected.id); await refresh(); setMessage("Asset removido."); }
+    catch (error) { setMessage(error.message || "Falha ao excluir asset."); }
   }
 
-  async function handleCatalogImport(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      const count = await importCatalogFile(file);
-      await refresh();
-      setMessage(`${count} documento(s) importado(s). Arquivos binários precisam ser importados separadamente.`);
-    } catch (error) {
-      setMessage(error.message || "Não foi possível importar o catálogo.");
-    }
-  }
-
-  async function handleCatalogExport() {
-    try {
-      const blob = await exportCatalog(assets);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "atelier-silver-catalog.json";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("Catálogo documental exportado.");
-    } catch (error) {
-      setMessage(error.message || "Não foi possível exportar o catálogo.");
-    }
-  }
-
-  async function handleCopyMetadata(asset) {
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("A cópia não está disponível neste navegador.");
-      await navigator.clipboard.writeText(documentPreview(asset));
-      setMessage("Metadados copiados para a área de transferência.");
-    } catch (error) {
-      setMessage(error.message || "Não foi possível copiar os metadados.");
-    }
-  }
-
-  async function handleDelete(asset) {
-    if (!window.confirm(`Excluir “${asset.name}” da biblioteca deste navegador?`)) return;
-    try {
-      await removeAsset(asset.id);
-      await refresh();
-      setMessage(`“${asset.name}” foi removido da biblioteca local.`);
-    } catch (error) {
-      setMessage(error.message || "Não foi possível excluir o asset.");
-    }
-  }
-
-  async function handleDownload(asset) {
-    try {
-      const blob = await getAssetFile(asset);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = asset.metadata?.fileName || `${asset.name}.${asset.format}`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-      setMessage(error.message || "Não foi possível baixar o modelo.");
-    }
-  }
-
-  return (
-    <section className="section asset-library">
-      <div className="container">
-        <span className="eyebrow">ATELIER SILVER / ASSET LIBRARY</span>
+  return <main className="asset-library section">
+    <div className="container">
+      <header className="asset-library__intro">
+        <span className="eyebrow">ATELIER SILVER / DIGITAL ASSET WORKSPACE</span>
         <h1 className="section-title">Biblioteca 3D</h1>
-        <p className="section-copy">Um catálogo documental para organizar modelos, metadados, versões e relações. Nesta etapa, os documentos e arquivos importados ficam armazenados localmente no navegador.</p>
-
-        <div className="asset-library__toolbar" aria-label="Ações da biblioteca">
-          <button className="button button--solid" type="button" onClick={() => fileInputRef.current?.click()}>Importar modelo GLB</button>
-          <button className="button button--secondary" type="button" onClick={handleCatalogExport}>Exportar catálogo JSON</button>
-          <button className="button button--secondary" type="button" onClick={() => catalogInputRef.current?.click()}>Importar catálogo JSON</button>
-          <input ref={fileInputRef} type="file" accept=".glb,model/gltf-binary" hidden onChange={handleModelImport} />
-          <input ref={catalogInputRef} type="file" accept=".json,application/json" hidden onChange={handleCatalogImport} />
-        </div>
-
-        <p className="asset-library__message" role="status" aria-live="polite">{busy ? "Carregando biblioteca…" : message}</p>
-
-        <div className="asset-library__filters">
-          <label className="asset-library__search">Buscar na biblioteca
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nome, formato, categoria ou tag" />
-          </label>
-          <label>Categoria
-            <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              <option value="all">Todas as categorias</option>
-              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-        </div>
-
-        <div className="asset-library__workspace">
-          <aside className="asset-library__list" aria-label="Assets encontrados">
-            <div className="asset-library__list-heading"><strong>Catálogo</strong><span>{filtered.length} / {assets.length}</span></div>
-            {filtered.length ? filtered.map((asset) => (
-              <button className="asset-library__item" type="button" key={asset.id} aria-pressed={selected?.id === asset.id} onClick={() => setSelectedId(asset.id)}>
-                <span className="asset-library__item-icon" aria-hidden="true">◇</span>
-                <span><strong>{asset.name}</strong><small>{asset.category} · {String(asset.format).toUpperCase()}</small></span>
-              </button>
-            )) : <p className="asset-library__empty">Nenhum asset corresponde à busca.</p>}
-          </aside>
-
-          <div className="asset-library__details">
-            <div className="asset-library__preview-heading">
-              <div><span className="eyebrow">VISUALIZADOR</span><h2>{selected?.name || "Selecione um modelo"}</h2></div>
-              {selected && <span className="asset-library__format">{String(selected.format).toUpperCase()}{selected.metadata?.size ? ` · ${formatBytes(selected.metadata.size)}` : ""}</span>}
-            </div>
-            {selected && modelUrl ? (
-              <ThreeJSViewer key={selected.id} modelUrl={modelUrl} compact />
-            ) : (
-              <div className="asset-library__empty asset-library__empty--preview">Importe um arquivo GLB para visualizá-lo aqui.</div>
-            )}
-
-            {selectedDocument && (
-              <div className="asset-library__metadata">
-                <div className="asset-library__metadata-heading"><h3>Documento do asset</h3><span>METADADOS / JSON</span></div>
-                <div className="asset-library__asset-actions">
-                  {(selectedDocument.fileBlob instanceof Blob || selectedDocument.file) && <button className="button button--secondary" type="button" onClick={() => handleDownload(selectedDocument)}>Baixar modelo</button>}
-                  <button className="button button--secondary" type="button" onClick={() => handleCopyMetadata(selectedDocument)}>Copiar metadados</button>
-                  {selectedDocument.id !== "cube-test-001" && <button className="button" type="button" onClick={() => handleDelete(selectedDocument)}>Excluir asset local</button>}
-                </div>
-                <details className="asset-library__document-details">
-                  <summary>Consultar documento JSON completo</summary>
-                  <pre>{documentPreview(selectedDocument)}</pre>
-                </details>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="asset-library__footnote">
-          <strong>Sobre o armazenamento</strong>
-          <p>IndexedDB guarda os documentos e os arquivos binários no dispositivo. O catálogo JSON exporta os metadados, não os arquivos 3D. Esta biblioteca ainda não sincroniza entre dispositivos nem substitui um banco remoto.</p>
+        <p className="section-copy">Um espaço para visualizar, inspecionar e organizar modelos tridimensionais. Importe arquivos GLB, explore a geometria e mantenha os metadados junto de cada asset.</p>
+      </header>
+      <div className="asset-library__topbar">
+        <div><span className="eyebrow">ASSET MANAGER</span><strong>{assets.length.toString().padStart(2, "0")} <small>MODELOS</small></strong></div>
+        <div className="asset-library__toolbar">
+          <button className="button button--solid" onClick={() => fileRef.current?.click()}>Importar GLB</button>
+          <button className="button button--secondary" onClick={exportJson}>Exportar JSON</button>
+          <button className="button button--secondary" onClick={() => jsonRef.current?.click()}>Importar JSON</button>
+          <input ref={fileRef} type="file" accept=".glb,model/gltf-binary" hidden onChange={importModel} />
+          <input ref={jsonRef} type="file" accept=".json,application/json" hidden onChange={importJson} />
         </div>
       </div>
-    </section>
-  );
+      <p className="asset-library__message" role="status" aria-live="polite">{busy ? "Sincronizando biblioteca local…" : message}</p>
+      <div className="asset-library__workspace">
+        <aside className="asset-library__sidebar">
+          <div className="asset-library__sidebar-title"><span className="eyebrow">01 / CATÁLOGO</span><strong>{filtered.length} resultados</strong></div>
+          <label className="asset-library__search"><span>BUSCAR ASSETS</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, tag ou formato…" /></label>
+          <label className="asset-library__category"><span>CATEGORIA</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">Todas</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          <div className="asset-library__items">{filtered.length ? filtered.map((asset) => <button key={asset.id} className="asset-library__item" aria-pressed={selected?.id === asset.id} onClick={() => setSelectedId(asset.id)}><span className="asset-library__item-thumb">3D</span><span className="asset-library__item-copy"><strong>{asset.name}</strong><small>{asset.category || "Sem categoria"} · {String(asset.format).toUpperCase()}</small></span><span className="asset-library__item-arrow">↗</span></button>) : <p className="asset-library__empty">Nenhum modelo encontrado.</p>}</div>
+          <p className="asset-library__storage-note">ARMAZENAMENTO LOCAL<br />IndexedDB · Este navegador</p>
+        </aside>
+        <section className="asset-library__viewer-panel">
+          <div className="asset-library__viewer-header"><div><span className="eyebrow">02 / VIEWPORT</span><h2>{selected?.name || "Selecione um modelo"}</h2></div>{selected && <span className="asset-library__format">{String(selected.format).toUpperCase()} {selected.metadata?.size ? "· " + bytes(selected.metadata.size) : "· PROCEDURAL"}</span>}</div>
+          {selected ? <ThreeJSViewer key={selected.id} modelUrl={modelUrl} compact /> : <div className="asset-library__empty asset-library__empty--preview">Selecione um asset ou importe um modelo GLB.</div>}
+          {selected && <div className="asset-library__asset-footer"><div><span className="eyebrow">ASSET / {selected.version || "1.0.0"}</span><strong>{selected.name}</strong><small>{selected.metadata?.fileName || "Geometria procedural de demonstração"}</small></div><div className="asset-library__asset-actions">{(selected.fileBlob instanceof Blob || selected.file) && <button className="button button--secondary" onClick={download}>Baixar GLB</button>}<button className="button button--secondary" onClick={copyDocument}>Copiar JSON</button>{selected.id !== "cube-test-001" && <button className="button" onClick={removeSelected}>Excluir</button>}</div></div>}
+          {selected && <details className="asset-library__document-details" open={documentOpen} onToggle={(event) => setDocumentOpen(event.currentTarget.open)}><summary>Documento e metadados <span>JSON / INSPEÇÃO</span></summary><pre>{documentText(selected)}</pre></details>}
+        </section>
+      </div>
+      <footer className="asset-library__footnote"><strong>Sobre a biblioteca</strong><p>Os modelos importados e seus documentos ficam armazenados no IndexedDB deste navegador. Exportar JSON preserva os metadados, mas não incorpora os arquivos binários. A sincronização entre dispositivos ainda não está habilitada.</p></footer>
+    </div>
+  </main>;
 }
