@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.schema.json",
+  "title": "Asset Catalog",
+  "type": "object",
+  "required": ["library", "version", "schemaVersion", "items"],
+  "properties": {
+    "library": {"type":"string"},
+    "version": {"type":"string"},
+    "schemaVersion": {"type":"integer"},
+    "items": {
+      "type":"array",
+      "items":{
+        "type":"object",
+        "required":["id","name","type","category","file","format","version","metadata"],
+        "properties":{
+          "id":{"type":"string"},
+          "name":{"type":"string"},
+          "slug":{"type":"string"},
+          "type":{"type":"string"},
+          "category":{"type":"string"},
+          "tags":{"type":"array","items":{"type":"string"}},
+          "file":{"type":"string"},
+          "mimeType":{"type":"string"},
+          "format":{"type":"string"},
+          "license":{"type":"string"},
+          "status":{"type":"string"},
+          "version":{"type":"string"},
+          "createdAt":{"type":"string","format":"date"},
+          "updatedAt":{"type":"string","format":"date"},
+          "metadata":{"type":"object"},
+          "preview":{"type":["string","null"]},
+          "relations":{"type":"array"},
+          "checksums":{"type":["object","null"]}
+        },
+        "additionalProperties":true
+      }
+    }
+  },
+  "additionalProperties":true
+}

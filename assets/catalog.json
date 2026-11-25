@@ -1,0 +1,35 @@
+{
+  "library": "Atelier Silver 3D Asset Library",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "storageStrategy": "document-oriented",
+  "format": "glTF 2.0 / GLB",
+  "items": [
+    {
+      "id": "primitive-cube-001",
+      "name": "Cubo de teste",
+      "slug": "cubo",
+      "type": "primitive",
+      "category": "geometry",
+      "tags": ["cube", "threejs", "test", "glb", "primitive"],
+      "file": "assets/cubo.glb",
+      "mimeType": "model/gltf-binary",
+      "format": "glb",
+      "license": "portfolio-created",
+      "status": "ready-for-integration",
+      "version": "1.0.0",
+      "createdAt": "2026-11-25",
+      "updatedAt": "2026-11-25",
+      "metadata": {
+        "vertices": 24,
+        "faces": 12,
+        "sizeBytes": 1536,
+        "scale": [2, 2, 2],
+        "material": "Silver_Test_Material"
+      },
+      "preview": null,
+      "relations": [],
+      "checksums": null
+    }
+  ]
+}
