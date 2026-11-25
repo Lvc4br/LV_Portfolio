@@ -48,7 +48,7 @@ VITE_BASE_PATH=/ VITE_SITE_URL=https://SEU-DOMINIO npm run build
 OCI_SSH_HOST=SEU-IP-OU-DNS OCI_SSH_USER=SEU-USUARIO npm run deploy:oci
 ```
 
-O script usa SSH com verificação estrita de host e rsync. Por segurança, não desative `StrictHostKeyChecking`; cadastre a chave pública do servidor em `~/.ssh/known_hosts`. O destino padrão é `/var/www/luca-toniolo`; pode ser alterado com `OCI_DEPLOY_PATH`. O diretório de destino deve ser exclusivo do site porque a sincronização usa `rsync --delete`.
+O script usa SSH com verificação estrita de host e rsync. Por segurança, não desative `StrictHostKeyChecking`; cadastre a chave pública do servidor em `~/.ssh/known_hosts`. O destino é fixo em `/var/www/luca-toniolo`, o mesmo configurado no Nginx. Não há override de caminho: essa restrição impede que `rsync --delete` alcance diretórios fora da pasta exclusiva do site.
 
 ### Publicar pelo GitHub Actions (opcional)
 
@@ -60,7 +60,7 @@ O workflow **Deploy to Oracle Cloud** é manual. Cadastre em Settings → Secret
 | `OCI_SSH_USER` | usuário SSH de deploy |
 | `OCI_SSH_PRIVATE_KEY` | chave privada SSH dedicada |
 | `OCI_KNOWN_HOSTS` | linha(s) verificadas de `known_hosts` para a VM |
-| `OCI_DEPLOY_PATH` | opcional; padrão `/var/www/luca-toniolo` |
+| `OCI_DEPLOY_PATH` | opcional; se informado, deve ser exatamente `/var/www/luca-toniolo` |
 | `VITE_SITE_URL` | origem HTTPS pública, por exemplo `https://portfolio.seudominio.com` |
 
 O usuário SSH precisa ter permissão de escrita no diretório de destino. Não use a conta root para deploy. Depois de configurar os secrets, execute Actions → Deploy to Oracle Cloud → Run workflow. Nenhuma publicação OCI ocorre automaticamente a cada push.
