@@ -55,12 +55,13 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   }
   function setDistance(value) {
     const e = engine.current; if (!e) return;
-    const distance = Number(value), direction = e.camera.position.clone().sub(e.controls.target).normalize();
+    const direction = e.camera.position.clone().sub(e.controls.target).normalize();
+    const distance = e.THREE.MathUtils.clamp(Number(value), e.controls.minDistance, e.controls.maxDistance);
     e.camera.position.copy(e.controls.target).addScaledVector(direction, distance);
-    e.controls.update(); setZoom(distance); e.render();
+    e.controls.update(); setZoom(Number(e.controls.getDistance().toFixed(1))); e.render();
   }
 
-  return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
+  async function deactivate() {\n    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); } catch { /* browser may already have exited */ }\n    setFullscreen(false); setActive(false); setStatus("idle"); setMessage("Ative para carregar a cena 3D.");\n  }\n\n  return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
       {!compact && <header className="section-head"><span className="eyebrow">03 / THREE.JS LAB</span><div><h2 className="section-title">Um estudo 3D que você pode explorar de verdade.</h2><p className="section-copy">Visualização baseada nos módulos oficiais do Three.js, com câmera orbital e inspeção geométrica.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
@@ -71,10 +72,10 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
         <aside className="threejs-viewer__controls">
           <span className="eyebrow">VIEWPORT / INSPECTOR</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>
           {status === "ready" ? <>
-            <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min="1.5" max="18" step=".1" value={Math.max(1.5, Math.min(18, zoom))} onChange={(e) => setDistance(e.target.value)} />
+            <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={engine.current?.controls.minDistance ?? 1.5} max={engine.current?.controls.maxDistance ?? 18} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
             <div className="threejs-viewer__inspector"><span className="eyebrow">GEOMETRIA / STATS</span><dl><div><dt>Malhas</dt><dd>{stats.meshes}</dd></div><div><dt>Vértices</dt><dd>{stats.vertices.toLocaleString("pt-BR")}</dd></div><div><dt>Triângulos</dt><dd>{stats.triangles.toLocaleString("pt-BR")}</dd></div><div><dt>Materiais</dt><dd>{stats.materials}</dd></div><div className="threejs-viewer__inspector-dimensions"><dt>Dimensões</dt><dd>{stats.dimensions}</dd></div></dl></div>
-            <button className="button button--secondary" onClick={reset}>Reenquadrar</button><button className="button button--secondary" onClick={full}>{fullscreen ? "Sair da tela cheia" : "Tela cheia"}</button><button className="button" onClick={() => { setActive(false); setStatus("idle"); }}>Desativar 3D</button>
+            <button className="button button--secondary" onClick={reset}>Reenquadrar</button><button className="button button--secondary" onClick={full}>{fullscreen ? "Sair da tela cheia" : "Tela cheia"}</button><button className="button" onClick={deactivate}>Desativar 3D</button>
           </> : <p className="threejs-viewer__note">Controles: órbita, zoom, pan, wireframe, grade e iluminação de estúdio.</p>}
           <small className="threejs-viewer__note">Three.js · GLTFLoader · OrbitControls</small>
         </aside>
