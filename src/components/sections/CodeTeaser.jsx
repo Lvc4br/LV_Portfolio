@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTypewriter } from "../../data/useTypewriter";
 import tracker from "../../lib/analytics.js";
 
@@ -22,7 +22,8 @@ const CODE_SNIPPETS = [
 
 export default function Code() {
     const [activeSnippet,setActiveSnippet] = useState(0);
-    const displayed = useTypewriter(CODE_SNIPPETS.map((snippet)=>snippet.code), {
+    const activeCode = useMemo(() => [CODE_SNIPPETS[activeSnippet].code], [activeSnippet]);
+    const displayed = useTypewriter(activeCode, {
         typeSpeed: 25,
         deleteSpeed: 15,
         pauseAfterType: 2000,
