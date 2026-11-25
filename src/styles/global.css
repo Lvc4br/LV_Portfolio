@@ -2,39 +2,55 @@
 
 :root {
   color-scheme: dark;
-  /* Atelier Silver — Obsidian */
-  --bg: #101318;
-  --bg-secondary: #151A22;
-  --nav-bg: rgba(16, 19, 24, .88);
-  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(213,220,229,.10), transparent 56%), linear-gradient(145deg, #222B36, #101318);
-  --surface: #191F28;
-  --surface-2: #222B36;
-  --surface-3: #2B3542;
-  --line: #3B4654;
-  --line-subtle: #29323E;
-  --text: #F2F4F7;
-  --muted: #C0C7D1;
-  --text-subtle: #A0AAB7;
-  --text-disabled: #778394;
-  --accent1: #D5DCE5;
-  --accent: #D5DCE5;
-  --accent-text: #D5DCE5;
-  --accent-gradient: linear-gradient(115deg, #8C98A8, #D5DCE5, #E7EBF0);
-  --accent-soft: #354252;
-  --accent-contrast: #101318;
-  --focus: #BFC9D6;
-  --viewer-bg: #101318;
-  --viewer-fog: #101318;
-  --viewer-floor: #191F28;
-  --viewer-rim: #D5DCE5;
-  --viewer-accent: #D5DCE5;
-  --viewer-emissive: #343A44;
-  --viewer-metal: #C0C7D1;
-  --success: #75C6A0;
-  --warning: #E8BC75;
-  --error: #F08D91;
-  --info: #91B8DE;
-  --copper: #A87557;
+  /* Atelier Silver — Graphite & Titanium */
+  --bg: #17191C;
+  --bg-secondary: #1D2024;
+  --nav-bg: rgba(23, 25, 28, .92);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(197,204,211,.09), transparent 56%), linear-gradient(145deg, #2D3238, #17191C);
+  --surface: #25292E;
+  --surface-2: #2D3238;
+  --surface-3: #343A41;
+  --line: #3A4047;
+  --line-subtle: #2C3137;
+  --text: #F0F2F4;
+  --muted: #B3BAC2;
+  --text-subtle: #969FA8;
+  --text-disabled: #747D86;
+  --accent1: #C5CCD3;
+  --accent: #C5CCD3;
+  --accent-text: #C5CCD3;
+  --accent-gradient: linear-gradient(115deg, #737D87, #B7BEC5, #E3E6E8);
+  --accent-soft: #343A41;
+  --accent-contrast: #17191C;
+  --focus: #DCE2E8;
+  --success: #80B69A;
+  --warning: #D5AE72;
+  --error: #D98989;
+  --info: #9BB4C9;
+  --viewer-bg: #17191C;
+  --viewer-fog: #17191C;
+  --viewer-floor: #25292E;
+  --viewer-grid: #454C54;
+  --viewer-rim: #DCE2E8;
+  --viewer-accent: #C5CCD3;
+  --viewer-emissive: #383F47;
+  --viewer-metal: #C4CBD2;
+  --code-keyword: #C5CCD3;
+  --code-string: #A6C49C;
+  --code-function: #D5AE72;
+  --code-number: #C9B2D5;
+  --code-comment: #858E98;
+  --code-variable: #E0E4E8;
+  --code-operator: #B3BAC2;
+  --code-error: #D98989;
+  /* Semantic aliases retained for existing components. */
+  --surface-elevated: #2D3238;
+  --surface-hover: #343A41;
+  --text-primary: #F0F2F4;
+  --text-secondary: #B3BAC2;
+  --text-muted: #858E98;
+  --border: #3A4047;
+  --border-subtle: #2C3137;
   --max: 1240px;
   --sans: "Manrope", sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -86,7 +102,7 @@ ul {
 }
 ::selection { 
   background: var(--accent1); 
-  color: white; 
+  color: var(--accent-contrast); 
 }
 
 /* layout and sections */
@@ -1064,37 +1080,54 @@ ul {
 /* Atelier Silver — Porcelain Warm */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F4F1EB;
-  --bg-secondary: #EAE5DC;
-  --nav-bg: rgba(244, 241, 235, .92);
-  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(70,81,95,.10), transparent 56%), linear-gradient(145deg, #EAE5DC, #F4F1EB);
-  --surface: #FFFEFC;
-  --surface-2: #F8F5EF;
-  --surface-3: #F0ECE5;
-  --line: #D5D0C7;
-  --line-subtle: #E7E1D8;
-  --text: #20242B;
-  --muted: #525963;
-  --text-subtle: #626B76;
-  --text-disabled: #858B93;
-  --accent1: #46515F;
-  --accent: #46515F;
-  --accent-text: #46515F;
-  --accent-gradient: linear-gradient(115deg, #35404D, #46515F, #647181);
-  --accent-soft: #E2E6EC;
+  /* Atelier Silver — Porcelain & Steel */
+  --bg: #F0EFEC;
+  --bg-secondary: #E8E6E1;
+  --nav-bg: rgba(240, 239, 236, .94);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(88,97,107,.08), transparent 56%), linear-gradient(145deg, #E5E3DE, #F0EFEC);
+  --surface: #FAF9F6;
+  --surface-2: #F5F3EF;
+  --surface-3: #E5E3DE;
+  --line: #D2D0CA;
+  --line-subtle: #E3E1DC;
+  --text: #24272B;
+  --muted: #555D65;
+  --text-subtle: #68717A;
+  --text-disabled: #8B9095;
+  --accent1: #58616B;
+  --accent: #58616B;
+  --accent-text: #58616B;
+  --accent-gradient: linear-gradient(115deg, #3E4751, #58616B, #7A848E);
+  --accent-soft: #E5E3DE;
   --accent-contrast: #FFFFFF;
-  --focus: #596B80;
-  --viewer-bg: #EAE5DC;
-  --viewer-fog: #EAE5DC;
-  --viewer-floor: #F4F1EB;
-  --viewer-rim: #46515F;
-  --viewer-accent: #46515F;
-  --viewer-emissive: #D5D0C7;
-  --viewer-metal: #647181;
-  --success: #247A52;
-  --warning: #91601B;
-  --error: #B43B43;
-  --info: #315F8C;
+  --focus: #46515F;
+  --success: #347A55;
+  --warning: #94651E;
+  --error: #B34D4D;
+  --info: #486B89;
+  --viewer-bg: #E6E4DF;
+  --viewer-fog: #E6E4DF;
+  --viewer-floor: #F2F0EB;
+  --viewer-grid: #C6C4BE;
+  --viewer-rim: #58616B;
+  --viewer-accent: #58616B;
+  --viewer-emissive: #D2CFC8;
+  --viewer-metal: #69747F;
+  --code-keyword: #46515F;
+  --code-string: #347A55;
+  --code-function: #94651E;
+  --code-number: #76558A;
+  --code-comment: #747C84;
+  --code-variable: #24272B;
+  --code-operator: #555D65;
+  --code-error: #B34D4D;
+  --surface-elevated: #FFFFFF;
+  --surface-hover: #E5E3DE;
+  --text-primary: #24272B;
+  --text-secondary: #555D65;
+  --text-muted: #747C84;
+  --border: #D2D0CA;
+  --border-subtle: #E3E1DC;
 }
 :root[data-theme="light"] body,
 :root[data-theme="light"] html { background: var(--bg); color: var(--text); }
