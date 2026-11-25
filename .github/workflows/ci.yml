@@ -78,3 +78,11 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Verify GitHub Pages subpath build
+        run: |
+          VITE_BASE_PATH=/LV_Portfolio/ VITE_SITE_URL=https://lvc4br.github.io npm run build
+          grep -q 'https://lvc4br.github.io/LV_Portfolio/' dist/sitemap.xml
+          grep -q '/LV_Portfolio/assets/' dist/index.html
+          test -f dist/work/index.html
+          test -f dist/biblioteca-3d/index.html
