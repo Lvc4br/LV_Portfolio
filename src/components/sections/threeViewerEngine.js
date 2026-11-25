@@ -48,6 +48,14 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       root.add(new THREE.Mesh(geometry, materials));
       root.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x263342 })));
     }
+    const initial = new THREE.Box3().setFromObject(root);
+    const size = initial.getSize(new THREE.Vector3());
+    if (![size.x,size.y,size.z].every(Number.isFinite) || size.length() <= 0) throw new Error("Modelo sem geometria válida.");
+    root.position.sub(initial.getCenter(new THREE.Vector3()));
+    const largest = Math.max(size.x,size.y,size.z);
+    if (largest > 0) root.scale.multiplyScalar(2/largest);
+    root.updateMatrixWorld(true);
+
     // Load and validate the model before allocating a WebGL context or attaching a canvas.
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -60,13 +68,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
     container.appendChild(renderer.domElement);
 
-    const initial = new THREE.Box3().setFromObject(root);
-    const size = initial.getSize(new THREE.Vector3());
-    if (![size.x,size.y,size.z].every(Number.isFinite) || size.length() <= 0) throw new Error("Modelo sem geometria válida.");
-    root.position.sub(initial.getCenter(new THREE.Vector3()));
-    const largest = Math.max(size.x,size.y,size.z);
-    if (largest > 0) root.scale.multiplyScalar(2/largest);
-    root.updateMatrixWorld(true); scene.add(root);
+    scene.add(root);
 
     const bounds = new THREE.Box3().setFromObject(root);
     grid.position.y = bounds.min.y - Math.max(0.03,(bounds.max.y-bounds.min.y)*0.015);
