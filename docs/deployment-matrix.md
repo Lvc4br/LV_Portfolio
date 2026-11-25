@@ -4,13 +4,13 @@ O projeto é uma aplicação estática React + Vite com rotas pré-renderizadas.
 
 ## Estratégia recomendada
 
-- **Principal — Oracle Cloud Infrastructure (OCI):** VM Ubuntu + Nginx, domínio próprio e HTTPS. Dá controle sobre o servidor, custos e configuração.
-- **Alternativa — Vercel:** integração Git e previews convenientes. O arquivo `vercel.json` encaminha rotas para `index.html`.
-- **Espelho — GitHub Pages:** publicação estática pelo GitHub Actions, sem servidor para administrar.
+- **Agora — GitHub Pages:** hospedagem estática gratuita com HTTPS automático, adequada à arquitetura atual do portfólio.
+- **Objetivo futuro — Oracle Cloud Infrastructure (OCI):** VM Ubuntu + Nginx, desde que a infraestrutura permaneça dentro da franquia gratuita e haja capacidade disponível.
+- **Vercel:** fora da estratégia de publicação deste portfólio; não usar como dependência de deploy ou analytics.
 
-As três opções usam o mesmo repositório e os mesmos fontes. Cada ambiente recebe seu próprio build para que os caminhos e URLs canônicas estejam corretos.
+GitHub Pages e OCI usam o mesmo repositório e os mesmos fontes. Cada ambiente recebe seu próprio build para que os caminhos e URLs canônicas estejam corretos.
 
-## 1. Oracle Cloud — produção principal
+## 1. Oracle Cloud — migração futura
 
 ### Preparar a VM
 
@@ -65,19 +65,7 @@ O workflow **Deploy to Oracle Cloud** é manual. Cadastre em Settings → Secret
 
 O usuário SSH precisa ter permissão de escrita no diretório de destino. Não use a conta root para deploy. Depois de configurar os secrets, execute Actions → Deploy to Oracle Cloud → Run workflow. Nenhuma publicação OCI ocorre automaticamente a cada push.
 
-## 2. Vercel
-
-O projeto já contém `vercel.json` com rewrite para `index.html`. Importe o repositório na Vercel e mantenha:
-- Root Directory: `./`;
-- Build Command: `npm run build`;
-- Output Directory: `dist`;
-- Install Command: `npm ci`;
-- `VITE_BASE_PATH=/`;
-- `VITE_SITE_URL=https://SEU-DOMINIO` (ou o domínio Vercel).
-
-Não é necessário manter servidor próprio. O formulário Getform continua independente da plataforma. A integração Vercel Web Analytics só oferece coleta no ambiente Vercel.
-
-## 3. GitHub Pages
+## 2. GitHub Pages
 
 O workflow `.github/workflows/deploy-github-pages.yml` compila com:
 - `VITE_BASE_PATH=/LV_Portfolio/`;
