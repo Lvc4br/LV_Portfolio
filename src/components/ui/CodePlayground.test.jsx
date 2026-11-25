@@ -8,7 +8,11 @@ describe("CodePlayground", () => {
     expect(screen.getByRole("heading", { name: /do código à interface funcional/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /catálogo de projetos/i })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText(/código editável em html, css e javascript/i).value).toContain("ATEM Mini Pro");
-    expect(screen.getByTitle("Prévia isolada do código")).toHaveAttribute("sandbox", "allow-scripts");
+    const preview = screen.getByTitle("Prévia isolada do código");
+    expect(preview).toHaveAttribute("sandbox", "allow-scripts");
+    expect(preview.getAttribute("sandbox")).not.toContain("allow-same-origin");
+    expect(preview.getAttribute("srcdoc")).toContain("connect-src 'none'");
+    expect(preview.getAttribute("srcdoc")).toContain("form-action 'none'");
     expect(screen.getByText(/não são versões incorporadas dos projetos apresentados/i)).toBeInTheDocument();
   });
 
