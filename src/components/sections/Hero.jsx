@@ -134,7 +134,7 @@ export default function Hero() {
         </div>
         <div className="hero__actions">
           <a className="button button--solid" href="#work">Ver projetos selecionados <span aria-hidden="true">↓</span></a>
-          <a className="button" href="/curriculo" onClick={() => tracker.track("resume_open")} target="_blank" rel="noreferrer">Ver currículo <span aria-hidden="true">↗</span></a>
+          <a className="button" href={`${import.meta.env.BASE_URL}curriculo`} onClick={() => tracker.track("resume_open")} target="_blank" rel="noreferrer">Ver currículo <span aria-hidden="true">↗</span></a>
           <a className="button" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
         <div className="hero__showcase" aria-live="polite">
