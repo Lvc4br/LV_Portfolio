@@ -4,6 +4,7 @@ import "../styles/resume.css";
 const ANALYTICS_OPT_OUT_KEY = "portfolio-analytics-opt-out";
 
 function readAnalyticsPreference() {
+  if (typeof window === "undefined") return false;
   try {
     return localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "true";
   } catch {
