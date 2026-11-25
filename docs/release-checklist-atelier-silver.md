@@ -29,10 +29,10 @@ Este documento é o gate final da branch `fix/mobile-scroll-performance-ptbr` / 
 - [ ] Verificar falha de WebGL, rota lazy com erro e comportamento de fallback.
 
 ## 4. Formulário e privacidade
-- [ ] Confirmar endpoint e destinatário controlado do formulário.
-- [ ] Fazer um envio de teste autorizado e verificar recebimento, sem enviar dados pessoais desnecessários.
-- [ ] Confirmar comportamento de validação, estado de sucesso, falha e consentimento obrigatório.
-- [ ] Revisar o aviso de privacidade, retenção e configuração do rastreador Nexo/Getform/Analytics.
+- [x] Formulário operacional: usuário confirmou que as mensagens são recebidas; não exigir reconstrução nesta versão. (Confirmação do usuário, não teste independente.)
+- [ ] Se necessário na validação final, realizar envio de teste controlado para confirmar estados de erro/sucesso; o recebimento já foi confirmado pelo usuário.
+- [ ] Revisar comportamento de validação, estado de sucesso, falha e aviso de privacidade na inspeção final.
+- [ ] Revisar aviso de privacidade, retenção e configuração do rastreador Nexo/Getform/Analytics. Banco de dados próprio é melhoria futura, não bloqueio.
 - [ ] Verificar que não há secrets ou dados pessoais no bundle, logs ou repositório.
 
 ## 5. SEO, performance e publicação
@@ -49,7 +49,7 @@ Este documento é o gate final da branch `fix/mobile-scroll-performance-ptbr` / 
 - CI: preencher
 - Preview: preencher
 - Inspeção visual: preencher
-- Formulário: preencher
+- Formulário: funcionamento/recebimento confirmado pelo usuário; revisão de privacidade pendente
 - Autorização de merge/publicação: pendente
 
 **Regra:** não inferir aprovação por falta de erro; manter main e produção intactas até validação e autorização explícitas.
