@@ -16,13 +16,13 @@ Este projeto apresenta estudos e projetos selecionados em duas frentes — **Sof
 
 Para abrir uma versão navegável da branch de desenvolvimento no navegador, use o ambiente online StackBlitz:
 
-**[Abrir branch de desenvolvimento no StackBlitz](https://stackblitz.com/github/Lvc4br/LV_Portfolio/tree/feat/portfolio-experience-upgrade)**
+**[Abrir branch de desenvolvimento no StackBlitz](https://stackblitz.com/github/Lvc4br/LV_Portfolio/tree/fix/mobile-scroll-performance-ptbr)**
 
 O StackBlitz importa o repositório/branch e instala as dependências no ambiente virtual. Quando o projeto terminar de iniciar, abra a pré-visualização do servidor Vite. O primeiro carregamento pode demorar; disponibilidade e compatibilidade dependem do serviço externo.
 
 Alternativas:
 - [Endereço gratuito planejado](https://lvc4br.github.io/LV_Portfolio/) — será ativado após a integração do PR e a configuração do GitHub Pages.
-- [Pull request #9](https://github.com/Lvc4br/LV_Portfolio/pull/9) — acompanhar commits e validação.
+- [Pull request #19](https://github.com/Lvc4br/LV_Portfolio/pull/19) — acompanhar commits e validação.
 
 ## Arquitetura
 
