@@ -118,7 +118,7 @@ O mesmo código-fonte pode ser compilado e hospedado em dois ambientes:
 | Plataforma | Papel | Endereço / estratégia |
 |---|---|---|
 | **GitHub Pages (agora)** | Publicação gratuita temporária | GitHub Actions; base `/LV_Portfolio/`, HTTPS e rotas pré-renderizadas |
-| **Oracle Cloud (objetivo futuro)** | Hospedagem principal, se permanecer gratuita | VM Ubuntu + Nginx; domínio gratuito disponível e HTTPS |
+| **Oracle Cloud (objetivo futuro)** | Hospedagem principal, se permanecer gratuita | VM Ubuntu + Nginx; DNS gratuito e HTTPS, sem comprar domínio |
 
 A configuração de build é portátil: `VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. O workflow do GitHub Pages usa `/LV_Portfolio/`; a futura OCI usará `/`. O script de build gera metadados, sitemap e robots.txt para o endereço escolhido.
 
