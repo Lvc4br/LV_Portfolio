@@ -29,3 +29,9 @@
   .resume-page__project { border-color:#ccc !important; }
   a { color:#111 !important; text-decoration:none !important; }
 }
+
+
+.privacy-analytics-control{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0;padding:18px;border:1px solid var(--line);background:var(--surface)}
+.privacy-analytics-control p{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.privacy-analytics-control .button{flex:0 0 auto}
+@media(max-width:480px){.privacy-analytics-control .button{width:100%;justify-content:center}}
