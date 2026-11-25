@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "optimize:images": "node scripts/optimize-images.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:oci": "bash scripts/deploy-oci.sh"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
