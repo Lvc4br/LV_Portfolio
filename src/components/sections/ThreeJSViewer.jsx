@@ -30,6 +30,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let themeObserver;
     let floor;
     let rimLight;
+    let baseMaterial;
     let accentMaterial;
     let accentCoreMaterial;
     let objectMaterial;
@@ -55,8 +56,9 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       scene.fog.color.set(read("--viewer-fog", background));
       floor.material.color.set(read("--viewer-floor", "#25292E"));
       rimLight.color.set(read("--viewer-rim", "#DCE2E8"));
+      baseMaterial?.color.set(read("--viewer-floor", "#25292E"));
       accentMaterial?.color.set(read("--viewer-accent", "#C5CCD3"));
-      accentCoreMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
+      accentCoreMaterial?.color.set(read("--viewer-accent", "#C5CCD3"));
       accentCoreMaterial?.emissive.set(read("--viewer-emissive", "#383F47"));
       objectMaterial?.color.set(read("--viewer-metal", "#C4CBD2"));
       requestRender();
@@ -139,28 +141,73 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           object.add(model);
           setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
+          const readInitial = (name, fallback) => initialStyles.getPropertyValue(name).trim() || fallback;
+          baseMaterial = new THREE.MeshStandardMaterial({
+            color: readInitial("--viewer-floor", "#25292E"),
+            metalness: 0.48,
+            roughness: 0.46,
+          });
           objectMaterial = new THREE.MeshStandardMaterial({
-            color: initialStyles.getPropertyValue("--viewer-metal").trim() || "#C4CBD2",
-            metalness: 0.62,
-            roughness: 0.32,
+            color: readInitial("--viewer-metal", "#C4CBD2"),
+            metalness: 0.78,
+            roughness: 0.27,
           });
-          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), objectMaterial);
-          object.add(knot);
-          accentMaterial = new THREE.MeshBasicMaterial({ color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#C5CCD3" });
-          const accent = new THREE.Mesh(
-            new THREE.TorusGeometry(1.43, 0.025, 8, 64),
-            accentMaterial
-          );
-          accent.rotation.x = Math.PI * 0.36;
-          accent.rotation.y = Math.PI * 0.18;
-          object.add(accent);
+          accentMaterial = new THREE.MeshStandardMaterial({
+            color: readInitial("--viewer-accent", "#C5CCD3"),
+            metalness: 0.88,
+            roughness: 0.2,
+          });
           accentCoreMaterial = new THREE.MeshStandardMaterial({
-            color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5",
-            emissive: initialStyles.getPropertyValue("--viewer-emissive").trim() || "#383F47",
-            roughness: 0.35,
+            color: readInitial("--viewer-accent", "#C5CCD3"),
+            emissive: readInitial("--viewer-emissive", "#383F47"),
+            metalness: 0.42,
+            roughness: 0.3,
           });
-          object.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), accentCoreMaterial));
-          setMessage("Estudo procedural em Three.js. Modelos GLB/glTF poderão ser conectados aqui.");
+
+          const addPart = (geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) => {
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(...position);
+            mesh.rotation.set(...rotation);
+            object.add(mesh);
+            return mesh;
+          };
+
+          // A procedural industrial component: machined housing, collars, vents and fasteners.
+          addPart(new THREE.CylinderGeometry(1.02, 1.02, 0.16, 48), baseMaterial, [0, -0.96, 0]);
+          addPart(new THREE.CylinderGeometry(0.66, 0.78, 1.12, 48, 1), objectMaterial, [0, -0.34, 0]);
+          addPart(new THREE.CylinderGeometry(0.7, 0.7, 0.12, 48), accentMaterial, [0, 0.25, 0]);
+          addPart(new THREE.CylinderGeometry(0.53, 0.58, 0.13, 48), objectMaterial, [0, 0.36, 0]);
+          addPart(new THREE.CylinderGeometry(0.36, 0.36, 0.07, 40), accentCoreMaterial, [0, 0.46, 0]);
+          addPart(new THREE.TorusGeometry(0.73, 0.025, 8, 64), accentMaterial, [0, -0.34, 0], [Math.PI / 2, 0, 0]);
+          addPart(new THREE.TorusGeometry(0.48, 0.018, 8, 48), accentMaterial, [0, 0.45, 0], [Math.PI / 2, 0, 0]);
+
+          for (let index = 0; index < 10; index += 1) {
+            const angle = (index / 10) * Math.PI * 2;
+            const radius = 0.665;
+            addPart(
+              new THREE.BoxGeometry(0.035, 0.46, 0.045),
+              baseMaterial,
+              [Math.sin(angle) * radius, -0.34, Math.cos(angle) * radius],
+              [0, angle, 0]
+            );
+          }
+
+          for (let index = 0; index < 6; index += 1) {
+            const angle = (index / 6) * Math.PI * 2;
+            const radius = 0.88;
+            addPart(
+              new THREE.CylinderGeometry(0.035, 0.035, 0.035, 12),
+              accentCoreMaterial,
+              [Math.sin(angle) * radius, -0.86, Math.cos(angle) * radius]
+            );
+          }
+
+          addPart(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 24), accentCoreMaterial, [0.73, -0.38, 0], [0, 0, Math.PI / 2]);
+          addPart(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 24), accentCoreMaterial, [-0.73, -0.38, 0], [0, 0, Math.PI / 2]);
+          addPart(new THREE.BoxGeometry(0.28, 0.16, 0.035), baseMaterial, [0, -0.35, 0.76]);
+          addPart(new THREE.SphereGeometry(0.055, 16, 12), accentMaterial, [0, -0.35, 0.79]);
+
+          setMessage("Estudo procedural de componente industrial em Three.js. Modelos próprios em GLB/glTF poderão ser conectados para apresentar projetos específicos.");
         }
 
         if (disposed) return;
