@@ -74,7 +74,7 @@ export default function AssetLibrary() {
       if (selected.fileBlob instanceof Blob) {
         const url = URL.createObjectURL(selected.fileBlob);
         objectUrlRef.current = url;
-        if (!cancelled) setModelUrl(url);
+        setModelUrl(url);
       } else {
         setModelUrl(selected.file || null);
       }
@@ -167,7 +167,7 @@ export default function AssetLibrary() {
         <p className="section-copy">Um catálogo documental para organizar modelos, metadados, versões e relações. Nesta etapa, os documentos e arquivos importados ficam armazenados localmente no navegador.</p>
 
         <div className="asset-library__toolbar" aria-label="Ações da biblioteca">
-          <button className="button button--solid" type="button" onClick={() => fileInputRef.current?.click()}>Importar GLB / GLTF</button>
+          <button className="button button--solid" type="button" onClick={() => fileInputRef.current?.click()}>Importar modelo GLB</button>
           <button className="button button--secondary" type="button" onClick={handleCatalogExport}>Exportar catálogo JSON</button>
           <button className="button button--secondary" type="button" onClick={() => catalogInputRef.current?.click()}>Importar catálogo JSON</button>
           <input ref={fileInputRef} type="file" accept=".glb,model/gltf-binary" hidden onChange={handleModelImport} />
@@ -202,7 +202,7 @@ export default function AssetLibrary() {
           <div className="asset-library__details">
             <div className="asset-library__preview-heading">
               <div><span className="eyebrow">VISUALIZADOR</span><h2>{selected?.name || "Selecione um modelo"}</h2></div>
-              {selected && <span className="asset-library__format">{String(selected.format).toUpperCase()}</span>}
+              {selected && <span className="asset-library__format">{String(selected.format).toUpperCase()}{selected.metadata?.size ? ` · ${formatBytes(selected.metadata.size)}` : ""}</span>}
             </div>
             {selected && modelUrl ? (
               <ThreeJSViewer key={selected.id} modelUrl={modelUrl} />
