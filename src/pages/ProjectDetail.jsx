@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
+import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -248,6 +250,12 @@ export default function ProjectDetail({ area }) {
               poster={project.image}
             />
           )}
+
+          {area === "3d" && project.modelUrl && (
+            <ThreeJSViewer modelUrl={project.modelUrl} />
+          )}
+
+          <ProjectArchitecture projectId={project.id} />
 
           {project.caseStudy && (
             <section className="project-detail__story" aria-label="Processo e decisões do projeto">
