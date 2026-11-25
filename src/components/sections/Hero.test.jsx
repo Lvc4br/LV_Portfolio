@@ -9,7 +9,7 @@ afterEach(() => {
 
 describe("home hero", () => {
 
-  it("automatically changes the decorative hero image every seven seconds", async () => {
+  it("automatically rotates the finished project showcase", async () => {
     vi.useFakeTimers();
     const { container } = render(<Hero />);
     const slides = container.querySelectorAll(".hero__slide");
@@ -62,7 +62,7 @@ describe("home hero", () => {
       changePreference(false);
       vi.advanceTimersByTime(7000);
     });
-    expect(slides[0]).toHaveClass("is-active");
+    expect(slides[2]).toHaveClass("is-active");
   });
 
   it("disables and restores parallax when the reduced-motion preference changes", () => {
@@ -82,7 +82,7 @@ describe("home hero", () => {
     render(<Hero />);
     Object.defineProperty(window, "scrollY", { configurable: true, value: 100 });
     fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("16px");
+    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
 
     act(() => {
       preference.matches = true;
