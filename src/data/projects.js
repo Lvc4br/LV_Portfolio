@@ -558,6 +558,8 @@ public class A1 {
     status: "In progress",
     tools: ["PowerShell", "GitHub Actions", "JSON"],
     description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
+    repositoryUrl: "https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-",
+    repositoryLabel: "Ver repositório no GitHub",
     visualLabel: "PowerShell · Pipelines",
     visual: "visual--tool",
   },
