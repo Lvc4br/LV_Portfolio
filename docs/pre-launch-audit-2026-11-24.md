@@ -1,16 +1,18 @@
-# Auditoria pré-publicação — 24/11/2026
+# Auditoria pré-publicação — 24/11/2026 (atualizada)
 
 ## Estado do versionamento
 
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de preparação: `fix/mobile-scroll-performance-ptbr`
-- PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), ainda em rascunho
-- Head auditado: `3b6e70481b35b3a4252fc091ca3c7687b8dd9edf`
-- Base preservada: `main` em `35c7c5d`
-- Produção: deployment `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, commit `35c7c5d`, status `READY`
-- Nenhum merge ou novo deploy de produção foi realizado.
+- PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), aberto e mantido em Draft para revisão final.
+- Head validado: `52cd313b3ee4d398b107da9676457ac24eb5042e`
+- Base preservada: `main` em `35c7c5df8994454012893b6b7498e25d6eaf8004`
+- Comparação: 49 commits à frente, 0 atrás; GitHub informou `mergeable=true` e `mergeable_state=clean`.
+- Produção: permanece no deployment anterior `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, baseado na `main`.
+- Preview do head atual: [READY](https://luca-toniolo-8hdj5hpeu-etec-estudantes.vercel.app), commit `52cd313`.
+- Nenhum merge na `main` ou deploy de produção foi realizado.
 
-## Correções já versionadas na branch
+## Correções versionadas na branch
 
 - Adiada a inicialização do Three.js até a ativação explícita do visitante.
 - Reduzidos antialiasing, pixel ratio e complexidade da geometria; renderização sob demanda e pausa fora da viewport.
@@ -18,45 +20,59 @@
 - Scroll vertical preservado na área 3D com `touch-action: pan-y`.
 - Corrigida a liberação de pointer capture para só ocorrer quando a captura estiver ativa.
 - Corrigido texto em inglês na introdução dos projetos selecionados.
-- Adicionada cobertura automatizada para garantir título e descrição pt-BR em todos os 11 projetos.
 - Adicionado Error Boundary para falhas de carregamento/renderização de rotas lazy.
-- Ajustado o CI para validar também a branch de preparação, evitando depender apenas do evento de PR.
+- Adicionados quatro projetos com base no currículo: Nexo Analytics, Java Lab, SFI e Universal CI/CD.
+- Criada a página `/curriculo`, acessível pelo menu, rodapé e contato, com opção de imprimir/salvar PDF pelo navegador.
+- Criado pré-renderizador de metadados por rota e incluída a rota de currículo no sitemap.
+- Atualizado o CI para exigir auditoria de dependências sem vulnerabilidades e validar lint, testes e build.
 
-## Verificações concluídas
+## Segurança e dependências
 
-- **CI do head final aprovado:** execução [#45410762472](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410762472), no commit `3b6e704`, terminou com sucesso. Instalação, auditorias informativas, lint, testes e build foram concluídos. O build executou também o novo gerador de HTML pré-renderizado por rota.
-- 11 projetos cadastrados e 11 entradas correspondentes no conteúdo pt-BR.
-- As 14 rotas do sitemap responderam com HTTP 200 na produção.
-- `robots.txt`, `sitemap.xml`, favicon, imagem Open Graph e PDF do currículo responderam com HTTP 200.
-- Em `3070167`, a execução completa do CI terminou com lint, testes e build aprovados: 12 arquivos de teste e 63 testes.
-- O build ainda informa um chunk Three.js de aproximadamente 743 kB sem compressão (188 kB gzip). O carregamento é dinâmico e só ocorre após ativação do visitante.
+- Vite atualizado para `8.3.8`.
+- ESLint atualizado para `10.15.0`.
+- Lockfile atualizado para `@eslint/config-array 0.23.6`, `minimatch 11.0.9` e `zod 4.6.7`.
+- `npm audit`: 0 vulnerabilidades (0 críticas, altas, moderadas ou baixas).
+- `npm audit --omit=dev`: 0 vulnerabilidades.
+- O workflow agora reprova se uma auditoria futura encontrar vulnerabilidades.
 
-## Pendências antes de publicar
+## Verificações automatizadas concluídas no head
 
-1. **Preview do head final:** não foi encontrada uma deployment Preview para `a97ff7d`. A última Preview READY conhecida é anterior às alterações finais. A Vercel já havia bloqueado novas Previews pelo limite diário `api-deployments-free-per-day`; verificar novamente quando a cota estiver disponível.
-2. **Dependências de desenvolvimento:** a execução [#45410762472](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45410762472) confirmou 5 vulnerabilidades de desenvolvimento: 3 moderadas e 2 altas; a auditoria de produção encontrou zero. Os pacotes afetados são `@eslint/config-array` (moderada), `eslint` (moderada), `minimatch` (moderada), `vite` (alta) e `zod` (alta). O workflow usa `|| true` nas auditorias, portanto registra os avisos sem reprovar o CI; sucesso do CI não significa ausência de vulnerabilidades. O PR Dependabot #16 atualiza Vite para `8.3.8`, ESLint para `10.15.0`, `@eslint/config-array` para `0.23.6` e Minimatch para `11.0.9`; o CI dessa branch confirmou que restou somente a vulnerabilidade alta de Zod `<4.6.6` (fix disponível). Não integrar o PR #16 diretamente: ele parte da `main` e seu conjunto de arquivos não contém as alterações de preparação do PR #19. Portar/gerar o lockfile atualizado sobre a branch de preparação e atualizar Zod para `>=4.6.6`, depois repetir `npm audit`.
-3. **SEO por rota:** foi adicionado `scripts/prerender-routes.js`, executado após `vite build`. O script usa as rotas do sitemap e o conteúdo pt-BR dos projetos para gerar HTML estático com título, descrição, canonical e metadados sociais específicos. O CI do head `3b6e704` aprovou o build. Ainda falta validar por HTTP na Preview que a Vercel entrega os arquivos estáticos de cada rota em vez do fallback da SPA.
-4. **Teste visual real:** testar desktop e celular, incluindo rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro e formulário. A checagem HTTP e os testes jsdom não substituem teste em navegador/aparelho real.
-5. **Contato:** fazer um envio real controlado pelo formulário e confirmar recebimento no serviço Getform.
-6. **Privacidade:** publicar uma política de privacidade clara para o formulário e a medição de analytics, informando dados coletados e finalidade.
+- GitHub Actions [#45530858469](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45530858469): sucesso no head `52cd313`.
+- Instalação via `npm ci`: aprovada.
+- Auditoria geral e auditoria de produção: 0 vulnerabilidades em ambas.
+- Lint: aprovado.
+- Testes: 13 arquivos e 65 testes aprovados.
+- Build de produção: aprovado.
+- Pré-renderização: 15 rotas geradas.
+- Deployment Preview Vercel do mesmo head: READY.
+- O build ainda informa um chunk Three.js de aproximadamente 743 kB sem compressão (188 kB gzip). O carregamento permanece dinâmico e só ocorre após ativação do visitante.
 
-## Melhorias recomendadas
+## Pendências para a revisão final antes de publicar
 
-- Validar a entrega dos HTMLs pré-renderizados por rota na Preview e manter os metadados atualizados quando o conteúdo ou o domínio mudar.
-- Avaliar compressão/otimização adicional do chunk Three.js, mantendo o carregamento sob demanda.
-- Ao adicionar os modelos GLB, validar tamanho, texturas, materiais, escala, centralização e fallback individual por projeto.
+1. **Teste visual em aparelho real:** testar no celular e desktop a rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro, formulário e impressão do currículo. Testes jsdom e build não substituem o teste em navegador real.
+2. **Metadados por HTTP:** confirmar na Preview que cada rota entrega seu HTML pré-renderizado com title, description, canonical e Open Graph específicos, e não apenas o fallback da SPA.
+3. **Formulário:** fazer um envio real controlado pelo formulário Getform e confirmar o recebimento. Não enviar mensagem de teste sem um destinatário/caixa de recebimento controlado.
+4. **Privacidade:** antes de abrir o formulário ao público, publicar aviso de privacidade claro. O código envia nome, e-mail e mensagem ao Getform; o Vercel Analytics está integrado; o rastreador Nexo, quando configurado, registra caminho, evento, duração, identificador de sessão e perfil técnico de dispositivo/navegador/SO, respeitando Do Not Track. Confirmar os detalhes operacionais/retensão e disponibilizar um canal para solicitações LGPD.
+5. **Revisão final do conteúdo:** confirmar que os estados dos projetos em desenvolvimento continuam corretos e que os links externos estão acessíveis.
+
+## Melhorias recomendadas, não bloqueadoras
+
+- Avaliar compressão/otimização adicional do chunk Three.js, sem remover o carregamento sob demanda.
+- Ao adicionar modelos GLB, validar tamanho, texturas, materiais, escala, centralização e fallback individual por projeto.
 - Se um domínio próprio for adotado, atualizar canonical, sitemap, Open Graph, Twitter Card e `VITE_SITE_URL` em conjunto.
 
 ## Checklist de liberação
 
-- [ ] Dependências atualizadas e nova auditoria sem vulnerabilidades relevantes.
-- [x] CI aprovado no head final da branch.
-- [ ] Preview READY gerada a partir exatamente do head final.
-- [ ] Confirmar por HTTP title, description, canonical e Open Graph específicos nas rotas pré-renderizadas.
-- [ ] Revisão visual e funcional em desktop e celular.
+- [x] Dependências atualizadas e auditorias sem vulnerabilidades.
+- [x] CI aprovado no head atual.
+- [x] Preview READY gerada a partir exatamente do head atual.
+- [x] Branch atualizada com a `main`, sem conflito detectado.
+- [ ] Teste visual e funcional em desktop e celular.
+- [ ] Validar por HTTP os metadados das rotas na Preview.
 - [ ] Teste real do formulário e confirmação de recebimento.
-- [ ] Revisão final do conteúdo e da política de privacidade.
-- [ ] Aprovação explícita para merge do PR.
-- [ ] Aprovação explícita para publicação em produção.
+- [ ] Aviso de privacidade e canal para solicitações LGPD.
+- [ ] Revisão final do conteúdo.
+- [ ] Tornar o PR pronto para revisão e obter aprovação explícita para merge.
+- [ ] Obter aprovação explícita para publicação em produção.
 
-**Regra de segurança:** manter `main` e produção intactas até que as validações e as aprovações acima estejam concluídas.
+**Regra de segurança:** manter `main` e produção intactas até que as validações manuais e as aprovações acima estejam concluídas.
