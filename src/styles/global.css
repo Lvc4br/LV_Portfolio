@@ -1,23 +1,33 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg:#0b090aff ;/*#080808 */
-  --nav-bg: rgba(8, 8, 8, .78);
-  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(215,25,50,.16), transparent 54%), linear-gradient(145deg, #151515, #090909);
-  --surface: #161a1dff;/*#101010 */
-  --surface-2: #b1a7a6ff; /*#151515 */
-  --line: rgba(255,255,255,.1);
-  --text: #f3f3f0; 
-  --muted: #9a9a96; 
-  --accent1: #d71932;
-  --accent: #d71932;
-  --accent-text: #f05a68;
-  --accent-text: #f05a68;
-  --accent-gradient: linear-gradient(115deg, #660708ff, #a4161aff, #ba181bff, #e5383bff);
-  /* --accent: #d71932; */
-  /* --accent: #4BFFF3; */
-  --accent-soft:#660708ff;
-  /* --accent-soft: rgba(215,25,50,.16); */
+  color-scheme: dark;
+  /* Atelier Silver — Obsidian */
+  --bg: #101318;
+  --bg-secondary: #151A22;
+  --nav-bg: rgba(16, 19, 24, .88);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(213,220,229,.10), transparent 56%), linear-gradient(145deg, #222B36, #101318);
+  --surface: #191F28;
+  --surface-2: #222B36;
+  --surface-3: #2B3542;
+  --line: #3B4654;
+  --line-subtle: #29323E;
+  --text: #F2F4F7;
+  --muted: #C0C7D1;
+  --text-subtle: #A0AAB7;
+  --text-disabled: #778394;
+  --accent1: #D5DCE5;
+  --accent: #D5DCE5;
+  --accent-text: #D5DCE5;
+  --accent-gradient: linear-gradient(115deg, #8C98A8, #D5DCE5, #E7EBF0);
+  --accent-soft: #354252;
+  --accent-contrast: #101318;
+  --focus: #BFC9D6;
+  --success: #75C6A0;
+  --warning: #E8BC75;
+  --error: #F08D91;
+  --info: #91B8DE;
+  --copper: #A87557;
   --max: 1240px;
   --sans: "Manrope", sans-serif;
   --mono: "DM Mono", monospace;
@@ -1034,21 +1044,33 @@ ul {
 }
 
 
-/* Accessible light theme: same visual identity, inverted neutral surfaces. */
+/* Atelier Silver — Porcelain Warm */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f0eb;
-  --nav-bg: rgba(243, 240, 235, .92);
-  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(164,22,26,.13), transparent 54%), linear-gradient(145deg, #e8e0d9, #d7cec5);
-  --surface: #ffffff;
-  --surface-2: #e5ded5;
-  --line: rgba(28, 24, 22, .16);
-  --text: #211d1b;
-  --muted: #625b56;
-  --accent1: #a4161a;
-  --accent: #a4161a;
-  --accent-soft: #f0d9d5;
-  --accent-gradient: linear-gradient(115deg, #7f1015, #a4161a, #c12a2e, #d94b4f);
+  --bg: #F4F1EB;
+  --bg-secondary: #EAE5DC;
+  --nav-bg: rgba(244, 241, 235, .92);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(70,81,95,.10), transparent 56%), linear-gradient(145deg, #EAE5DC, #F4F1EB);
+  --surface: #FFFEFC;
+  --surface-2: #F8F5EF;
+  --surface-3: #F0ECE5;
+  --line: #D5D0C7;
+  --line-subtle: #E7E1D8;
+  --text: #20242B;
+  --muted: #525963;
+  --text-subtle: #626B76;
+  --text-disabled: #858B93;
+  --accent1: #46515F;
+  --accent: #46515F;
+  --accent-text: #46515F;
+  --accent-gradient: linear-gradient(115deg, #35404D, #46515F, #647181);
+  --accent-soft: #E2E6EC;
+  --accent-contrast: #FFFFFF;
+  --focus: #596B80;
+  --success: #247A52;
+  --warning: #91601B;
+  --error: #B43B43;
+  --info: #315F8C;
 }
 :root[data-theme="light"] body,
 :root[data-theme="light"] html { background: var(--bg); color: var(--text); }
@@ -1060,7 +1082,7 @@ ul {
 :root[data-theme="light"] .hero__slide.is-active { opacity: .22; }
 :root[data-theme="light"] .glitch { color: var(--text); }
 :root[data-theme="light"] .dark-section { background: var(--surface-2); }
-:root[data-theme="light"] .playground__editor textarea { background: #fff; color: #211d1b; }
+:root[data-theme="light"] .playground__editor textarea { background: var(--surface); color: var(--text); }
 :root[data-theme="light"] .playground__output iframe { background: #fff; }
 
 .nav__tools { display: flex; align-items: center; gap: 18px; }
@@ -1201,3 +1223,37 @@ ul {
 .project-detail__model-cross { position:absolute; z-index:1; left:18px; top:12px; font-size:clamp(40px, 6vw, 76px); line-height:1; color:var(--accent-text, var(--accent1)); opacity:.8; }
 .project-detail__model-corner { position:absolute; z-index:1; right:18px; bottom:16px; font:12px var(--mono); color:var(--muted); }
 .project-detail__model-note { font:11px/1.7 var(--mono); margin-top:12px; }
+
+/* Atelier Silver — semantic surfaces and theme-aware details */
+:root { accent-color: var(--accent1); }
+::selection { background: var(--accent1); color: var(--accent-contrast); }
+.eyebrow, .hero h1 span, .nav__brand span, .footer__logo span { color: var(--accent1); }
+.button--solid, .more {
+  border-color: var(--accent1);
+  background: var(--accent-gradient);
+  color: var(--accent-contrast);
+}
+.button--solid:hover, .more:hover { filter: brightness(1.08); }
+.nav__theme:hover { color: var(--text); border-color: var(--accent1); background: var(--accent-soft); }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible { outline-color: var(--focus); }
+.hero__grid { background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent1) 10%, transparent), transparent 58%); }
+.hero__availability { background: color-mix(in srgb, var(--bg) 84%, transparent); border-color: var(--line); color: var(--text); }
+.project-card__visual { background: var(--surface); border-color: var(--line); }
+.project-card:hover .project-card__visual { border-color: var(--accent1); }
+.work-index__filter:hover, .work-index__filter[aria-pressed="true"] { border-color: var(--accent1); background: var(--accent1); color: var(--accent-contrast); }
+.interactive-3d__stage { background: var(--stage-bg); border-color: var(--line); }
+.interactive-3d__face { background: linear-gradient(145deg, #D5DCE5, #8C98A8); color: #101318; border-color: rgba(255,255,255,.55); }
+.interactive-3d__face span { color: #35404D; }
+.face-back { background: #778394; }
+.face-right { background: #AAB4C1; }
+.face-left { background: #657181; }
+.face-top { background: #E7EBF0; }
+.face-bottom { background: #46515F; }
+:root[data-theme="light"] .interactive-3d__face { background: linear-gradient(145deg, #647181, #35404D); color: #FFFFFF; }
+:root[data-theme="light"] .interactive-3d__face span { color: #EAE5DC; }
+:root[data-theme="light"] .face-back { background: #46515F; }
+:root[data-theme="light"] .face-right { background: #7D8998; }
+:root[data-theme="light"] .face-left { background: #35404D; }
+:root[data-theme="light"] .face-top { background: #AAB4C1; }
+:root[data-theme="light"] .face-bottom { background: #20242B; }
+.interactive-3d__hint { color: var(--muted); }
