@@ -5,11 +5,11 @@
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de preparação: `fix/mobile-scroll-performance-ptbr`
 - PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), aberto e mantido em Draft para revisão final.
-- Head de código com aviso de privacidade: `2c8d769d43e581c713acbb36dd34628634bfb477`.
+- Head de código atual: `d33dbfae1ff68481c0610cd529569b4bfc190e36`.
 - Base preservada: `main` em `35c7c5df8994454012893b6b7498e25d6eaf8004`.
-- Comparação atual com a main: 62 commits à frente e 0 atrás; sem divergência de base identificada.
+- Comparação da branch com a main: revisar novamente antes do merge; a main permanece preservada.
 - Produção: permanece no deployment anterior `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, baseado na `main`.
-- Preview do head de código: [READY](https://luca-toniolo-5gz7anu60-etec-estudantes.vercel.app), commit `8ef571a`.
+- Preview do head atual: [READY](https://luca-toniolo-okbbfgn6p-etec-estudantes.vercel.app), commit `d33dbfa`.
 - Nenhum merge na `main` ou deploy de produção foi realizado.
 
 ## Correções versionadas na branch
@@ -26,7 +26,7 @@
 - Criada a página `/privacidade`, com descrição dos dados tratados por Getform, Vercel Analytics e rastreador Nexo.
 - O formulário agora exige confirmação de leitura do aviso de privacidade antes do envio.
 - O aviso está ligado no rodapé e no formulário.
-- Corrigido o sitemap para usar quebras de linha reais e incluir currículo e privacidade.
+- Corrigido o sitemap para usar quebras de linha reais e incluir currículo, privacidade e as páginas dos projetos de código Nexo Analytics, Java Lab, SFI e Universal CI/CD.\n- All Projects agora filtra por estágio do projeto; os atalhos 3D e Código continuam na Navbar.\n- Os seis atalhos da seção 3D agora levam a disciplinas específicas, com explicações e projetos relacionados; Procedural 3D é identificado como área sem estudo publicado.\n- O terminal alterna exemplos ilustrativos de JavaScript, Python, HTML e Java, identificando a linguagem e o arquivo.\n- O playground explica a experiência para visitantes não técnicos, permite restaurar exemplos e mantém a execução em iframe isolado.\n- Nexo Analytics recebeu estudo de caso de objetivo, arquitetura, fluxo e próximos passos, sem alegar que existe demo pública.\n- O visualizador Three.js principal ganhou opção de tela cheia, mantendo inicialização sob demanda. As páginas dos projetos 3D ainda aguardam arquivos GLB/glTF próprios.\n- O CTA do currículo aponta para `/curriculo`; a página permite imprimir e salvar em PDF pelo navegador.\n- O checkbox de privacidade foi reescrito para explicar quais dados são usados e que o envio não prossegue sem a marcação.
 - O pré-renderizador gera metadados próprios para as rotas estáticas.
 - Atualizado o CI para exigir auditoria de dependências sem vulnerabilidades e validar lint, testes e build.
 
@@ -49,7 +49,7 @@
 ## Pendências para a revisão final antes de publicar
 
 1. **Teste visual em aparelho real:** testar no celular e desktop a rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro, formulário e impressão do currículo. Testes jsdom e build não substituem o teste em navegador real.
-2. **Metadados por HTTP:** confirmar na Preview que cada rota entrega seu HTML pré-renderizado com title, description, canonical e Open Graph específicos, e não apenas o fallback da SPA. A ferramenta de inspeção disponível não conseguiu abrir diretamente os domínios Preview.
+2. **Metadados por HTTP:** as rotas principais e os quatro novos projetos de código foram conferidos na Preview com status 200 e metadados específicos. Fazer a checagem final de todas as 20 URLs no navegador antes da publicação.
 3. **Formulário:** fazer um envio real controlado pelo formulário Getform e confirmar o recebimento. Não enviar mensagem de teste sem um destinatário/caixa de recebimento controlado.
 4. **Privacidade:** o aviso `/privacidade` e a confirmação obrigatória no formulário foram implementados. O titular ainda deve revisar o texto e confirmar especialmente o prazo de retenção e a hospedagem do endpoint Nexo, que dependem da configuração do serviço de coleta.
 5. **Revisão final do conteúdo:** confirmar que os estados dos projetos em desenvolvimento continuam corretos e que os links externos estão acessíveis.
@@ -63,9 +63,9 @@
 ## Checklist de liberação
 
 - [x] Dependências atualizadas e auditorias sem vulnerabilidades.
-- [x] CI aprovado no head atual (14 arquivos de teste/66 testes).
+- [x] CI aprovado no head `d33dbfa` (14 arquivos de teste/66 testes).
 - [x] Preview READY gerada para o head de código atual.
-- [ ] Confirmar por HTTP os metadados das rotas na Preview.
+- [x] Confirmar por HTTP metadados específicos nas rotas principais e novos projetos de código.
 - [ ] Teste visual e funcional em desktop e celular.
 - [ ] Teste real do formulário e confirmação de recebimento.
 - [ ] Revisão do aviso de privacidade e confirmação da retenção do Nexo.
