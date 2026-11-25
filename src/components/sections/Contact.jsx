@@ -89,6 +89,14 @@ export default function Contact() {
             </span>
           </label>
 
+          <div className="contact__consent">
+            <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
+            <label htmlFor="contact-privacy-consent">
+              Li e concordo com o uso dos dados informados para responder à minha mensagem, conforme o{" "}
+              <a href="/privacidade">Aviso de Privacidade</a>.
+            </label>
+          </div>
+
           <button className="button button--solid" type="submit" disabled={sending}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
