@@ -79,7 +79,7 @@ export default function Privacy() {
 
           <h3>Rastreador Nexo</h3>
           <div className="privacy-analytics-control" role="group" aria-label="Preferência de métricas Nexo">
-            <p>{analyticsDisabled ? "Métricas Nexo desativadas neste navegador." : "Métricas Nexo estão habilitadas, salvo o sinal Do Not Track."}</p>
+            <p>{analyticsDisabled ? "Métricas Nexo desativadas neste navegador." : "Preferência Nexo permitida; a coleta só ocorre se o endpoint estiver configurado e o sinal Do Not Track não estiver ativo."}</p>
             <button
               className="button button--secondary"
               type="button"
@@ -95,9 +95,11 @@ export default function Privacy() {
             )}
           </div>
           <p>
-            O portfólio também possui um rastreador Nexo configurado para registrar
+            O código do portfólio inclui um rastreador Nexo que, quando o endpoint e o
+            identificador do site são configurados no ambiente de publicação, pode registrar
             visualizações de página, nomes de eventos, duração aproximada da página e
-            informações técnicas de dispositivo, navegador e sistema operacional. Ele
+            informações técnicas de dispositivo, navegador e sistema operacional. Sem
+            essas configurações, o rastreador permanece inativo. Ele
             usa um identificador aleatório de sessão armazenado no sessionStorage do
             navegador e respeita o sinal Do Not Track. O código do rastreador não envia
             o nome, o e-mail ou o texto digitado no formulário para esse endpoint.
