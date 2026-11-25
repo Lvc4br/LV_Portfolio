@@ -87,6 +87,9 @@ describe("portfolio navigation", () => {
     expect(diagram).toBeInTheDocument();
     expect(within(diagram).getByRole("heading", { name: heading })).toBeInTheDocument();
     expect(within(diagram).getByText(node)).toBeInTheDocument();
+    if (project === "Universal CI/CD") {
+      expect(within(diagram).getByText("Aprovação")).toBeInTheDocument();
+    }
   });
 
   it("shows the verified Universal CI/CD source excerpt and repository link", async () => {
