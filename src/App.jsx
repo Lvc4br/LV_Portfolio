@@ -28,7 +28,10 @@ function RouteMetadata() {
     let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
     let indexable = true;
 
-    if (path === "/biblioteca-3d") {\n      title = "Biblioteca 3D — Atelier Silver | Luca Toniolo";\n      description = "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.";\n    } else if (path === "/privacidade") {
+    if (path === "/biblioteca-3d") {
+      title = "Biblioteca 3D — Atelier Silver | Luca Toniolo";
+      description = "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.";
+    } else if (path === "/privacidade") {
       title = "Aviso de privacidade — Luca Toniolo";
       description = "Informações sobre os dados tratados pelo portfólio de Luca Toniolo, formulário de contato e métricas de navegação.";
     } else if (path === "/curriculo") {
