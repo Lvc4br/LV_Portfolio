@@ -82,7 +82,16 @@ jobs:
       - name: Verify GitHub Pages subpath build
         run: |
           VITE_BASE_PATH=/LV_Portfolio/ VITE_SITE_URL=https://lvc4br.github.io npm run build
-          grep -q 'https://lvc4br.github.io/LV_Portfolio/' dist/sitemap.xml
-          grep -q '/LV_Portfolio/assets/' dist/index.html
-          test -f dist/work/index.html
-          test -f dist/biblioteca-3d/index.html
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            const html = fs.readFileSync("dist/index.html", "utf8");
+            const checks = {
+              sitemapUsesPagesPath: sitemap.includes("https://lvc4br.github.io/LV_Portfolio/"),
+              assetsUsePagesPath: html.includes("/LV_Portfolio/assets/"),
+              workRoutePrerendered: fs.existsSync("dist/work/index.html"),
+              libraryRoutePrerendered: fs.existsSync("dist/biblioteca-3d/index.html")
+            };
+            console.log("GitHub Pages build checks:", JSON.stringify(checks));
+            if (Object.values(checks).some((passed) => !passed)) process.exit(1);
+          '
