@@ -53,7 +53,8 @@ export const ptBRProjectContent = {
     description: "Estudo de renderização de produto de uma clássica garrafa de refrigerante de vidro, utilizando reflexos, condensação e iluminação de estúdio controlada para destacar o material e a silhueta.",
     caseStudy: [
       { title: "Objetivo do projeto", description: "Criar uma visualização de produto que comunique a forma e o material de vidro de uma garrafa de refrigerante por meio de uma composição de estúdio objetiva." },
-      { title: "Direção visual", description: "Fundos escuros, reflexos controlados e detalhes de condensação direcionam a atenção para a superfície da garrafa e criam dois ambientes distintos de iluminação." }
+      { title: "Direção visual", description: "Fundos escuros, reflexos controlados e detalhes de condensação direcionam a atenção para a superfície da garrafa e criam dois ambientes distintos de iluminação." },
+      { title: "Resultado e registros", description: "A galeria apresenta duas renderizações da mesma garrafa: uma composição de estúdio escura e outra com iluminação quente. Os registros permitem comparar como os reflexos e a condensação alteram a leitura do vidro sem mudar o objeto principal." }
     ]
   },
   "planetary-scene": {
@@ -62,7 +63,8 @@ export const ptBRProjectContent = {
     description: "Coleção de renderizações de cenas planetárias que explora escala, iluminação atmosférica, detalhes de superfície e composição, acompanhada por um estudo de malha da cena.",
     caseStudy: [
       { title: "Objetivo do projeto", description: "Explorar formas planetárias e sua relação com luz, escala e espaço negativo em uma série de composições." },
-      { title: "Processo e apresentação", description: "A coleção reúne cenas espaciais finalizadas, estudos de aproximação, uma exploração de materiais e uma visualização em malha para mostrar tanto o resultado renderizado quanto a estrutura das formas." }
+      { title: "Processo e apresentação", description: "A coleção reúne cenas espaciais finalizadas, estudos de aproximação, uma exploração de materiais e uma visualização em malha para mostrar tanto o resultado renderizado quanto a estrutura das formas." },
+      { title: "Resultado e evidências", description: "O conjunto contém oito imagens com enquadramentos amplos e aproximados, variações de atmosfera, estudo de material e registro em wireframe. A galeria evidencia tanto a composição final quanto parte da investigação visual que a acompanha." }
     ]
   },
   "laser-study": {
@@ -72,7 +74,8 @@ export const ptBRProjectContent = {
     description: "Conjunto de renderizações de estúdio que estuda um feixe de laser luminoso ao atingir e atravessar formas geométricas simples, com ênfase em brilho, faíscas e iluminação dramática.",
     caseStudy: [
       { title: "Objetivo do projeto", description: "Estudar como uma fonte de luz concentrada pode se tornar o ponto focal de uma cena minimalista por meio de brilho, faíscas e interação com superfícies geométricas." },
-      { title: "Direção visual", description: "As imagens alternam entre uma composição ampla e detalhes aproximados, equilibrando o feixe luminoso com fundos de estúdio discretos e formas simples." }
+      { title: "Direção visual", description: "As imagens alternam entre uma composição ampla e detalhes aproximados, equilibrando o feixe luminoso com fundos de estúdio discretos e formas simples." },
+      { title: "Resultado e evidências", description: "A apresentação reúne quatro imagens de estudo e uma animação renderizada. Os registros mostram o ponto de impacto, a passagem do feixe por diferentes formas e detalhes de luz e faíscas, documentando a exploração em imagens estáticas e movimento." }
     ]
   },
   "ice-cream-panda": {
