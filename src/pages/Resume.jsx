@@ -52,7 +52,7 @@ const visualProjects = [
 
 export default function Resume() {
   return (
-    <main className="resume-page section">
+    <div className="resume-page section">
       <div className="container resume-page__container">
         <header className="resume-page__header">
           <p className="eyebrow">Currículo · Perfil profissional</p>
@@ -137,6 +137,6 @@ export default function Resume() {
           <p>Português (nativo) · Inglês (B2) · Italiano (A2)</p>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
