@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-const items=["Modelagem","Materiais","Iluminação","Ambientes","Procedural 3D","Visualização"];
+const items=[["Modelagem","modelagem"],["Materiais","materiais"],["Iluminação","iluminacao"],["Ambientes","ambientes"],["Procedural 3D","procedural"],["Visualização","visualizacao"]];
 export default function ThreeD(){
     return <section id="three-d" className="section dark-section">
         <div className="container">
@@ -14,7 +14,7 @@ export default function ThreeD(){
             <div className="three-d__layout">
                 <div className="three-d__statement">BLENDER<span>COMO FERRAMENTA CRIATIVA E TÉCNICA.</span></div>
                 <div className="three-d__list">
-                    {items.map((item,i)=><Link to="/work/3d" key={item}><span>{String(i+1).padStart(2,"0")}</span><strong>{item}</strong><b aria-hidden="true">↗</b></Link>)}
+                    {items.map(([item,id],i)=><Link to={`/work/3d#${id}`} key={id}><span>{String(i+1).padStart(2,"0")}</span><strong>{item}</strong><b aria-hidden="true">↗</b></Link>)}
                 </div>
             </div>
         </div>

@@ -3,6 +3,8 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
+import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -144,7 +146,7 @@ export default function ProjectDetail({ area }) {
           </Link>
           <header className="project-detail__header">
             <div className="project-detail__title-block">
-              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
+              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
@@ -192,7 +194,7 @@ export default function ProjectDetail({ area }) {
                   <span className="eyebrow">Protótipo interativo</span>
                   <h2>Explore a experiência.</h2>
                 </div>
-                <span>INTERATIVO / ISOLADO</span>
+                <span>PROTÓTIPO ISOLADO</span>
               </div>
               <iframe
                 title={`Protótipo interativo de ${project.title}`}
@@ -207,7 +209,7 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          {project.area === "3d" && (
+          {project.area === "3d" && !project.modelUrl && (
             <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
@@ -248,6 +250,12 @@ export default function ProjectDetail({ area }) {
               poster={project.image}
             />
           )}
+
+          {area === "3d" && project.modelUrl && (
+            <ThreeJSViewer modelUrl={project.modelUrl} />
+          )}
+
+          <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
 
           {project.caseStudy && (
             <section className="project-detail__story" aria-label="Processo e decisões do projeto">
@@ -298,7 +306,7 @@ export default function ProjectDetail({ area }) {
             )}
             <section>
               <span className="eyebrow">Situação</span>
-              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[project.status] ?? project.status)}</p>
+              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
             </section>
           </div>
         </div>
@@ -316,7 +324,7 @@ export default function ProjectDetail({ area }) {
             <div className="project-detail__links">
               {relatedProjects.map((item) => (
                 <Link key={item.id} to={`/work/${area}/${item.id}`}>
-                  <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo" }[item.status] ?? item.status)}</span>
+                  <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[item.status] ?? item.status)}</span>
                   <strong>{ptBRProjectContent[item.id]?.title || item.title}</strong>
                   <span aria-hidden="true">↗</span>
                 </Link>

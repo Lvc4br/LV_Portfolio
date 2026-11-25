@@ -23,6 +23,8 @@ export default function Footer() {
           <a href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
+          <a href="/curriculo">Currículo ↗</a>
+          <a href="/privacidade">Privacidade</a>
           <a href="#contact" onClick={goToContact}>
             Contato ↗
           </a>

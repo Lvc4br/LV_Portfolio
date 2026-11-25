@@ -4,19 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_SITE_URL: https://luca-toniolo.vercel.app
+      VITE_SITE_URL: https://lvc4br.github.io
 
     steps:
       - name: Checkout repository
@@ -53,6 +54,7 @@ jobs:
                 fixAvailable: item.fixAvailable
               }));
             }
+            if ((counts.total ?? 0) > 0) process.exit(1);
           '
 
       - name: Audit production dependencies
@@ -63,7 +65,9 @@ jobs:
           node --input-type=module -e '
             import fs from "node:fs";
             const report = JSON.parse(fs.readFileSync("npm-production-audit-report.json", "utf8"));
-            console.log("npm production audit summary:", JSON.stringify(report.metadata?.vulnerabilities ?? {}));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log("npm production audit summary:", JSON.stringify(counts));
+            if ((counts.total ?? 0) > 0) process.exit(1);
           '
 
       - name: Run lint
@@ -74,3 +78,20 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Verify GitHub Pages subpath build
+        run: |
+          VITE_BASE_PATH=/LV_Portfolio/ VITE_SITE_URL=https://lvc4br.github.io npm run build
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const sitemap = fs.readFileSync("dist/sitemap.xml", "utf8");
+            const html = fs.readFileSync("dist/index.html", "utf8");
+            const checks = {
+              sitemapUsesPagesPath: sitemap.includes("https://lvc4br.github.io/LV_Portfolio/"),
+              assetsUsePagesPath: html.includes("/LV_Portfolio/assets/"),
+              workRoutePrerendered: fs.existsSync("dist/work/index.html"),
+              libraryRoutePrerendered: fs.existsSync("dist/biblioteca-3d/index.html")
+            };
+            console.log("GitHub Pages build checks:", JSON.stringify(checks));
+            if (Object.values(checks).some((passed) => !passed)) process.exit(1);
+          '

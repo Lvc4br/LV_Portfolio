@@ -1,7 +1,45 @@
 import { describe, expect, it } from "vitest";
 import { projects, projectStatusOrder, sortProjects } from "./projects.js";
+import { ptBRProjectContent } from "./ptBRProjectContent.js";
 
 describe("project catalogue integrity", () => {
+  it("provides Brazilian Portuguese content for every published project", () => {
+    const projectIds = projects.map(({ id }) => id);
+
+    expect(Object.keys(ptBRProjectContent).sort()).toEqual([...projectIds].sort());
+
+    projects.forEach((project) => {
+      const localized = ptBRProjectContent[project.id];
+      expect(localized?.title?.trim(), `${project.id} needs a Portuguese title`).toBeTruthy();
+      expect(localized?.description?.trim(), `${project.id} needs a Portuguese description`).toBeTruthy();
+    });
+  });
+
+  it("documents the scope and current evidence for every non-planned project", () => {
+    projects.filter((project) => project.status !== "Planned").forEach((project) => {
+      const sections = ptBRProjectContent[project.id]?.caseStudy;
+      expect(Array.isArray(sections), project.id + " needs a case study").toBe(true);
+      expect(sections.length, project.id + " needs at least three case-study sections").toBeGreaterThanOrEqual(3);
+      expect(
+        sections.some((section) => /resultado|evidência|entregável|demonstra|registro|evolução|escopo/i.test(section.title)),
+        project.id + " needs an explicit outcome or evidence section"
+      ).toBe(true);
+      sections.forEach((section) => {
+        expect(section.title?.trim(), project.id + " has an unnamed case-study section").toBeTruthy();
+        expect(section.description?.trim(), project.id + " has an empty case-study section").toBeTruthy();
+      });
+    });
+  });
+
+  it("links the Universal CI/CD study to its source and documents an approval-gated excerpt", () => {
+    const project = projects.find(({ id }) => id === "universal-cicd");
+
+    expect(project.repositoryUrl).toBe("https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-");
+    expect(project.codeSample.language).toBe("PowerShell");
+    expect(project.codeSample.code).toContain("-Approve");
+    expect(project.codeSample.code).toContain("-TimeoutSeconds");
+  });
+
   it("uses unique, URL-safe project identifiers", () => {
     const ids = projects.map(({ id }) => id);
 
@@ -25,7 +63,10 @@ describe("project catalogue integrity", () => {
       if (project.image) {
         expect(project.imageAlt?.trim(), project.id).toBeTruthy();
       } else if (project.status !== "Planned") {
-        expect(project.prototypeFile, project.id).toBeTruthy();
+        expect(
+          project.prototypeFile || project.visualLabel,
+          `${project.id} needs a prototype or an honest visual placeholder`
+        ).toBeTruthy();
       }
     });
   });

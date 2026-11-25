@@ -21,17 +21,17 @@ const examples = {
   <p class="count" role="status">Exibindo 4 projetos</p>
 </main>
 <style>
-  *{box-sizing:border-box}body{margin:0;padding:clamp(20px,5vw,42px);background:#111318;color:#f4f1ed;font:14px/1.6 system-ui}
-  header>span,small,.count{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#ef5364}
-  h1{font-size:clamp(36px,7vw,64px);line-height:1;margin:18px 0 8px;letter-spacing:-.06em}h1 span{color:#ef5364}
-  header p{color:#a7a5a3;margin:0 0 24px}
+  *{box-sizing:border-box}body{margin:0;padding:clamp(20px,5vw,42px);background:#17191C;color:#F0F2F4;font:14px/1.6 system-ui}
+  header>span,small,.count{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#C5CCD3}
+  h1{font-size:clamp(36px,7vw,64px);line-height:1;margin:18px 0 8px;letter-spacing:-.06em}h1 span{color:#C5CCD3}
+  header p{color:#B3BAC2;margin:0 0 24px}
   nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-  button{border:1px solid #444650;background:transparent;color:#eee;padding:9px 14px;cursor:pointer}
-  button.active,button:hover{background:#ef5364;border-color:#ef5364;color:white}
+  button{border:1px solid #3A4047;background:transparent;color:#F0F2F4;padding:9px 14px;cursor:pointer}
+  button.active,button:hover{background:#C5CCD3;border-color:#C5CCD3;color:#17191C}
   .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  article{padding:18px;border:1px solid #383a43;background:#1a1c22;min-width:0}
-  article h2{font-size:18px;margin:12px 0 4px}article p{color:#aaa;margin:0}
-  .count{margin-top:18px;color:#aaa}
+  article{padding:18px;border:1px solid #3A4047;background:#25292E;min-width:0}
+  article h2{font-size:18px;margin:12px 0 4px}article p{color:#B3BAC2;margin:0}
+  .count{margin-top:18px;color:#B3BAC2}
   @media(max-width:520px){.projects{grid-template-columns:1fr}}
 </style>
 <script>
@@ -62,18 +62,18 @@ const examples = {
   </div>
 </main>
 <style>
-  *{box-sizing:border-box}body{margin:0;padding:clamp(24px,6vw,52px);background:#e9e4dc;color:#242323;font:15px/1.55 system-ui}
+  *{box-sizing:border-box}body{margin:0;padding:clamp(24px,6vw,52px);background:#F0EFEC;color:#24272B;font:15px/1.55 system-ui}
   .product{max-width:540px;margin:auto}.eyebrow,.category{font:10px ui-monospace,monospace;letter-spacing:.13em}
-  .eyebrow{color:#9d3440}.category{margin-top:48px;color:#777}
+  .eyebrow{color:#58616B}.category{margin-top:48px;color:#626A72}
   h1{font-size:clamp(42px,8vw,76px);line-height:.95;letter-spacing:-.07em;margin:14px 0}
-  em{color:#9d3440;font-style:normal}.copy{max-width:390px;color:#666}
-  .order{margin-top:38px;padding:22px;border:1px solid #c9c1b7;background:#f4f0ea}
-  label,.total span{font:11px ui-monospace,monospace;color:#666}
+  em{color:#58616B;font-style:normal}.copy{max-width:390px;color:#555D65}
+  .order{margin-top:38px;padding:22px;border:1px solid #D2D0CA;background:#FAF9F6}
+  label,.total span{font:11px ui-monospace,monospace;color:#555D65}
   .stepper{display:flex;align-items:center;gap:18px;margin:12px 0 24px}
-  button{width:42px;height:42px;border:1px solid #bbb;background:transparent;font-size:20px;cursor:pointer}
-  button:hover{background:#9d3440;color:#fff;border-color:#9d3440}
+  button{width:42px;height:42px;border:1px solid #B8B6B0;background:transparent;font-size:20px;cursor:pointer}
+  button:hover{background:#58616B;color:#FFFFFF;border-color:#58616B}
   output{font-size:20px;font-variant-numeric:tabular-nums}
-  .total{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid #d6cec4}
+  .total{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid #E3E1DC}
   .total strong{font-size:20px}
 </style>
 <script>
@@ -94,13 +94,13 @@ const examples = {
   <button id="toggle" aria-pressed="false">Mudar atmosfera</button>
 </main>
 <style>
-  *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(24px,6vw,48px);background:#12141a;color:#f3f0ec;font:14px/1.6 system-ui;transition:background .35s,color .35s}
-  .stage{max-width:600px;margin:auto}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#ed596b}
-  .orb{width:clamp(110px,22vw,180px);aspect-ratio:1;margin:34px auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 2%,#ff8c9b 8%,#e52b49 35%,#651b36 72%,#16131d 100%);box-shadow:0 0 70px #e52b4940;transition:transform .5s}
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(24px,6vw,48px);background:#17191C;color:#F0F2F4;font:14px/1.6 system-ui;transition:background .35s,color .35s}
+  .stage{max-width:600px;margin:auto}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.12em;color:#C5CCD3}
+  .orb{width:clamp(110px,22vw,180px);aspect-ratio:1;margin:34px auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#17191C 0 2%,#E3E6E8 8%,#B7BEC5 35%,#737D87 72%,#25292E 100%);box-shadow:0 0 70px #B7BEC540;transition:transform .5s}
   .orb:hover{transform:rotate(18deg) scale(1.08)}
-  h1{font-size:clamp(38px,7vw,64px);line-height:1;letter-spacing:-.06em}em{color:#ed596b;font-style:normal}
-  p{color:#aaa}button{margin-top:18px;padding:12px 16px;border:1px solid #ed596b;background:transparent;color:inherit;cursor:pointer}
-  body.light{background:#eee8df;color:#28252a}body.light p{color:#666}body.light .orb{box-shadow:0 0 70px #e52b4960}
+  h1{font-size:clamp(38px,7vw,64px);line-height:1;letter-spacing:-.06em}em{color:#C5CCD3;font-style:normal}
+  p{color:#B3BAC2}button{margin-top:18px;padding:12px 16px;border:1px solid #C5CCD3;background:transparent;color:inherit;cursor:pointer}
+  body.light{background:#F0EFEC;color:#24272B}body.light p{color:#555D65}body.light .orb{box-shadow:0 0 70px #B7BEC560}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <script>
@@ -118,7 +118,7 @@ export default function CodePlayground() {
   const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
-    () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
+     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"></head><body>${preview}</body></html>`,
     [preview]
   );
 
@@ -140,9 +140,9 @@ export default function CodePlayground() {
         <div>
           <span className="eyebrow">CÓDIGO AO VIVO / AMBIENTE DE TESTE</span>
           <h2 id="playground-title">Do código à interface funcional.</h2>
-          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Edite o código, execute-o e confira o resultado em um quadro isolado.</p>
+          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Você pode experimentar a interface sem editar nada. Quando quiser, edite o código, execute-o e confira o resultado em um quadro isolado.</p>
         </div>
-        <button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button>
+        <div className="playground__actions"><button className="button" type="button" onClick={() => chooseExample(selected)}>Restaurar exemplo</button><button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button></div>
       </div>
       <div className="playground__presets" role="group" aria-label="Escolher um exemplo de código">
         {Object.entries(examples).map(([key, example]) => (
@@ -151,7 +151,7 @@ export default function CodePlayground() {
           </button>
         ))}
       </div>
-      <p className="playground__description">{examples[selected].description}</p>
+      <div className="playground__description"><strong>O que você vai experimentar</strong><p>{examples[selected].description}</p><p>Comece pela prévia sem tocar no código. Depois, experimente mudar um título, uma cor ou um controle e selecione “Executar prévia”.</p></div>
       <div className="playground__workspace">
         <label className="playground__editor">
           <span>HTML / CSS / JAVASCRIPT</span>
@@ -159,7 +159,7 @@ export default function CodePlayground() {
         </label>
         <div className="playground__output">
           <div className="playground__bar"><span>PRÉVIA EXECUTÁVEL</span><span>QUADRO ISOLADO</span></div>
-          <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={documentSource} />
+          <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" srcDoc={documentSource} />
         </div>
       </div>
       <p className="playground__note">Os exemplos são executados somente neste ambiente isolado do navegador. Não cole credenciais, chaves privadas ou código confidencial de projetos no editor.</p>

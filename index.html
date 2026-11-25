@@ -6,7 +6,25 @@
     <meta name="author" content="Luca Toniolo" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="copyright" content="Luca Toniolo" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#17191C" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const saved = window.localStorage.getItem("portfolio-theme");
+          const theme = saved === "light" || saved === "dark"
+            ? saved
+            : (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute(
+            "content",
+            theme === "dark" ? "#17191C" : "#F0EFEC"
+          );
+        } catch {
+          root.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e experiências web com foco em clareza e execução criativa."

@@ -49,6 +49,7 @@ export const projectStatusOrder = {
   "In progress": 2,
   Planned: 3,
   Archive: 4,
+  Unspecified: 5,
 };
 
 export function sortProjects(projectList) {
@@ -511,6 +512,80 @@ public class A1 {
     visualLabel: "Future ETEC project",
     visual: "visual--tool",
   },
+
+  {
+    id: "nexo-analytics",
+    number: "12",
+    title: "Nexo Analytics",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["React", "Python", "FastAPI", "GitHub Actions"],
+    description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos, com integração contínua no GitHub Actions.",
+    visualLabel: "React · FastAPI · Telemetria",
+    visual: "visual--tool",
+  },
+  {
+    id: "java-lab",
+    number: "13",
+    title: "Java Lab",
+    category: "Code",
+    area: "code",
+    status: "Unspecified",
+    tools: ["Java", "Judge0 CE", "GitHub Actions"],
+    description: "Biblioteca web para consultar, editar e executar exercícios Java diretamente no navegador, integrada à API Judge0 CE e com CI no GitHub Actions.",
+    visualLabel: "Java · Execução no navegador",
+    visual: "visual--tool",
+  },
+  {
+    id: "sfi",
+    number: "14",
+    title: "SFI — Sistema Financeiro Inteligente",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["Python", "FastAPI", "PostgreSQL", "React"],
+    description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. Stack planejada: Python/FastAPI, PostgreSQL e React.",
+    visualLabel: "Finanças · Plataforma em desenvolvimento",
+    visual: "visual--tool",
+  },
+  {
+    id: "universal-cicd",
+    number: "15",
+    title: "Universal CI/CD",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["PowerShell 7.2+", "GitHub Actions", "JSON"],
+    description: "Orquestrador modular de CI/CD multiplataforma em PowerShell 7.2+, versão 0.5.0-dev. Detecta projetos, gera planos sem executar comandos, exige aprovação explícita para execução e produz relatórios JSON. A maturidade dos adaptadores varia por ecossistema.",
+    repositoryUrl: "https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-",
+    repositoryLabel: "Ver repositório no GitHub",
+    codeSample: {
+      title: "cicd.ps1 / execução com aprovação",
+      language: "PowerShell",
+      note: "Trecho do script principal do repositório. Sem a opção -Approve, o executor permanece em modo de simulação; este código é exibido para inspeção e não é executado no navegador.",
+      code: `function Invoke-Run {
+    $config = Get-CicdConfig -Path $script:ConfigPath
+    $execution = Invoke-CicdPipeline -ProjectRoot $script:ProjectRoot -Config $config -Approve:$Approve -TimeoutSeconds $TimeoutSeconds
+
+    if (-not $execution.approved) {
+        Write-CicdLog -Level WARN -Message "Modo de simulação: nenhuma etapa foi executada. Use -Approve após revisar o plano."
+        foreach ($result in $execution.results) {
+            Write-Host ("  [{0}] {1}" -f $result.status, $result.name)
+        }
+        return
+    }
+
+    foreach ($result in $execution.results) {
+        Write-Host ("  [{0}] {1} — {2}" -f $result.status, $result.name, $result.summary)
+    }
+    Write-Host "Relatório: $($execution.reportPath)"
+}`,
+    },
+    visualLabel: "PowerShell · Pipelines",
+    visual: "visual--tool",
+  },
+
 ];
 
 export function getProjectById(id) {

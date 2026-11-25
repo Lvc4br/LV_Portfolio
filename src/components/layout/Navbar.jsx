@@ -7,14 +7,18 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState("");
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("portfolio-theme") || "dark";
+      const saved = localStorage.getItem("portfolio-theme");
+      if (saved === "dark" || saved === "light") return saved;
     } catch {
-      return "dark";
+      // Fall back to the operating-system preference.
     }
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
   });
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute("content", theme === "dark" ? "#17191C" : "#F0EFEC");
     try {
       localStorage.setItem("portfolio-theme", theme);
     } catch {

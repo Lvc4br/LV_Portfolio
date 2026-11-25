@@ -17,8 +17,8 @@ export default function Highlights() {
           <div>
             <h2 className="section-title">Projetos selecionados que mostram como penso, projeto e desenvolvo.</h2>
             <p className="section-copy">
-              A focused selection of the strongest projects, chosen to highlight visual thinking,
-              technical organization, and a balanced mix of 3D craft and front-end execution.
+              Uma seleção de projetos que destaca raciocínio visual, organização técnica
+              e o equilíbrio entre produção 3D e desenvolvimento front-end.
             </p>
           </div>
         </div>

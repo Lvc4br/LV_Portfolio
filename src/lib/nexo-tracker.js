@@ -2,6 +2,7 @@ import { normalizeAnalyticsPath } from "./analytics-path.js";
 
 const EVENT_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_.:-]{0,79}$/;
 const SESSION_STORAGE_KEY = "nexo:session-id";
+const ANALYTICS_OPT_OUT_KEY = "portfolio-analytics-opt-out";
 const RESERVED_EVENT_NAMES = new Set(["page_view", "page_duration"]);
 
 function randomId() {
@@ -114,7 +115,15 @@ export function createNexoTracker({
   }
 
   const localHost = isLocalHostname(window.location.hostname);
-  const active = enabled && !window.__nexoAnalyticsDisabled && !respectsDoNotTrack() && (!localHost || trackDevelopment);
+  const storedOptOut = (() => { try { return localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "true"; } catch { return false; } })();
+  const active = enabled && !storedOptOut && !window.__nexoAnalyticsDisabled && !respectsDoNotTrack() && (!localHost || trackDevelopment);
+  function isCurrentlyEnabled() {
+    try {
+      return active && !window.__nexoAnalyticsDisabled && localStorage.getItem(ANALYTICS_OPT_OUT_KEY) !== "true";
+    } catch {
+      return active && !window.__nexoAnalyticsDisabled;
+    }
+  }
   const tabSessionId = active ? sessionId() : null;
   const profile = active ? deviceProfile() : null;
   const doc = typeof document === "undefined" ? null : document;
@@ -138,7 +147,7 @@ export function createNexoTracker({
   }
 
   function send(eventName, path, durationMs = null) {
-    if (!active || destroyed) return;
+    if (!isCurrentlyEnabled() || destroyed) return;
     const body = {
       event_id: randomId(),
       site_id: siteId,
@@ -183,7 +192,7 @@ export function createNexoTracker({
 
   function page(path = currentPath()) {
     const safePath = normalizeAnalyticsPath(path);
-    if (!active || destroyed || safePath === lastPath) return;
+    if (!isCurrentlyEnabled() || destroyed || safePath === lastPath) return;
     if (lastPath) flushPageDuration(lastPath);
     lastPath = safePath;
     elapsedActiveMs = 0;

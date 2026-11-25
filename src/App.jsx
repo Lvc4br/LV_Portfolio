@@ -3,17 +3,22 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import LoadingScreen from "./components/ui/LoadingScreen.jsx";
+import RouteErrorBoundary from "./components/ui/RouteErrorBoundary.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const Work = lazy(() => import("./pages/Work.jsx"));
 const Gallery3D = lazy(() => import("./pages/Gallery3D.jsx"));
+const AssetLibrary = lazy(() => import("./pages/AssetLibrary.jsx"));
 const Programming = lazy(() => import("./pages/Programming.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+const Resume = lazy(() => import("./pages/Resume.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy.jsx"));
 import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
-const SITE_URL = "https://luca-toniolo.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://lvc4br.github.io";
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function RouteMetadata() {
   const { pathname } = useLocation();
@@ -24,7 +29,16 @@ function RouteMetadata() {
     let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
     let indexable = true;
 
-    if (path === "/work") {
+    if (path === "/biblioteca-3d") {
+      title = "Biblioteca 3D — Atelier Silver | Luca Toniolo";
+      description = "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.";
+    } else if (path === "/privacidade") {
+      title = "Aviso de privacidade — Luca Toniolo";
+      description = "Informações sobre os dados tratados pelo portfólio de Luca Toniolo, formulário de contato e métricas de navegação.";
+    } else if (path === "/curriculo") {
+      title = "Currículo — Luca Toniolo";
+      description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
+    } else if (path === "/work") {
       title = "Projetos selecionados — Luca Toniolo";
       description = "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.";
     } else if (path === "/work/3d") {
@@ -54,7 +68,7 @@ function RouteMetadata() {
       }
     }
 
-    const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
+    const canonical = `${SITE_URL}${BASE_PATH}${path === "/" ? "/" : path}`;
     const updates = [
       ["title", null, title],
       ["name", "description", description],
@@ -117,11 +131,15 @@ export default function App() {
       <a className="skip-link" href="#main-content" >Pular para o conteúdo principal</a>
       <Navbar />
       <main id="main-content" tabIndex="-1">
+        <RouteErrorBoundary>
         <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/curriculo" element={<Resume />} />
+          <Route path="/privacidade" element={<Privacy />} />
           <Route path="/work" element={<Work />} />
           <Route path="/work/3d" element={<Gallery3D />} />
+          <Route path="/biblioteca-3d" element={<AssetLibrary />} />
           <Route path="/work/3d/:id" element={<ProjectDetail area="3d" />} />
           <Route path="/work/code" element={<Programming />} />
           <Route path="/work/code/:id" element={<ProjectDetail area="code" />} />
@@ -135,6 +153,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </main>
       <Footer />
     </>

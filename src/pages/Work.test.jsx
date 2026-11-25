@@ -13,34 +13,31 @@ describe("work index", () => {
     );
 
     expect(screen.getByRole("heading", { name: /ideias que ganham forma/i })).toBeInTheDocument();
-    expect(screen.getByText("11 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toHaveAttribute(
       "href",
       "/work/3d/atem-mini-pro"
     );
   });
 
-  it("filters 3D and programming projects and updates the live count", async () => {
+  it("filters projects by progress stage and updates the live count", async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Work />
-      </MemoryRouter>
-    );
+    render(<MemoryRouter><Work /></MemoryRouter>);
 
-    await user.click(screen.getByRole("button", { name: "3D" }));
-    expect(screen.getByText("07 PROJETOS")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /coliseu/i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /ice cream panda/i })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /programação e ux/i }));
-    expect(screen.getByText("04 PROJETOS")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /ice cream panda/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /todos os projetos/i }));
-    expect(screen.getByText("11 PROJETOS")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Concluídos" }));
+    expect(screen.getByText("06 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Em andamento" }));
+    expect(screen.getByText("06 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Estudos e planejados" }));
+    expect(screen.getByText("03 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Todos" }));
+    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
   });
 });

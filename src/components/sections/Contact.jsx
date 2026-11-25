@@ -54,7 +54,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${import.meta.env.BASE_URL}curriculo-luca-toniolo.pdf`} target="_blank" rel="noreferrer">Currículo ↗</a></div>
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href="/curriculo">Currículo ↗</a></div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
@@ -88,6 +88,14 @@ export default function Contact() {
               {message.length} / {MAX_CHARS}
             </span>
           </label>
+
+          <div className="contact__consent">
+            <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
+            <label htmlFor="contact-privacy-consent">
+              Estou ciente de que meu nome, e-mail e mensagem serão usados para responder a este contato, conforme o{" "}
+              <a href="/privacidade">Aviso de Privacidade</a>. Sem marcar esta caixa, não será possível enviar a mensagem.
+            </label>
+          </div>
 
           <button className="button button--solid" type="submit" disabled={sending}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
