@@ -83,8 +83,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         renderer = new THREE.WebGLRenderer({
           antialias: false,
           alpha: false,
-          powerPreference: "low-power",
-          failIfMajorPerformanceCaveat: true,
+          powerPreference: "default",
+          // Do not reject WebGL merely because the browser reports a performance caveat.
+          // The viewer is intentionally lightweight and can run on integrated GPUs.
+          failIfMajorPerformanceCaveat: false,
         });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
         renderer.setSize(width, height);
@@ -286,9 +288,16 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   }, [activated, modelUrl]);
 
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === experienceRef.current);
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === experienceRef.current;
+      setIsFullscreen(active);
+      document.body.classList.toggle("is-3d-fullscreen", active);
+    };
     document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.body.classList.remove("is-3d-fullscreen");
+    };
   }, []);
   async function toggleFullscreen() {
     const target = experienceRef.current;
