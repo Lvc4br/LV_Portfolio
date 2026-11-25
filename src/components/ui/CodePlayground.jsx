@@ -100,7 +100,7 @@ const examples = {
   .orb:hover{transform:rotate(18deg) scale(1.08)}
   h1{font-size:clamp(38px,7vw,64px);line-height:1;letter-spacing:-.06em}em{color:#C5CCD3;font-style:normal}
   p{color:#B3BAC2}button{margin-top:18px;padding:12px 16px;border:1px solid #C5CCD3;background:transparent;color:inherit;cursor:pointer}
-  body.light{background:#F0F2F48df;color:#24272B}body.light p{color:#555D65}body.light .orb{box-shadow:0 0 70px #B7BEC560}
+  body.light{background:#F0EFEC;color:#24272B}body.light p{color:#555D65}body.light .orb{box-shadow:0 0 70px #B7BEC560}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <script>
@@ -118,7 +118,7 @@ export default function CodePlayground() {
   const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
-    () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${preview}</body></html>`,
+     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:"></head><body>${preview}</body></html>`,
     [preview]
   );
 
@@ -159,7 +159,7 @@ export default function CodePlayground() {
         </label>
         <div className="playground__output">
           <div className="playground__bar"><span>PRÉVIA EXECUTÁVEL</span><span>QUADRO ISOLADO</span></div>
-          <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={documentSource} />
+          <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" srcDoc={documentSource} />
         </div>
       </div>
       <p className="playground__note">Os exemplos são executados somente neste ambiente isolado do navegador. Não cole credenciais, chaves privadas ou código confidencial de projetos no editor.</p>
