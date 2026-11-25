@@ -12,7 +12,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     if (!active || !stage.current) return undefined;
     let cancelled = false, instance;
     setStatus("loading");
-    createThreeScene(stage.current, modelUrl).then((result) => {
+    createThreeScene(stage.current, modelUrl, () => { if (!cancelled) { setStatus('error'); setMessage('O contexto gráfico foi perdido. Desative e reative a visualização para tentar recuperar.'); } }).then((result) => {
       if (cancelled) { result.destroy(); return; }
       instance = result; engine.current = result; setStats(result.stats); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
