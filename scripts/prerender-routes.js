@@ -9,6 +9,10 @@ const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(url).pathname);
 
 const pageMetadata = {
+  "/privacidade": {
+    title: "Aviso de privacidade — Luca Toniolo",
+    description: "Informações sobre os dados tratados pelo portfólio de Luca Toniolo, formulário de contato e métricas de navegação.",
+  },
   "/curriculo": {
     title: "Currículo — Luca Toniolo",
     description: "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.",
