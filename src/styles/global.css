@@ -23,11 +23,25 @@
   --accent-soft: #354252;
   --accent-contrast: #101318;
   --focus: #BFC9D6;
+  --viewer-bg: #101318;
+  --viewer-fog: #101318;
+  --viewer-floor: #191F28;
+  --viewer-rim: #D5DCE5;
+  --viewer-accent: #D5DCE5;
+  --viewer-emissive: #343A44;
+  --viewer-metal: #C0C7D1;
   --success: #75C6A0;
   --warning: #E8BC75;
   --error: #F08D91;
   --info: #91B8DE;
   --copper: #A87557;
+  --viewer-bg: #101318;
+  --viewer-fog: #101318;
+  --viewer-floor: #191F28;
+  --viewer-rim: #D5DCE5;
+  --viewer-accent: #D5DCE5;
+  --viewer-emissive: #343A44;
+  --viewer-metal: #C0C7D1;
   --max: 1240px;
   --sans: "Manrope", sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -630,9 +644,14 @@ ul {
   gap:24px
 }
 .code-window{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:510px;
+  min-height:510px;
+  overflow:hidden;
   border:1px solid var(--line);
-  background:#0d0d0d;
-  height:510px
+  background:var(--surface)
 }
 .code-window__top{
   display:flex;
@@ -643,13 +662,18 @@ ul {
   font:10px var(--mono)
 }
 .code-window pre{
+  flex:1 1 auto;
+  min-height:0;
+  margin:0;
   padding:20px;
   overflow:auto;
+  overscroll-behavior:contain;
   color:var(--text);
   font:14px/1.9 var(--mono)
 }
 .code-window code{
-  white-space:pre-wrap
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
 }
 .code__facts{
   border-top:1px solid var(--line)
@@ -1067,6 +1091,13 @@ ul {
   --accent-soft: #E2E6EC;
   --accent-contrast: #FFFFFF;
   --focus: #596B80;
+  --viewer-bg: #EAE5DC;
+  --viewer-fog: #EAE5DC;
+  --viewer-floor: #F4F1EB;
+  --viewer-rim: #46515F;
+  --viewer-accent: #46515F;
+  --viewer-emissive: #D5D0C7;
+  --viewer-metal: #647181;
   --success: #247A52;
   --warning: #91601B;
   --error: #B43B43;
@@ -1203,12 +1234,8 @@ ul {
 /* Accessibility and responsive improvements */
 .tag-row span, .project-card__body .mono { font-size: 12px; }
 @media (prefers-color-scheme: light) { }
-[data-theme="light"] .hero__availability { color: #242424; background: #f0f0f0; }
-[data-theme="light"] .hero__availability a { color: #242424; }
 
 .tag-row span, .project-card__body .mono { font-size: 12px; }
-[data-theme="light"] .hero__availability { color: #242424; background: #f0f0f0; }
-[data-theme="light"] .hero__availability a { color: #242424; }
 
 
 /* Per-project 3D asset slot: temporary crossed placeholder until GLB exports arrive. */
@@ -1290,3 +1317,57 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
     radial-gradient(ellipse at center, color-mix(in srgb, var(--accent1) 10%, transparent), transparent 65%),
     var(--surface, var(--bg));
 }
+
+/* Atelier Silver — layout stability and theme consistency audit */
+:root[data-theme="light"] .hero__availability {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-color: var(--line);
+}
+:root[data-theme="light"] .hero__availability a { color: var(--text); }
+.button:hover { border-color: var(--accent1); }
+.project-card:hover .project-card__visual { border-color: var(--accent1); }
+.visual--city .project-card__placeholder,
+.visual--tool .project-card__placeholder {
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent1) 15%, transparent), transparent 44%),
+    linear-gradient(145deg, var(--surface-2), var(--bg));
+}
+.visual--product .project-card__placeholder {
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent1) 12%, transparent), transparent 38%),
+    linear-gradient(145deg, var(--surface), var(--bg));
+}
+.visual--code .project-card__placeholder {
+  background: repeating-linear-gradient(0deg, var(--surface-2) 0 3px, var(--bg) 3px 4px);
+}
+.visual--colosseum .project-card__placeholder,
+.visual--jewelry .project-card__placeholder {
+  color: var(--muted);
+  background: linear-gradient(145deg, var(--surface-2), var(--bg));
+}
+.threejs-viewer__stage {
+  background: var(--viewer-bg);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.threejs-viewer__layout:fullscreen {
+  background: var(--bg);
+  color: var(--text);
+}
+:root[data-theme="light"] .threejs-viewer__hint {
+  background: rgba(32,36,43,.82);
+  color: #FFFFFF;
+}
+.code-window { background: var(--surface); }
+.code-window__top { background: var(--surface-2); }
+.project-detail__image {
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent1) 9%, transparent), transparent 58%),
+    linear-gradient(145deg, var(--surface), var(--bg));
+}
+.project-detail__video video {
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--accent1) 8%, transparent), transparent 60%),
+    var(--surface);
+}
+.project-detail__interactive iframe { background: var(--surface); }
