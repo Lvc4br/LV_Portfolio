@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -30,7 +30,7 @@
   --copper: #A87557;
   --max: 1240px;
   --sans: "Manrope", sans-serif;
-  --mono: "DM Mono", monospace;
+  --mono: "IBM Plex Mono", monospace;
 }
 
 /* reset and base styles universal */
@@ -1257,3 +1257,11 @@ ul {
 :root[data-theme="light"] .face-top { background: #AAB4C1; }
 :root[data-theme="light"] .face-bottom { background: #20242B; }
 .interactive-3d__hint { color: var(--muted); }
+
+/* Subtle theme transitions; reduced-motion preferences remain respected. */
+body, .nav, .nav__links, .project-card__visual, .featured-project,
+.code-window, .interactive-3d__stage, .button, .nav__theme {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
