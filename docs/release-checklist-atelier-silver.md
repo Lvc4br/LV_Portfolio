@@ -7,7 +7,7 @@ Este checklist diferencia correções feitas no código de verificações execut
 
 ## Correções aplicadas nesta rodada
 - [x] IndexedDB schema v2 inclui marcador persistente de catálogo inicializado; apagar todos os assets não repõe automaticamente o catálogo seed.
-- [x] Importação GLB valida assinatura, versão 2.0, tamanho declarado e primeiro chunk JSON; limite de 100 MB.
+- [x] Importação GLB valida assinatura, versão 2.0, tamanho declarado, tabela completa de blocos, JSON parseável e `asset.version`; limite de 100 MB.
 - [x] Importação JSON limita o arquivo a 5 MB e 1.000 documentos, valida JSON e cria IDs novos para evitar sobrescrita.
 - [x] Catálogos importados são identificados como metadados sem binário; não exibem ação de download sem arquivo disponível.
 - [x] URL temporária de download tem revogação adiada; cópia de metadados fornece feedback e trata indisponibilidade.
@@ -58,8 +58,8 @@ Este checklist diferencia correções feitas no código de verificações execut
 - [ ] Revisar PR e obter autorização explícita para merge/publicação.
 
 ## Registro desta revisão
-- HEAD de código validado: `44127621b9a601873b06c0d634cede9d82399e11` (antes da atualização documental abaixo).
-- CI GitHub Actions #45611781763: sucesso; lint, 85 testes, build e auditorias npm aprovados.
+- HEAD de código validado: `ed77d8209b98cafaec2058e6e6b3c25384ee6ab8`.
+- CI GitHub Actions #45612471105: sucesso; lint, 89 testes, build e auditorias npm aprovados.
 - Vercel: o commit final ainda não tem Preview localizado; o status reportado pelo Vercel indica limite de builds do plano Hobby.
 - Preview anterior READY: `ebccd4a003d195e9c0b6f000c658888ee018bd0d` (não é o HEAD atual).
 - Inspeção visual: não executada.
