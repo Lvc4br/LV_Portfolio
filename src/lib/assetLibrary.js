@@ -27,6 +27,7 @@ function openDatabase() {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Não foi possível abrir o IndexedDB."));
+    request.onblocked = () => reject(new Error("O IndexedDB está bloqueado por outra aba. Feche outras abas deste portfólio e tente novamente."));
   });
 }
 
@@ -38,6 +39,7 @@ function transaction(database, mode, operation, storeName = STORE_NAME) {
     try {
       result = operation(store);
     } catch (error) {
+      try { tx.abort(); } catch { /* transaction may already be inactive */ }
       reject(error);
       return;
     }
@@ -168,6 +170,8 @@ export async function importCatalogFile(file) {
       ...item,
       sourceId: item.id || null,
       id: newId,
+      // Catalog JSON contains metadata only; never trust a path or URL imported from it.
+      file: null,
       relations: Array.isArray(item.relations) ? item.relations : [],
       tags: Array.isArray(item.tags) ? item.tags : [],
       fileBlob: null,
@@ -186,52 +190,53 @@ export async function validateGlbFile(file) {
   }
   if (file.size < 20) throw new Error("O arquivo GLB está incompleto ou corrompido.");
 
-  const header = new DataView(await file.slice(0, 20).arrayBuffer());
-  const magic = header.getUint32(0, true);
-  const version = header.getUint32(4, true);
-  const declaredLength = header.getUint32(8, true);
-  if (magic !== 0x46546c67 || version !== 2 || declaredLength !== file.size) {
+  const header = new DataView(await file.slice(0, 12).arrayBuffer());
+  if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== file.size) {
     throw new Error("O arquivo não possui um cabeçalho GLB 2.0 válido.");
   }
 
   let offset = 12;
   let chunkIndex = 0;
   let jsonText = "";
+  let binaryLength = null;
   while (offset < file.size) {
-    if (offset + 8 > file.size) {
-      throw new Error("O arquivo GLB contém um cabeçalho de bloco incompleto.");
-    }
+    if (offset + 8 > file.size) throw new Error("O arquivo GLB contém um cabeçalho de bloco incompleto.");
     const chunkHeader = new DataView(await file.slice(offset, offset + 8).arrayBuffer());
     const chunkLength = chunkHeader.getUint32(0, true);
     const chunkType = chunkHeader.getUint32(4, true);
     const chunkStart = offset + 8;
     const chunkEnd = chunkStart + chunkLength;
+    if (chunkLength % 4 !== 0 || chunkEnd > file.size) throw new Error("O arquivo GLB contém um bloco com tamanho inválido.");
 
-    if (chunkLength % 4 !== 0 || chunkEnd > file.size) {
-      throw new Error("O arquivo GLB contém um bloco com tamanho inválido.");
-    }
     if (chunkIndex === 0) {
-      if (chunkType !== 0x4e4f534a || chunkLength < 2) {
-        throw new Error("O primeiro bloco JSON do arquivo GLB é inválido.");
-      }
+      if (chunkType !== 0x4e4f534a || chunkLength < 4) throw new Error("O primeiro bloco JSON do arquivo GLB é inválido.");
       jsonText = await file.slice(chunkStart, chunkEnd).text();
+    } else if (chunkType === 0x4e4f534a) {
+      throw new Error("O arquivo GLB não pode conter mais de um bloco JSON.");
+    } else if (chunkType === 0x004e4942) {
+      if (binaryLength !== null || chunkIndex !== 1) throw new Error("O bloco binário GLB está duplicado ou fora de ordem.");
+      binaryLength = chunkLength;
     }
     offset = chunkEnd;
     chunkIndex += 1;
   }
-
-  if (offset !== file.size || chunkIndex === 0) {
-    throw new Error("A estrutura de blocos do arquivo GLB está incompleta.");
-  }
+  if (offset !== file.size || chunkIndex === 0) throw new Error("A estrutura de blocos do arquivo GLB está incompleta.");
 
   let document;
-  try {
-    document = JSON.parse(jsonText.trim());
-  } catch {
-    throw new Error("O bloco JSON do arquivo GLB está corrompido.");
-  }
-  if (document?.asset?.version !== "2.0") {
-    throw new Error("O documento GLB não declara asset.version 2.0.");
+  try { document = JSON.parse(jsonText.trim()); }
+  catch { throw new Error("O bloco JSON do arquivo GLB está corrompido."); }
+  if (document?.asset?.version !== "2.0") throw new Error("O documento GLB não declara asset.version 2.0.");
+
+  const buffers = Array.isArray(document.buffers) ? document.buffers : [];
+  const embeddedBuffers = buffers.filter((buffer) => buffer && typeof buffer === "object" && !buffer.uri);
+  if (embeddedBuffers.length > 1) throw new Error("O GLB declara mais de um buffer binário incorporado.");
+  if (embeddedBuffers.length === 1) {
+    const byteLength = embeddedBuffers[0].byteLength;
+    if (!Number.isSafeInteger(byteLength) || byteLength < 0 || binaryLength === null || byteLength > binaryLength) {
+      throw new Error("O bloco binário não corresponde ao buffer declarado no documento GLB.");
+    }
+  } else if (binaryLength !== null) {
+    throw new Error("O arquivo contém um bloco binário sem buffer incorporado correspondente no JSON.");
   }
   return true;
 }

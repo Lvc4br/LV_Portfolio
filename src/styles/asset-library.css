@@ -53,7 +53,7 @@
 .asset-library .threejs-viewer__actions .button { width:100%; }
 .asset-library .threejs-viewer__placeholder { padding:12px 0; color:var(--muted); font-size:11px; line-height:1.7; }
 .asset-library .threejs-viewer__note { color:var(--muted); font:8px/1.6 var(--mono); }
-.asset-library .threejs-viewer__hint { position:absolute; z-index:3; left:14px; bottom:12px; padding:7px 9px; background:rgba(255,255,255,.72); color:#344252; font:8px var(--mono); letter-spacing:.08em; }
+.asset-library .threejs-viewer__hint { position:absolute; z-index:3; inset:auto auto 12px 14px; display:inline-flex; align-items:center; justify-content:center; width:max-content; max-width:calc(100% - 28px); height:auto; min-height:0; padding:7px 9px; border:1px solid rgba(52,66,82,.14); border-radius:2px; background:rgba(255,255,255,.82); color:#344252; font:8px/1.3 var(--mono); letter-spacing:.08em; white-space:nowrap; writing-mode:horizontal-tb; transform:none; pointer-events:none; }
 .asset-library .threejs-viewer__status { position:absolute; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; background:linear-gradient(145deg,#e9edf1,#dfe5eb); color:#263342; text-align:center; }
 .asset-library .threejs-viewer__status strong { font-size:20px; }
 .asset-library .threejs-viewer__status p { max-width:420px; color:#586675; font-size:12px; line-height:1.7; }
