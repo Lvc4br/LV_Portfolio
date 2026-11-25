@@ -18,7 +18,7 @@ import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
-const BASE_PATH = import.meta.env.BASE_URL.replace(/\\/$/, "");
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function RouteMetadata() {
   const { pathname } = useLocation();
