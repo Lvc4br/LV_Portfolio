@@ -83,7 +83,7 @@ O workflow `.github/workflows/deploy-github-pages.yml` compila com:
 - `VITE_BASE_PATH=/LV_Portfolio/`;
 - `VITE_SITE_URL=https://lvc4br.github.io`.
 
-As páginas conhecidas são pré-renderizadas em diretórios próprios, permitindo abrir links diretos sem depender de regras de rewrite do servidor. O workflow publica somente a branch `main` (ou por execução manual).
+As páginas conhecidas são pré-renderizadas em diretórios próprios, permitindo abrir links diretos sem depender de regras de rewrite do servidor. O workflow publica somente a branch `main`; a execução manual também é bloqueada fora de `main` por condição nos dois jobs, evitando que um dispatch acidental publique uma branch de trabalho.
 
 Ativação inicial:
 1. Abra Settings → Pages no repositório.
