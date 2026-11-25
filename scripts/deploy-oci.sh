@@ -6,8 +6,8 @@ set -Eeuo pipefail
 
 # Keep rsync --delete confined to the dedicated directory served by Nginx.
 readonly OCI_DEPLOY_PATH="/var/www/luca-toniolo"
-if [[ -n "${OCI_DEPLOY_PATH_OVERRIDE:-}" && "${OCI_DEPLOY_PATH_OVERRIDE}" != "$OCI_DEPLOY_PATH" ]]; then
-  echo "OCI_DEPLOY_PATH_OVERRIDE is not supported; deployment is restricted to $OCI_DEPLOY_PATH." >&2
+if [[ -n "${OCI_DEPLOY_PATH:-}" && "${OCI_DEPLOY_PATH}" != "$OCI_DEPLOY_PATH" ]]; then
+  echo "OCI_DEPLOY_PATH must be exactly $OCI_DEPLOY_PATH; rsync --delete is restricted to this dedicated directory." >&2
   exit 1
 fi
 SSH_PORT="${OCI_SSH_PORT:-22}"
