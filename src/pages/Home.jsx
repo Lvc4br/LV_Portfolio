@@ -14,14 +14,19 @@ export default function Home() {
 
   useEffect(() => {
     const id = location.state?.scrollTo;
-    if (!id) return;
-
-    const timer = window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }, 50);
-
-    return () => window.clearTimeout(timer);
+    if (!id) return undefined;
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState({}, document.title, window.location.pathname);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
   }, [location.state]);
 
   return (
