@@ -139,6 +139,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           const maxDimension = Math.max(size.x, size.y, size.z) || 1;
           model.scale.setScalar(2.4 / maxDimension);
           object.add(model);
+          floor.position.y = new THREE.Box3().setFromObject(model).min.y - 0.035;
           setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
           const readInitial = (name, fallback) => initialStyles.getPropertyValue(name).trim() || fallback;
@@ -173,6 +174,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           };
 
           // A procedural industrial component: machined housing, collars, vents and fasteners.
+          floor.position.y = -1.07;
           addPart(new THREE.CylinderGeometry(1.02, 1.02, 0.16, 48), baseMaterial, [0, -0.96, 0]);
           addPart(new THREE.CylinderGeometry(0.66, 0.78, 1.12, 48, 1), objectMaterial, [0, -0.34, 0]);
           addPart(new THREE.CylinderGeometry(0.7, 0.7, 0.12, 48), accentMaterial, [0, 0.25, 0]);
