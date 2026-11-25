@@ -4,7 +4,7 @@
 
 <sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · Vercel</sub>
 
-**Acessar o portfólio:** https://luca-toniolo.vercel.app/ · **Perfil:** https://github.com/Lvc4br
+**Acessar o portfólio:** https://lvc4br.github.io/LV_Portfolio/ (publicação após integração do PR) · **Perfil:** https://github.com/Lvc4br
 
 Este projeto apresenta estudos e projetos selecionados em duas frentes — **Software Development** e **Creative Technology**. As páginas de projeto identificam o escopo e o estágio de cada trabalho; galerias e protótipos não representam, por si só, sistemas comerciais completos.
 
@@ -35,9 +35,8 @@ flowchart TD
     C --> D[Pages and components]
     D --> E[projects.js + local assets]
     D --> F[Getform contact]
-    D --> G[Vercel Web Analytics]
-    D -. opcional, se configurado .-> H[Nexo tracker]
-    H --> I[POST /api/v1/collect]
+    D --> G[Nexo tracker opcional]
+    G --> H[POST /api/v1/collect]
 ```
 
 ```text
@@ -73,7 +72,7 @@ Os dados de cada projeto (status, ferramentas, descrição, galeria e estudo de 
 
 - React 19, React DOM, React Router 7
 - Vite 8, JavaScript e CSS
-- Vercel Web Analytics
+- Nexo Analytics opcional
 - Getform para formulário de contato
 - Vitest, Testing Library, jsdom e ESLint
 - Sharp para otimização de imagens
@@ -98,9 +97,9 @@ Os testes incluem navegação por rotas, componentes, normalização de caminhos
 
 ## Analytics
 
-Vercel Web Analytics é separado do tracker Nexo. O tracker próprio envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEXO_COLLECT_URL` e `VITE_NEXO_SITE_ID` estão configuradas e as condições de execução permitem coleta. O payload usa nomes de eventos controlados e caminhos permitidos; não envia valores de formulário, query strings ou referenciador. Respeita Do Not Track e ignora falhas de coleta para não bloquear a interface.
+O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEXO_COLLECT_URL` e `VITE_NEXO_SITE_ID` estão configuradas e as condições de execução permitem coleta. O payload usa nomes de eventos controlados e caminhos permitidos; não envia valores de formulário, query strings ou referenciador. Respeita Do Not Track e ignora falhas de coleta para não bloquear a interface.
 
-**Limite de implantação:** a configuração local do tracker não ativa coleta no site publicado. Para produção, a API Nexo precisa estar acessível por HTTPS, aceitar a origem do portfólio e usar armazenamento persistente. Se as variáveis do Nexo não estiverem configuradas no ambiente de produção, o tracker próprio fica inativo; a integração Vercel Analytics é independente.
+**Limite de implantação:** a configuração local do tracker não ativa coleta no site publicado. Para produção, a API Nexo precisa estar acessível por HTTPS, aceitar a origem do portfólio e usar armazenamento persistente. Se as variáveis do Nexo não estiverem configuradas no ambiente de produção, o tracker fica inativo.
 
 ## Projetos apresentados
 
@@ -114,23 +113,22 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 ## Implantação em múltiplas plataformas
 
-O mesmo código-fonte pode ser compilado e hospedado em três ambientes:
+O mesmo código-fonte pode ser compilado e hospedado em dois ambientes:
 
 | Plataforma | Papel | Endereço / estratégia |
 |---|---|---|
-| **Oracle Cloud (principal)** | Hospedagem de produção recomendada | VM Ubuntu + Nginx, domínio próprio e HTTPS |
-| **Vercel** | Preview e alternativa de publicação | Build automático a partir do Git; rewrite para a SPA |
-| **GitHub Pages** | Espelho público e contingência estática | GitHub Actions; base `/LV_Portfolio/` e rotas pré-renderizadas |
+| **GitHub Pages (agora)** | Publicação gratuita temporária | GitHub Actions; base `/LV_Portfolio/`, HTTPS e rotas pré-renderizadas |
+| **Oracle Cloud (objetivo futuro)** | Hospedagem principal, se permanecer gratuita | VM Ubuntu + Nginx; domínio gratuito disponível e HTTPS |
 
-A configuração de build é portátil: `VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. Use `/` na Oracle Cloud e na Vercel; o workflow do GitHub Pages já usa `/LV_Portfolio/`. O script de build gera metadados, sitemap e robots.txt para o endereço escolhido.
+A configuração de build é portátil: `VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. O workflow do GitHub Pages usa `/LV_Portfolio/`; a futura OCI usará `/`. O script de build gera metadados, sitemap e robots.txt para o endereço escolhido.
 
 **Guia completo:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-- Vercel: mantenha o projeto conectado ao repositório; `vercel.json` contém o fallback de rotas.
+- Vercel: não faz parte do fluxo de publicação deste portfólio.
 - GitHub Pages: habilite Pages com origem **GitHub Actions** em Settings → Pages. O workflow publica a branch `main`.
 - Oracle Cloud: prepare uma VM Ubuntu com Nginx e configure os segredos descritos no guia. A publicação pelo workflow é manual (`workflow_dispatch`) para evitar deploys involuntários.
 
-O formulário continua usando Getform. Vercel Web Analytics é específico da Vercel; a hospedagem Oracle não depende dele. O tracker Nexo só coleta quando sua API HTTPS e as variáveis correspondentes estão configuradas. Variáveis prefixadas com `VITE_` são incorporadas ao bundle do navegador; nunca coloque segredos nelas. Para detalhes do tracker, veja o README do [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+O formulário continua usando Getform. O tracker Nexo só coleta quando sua API HTTPS e as variáveis correspondentes estão configuradas. Variáveis prefixadas com `VITE_` são incorporadas ao bundle do navegador; nunca coloque segredos nelas. Para detalhes do tracker, veja o README do [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
