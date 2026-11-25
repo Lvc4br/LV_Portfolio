@@ -61,7 +61,12 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     e.controls.update(); setZoom(Number(e.controls.getDistance().toFixed(1))); e.render();
   }
 
-  async function deactivate() {\n    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); } catch { /* browser may already have exited */ }\n    setFullscreen(false); setActive(false); setStatus("idle"); setMessage("Ative para carregar a cena 3D.");\n  }\n\n  return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
+  async function deactivate() {
+    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); } catch { /* browser may already have exited */ }
+    setFullscreen(false); setActive(false); setStatus("idle"); setMessage("Ative para carregar a cena 3D.");
+  }
+
+  return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
       {!compact && <header className="section-head"><span className="eyebrow">03 / THREE.JS LAB</span><div><h2 className="section-title">Um estudo 3D que você pode explorar de verdade.</h2><p className="section-copy">Visualização baseada nos módulos oficiais do Three.js, com câmera orbital e inspeção geométrica.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
