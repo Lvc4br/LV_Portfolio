@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { ptBRProjectContent } from "../src/data/ptBRProjectContent.js";
 
 const siteUrl = (process.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app").replace(/\/+$/, "");
+const basePath = (process.env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "");
+const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const template = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
@@ -73,7 +75,7 @@ function renderMetadata(path) {
 
   if (!metadata) throw new Error("Rota do sitemap sem metadados: " + path);
 
-  const canonical = siteUrl + (path === "/" ? "/" : path);
+  const canonical = siteUrl + publicBasePath + (path === "/" ? "/" : path);
   const titleStart = template.indexOf("<title>");
   const titleEnd = template.indexOf("</title>", titleStart);
   if (titleStart < 0 || titleEnd < 0) throw new Error("Title ausente no HTML base.");
@@ -86,6 +88,8 @@ function renderMetadata(path) {
   html = replaceMeta(html, "property", "og:title", metadata.title);
   html = replaceMeta(html, "property", "og:description", metadata.description);
   html = replaceMeta(html, "property", "og:url", canonical);
+  html = replaceMeta(html, "property", "og:image", siteUrl + publicBasePath + "/og-image.jpg");
+  html = replaceMeta(html, "name", "twitter:image", siteUrl + publicBasePath + "/og-image.jpg");
   html = replaceMeta(html, "name", "twitter:title", metadata.title);
   html = replaceMeta(html, "name", "twitter:description", metadata.description);
 
@@ -104,4 +108,15 @@ for (const path of new Set(paths)) {
   console.log("Pré-renderizado: " + path);
 }
 
-console.log("Pré-renderização concluída: " + new Set(paths).size + " rotas.");
+const uniquePaths = [...new Set(paths)];
+const sitemapXml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...uniquePaths.map((path) => "  <url><loc>" + escapeHtml(siteUrl + publicBasePath + (path === "/" ? "/" : path)) + "</loc></url>"),
+  "</urlset>",
+  "",
+].join("\n");
+await writeFile(join("dist", "sitemap.xml"), sitemapXml, "utf8");
+await writeFile(join("dist", "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + siteUrl + publicBasePath + "/sitemap.xml\n", "utf8");
+
+console.log("Pré-renderização concluída: " + uniquePaths.length + " rotas.");
