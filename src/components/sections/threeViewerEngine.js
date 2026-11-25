@@ -48,6 +48,7 @@ export async function createThreeScene(container, modelUrl) {
   scene.add(root);
 
   const bounds = new THREE.Box3().setFromObject(root);
+  grid.position.y = bounds.min.y - Math.max(0.03, (bounds.max.y - bounds.min.y) * 0.015);
   const sphere = bounds.getBoundingSphere(new THREE.Sphere());
   const radius = Math.max(sphere.radius, 0.5);
   const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15;
@@ -59,8 +60,8 @@ export async function createThreeScene(container, modelUrl) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = false;
   controls.screenSpacePanning = true;
-  controls.minDistance = radius * 1.05;
-  controls.maxDistance = radius * 12;
+  controls.minDistance = Math.max(radius * 1.05, camera.near * 10);
+  controls.maxDistance = Math.max(controls.minDistance * 2, radius * 12);
   controls.target.copy(bounds.getCenter(new THREE.Vector3()));
   controls.update();
   controls.saveState();
