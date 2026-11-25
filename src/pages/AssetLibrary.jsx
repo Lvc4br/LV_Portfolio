@@ -18,7 +18,8 @@ const formatBytes = (bytes = 0) => {
 };
 
 function documentPreview(asset) {
-  const { fileBlob, ...document } = asset;
+  const document = { ...asset };
+  delete document.fileBlob;
   return JSON.stringify(document, null, 2);
 }
 
@@ -49,7 +50,24 @@ export default function AssetLibrary() {
     }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    let cancelled = false;
+    async function loadLibrary() {
+      try {
+        const records = await listAssets();
+        if (cancelled) return;
+        setAssets(records);
+        setSelectedId((current) => records.some((item) => item.id === current) ? current : records[0]?.id || "");
+        setMessage(records.length ? `${records.length} asset(s) disponíveis na biblioteca.` : "A biblioteca está vazia. Importe seu primeiro modelo.");
+      } catch (error) {
+        if (!cancelled) setMessage(error.message || "Não foi possível abrir a biblioteca.");
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    }
+    loadLibrary();
+    return () => { cancelled = true; };
+  }, []);
 
   const categories = useMemo(() => [...new Set(assets.map((asset) => asset.category).filter(Boolean))].sort(), [assets]);
   const filtered = useMemo(() => assets.filter((asset) => {
