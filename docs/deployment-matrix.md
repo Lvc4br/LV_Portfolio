@@ -36,7 +36,7 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-O arquivo serve os arquivos estáticos, prioriza páginas pré-renderizadas e mantém fallback para as rotas da SPA. Configure DNS A/AAAA do domínio para o IP público da VM. Depois, instale um certificado TLS (por exemplo, Certbot com o plugin Nginx) e mantenha a renovação automática habilitada.
+O arquivo serve os arquivos estáticos, prioriza páginas pré-renderizadas e mantém fallback para as rotas da SPA. Para manter custo zero, use um subdomínio gratuito de um provedor DNS que permita apontar para o IP público da VM; um domínio próprio `.com.br` normalmente é pago. Configure os registros A/AAAA conforme o provedor e valide a titularidade antes de emitir o certificado HTTPS. Depois, instale um certificado TLS (por exemplo, Certbot com o plugin Nginx) e mantenha a renovação automática habilitada.
 
 ### Publicar a partir do computador
 
