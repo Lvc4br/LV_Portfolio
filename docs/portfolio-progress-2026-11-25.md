@@ -97,3 +97,14 @@ Manter `main` e produção intactas até que os testes, a inspeção visual e as
 - Auditoria atualizada em `docs/pre-release-audit-followup-2026-11-25.md`.
 
 **Bloqueios externos/execução:** não há Preview Vercel do HEAD final devido ao status `build-rate-limit` no plano Hobby; o ambiente local não conseguiu resolver `github.com`, impedindo clone e execução local. O Preview READY disponível é de um commit anterior e não certifica as correções atuais. CI, testes, lint, build, Lighthouse e inspeção manual permanecem não confirmados. PR #19 continua Draft; produção e `main` permanecem intactas.
+
+
+### CI executado após correções
+- GitHub Actions #45611781763 concluiu com sucesso no commit de código `44127621b9a601873b06c0d634cede9d82399e11`.
+- `npm ci`: sucesso; `npm audit` e `npm audit --omit=dev`: 0 vulnerabilidades.
+- `npm run lint`: sucesso.
+- `npm test`: 85 testes aprovados em 18 arquivos.
+- `npm run build`: sucesso; prerender de 21 rotas.
+- O build mantém aviso de chunk Three.js 742,80 kB (187,70 kB gzip), separado e importado sob demanda.
+- Atualizações subsequentes foram apenas documentação/checklist; CI do HEAD após essas atualizações deve ser reconfirmado.
+- Vercel segue com `build-rate-limit`; sem Preview do HEAD atual e sem QA visual em browser.
