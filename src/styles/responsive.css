@@ -1073,3 +1073,33 @@
   .project-detail__code { margin: 44px 0; }
   .project-detail__code pre { padding: 16px; font-size: 11px; }
 }
+
+
+/* Contact privacy acknowledgement */
+.contact__consent {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 4px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.contact__consent input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent1);
+}
+
+.contact__consent label {
+  display: block;
+  font-weight: 400;
+}
+
+.contact__consent a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
