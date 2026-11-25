@@ -66,8 +66,20 @@ export default function Code() {
                         <span>{CODE_SNIPPETS[activeSnippet].file}</span>
                         <span>{CODE_SNIPPETS[activeSnippet].language}</span>
                     </div>
-                    <pre aria-label={`Exemplo ilustrativo em ${CODE_SNIPPETS[activeSnippet].language}`}><code>{displayed}<span className="code-cursor"></span></code></pre>
-                    <div className="code-window__languages" role="group" aria-label="Escolher linguagem">{CODE_SNIPPETS.map((snippet,index)=><button type="button" key={snippet.language} aria-pressed={activeSnippet===index} className={activeSnippet===index?"is-active":""} onClick={()=>setActiveSnippet(index)}>{snippet.language}</button>)}</div>
+                    <pre aria-label={`Exemplo ilustrativo em ${CODE_SNIPPETS[activeSnippet].language}`} aria-live="off"><code>{displayed}<span className="code-cursor" aria-hidden="true"></span></code></pre>
+                    <div className="code-window__languages" role="group" aria-label="Escolher linguagem">
+                        {CODE_SNIPPETS.map((snippet, index) => (
+                            <button
+                                type="button"
+                                key={snippet.language}
+                                aria-pressed={activeSnippet === index}
+                                className={activeSnippet === index ? "is-active" : ""}
+                                onClick={() => setActiveSnippet(index)}
+                            >
+                                {snippet.language}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <div className="code__facts">
                     <div>
