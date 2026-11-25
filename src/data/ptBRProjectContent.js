@@ -152,7 +152,7 @@ export const ptBRProjectContent = {
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
       { title: "Escopo funcional", description: "O escopo registrado contempla organização de contas, planejamento orçamentário, acompanhamento de dívidas, definição de objetivos e consulta de relatórios. A experiência deve priorizar clareza dos dados e compreensão das decisões, sem substituir orientação financeira profissional." },
       { title: "Arquitetura planejada", description: "A stack prevista combina uma API em Python com FastAPI, persistência em PostgreSQL e interface em React. Esses itens descrevem a arquitetura planejada; não devem ser confundidos com integrações ou módulos já validados em produção." },
-      { title: "Estágio atual e próximos passos", description: "O projeto está em desenvolvimento. A próxima etapa de documentação deve incluir fluxos reais, decisões de modelagem de dados, capturas da interface e testes do caminho completo antes de apresentar uma demonstração funcional." }
+      { title: "Resultado e estágio atual", description: "O projeto está em desenvolvimento. A próxima etapa de documentação deve incluir fluxos reais, decisões de modelagem de dados, capturas da interface e testes do caminho completo antes de apresentar uma demonstração funcional." }
     ]
   },
   "universal-cicd": {
