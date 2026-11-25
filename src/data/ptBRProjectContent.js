@@ -133,16 +133,34 @@ export const ptBRProjectContent = {
   "java-lab": {
     title: "Java Lab",
     description: "Biblioteca web para consultar, editar e executar exercícios Java diretamente no navegador, com integração à API Judge0 CE e CI no GitHub Actions.",
-    visualLabel: "Java · Execução no navegador"
+    visualLabel: "Java · Execução no navegador",
+    caseStudy: [
+      { title: "Objetivo", description: "Organizar exercícios Java em uma biblioteca web na qual a pessoa possa consultar o enunciado, editar o código e experimentar a execução sem precisar configurar um ambiente Java local." },
+      { title: "Experiência de uso", description: "O fluxo do produto reúne seleção do exercício, leitura do conteúdo, edição do código e envio para execução. A resposta do ambiente de execução deve ser apresentada de forma clara, separando saída, erros e estado da submissão." },
+      { title: "Integrações técnicas", description: "A ficha do projeto registra integração com a API Judge0 CE para execução de código e GitHub Actions para integração contínua. A disponibilidade pública e os limites do serviço precisam ser verificados antes de apresentar o projeto como uma plataforma pronta para uso." },
+      { title: "Escopo e validação", description: "O projeto está catalogado como estudo em desenvolvimento, mas seu estágio exato ainda não foi informado. Por isso, esta página documenta a proposta técnica sem afirmar que todos os exercícios, execuções ou recursos já estão publicados." }
+    ]
   },
   "sfi": {
     title: "SFI — Sistema Financeiro Inteligente",
     description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. A stack planejada é Python/FastAPI, PostgreSQL e React.",
-    visualLabel: "Finanças · Em desenvolvimento"
+    visualLabel: "Finanças · Em desenvolvimento",
+    caseStudy: [
+      { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
+      { title: "Escopo funcional", description: "O escopo registrado contempla organização de contas, planejamento orçamentário, acompanhamento de dívidas, definição de objetivos e consulta de relatórios. A experiência deve priorizar clareza dos dados e compreensão das decisões, sem substituir orientação financeira profissional." },
+      { title: "Arquitetura planejada", description: "A stack prevista combina uma API em Python com FastAPI, persistência em PostgreSQL e interface em React. Esses itens descrevem a arquitetura planejada; não devem ser confundidos com integrações ou módulos já validados em produção." },
+      { title: "Estágio atual e próximos passos", description: "O projeto está em desenvolvimento. A próxima etapa de documentação deve incluir fluxos reais, decisões de modelagem de dados, capturas da interface e testes do caminho completo antes de apresentar uma demonstração funcional." }
+    ]
   },
   "universal-cicd": {
     title: "Universal CI/CD",
     description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
-    visualLabel: "PowerShell · Pipelines"
+    visualLabel: "PowerShell · Pipelines",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar um fluxo de integração e entrega contínuas que reduza a configuração manual e consiga reconhecer diferentes tipos de projeto para aplicar verificações compatíveis com cada stack." },
+      { title: "Detecção e cobertura", description: "A descrição atual do projeto prevê detecção de projetos e etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java. A cobertura real deve ser demonstrada com repositórios de exemplo e resultados de execução, não apenas listada como compatibilidade declarada." },
+      { title: "Orquestração e relatórios", description: "O núcleo descrito utiliza PowerShell para coordenar as etapas e JSON para registrar relatórios. O GitHub Actions aparece como parte do ecossistema de automação do projeto; a página deve distinguir os fluxos locais dos fluxos executados no CI." },
+      { title: "Estado e evidências", description: "O projeto permanece em desenvolvimento. Antes de apresentá-lo como ferramenta pronta, é necessário publicar evidências reproduzíveis de detecção, execução, tratamento de falhas, relatórios e instalação. A experiência como extensão do VS Code só deve ser anunciada como concluída quando o pacote e o fluxo de instalação estiverem validados." }
+    ]
   },
 };
