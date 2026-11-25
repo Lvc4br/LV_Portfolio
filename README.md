@@ -2,7 +2,7 @@
 
 > Portfólio pessoal que reúne desenvolvimento de software, experiências web e trabalhos de 3D/arte digital.
 
-<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · Vercel</sub>
+<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · GitHub Pages · Oracle Cloud</sub>
 
 **Acessar o portfólio:** https://lvc4br.github.io/LV_Portfolio/ (publicação após integração do PR) · **Perfil:** https://github.com/Lvc4br
 
@@ -21,7 +21,7 @@ Para abrir uma versão navegável da branch de desenvolvimento no navegador, use
 O StackBlitz importa o repositório/branch e instala as dependências no ambiente virtual. Quando o projeto terminar de iniciar, abra a pré-visualização do servidor Vite. O primeiro carregamento pode demorar; disponibilidade e compatibilidade dependem do serviço externo.
 
 Alternativas:
-- [Site publicado](https://luca-toniolo.vercel.app/) — versão de produção, que pode não conter as alterações da branch.
+- [Endereço gratuito planejado](https://lvc4br.github.io/LV_Portfolio/) — será ativado após a integração do PR e a configuração do GitHub Pages.
 - [Pull request #9](https://github.com/Lvc4br/LV_Portfolio/pull/9) — acompanhar commits e validação.
 
 ## Arquitetura
@@ -35,7 +35,7 @@ flowchart TD
     C --> D[Pages and components]
     D --> E[projects.js + local assets]
     D --> F[Getform contact]
-    D --> G[Nexo tracker opcional]
+    D -. opcional .-> G[Nexo tracker]
     G --> H[POST /api/v1/collect]
 ```
 
