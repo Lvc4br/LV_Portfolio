@@ -92,7 +92,7 @@ export default function Contact() {
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
             <label htmlFor="contact-privacy-consent">
-              Li e concordo com o uso dos dados informados para responder à minha mensagem, conforme o{" "}
+              Li e concordo com o uso dos dados informados para responder ao meu contato, conforme o{" "}
               <a href="/privacidade">Aviso de Privacidade</a>.
             </label>
           </div>
