@@ -63,6 +63,7 @@ export async function createThreeScene(container, modelUrl) {
   controls.maxDistance = radius * 12;
   controls.target.copy(bounds.getCenter(new THREE.Vector3()));
   controls.update();
+  controls.saveState();
 
   const stats = { meshes: 0, vertices: 0, triangles: 0, materials: new Set() };
   root.traverse((node) => {
