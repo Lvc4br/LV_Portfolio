@@ -20,7 +20,8 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     disposeTree(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
     renderer?.dispose?.();
-    if (contextLostHandler) renderer?.domElement?.removeEventListener('webglcontextlost', contextLostHandler);\n    renderer?.domElement?.remove?.();
+    if (contextLostHandler) renderer?.domElement?.removeEventListener('webglcontextlost', contextLostHandler);
+    renderer?.domElement?.remove?.();
   };
   try {
     THREE = await import("three");
@@ -28,13 +29,15 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xe8edf2);
     camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfPerformanceCaveat: false });
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.domElement.className = "threejs-viewer__canvas";\n    contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };\n    renderer.domElement.addEventListener('webglcontextlost', contextLostHandler);
+    renderer.domElement.className = "threejs-viewer__canvas";
+    contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
+    renderer.domElement.addEventListener('webglcontextlost', contextLostHandler);
     container.appendChild(renderer.domElement);
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
