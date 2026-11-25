@@ -130,18 +130,30 @@ export async function exportCatalog(assets) {
 }
 
 export async function importCatalogFile(file) {
-  const parsed = JSON.parse(await file.text());
-  if (!parsed || !Array.isArray(parsed.assets)) {
-    throw new Error("O arquivo não contém uma coleção de assets válida.");
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("O catálogo excede o limite de 5 MB.");
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    throw new Error("O arquivo não contém um JSON válido.");
+  }
+  if (!parsed || !Array.isArray(parsed.assets) || parsed.assets.length > 1000) {
+    throw new Error("O arquivo não contém uma coleção válida de até 1.000 assets.");
   }
   const imported = [];
   for (const item of parsed.assets) {
     if (!item || typeof item.name !== "string" || typeof item.format !== "string") continue;
+    const newId = crypto.randomUUID?.() ?? `asset-${Date.now()}-${imported.length}`;
     imported.push(await saveAsset({
       ...item,
-      id: item.id || (crypto.randomUUID?.() ?? `asset-${Date.now()}-${imported.length}`),
+      sourceId: item.id || null,
+      id: newId,
       relations: Array.isArray(item.relations) ? item.relations : [],
       tags: Array.isArray(item.tags) ? item.tags : [],
+      fileBlob: null,
+      hasLocalFile: Boolean(item.hasLocalFile),
     }));
   }
   return imported.length;
