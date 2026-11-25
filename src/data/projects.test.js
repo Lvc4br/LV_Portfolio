@@ -15,6 +15,18 @@ describe("project catalogue integrity", () => {
     });
   });
 
+  it("documents the scope and current evidence for every non-planned project", () => {
+    projects.filter((project) => project.status !== "Planned").forEach((project) => {
+      const sections = ptBRProjectContent[project.id]?.caseStudy;
+      expect(Array.isArray(sections), project.id + " needs a case study").toBe(true);
+      expect(sections.length, project.id + " needs at least two case-study sections").toBeGreaterThanOrEqual(2);
+      sections.forEach((section) => {
+        expect(section.title?.trim(), project.id + " has an unnamed case-study section").toBeTruthy();
+        expect(section.description?.trim(), project.id + " has an empty case-study section").toBeTruthy();
+      });
+    });
+  });
+
   it("uses unique, URL-safe project identifiers", () => {
     const ids = projects.map(({ id }) => id);
 
