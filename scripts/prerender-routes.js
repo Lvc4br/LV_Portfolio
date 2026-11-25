@@ -8,7 +8,12 @@ const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const template = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
-  .map(([, url]) => new URL(url).pathname);
+  .map(([, url]) => new URL(url).pathname)
+  .map((path) => {
+    if (!publicBasePath) return path;
+    if (path === publicBasePath || path === publicBasePath + "/") return "/";
+    return path.startsWith(publicBasePath + "/") ? path.slice(publicBasePath.length) : path;
+  });
 
 const pageMetadata = {
   "/biblioteca-3d": {
