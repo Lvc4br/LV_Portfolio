@@ -2,6 +2,7 @@ import { useState } from "react";
 import tracker from "../../lib/analytics.js";
 
 const MAX_CHARS = 280;
+const BASE_PATH = import.meta.env.BASE_URL;
 
 export default function Contact() {
   const [sending, setSending] = useState(false);
@@ -54,7 +55,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href="/curriculo">Currículo ↗</a></div>
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Currículo ↗</a></div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
@@ -93,7 +94,7 @@ export default function Contact() {
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
             <label htmlFor="contact-privacy-consent">
               Estou ciente de que meu nome, e-mail e mensagem serão usados para responder a este contato, conforme o{" "}
-              <a href="/privacidade">Aviso de Privacidade</a>. Sem marcar esta caixa, não será possível enviar a mensagem.
+              <a href={`${BASE_PATH}privacidade`}>Aviso de Privacidade</a>. Sem marcar esta caixa, não será possível enviar a mensagem.
             </label>
           </div>
 
