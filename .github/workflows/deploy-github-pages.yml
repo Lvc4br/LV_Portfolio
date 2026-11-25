@@ -31,6 +31,9 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Enable Pages on the repository if it has not been configured yet.
+          enablement: true
 
       - name: Install dependencies
         run: npm ci
