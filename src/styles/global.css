@@ -1265,3 +1265,28 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
   transition-duration: 180ms;
   transition-timing-function: ease;
 }
+
+/* Neutralize legacy red placeholder lighting in the Atelier Silver identity. */
+.visual--city .project-card__placeholder,
+.visual--tool .project-card__placeholder {
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent1) 15%, transparent), transparent 44%),
+    linear-gradient(145deg, var(--surface-2), var(--bg));
+}
+.visual--product .project-card__placeholder {
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent1) 12%, transparent), transparent 38%),
+    linear-gradient(145deg, var(--surface), var(--bg));
+}
+.visual--code .project-card__placeholder {
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--surface-2) 75%, var(--bg)) 0 3px, var(--bg) 3px 4px);
+}
+.visual--colosseum .project-card__placeholder {
+  background: linear-gradient(145deg, var(--surface-2), var(--bg));
+}
+.project-detail__model-placeholder {
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--accent1) 10%, transparent), transparent 65%),
+    var(--surface, var(--bg));
+}
