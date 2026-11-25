@@ -154,6 +154,7 @@ export const ptBRProjectContent = {
   },
   "universal-cicd": {
     title: "Universal CI/CD",
+    repositoryLabel: "Ver repositório no GitHub",
     description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
     visualLabel: "PowerShell · Pipelines",
     caseStudy: [
