@@ -939,7 +939,7 @@
   display: grid;
   gap: 8px;
   max-width: 440px;
-  pointer-events: none;
+  pointer-events: auto;
 }
 .threejs-viewer__status p,
 .threejs-viewer__controls p {
