@@ -163,7 +163,7 @@ export async function importCatalogFile(file) {
       relations: Array.isArray(item.relations) ? item.relations : [],
       tags: Array.isArray(item.tags) ? item.tags : [],
       fileBlob: null,
-      hasLocalFile: Boolean(item.hasLocalFile),
+      hasLocalFile: false,
     }));
   }
   return imported.length;
