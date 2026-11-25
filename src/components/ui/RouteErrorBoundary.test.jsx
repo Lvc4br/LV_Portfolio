@@ -18,7 +18,7 @@ describe("RouteErrorBoundary", () => {
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Não foi possível abrir esta página." })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", import.meta.env.BASE_URL);
     expect(screen.getByRole("button", { name: "Recarregar página" })).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalled();
 

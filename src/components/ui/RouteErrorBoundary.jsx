@@ -26,7 +26,7 @@ export default class RouteErrorBoundary extends Component {
                 <button className="button button--solid" type="button" onClick={() => window.location.reload()}>
                   Recarregar página
                 </button>
-                <a className="button" href="/">Voltar ao início</a>
+                <a className="button" href={import.meta.env.BASE_URL}>Voltar ao início</a>
               </div>
             </div>
           </div>
