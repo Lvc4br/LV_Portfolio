@@ -12,6 +12,7 @@ describe("Contact privacy acknowledgement", () => {
 
     const consent = screen.getByRole("checkbox", { name: /estou ciente/i });
     expect(consent).toBeRequired();
-    expect(screen.getByRole("link", { name: /aviso de privacidade/i })).toHaveAttribute("href", "/privacidade");
+    expect(screen.getByRole("link", { name: /aviso de privacidade/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}privacidade`);
+    expect(screen.getByRole("link", { name: /currículo/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}curriculo`);
   });
 });
