@@ -181,6 +181,29 @@ describe("responsive navigation controls", () => {
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).not.toHaveClass("is-open");
   });
 
+  it("persists the selected Atelier Silver theme and updates browser chrome", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    const themeColor = document.createElement("meta");
+    themeColor.name = "theme-color";
+    document.head.appendChild(themeColor);
+
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: /mudar para o tema claro/i }));
+
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("portfolio-theme")).toBe("light");
+    expect(themeColor).toHaveAttribute("content", "#F0EFEC");
+
+    themeColor.remove();
+    localStorage.clear();
+  });
+
   it("closes the mobile navigation after selecting a destination", async () => {
     const user = userEvent.setup();
     render(
