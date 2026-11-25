@@ -15,14 +15,16 @@ Revisão estática da branch `fix/mobile-scroll-performance-ptbr` após correç�
 
 ## Validação automatizada e deploy
 - O CI workflow foi atualizado para executar também em PR Draft e eventos `synchronize`/edição.
-- O conector não retornou execução GitHub Actions associada ao HEAD consultado.
+- GitHub Actions #45611781763 concluiu com sucesso: `npm ci`, auditorias npm geral/produção (0 vulnerabilidades), lint, 85 testes em 18 arquivos e build.
+- Pré-renderização concluiu 21 rotas.
+- O build emite aviso informativo de chunk Three.js (742,80 kB sem gzip / 187,70 kB gzip); o módulo é separado e carregado sob demanda.
 - O status Vercel para a branch reporta falha `build-rate-limit` do plano Hobby.
-- Não foi encontrado Preview para o HEAD mais recente.
+- Não foi encontrado Preview para o HEAD mais recente; a validação de CI aplica-se ao SHA `44127621b9a601873b06c0d634cede9d82399e11` antes das atualizações documentais.
 - Preview READY anterior: commit `ebccd4a003d195e9c0b6f000c658888ee018bd0d`; não representa as correções mais recentes.
 - A validação anteriormente registrada no PR para `e11c1e5` é histórica e não certifica os commits posteriores.
 
 ## Pendências que exigem ambiente de execução
-1. Executar `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm audit` e `npm audit --omit=dev` no HEAD final.
+1. Reexecutar CI após atualizações documentais ou confirmar que o HEAD final contém apenas documentação adicional; o código passou em CI no SHA `44127621b9a601873b06c0d634cede9d82399e11`.
 2. Obter Preview READY do HEAD e verificar HTTP status, title, canonical, sitemap e rotas de projetos.
 3. QA manual em desktop/celular: scroll, navbar, âncoras, filtros, galerias, tema, impressão do currículo, playground, viewer 3D (ativação, GLB, fallback, fullscreen, drag, zoom e teclado).
 4. Confirmar retenção/hospedagem do endpoint Nexo e provedores nas configurações das contas; a implementação não permite inferir essas configurações.
