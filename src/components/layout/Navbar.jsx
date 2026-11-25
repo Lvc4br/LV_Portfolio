@@ -18,7 +18,7 @@ export default function Navbar() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    themeColor?.setAttribute("content", theme === "dark" ? "#101318" : "#F4F1EB");
+    themeColor?.setAttribute("content", theme === "dark" ? "#17191C" : "#F0EFEC");
     try {
       localStorage.setItem("portfolio-theme", theme);
     } catch {
