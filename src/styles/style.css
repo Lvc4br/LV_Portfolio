@@ -4,7 +4,7 @@
 }
 
 .glitch {
-    color: #fff;
+    color: var(--text);
     font-size: 4rem;
     letter-spacing: 4px;
     display: inline-block;
@@ -25,11 +25,11 @@
 }
 
 .glitch::before {
-    color: rgba(0, 255, 255, 0.520);
+    color: rgba(197, 204, 211, 0.42);
 }
 
 .glitch::after {
-    color: rgba(255, 0, 255, 0.520);
+    color: rgba(115, 125, 135, 0.36);
 }
 
 .glitch:hover::before,
