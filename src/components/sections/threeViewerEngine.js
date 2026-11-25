@@ -1,7 +1,7 @@
-export async function createThreeScene(container, modelUrl) {
+export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
   const lights = [];
-  let controlChangeHandler = null;
+  let controlChangeHandler = null, contextLostHandler = null;
   const disposeTree = (object) => {
     object?.traverse?.((node) => {
       node.geometry?.dispose?.();
@@ -20,7 +20,7 @@ export async function createThreeScene(container, modelUrl) {
     disposeTree(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
     renderer?.dispose?.();
-    renderer?.domElement?.remove?.();
+    if (contextLostHandler) renderer?.domElement?.removeEventListener('webglcontextlost', contextLostHandler);\n    renderer?.domElement?.remove?.();
   };
   try {
     THREE = await import("three");
@@ -34,7 +34,7 @@ export async function createThreeScene(container, modelUrl) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.domElement.className = "threejs-viewer__canvas";
+    renderer.domElement.className = "threejs-viewer__canvas";\n    contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };\n    renderer.domElement.addEventListener('webglcontextlost', contextLostHandler);
     container.appendChild(renderer.domElement);
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
