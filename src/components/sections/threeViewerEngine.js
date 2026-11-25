@@ -19,8 +19,9 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     controls?.dispose?.();
     disposeTree(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
+    if (contextLostHandler) renderer?.domElement?.removeEventListener("webglcontextlost", contextLostHandler);
     renderer?.dispose?.();
-    if (contextLostHandler) renderer?.domElement?.removeEventListener('webglcontextlost', contextLostHandler);
+    renderer?.forceContextLoss?.();
     renderer?.domElement?.remove?.();
   };
   try {
