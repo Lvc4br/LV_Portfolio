@@ -1,0 +1,118 @@
+export async function createThreeScene(container, modelUrl) {
+  const THREE = await import("three");
+  const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe8edf2);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.domElement.className = "threejs-viewer__canvas";
+  container.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
+  const key = new THREE.DirectionalLight(0xffffff, 2.8);
+  key.position.set(4, 7, 5);
+  const fill = new THREE.DirectionalLight(0xc8d9ef, 1.2);
+  fill.position.set(-5, 2, -4);
+  scene.add(hemi, key, fill);
+  const grid = new THREE.GridHelper(12, 24, 0x99a7b5, 0xcbd3dc);
+  grid.position.y = -1.03;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.55;
+  scene.add(grid);
+
+  let root;
+  if (modelUrl) {
+    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const gltf = await new GLTFLoader().loadAsync(modelUrl);
+    root = gltf.scene;
+  } else {
+    root = new THREE.Group();
+    const colors = [0x9eacba, 0x78899b, 0xbac5cf, 0x596b7e, 0x8798aa, 0x6b7c8f];
+    const materials = colors.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.12 }));
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    root.add(new THREE.Mesh(geometry, materials));
+    root.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x263342 })));
+  }
+
+  const initial = new THREE.Box3().setFromObject(root);
+  const size = initial.getSize(new THREE.Vector3());
+  root.position.sub(initial.getCenter(new THREE.Vector3()));
+  const largest = Math.max(size.x, size.y, size.z);
+  if (largest > 0 && Number.isFinite(largest)) root.scale.multiplyScalar(2 / largest);
+  root.updateMatrixWorld(true);
+  scene.add(root);
+
+  const bounds = new THREE.Box3().setFromObject(root);
+  const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+  const radius = Math.max(sphere.radius, 0.5);
+  const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.15;
+  camera.position.set(distance * 0.72, distance * 0.52, distance);
+  camera.near = Math.max(radius / 100, 0.001);
+  camera.far = radius * 100;
+  camera.updateProjectionMatrix();
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = false;
+  controls.screenSpacePanning = true;
+  controls.minDistance = radius * 1.05;
+  controls.maxDistance = radius * 12;
+  controls.target.copy(bounds.getCenter(new THREE.Vector3()));
+  controls.update();
+  controls.saveState();
+
+  const stats = { meshes: 0, vertices: 0, triangles: 0, materials: new Set() };
+  root.traverse((node) => {
+    if (!node.isMesh || !node.geometry) return;
+    stats.meshes += 1;
+    const positions = node.geometry.getAttribute("position");
+    stats.vertices += positions?.count || 0;
+    stats.triangles += Math.floor((node.geometry.index?.count || positions?.count || 0) / 3);
+    (Array.isArray(node.material) ? node.material : [node.material]).filter(Boolean).forEach((m) => stats.materials.add(m));
+  });
+  const dimensions = bounds.getSize(new THREE.Vector3());
+  let raf = null;
+  const render = () => {
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { raf = null; renderer.render(scene, camera); });
+  };
+  const onChange = () => render();
+  controls.addEventListener("change", onChange);
+  const resize = () => {
+    const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    render();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  render();
+
+  return {
+    THREE, scene, camera, renderer, controls, root, grid, lights: [hemi, key, fill], render,
+    stats: { meshes: stats.meshes, vertices: stats.vertices, triangles: stats.triangles, materials: stats.materials.size, dimensions: [dimensions.x, dimensions.y, dimensions.z].map((n) => n.toFixed(2)).join(" × ") },
+    destroy() {
+      if (raf !== null) cancelAnimationFrame(raf);
+      observer.disconnect();
+      controls.removeEventListener("change", onChange);
+      controls.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+      root.traverse((node) => {
+        node.geometry?.dispose?.();
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        mats.filter(Boolean).forEach((material) => {
+          Object.values(material).forEach((value) => { if (value?.isTexture) value.dispose(); });
+          material.dispose?.();
+        });
+      });
+      grid.geometry.dispose();
+      grid.material.dispose();
+    },
+  };
+}
