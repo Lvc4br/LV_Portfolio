@@ -111,11 +111,13 @@ describe("home hero", () => {
     render(<Hero />);
 
     expect(screen.getByRole("link", { name: /ver projetos selecionados/i })).toHaveAttribute("href", "#work");
-    expect(screen.getByRole("link", { name: /currículo/i })).toHaveAttribute("target", "_blank");
-    expect(screen.getByRole("link", { name: /linkedin/i })).toHaveAttribute(
-      "href",
-      "https://www.linkedin.com/in/luca-toniolo/"
-    );
+    const resumeLink = screen.getByRole("link", { name: /currículo/i });
+    expect(resumeLink).toHaveAttribute("href", expect.stringMatching(/curriculo$/));
+    expect(resumeLink).not.toHaveAttribute("target");
+
+    const linkedinLink = screen.getByRole("link", { name: /linkedin/i });
+    expect(linkedinLink).toHaveAttribute("href", "https://www.linkedin.com/in/luca-toniolo/");
+    expect(linkedinLink).toHaveAttribute("target", "_blank");
   });
 
   it("labels the section for assistive technology", () => {
