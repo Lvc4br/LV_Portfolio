@@ -5,7 +5,7 @@
   /* Atelier Silver — Graphite & Titanium */
   --bg: #17191C;
   --bg-secondary: #1D2024;
-  --nav-bg: rgba(23, 25, 28, .92);
+  --nav-bg: #17191C;
   --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(197,204,211,.09), transparent 56%), linear-gradient(145deg, #2D3238, #17191C);
   --surface: #25292E;
   --surface-2: #2D3238;
@@ -250,7 +250,7 @@ ul {
     display:none;
     flex-direction:column;
     padding:24px;
-    background:var(--bg);
+    background:var(--nav-bg);
     border-bottom:1px solid var(--line)
   }
   .nav__links.is-open{
@@ -1091,7 +1091,7 @@ ul {
   /* Atelier Silver — Porcelain & Steel */
   --bg: #F0EFEC;
   --bg-secondary: #E8E6E1;
-  --nav-bg: rgba(240, 239, 236, .94);
+  --nav-bg: #F0EFEC;
   --stage-bg: radial-gradient(ellipse at 50% 42%, rgba(88,97,107,.08), transparent 56%), linear-gradient(145deg, #E5E3DE, #F0EFEC);
   --surface: #FAF9F6;
   --surface-2: #F5F3EF;
@@ -1148,7 +1148,7 @@ ul {
 :root[data-theme="light"] body,
 :root[data-theme="light"] html { background: var(--bg); color: var(--text); }
 :root[data-theme="light"] .nav { background: var(--nav-bg); }
-:root[data-theme="light"] .nav__links { background: var(--bg); }
+:root[data-theme="light"] .nav__links { background: var(--nav-bg); }
 :root[data-theme="light"] .project-card__visual,
 :root[data-theme="light"] .featured-project,
 :root[data-theme="light"] .code-window { background: var(--surface); }
