@@ -1,8 +1,14 @@
+import seedCatalog from "../../assets/catalog.json";
+import cubeModelUrl from "../../assets/cubo.glb";
+
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
 const STORE_NAME = "assets";
 const META_STORE_NAME = "meta";
-const LEGACY_CATALOG_URL = "/assets/catalog.json";
+const getSeedAssets = () => (seedCatalog.assets || []).map((asset) => ({
+  ...asset,
+  file: asset.id === "cube-test-001" ? cubeModelUrl : asset.file,
+}));
 
 function openDatabase() {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
@@ -55,9 +61,8 @@ async function seedCatalog(database) {
   }
   const response = await fetch(LEGACY_CATALOG_URL);
   if (!response.ok) throw new Error("Não foi possível carregar o catálogo inicial.");
-  const catalog = await response.json();
   const now = new Date().toISOString();
-  const records = (catalog.assets || []).map((asset) => ({
+  const records = getSeedAssets().map((asset) => ({
     ...asset,
     createdAt: now,
     updatedAt: now,
@@ -74,10 +79,7 @@ async function seedCatalog(database) {
 export async function listAssets() {
   const database = await openDatabase();
   if (!database) {
-    const response = await fetch(LEGACY_CATALOG_URL);
-    if (!response.ok) throw new Error("IndexedDB não está disponível e o catálogo não pôde ser carregado.");
-    const catalog = await response.json();
-    return catalog.assets || [];
+    return getSeedAssets();
   }
   try {
     const records = await seedCatalog(database);
