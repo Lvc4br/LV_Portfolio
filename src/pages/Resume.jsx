@@ -70,7 +70,7 @@ export default function Resume() {
           <div className="resume-page__links">
             <a href="https://linkedin.com/in/luca-toniolo" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             <a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a href="https://luca-toniolo.vercel.app" target="_blank" rel="noreferrer">Portfólio ↗</a>
+            <a href="https://lvc4br.github.io/LV_Portfolio/" target="_blank" rel="noreferrer">Portfólio ↗</a>
             <a href="https://behance.net/Toniolo_Luca" target="_blank" rel="noreferrer">Behance ↗</a>
             <a href="https://artstation.com/lvc4br" target="_blank" rel="noreferrer">ArtStation ↗</a>
             <a href="https://therookies.co/u/Lvc4br" target="_blank" rel="noreferrer">The Rookies ↗</a>
