@@ -44,12 +44,12 @@ const architectureByProject = {
   },
 };
 
-export default function ProjectArchitecture({ projectId }) {
+export default function ProjectArchitecture({ projectId, projectTitle }) {
   const architecture = architectureByProject[projectId];
   if (!architecture) return null;
 
   return (
-    <section className="project-architecture" aria-label={`Diagrama de arquitetura do projeto ${projectId}`}>
+    <section className="project-architecture" aria-label={`Diagrama de arquitetura do projeto ${projectTitle || projectId}`}>
       <div className="project-architecture__heading">
         <div>
           <span className="eyebrow">VISÃO TÉCNICA / FLUXO DO SISTEMA</span>
