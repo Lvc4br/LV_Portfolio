@@ -54,7 +54,15 @@ async function requestAll(database) {
 async function seedCatalog(database) {
   const current = await requestAll(database);
   const marker = await transaction(database, "readonly", (store) => store.get("catalog-seeded"), META_STORE_NAME);
-  if (marker?.value === true) return current;
+  if (marker?.value === true) {
+    const existingCube = current.find((asset) => asset.id === "cube-test-001");
+    if (existingCube?.file === "/assets/cubo.glb") {
+      const migratedCube = { ...existingCube, file: cubeModelUrl, updatedAt: new Date().toISOString() };
+      await transaction(database, "readwrite", (store) => store.put(migratedCube));
+      return current.map((asset) => asset.id === migratedCube.id ? migratedCube : asset);
+    }
+    return current;
+  }
   if (current.length) {
     await transaction(database, "readwrite", (store) => store.put({ key: "catalog-seeded", value: true }), META_STORE_NAME);
     return current;
