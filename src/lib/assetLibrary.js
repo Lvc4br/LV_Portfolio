@@ -1,11 +1,11 @@
-import seedCatalog from "../../assets/catalog.json";
+import catalogSeed from "../../assets/catalog.json";
 import cubeModelUrl from "../../assets/cubo.glb?url";
 
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
 const STORE_NAME = "assets";
 const META_STORE_NAME = "meta";
-const getSeedAssets = () => (seedCatalog.assets || []).map((asset) => ({
+const getSeedAssets = () => (catalogSeed.assets || []).map((asset) => ({
   ...asset,
   file: asset.id === "cube-test-001" ? cubeModelUrl : asset.file,
 }));
