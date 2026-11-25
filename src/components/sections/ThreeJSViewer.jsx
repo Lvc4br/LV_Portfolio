@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
-export default function ThreeJSViewer({ modelUrl = null }) {
+export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   const mountRef = useRef(null);
   const experienceRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -43,7 +43,14 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         object.rotation.x = viewRef.current.rotationX;
         object.rotation.y = viewRef.current.rotationY;
         camera.position.z = viewRef.current.zoom;
-        renderer.render(scene, camera);
+        try {
+          renderer.render(scene, camera);
+        } catch (error) {
+          setStatus("error");
+          setMessage("A renderização 3D foi interrompida: " + (error?.message || "erro gráfico inesperado"));
+          if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
       });
     };
 
@@ -94,7 +101,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.05;
         renderer.domElement.setAttribute("aria-label", "Objeto 3D interativo em Three.js. Arraste para girar e use os controles para aproximar.");
-        mountRef.current.replaceChildren(renderer.domElement);
+        renderer.domElement.className = "threejs-viewer__canvas";
+        // Preserve React-owned status and hint nodes; replacing children here
+        // makes React reconcile DOM nodes that Three.js has already detached.
+        mountRef.current.appendChild(renderer.domElement);
 
         handleContextLost = (event) => {
           event.preventDefault();
@@ -324,15 +334,17 @@ export default function ThreeJSViewer({ modelUrl = null }) {
   }
 
   return (
-    <section className="threejs-viewer section" aria-labelledby="threejs-viewer-title">
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">03 / 3D EM TEMPO REAL</span>
-          <div>
-            <h2 className="section-title" id="threejs-viewer-title">Um estudo 3D que você pode explorar de verdade.</h2>
-            <p className="section-copy">Este componente industrial foi construído proceduralmente em Three.js. Modelos dos projetos específicos serão conectados quando seus arquivos GLB/glTF estiverem disponíveis.</p>
+    <section className={`threejs-viewer${compact ? " threejs-viewer--embedded" : " section"}`} aria-labelledby={compact ? undefined : "threejs-viewer-title"}>
+      <div className={compact ? "threejs-viewer__container" : "container"}>
+        {!compact && (
+          <div className="section-head">
+            <span className="eyebrow">03 / 3D EM TEMPO REAL</span>
+            <div>
+              <h2 className="section-title" id="threejs-viewer-title">Um estudo 3D que você pode explorar de verdade.</h2>
+              <p className="section-copy">Este componente industrial foi construído proceduralmente em Three.js. Modelos dos projetos específicos serão conectados quando seus arquivos GLB/glTF estiverem disponíveis.</p>
+            </div>
           </div>
-        </div>
+        )}
         <div className="threejs-viewer__layout" ref={experienceRef}>
           <div
             className="threejs-viewer__stage"
