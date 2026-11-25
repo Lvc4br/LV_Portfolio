@@ -74,3 +74,11 @@
 ## Regra de liberação
 
 Manter `main` e produção intactas até que os testes, a inspeção visual e as revisões de conteúdo estejam concluídos. Merge e publicação continuam dependendo de autorização explícita.
+
+
+## Formulário de contato — atualização
+
+- O usuário confirmou que o formulário funciona e que recebe as mensagens enviadas.
+- O formulário é considerado operacional para a versão atual; não é necessário reconstruí-lo nem criar banco de dados antes da publicação.
+- Banco de dados próprio, histórico centralizado e melhorias de gestão ficam no roadmap.
+- Ainda revisar privacidade, retenção e mitigação de spam durante a QA final. Esta confirmação de funcionamento não equivale a teste independente.
