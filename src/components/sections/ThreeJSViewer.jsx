@@ -32,6 +32,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let rimLight;
     let accentMaterial;
     let accentCoreMaterial;
+    let objectMaterial;
 
     const requestRender = () => {
       if (disposed || !renderer || !inViewport || !pageVisible || animationFrame !== null) return;
@@ -57,6 +58,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       accentMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
       accentCoreMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
       accentCoreMaterial?.emissive.set(read("--viewer-emissive", "#343A44"));
+      objectMaterial?.color.set(read("--viewer-metal", "#C0C7D1"));
       requestRender();
     };
 
@@ -137,12 +139,12 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           object.add(model);
           setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
-          const material = new THREE.MeshStandardMaterial({
-            color: "#b8bdc7",
+          objectMaterial = new THREE.MeshStandardMaterial({
+            color: initialStyles.getPropertyValue("--viewer-metal").trim() || "#C0C7D1",
             metalness: 0.62,
             roughness: 0.32,
           });
-          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), material);
+          const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), objectMaterial);
           object.add(knot);
           accentMaterial = new THREE.MeshBasicMaterial({ color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5" });
           const accent = new THREE.Mesh(
