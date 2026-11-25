@@ -209,7 +209,7 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          {project.area === "3d" && (
+          {project.area === "3d" && !project.modelUrl && (
             <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
