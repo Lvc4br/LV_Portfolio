@@ -115,7 +115,8 @@ export function createNexoTracker({
   }
 
   const localHost = isLocalHostname(window.location.hostname);
-  const storedOptOut = (() => { try { return localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "true"; } catch { return false; } })();\n  const active = enabled && !storedOptOut && !window.__nexoAnalyticsDisabled && !respectsDoNotTrack() && (!localHost || trackDevelopment);
+  const storedOptOut = (() => { try { return localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "true"; } catch { return false; } })();
+  const active = enabled && !storedOptOut && !window.__nexoAnalyticsDisabled && !respectsDoNotTrack() && (!localHost || trackDevelopment);
   function isCurrentlyEnabled() {
     try {
       return active && !window.__nexoAnalyticsDisabled && localStorage.getItem(ANALYTICS_OPT_OUT_KEY) !== "true";
