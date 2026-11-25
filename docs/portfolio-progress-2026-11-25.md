@@ -82,3 +82,18 @@ Manter `main` e produção intactas até que os testes, a inspeção visual e as
 - O formulário é considerado operacional para a versão atual; não é necessário reconstruí-lo nem criar banco de dados antes da publicação.
 - Banco de dados próprio, histórico centralizado e melhorias de gestão ficam no roadmap.
 - Ainda revisar privacidade, retenção e mitigação de spam durante a QA final. Esta confirmação de funcionamento não equivale a teste independente.
+
+
+## Fechamento técnico — atualização final (25/11/2026)
+
+- Biblioteca 3D evoluiu para IndexedDB schema v2, com marcador de seed persistente para não repor itens após exclusão total.
+- Validação GLB passou a conferir assinatura, versão, tamanho declarado e primeiro chunk JSON; importação limitada a 100 MB.
+- Importação de catálogo JSON limitada a 5 MB e 1.000 registros, com IDs novos e sinalização correta de ausência de binários.
+- Ações de download e cópia de metadados receberam tratamento de ciclo de vida e feedback.
+- Preferência Nexo protegida para prerender e testada por novos casos unitários adicionados ao repositório (execução ainda não confirmada).
+- Corrigido landmark main aninhado na rota de currículo.
+- Workflow CI atualizado para PR Draft e sincronizações.
+- Checklist atualizado em `docs/release-checklist-atelier-silver.md`.
+- Auditoria atualizada em `docs/pre-release-audit-followup-2026-11-25.md`.
+
+**Bloqueios externos/execução:** não há Preview Vercel do HEAD final devido ao status `build-rate-limit` no plano Hobby; o ambiente local não conseguiu resolver `github.com`, impedindo clone e execução local. O Preview READY disponível é de um commit anterior e não certifica as correções atuais. CI, testes, lint, build, Lighthouse e inspeção manual permanecem não confirmados. PR #19 continua Draft; produção e `main` permanecem intactas.
