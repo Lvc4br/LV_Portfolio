@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "../styles/resume.css";
 
 export default function Privacy() {
@@ -65,7 +66,7 @@ export default function Privacy() {
             </a>.
           </p>
 
-          <h3>Rastreador Nexo</h3>
+          <h3>Rastreador Nexo</h3>\n          <div className="privacy-analytics-control" role="group" aria-label="Preferência de métricas Nexo">\n            <p>{analyticsDisabled ? "Métricas Nexo desativadas neste navegador." : "Métricas Nexo estão habilitadas, salvo o sinal Do Not Track."}</p>\n            <button className="button button--secondary" type="button" onClick={() => updateAnalyticsPreference(!analyticsDisabled)} aria-pressed={analyticsDisabled}>\n              {analyticsDisabled ? "Reativar métricas Nexo" : "Desativar métricas Nexo"}\n            </button>\n            {analyticsDisabled && <p role="status">A preferência foi salva. Para reativar métricas, recarregue a página depois de escolher reativar.</p>}\n          </div>
           <p>
             O portfólio também possui um rastreador Nexo configurado para registrar
             visualizações de página, nomes de eventos, duração aproximada da página e
