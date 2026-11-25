@@ -74,6 +74,20 @@ describe("portfolio navigation", () => {
     expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(imageCount);
   });
 
+  it.each([
+    ["/work/code/nexo-analytics", "Nexo Analytics", "Fluxo de telemetria", "API FastAPI"],
+    ["/work/code/java-lab", "Java Lab", "Fluxo de execução Java", "Judge0 CE"],
+    ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura planejada", "PostgreSQL"],
+    ["/work/code/universal-cicd", "Universal CI/CD", "Pipeline de automação", "Relatório JSON"],
+  ])("shows an evidence-labeled architecture diagram for %s", async (path, project, heading, node) => {
+    await renderAppAt(path);
+
+    expect(screen.getByRole("heading", { name: project })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: new RegExp("diagrama de arquitetura do projeto " + project, "i") })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+    expect(screen.getByText(node)).toBeInTheDocument();
+  });
+
   it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
