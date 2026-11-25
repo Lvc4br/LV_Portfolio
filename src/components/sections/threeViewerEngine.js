@@ -30,17 +30,6 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0xe8edf2);
     camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    renderer.domElement.className = "threejs-viewer__canvas";
-    contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
-    renderer.domElement.addEventListener('webglcontextlost', contextLostHandler);
-    container.appendChild(renderer.domElement);
-
     const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
     const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(4, 7, 5);
     const fill = new THREE.DirectionalLight(0xc8d9ef, 1.2); fill.position.set(-5, 2, -4);
@@ -59,6 +48,18 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       root.add(new THREE.Mesh(geometry, materials));
       root.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x263342 })));
     }
+    // Load and validate the model before allocating a WebGL context or attaching a canvas.
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.domElement.className = "threejs-viewer__canvas";
+    contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
+    renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
+    container.appendChild(renderer.domElement);
+
     const initial = new THREE.Box3().setFromObject(root);
     const size = initial.getSize(new THREE.Vector3());
     if (![size.x,size.y,size.z].every(Number.isFinite) || size.length() <= 0) throw new Error("Modelo sem geometria válida.");
