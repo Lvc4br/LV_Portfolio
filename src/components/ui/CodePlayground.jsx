@@ -140,9 +140,9 @@ export default function CodePlayground() {
         <div>
           <span className="eyebrow">CÓDIGO AO VIVO / AMBIENTE DE TESTE</span>
           <h2 id="playground-title">Do código à interface funcional.</h2>
-          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Edite o código, execute-o e confira o resultado em um quadro isolado.</p>
+          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Você pode experimentar a interface sem editar nada. Quando quiser, edite o código, execute-o e confira o resultado em um quadro isolado.</p>
         </div>
-        <button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button>
+        <div className="playground__actions"><button className="button" type="button" onClick={() => chooseExample(selected)}>Restaurar exemplo</button><button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button></div>
       </div>
       <div className="playground__presets" role="group" aria-label="Escolher um exemplo de código">
         {Object.entries(examples).map(([key, example]) => (
@@ -151,7 +151,7 @@ export default function CodePlayground() {
           </button>
         ))}
       </div>
-      <p className="playground__description">{examples[selected].description}</p>
+      <div className="playground__description"><strong>O que você vai experimentar</strong><p>{examples[selected].description}</p><p>Comece pela prévia sem tocar no código. Depois, experimente mudar um título, uma cor ou um controle e selecione “Executar prévia”.</p></div>
       <div className="playground__workspace">
         <label className="playground__editor">
           <span>HTML / CSS / JAVASCRIPT</span>

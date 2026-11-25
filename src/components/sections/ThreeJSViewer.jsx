@@ -3,6 +3,8 @@ import { disposeSceneResources } from "./threeSceneResources.js";
 
 export default function ThreeJSViewer({ modelUrl = null }) {
   const mountRef = useRef(null);
+  const experienceRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [activated, setActivated] = useState(false);
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("A visualização 3D só será inicializada quando você solicitar.");
@@ -203,6 +205,20 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     };
   }, [activated, modelUrl]);
 
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === experienceRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+  async function toggleFullscreen() {
+    const target = experienceRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (target.requestFullscreen) await target.requestFullscreen();
+      else setMessage("A tela cheia não é suportada neste navegador.");
+    } catch { setMessage("Não foi possível abrir a tela cheia. A visualização continua disponível no painel."); }
+  }
   function updateZoom(value) {
     const next = Number(value);
     if (Number.isFinite(next)) {
@@ -228,7 +244,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
             <p className="section-copy">Renderizado com Three.js. Ative a cena quando quiser explorar o objeto em 3D.</p>
           </div>
         </div>
-        <div className="threejs-viewer__layout">
+        <div className="threejs-viewer__layout" ref={experienceRef}>
           <div
             className="threejs-viewer__stage"
             ref={mountRef}
@@ -305,7 +321,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
               <>
                 <label htmlFor="threejs-zoom">Distância da câmera</label>
                 <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
-                <button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
+                <button className="button button--secondary" type="button" onClick={toggleFullscreen}>{isFullscreen ? "Sair da tela cheia" : "Explorar em tela cheia ⛶"}</button><button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
                 <button className="button" type="button" onClick={() => { setActivated(false); setStatus("idle"); }}>Desativar visualização 3D</button>
               </>
             ) : (

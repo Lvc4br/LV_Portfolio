@@ -120,8 +120,15 @@ export const ptBRProjectContent = {
   },
   "nexo-analytics": {
     title: "Nexo Analytics",
-    description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions.",
-    visualLabel: "React · FastAPI · Telemetria"
+    description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions. Esta página documenta o escopo e a arquitetura; não representa uma demonstração pública conectada ao serviço.",
+    visualLabel: "React · FastAPI · Telemetria",
+    caseStudy: [
+      { title: "Objetivo", description: "Desenvolver uma solução de telemetria para aplicações web, organizando eventos de uso e disponibilizando uma visão analítica por meio de um dashboard." },
+      { title: "Arquitetura e tecnologias", description: "A estrutura do projeto reúne um dashboard em React, uma API em Python com FastAPI e um SDK responsável pela coleta de eventos. O GitHub Actions integra o fluxo de desenvolvimento contínuo." },
+      { title: "Fluxo de dados", description: "A proposta conecta a aplicação instrumentada ao SDK de eventos, que encaminha os registros à API para tratamento e disponibilização ao dashboard. Os detalhes de persistência, retenção e implantação devem ser confirmados conforme a implementação evoluir." },
+      { title: "Como avaliar nesta página", description: "Este estudo de caso apresenta o propósito, os componentes e as decisões de arquitetura já descritos para o projeto. Não há aqui uma instância pública de demonstração nem métricas reais de usuários; recursos ainda não publicados não são apresentados como concluídos." },
+      { title: "Próximos passos", description: "Ampliar a documentação técnica, registrar capturas reais da interface, validar o fluxo ponta a ponta e disponibilizar uma demonstração pública controlada quando a aplicação estiver pronta e segura." }
+    ]
   },
   "java-lab": {
     title: "Java Lab",

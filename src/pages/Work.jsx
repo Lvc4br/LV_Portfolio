@@ -3,17 +3,21 @@ import { projects, sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 
 const filters = [
-  { id: "all", label: "Todos os projetos" },
-  { id: "3d", label: "3D" },
-  { id: "code", label: "Programação e UX" },
+  { id: "all", label: "Todos" },
+  { id: "complete", label: "Concluídos" },
+  { id: "progress", label: "Em andamento" },
+  { id: "studies", label: "Estudos e planejados" },
 ];
 
 export default function Work() {
   const [activeFilter, setActiveFilter] = useState("all");
   const visibleProjects = useMemo(() => {
-    const matchingProjects = activeFilter === "all"
-      ? projects
-      : projects.filter((project) => project.area === activeFilter);
+    const matchingProjects = projects.filter((project) => {
+      if (activeFilter === "all") return true;
+      if (activeFilter === "complete") return project.status === "Complete";
+      if (activeFilter === "progress") return project.status === "In progress";
+      return ["Planned", "Archive", "Unspecified"].includes(project.status);
+    });
 
     return sortProjects(matchingProjects);
   }, [activeFilter]);
@@ -27,9 +31,7 @@ export default function Work() {
             <div>
               <h1 className="section-title">Ideias que ganham forma.</h1>
               <p className="section-copy">
-                Uma coleção de projetos de 3D, programação e interfaces. Explore
-                trabalhos concluídos, estudos em andamento e o processo por trás de cada
-                resultado.
+                Uma coleção completa de projetos de 3D, programação e interfaces. Use os filtros para explorar o estágio de cada trabalho; os atalhos 3D e Código da navegação separam as áreas.
               </p>
             </div>
           </div>

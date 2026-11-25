@@ -62,9 +62,10 @@ export default function Resume() {
               <p className="resume-page__role">Desenvolvimento de Sistemas | Python | Inteligência Artificial | Produção 3D</p>
             </div>
             <button className="button button--solid resume-page__print" type="button" onClick={() => window.print()}>
-              Imprimir / Salvar PDF ↗
+              Salvar currículo em PDF ↗
             </button>
           </div>
+          <p className="resume-page__muted">Na janela de impressão, selecione “Salvar como PDF” para baixar uma cópia do currículo.</p>
           <p className="resume-page__contact">São Paulo – SP · (11) 95968-5911 · <a href="mailto:lucatoniolo.br@gmail.com">lucatoniolo.br@gmail.com</a></p>
           <div className="resume-page__links">
             <a href="https://linkedin.com/in/luca-toniolo" target="_blank" rel="noreferrer">LinkedIn ↗</a>

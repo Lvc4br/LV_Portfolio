@@ -1,17 +1,28 @@
+import { useState } from "react";
 import { useTypewriter } from "../../data/useTypewriter";
 import tracker from "../../lib/analytics.js";
 
 const CODE_SNIPPETS = [
-`export function getProjectById(id) {
-  return projects.find((project) => project.id === id);
-}`,
-`const work = projects.filter(
+ {language:"JavaScript",file:"projects.js",code:`const visibleProjects = projects.filter(
   (project) => project.area === "3d"
-);`,
+);`},
+ {language:"Python",file:"automation.py",code:`def summarize_records(records):
+    total = len(records)
+    return {"total": total, "items": records}`},
+ {language:"HTML",file:"index.html",code:`<main>
+  <h1>Projetos em destaque</h1>
+  <p>Design, 3D e desenvolvimento.</p>
+</main>`},
+ {language:"Java",file:"Main.java",code:`public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, portfolio!");
+    }
+}`}
 ];
 
 export default function Code() {
-    const displayed = useTypewriter(CODE_SNIPPETS, {
+    const [activeSnippet,setActiveSnippet] = useState(0);
+    const displayed = useTypewriter(CODE_SNIPPETS.map((snippet)=>snippet.code), {
         typeSpeed: 25,
         deleteSpeed: 15,
         pauseAfterType: 2000,
@@ -45,18 +56,17 @@ export default function Code() {
                 <span className="eyebrow">04 / Código</span>
                 <div>
                     <h2 className="section-title">É por meio do código que torno o trabalho criativo reproduzível, interativo e útil.</h2>
-                    <p className="section-copy">Desenvolvo interfaces web e conecto meus projetos de 3D e programação por meio de aplicações práticas.</p>
+                    <p className="section-copy">Desenvolvo interfaces web e conecto meus projetos de 3D e programação por meio de aplicações práticas. Escolha uma linguagem para ver um exemplo ilustrativo.</p>
                 </div>
             </div>
             <div className="code__layout">
                 <div className="code-window">
                     <div className="code-window__top">
-                        <span>projects.js</span>
-                        <span>01 — 03</span>
+                        <span>{CODE_SNIPPETS[activeSnippet].file}</span>
+                        <span>{CODE_SNIPPETS[activeSnippet].language}</span>
                     </div>
-                    <pre>
-                        <code>{displayed}<span className="code-cursor"></span></code>
-                    </pre>
+                    <pre aria-label={`Exemplo ilustrativo em ${CODE_SNIPPETS[activeSnippet].language}`}><code>{displayed}<span className="code-cursor"></span></code></pre>
+                    <div className="code-window__languages" role="group" aria-label="Escolher linguagem">{CODE_SNIPPETS.map((snippet,index)=><button type="button" key={snippet.language} aria-pressed={activeSnippet===index} className={activeSnippet===index?"is-active":""} onClick={()=>setActiveSnippet(index)}>{snippet.language}</button>)}</div>
                 </div>
                 <div className="code__facts">
                     <div>

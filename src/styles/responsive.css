@@ -1103,3 +1103,34 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Portfolio improvements: disciplines, code demos, beginner playground and fullscreen 3D. */
+.discipline-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:34px}
+.discipline-index a{display:flex;align-items:center;gap:14px;min-height:58px;padding:12px 14px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px}
+.discipline-index a span{color:var(--accent1);font:11px var(--mono)}
+.discipline-index a:hover,.discipline-index a:focus-visible{border-color:var(--accent1)}
+.discipline-list .container{display:grid;gap:18px}
+.discipline-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;padding:clamp(22px,4vw,42px);border:1px solid var(--line);scroll-margin-top:90px}
+.discipline-card__intro h2,.nexo-callout h2{margin:12px 0;font-size:clamp(26px,4vw,42px);letter-spacing:-.04em}
+.discipline-card__intro p,.discipline-card__note,.code-intro p,.nexo-callout p{color:var(--muted);line-height:1.7}
+.discipline-card__projects{display:flex;flex-direction:column;gap:0}
+.discipline-card__projects .eyebrow{margin-bottom:10px}
+.discipline-card__projects a{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.discipline-card__projects a span{color:var(--accent1)}
+.discipline-card__note{align-self:center;padding:18px;border:1px dashed var(--line)}
+.code-window__languages{display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px;border-top:1px solid var(--line)}
+.code-window__languages button{border:1px solid var(--line);padding:7px 10px;color:var(--muted);background:transparent;cursor:pointer;font:10px var(--mono)}
+.code-window__languages button.is-active,.code-window__languages button:hover{color:var(--text);border-color:var(--accent1)}
+.code-intro{max-width:780px;margin:0 0 30px;padding:24px;border:1px solid var(--line)}
+.code-intro h2{margin:12px 0;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}
+.code-intro ol{padding-left:22px;color:var(--muted);line-height:1.8}
+.nexo-callout{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:46px 0;padding:clamp(22px,4vw,40px);border:1px solid var(--line)}
+.nexo-callout p{max-width:650px}
+.playground__actions{display:flex;flex-wrap:wrap;gap:10px}
+.playground__description{margin:18px 0;padding:16px;border-left:2px solid var(--accent1);background:rgba(127,127,127,.06)}
+.playground__description p{margin-top:7px;color:var(--muted);line-height:1.6}
+.threejs-viewer__layout:fullscreen{width:100%;height:100%;max-width:none;padding:clamp(14px,3vw,36px);overflow:auto;background:#101114;color:#f4f1ed;grid-template-columns:minmax(0,1.5fr) minmax(250px,.5fr);align-items:stretch}
+.threejs-viewer__layout:fullscreen .threejs-viewer__stage{min-height:min(78vh,900px);height:100%}
+.threejs-viewer__layout:fullscreen .threejs-viewer__controls{align-self:center}
+@media(max-width:760px){.discipline-index{grid-template-columns:repeat(2,minmax(0,1fr))}.discipline-card{grid-template-columns:minmax(0,1fr);gap:20px}.nexo-callout{align-items:flex-start;flex-direction:column}.threejs-viewer__layout:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.threejs-viewer__layout:fullscreen .threejs-viewer__stage{min-height:55vh}}
+@media(prefers-reduced-motion:reduce){.code-cursor{animation:none}}

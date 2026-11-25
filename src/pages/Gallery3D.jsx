@@ -1,31 +1,14 @@
+import { Link } from "react-router-dom";
 import { projects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
-
-export default function Gallery3D() {
-  const work = projects.filter((project) => project.area === "3d");
-
-  return (
-    <>
-      <section className="section" id="3D">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">3D</span>
-            <div>
-              <h1 className="section-title">Todos os projetos 3D.</h1>
-              <p className="section-copy">
-                Modelagem, materiais, iluminação e fluxos procedurais — uma
-                coleção em expansão de estudos 3D e cenas completas.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <ProjectGrid projects={work} />
-        </div>
-      </section>
-    </>
-  );
-}
+const disciplines=[
+{id:"modelagem",number:"01",title:"Modelagem",text:"Construção de formas, proporções e detalhes de produtos e objetos.",projectIds:["atem-mini-pro","handheld-console","colosseum"]},
+{id:"materiais",number:"02",title:"Materiais",text:"Estudos de superfícies, aparência, reflexos e leitura visual dos materiais.",projectIds:["atem-mini-pro","coca-cola-bottle","jewelry"]},
+{id:"iluminacao",number:"03",title:"Iluminação",text:"Uso de luz, contraste e sombras para destacar forma, profundidade e atmosfera.",projectIds:["coca-cola-bottle","planetary-scene","laser-study"]},
+{id:"ambientes",number:"04",title:"Ambientes e composição",text:"Organização espacial, enquadramento e construção de cenas com intenção visual.",projectIds:["planetary-scene","colosseum","laser-study"]},
+{id:"procedural",number:"05",title:"Procedural 3D",text:"Área de estudo para processos reproduzíveis e Geometry Nodes. Os exemplos serão ampliados conforme houver projetos documentados.",projectIds:[]},
+{id:"visualizacao",number:"06",title:"Visualização",text:"Apresentação de produtos e cenas por meio de câmeras, renderização e narrativa visual.",projectIds:["atem-mini-pro","handheld-console","planetary-scene"]}
+];
+export default function Gallery3D(){
+const work=projects.filter(p=>p.area==="3d");
+return <><section className="section" id="3D"><div className="container"><div className="section-head"><span className="eyebrow">3D / VISUALIZAÇÃO</span><div><h1 className="section-title">Conhecimento aplicado em projetos visuais.</h1><p className="section-copy">Explore cada disciplina, entenda o que ela envolve e veja trabalhos relacionados. Áreas sem exemplos publicados são identificadas como estudos em expansão.</p></div></div><nav className="discipline-index" aria-label="Navegar pelas áreas de 3D">{disciplines.map(item=><a key={item.id} href={`#${item.id}`}><span>{item.number}</span>{item.title}</a>)}</nav></div></section><section className="section discipline-list"><div className="container">{disciplines.map(item=>{const related=work.filter(p=>item.projectIds.includes(p.id));return <article className="discipline-card" id={item.id} key={item.id}><div className="discipline-card__intro"><span className="eyebrow">{item.number} / DISCIPLINA 3D</span><h2>{item.title}</h2><p>{item.text}</p></div>{related.length?<div className="discipline-card__projects"><span className="eyebrow">PROJETOS RELACIONADOS</span>{related.map(p=><Link key={p.id} to={`/work/3d/${p.id}`}>{p.title}<span aria-hidden="true">↗</span></Link>)}</div>:<p className="discipline-card__note">Ainda não há um estudo específico publicado nesta área. Esta seção será atualizada quando houver evidências visuais do processo.</p>}</article>})}</div></section><section className="section"><div className="container"><div className="section-head"><span className="eyebrow">GALERIA COMPLETA</span><div><h2 className="section-title">Todos os projetos 3D</h2><p className="section-copy">Veja a coleção completa, independentemente da disciplina.</p></div></div><ProjectGrid projects={work}/></div></section></>}
