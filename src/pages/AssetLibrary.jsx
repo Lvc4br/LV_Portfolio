@@ -233,7 +233,7 @@ export default function AssetLibrary() {
               {selected && <span className="asset-library__format">{String(selected.format).toUpperCase()}{selected.metadata?.size ? ` · ${formatBytes(selected.metadata.size)}` : ""}</span>}
             </div>
             {selected && modelUrl ? (
-              <ThreeJSViewer key={selected.id} modelUrl={modelUrl} />
+              <ThreeJSViewer key={selected.id} modelUrl={modelUrl} compact />
             ) : (
               <div className="asset-library__empty asset-library__empty--preview">Importe um arquivo GLB para visualizá-lo aqui.</div>
             )}
