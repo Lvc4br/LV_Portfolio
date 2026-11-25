@@ -15,10 +15,14 @@ export function useTypewriter(
     useEffect(() => {
         let textIndex = 0;
         let cancelled = false;
+        const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+        setDisplayed(motionPreference?.matches ? texts[0] : "");
 
         const wait = (ms) => new Promise((resolve) => {
             timeoutRef.current = setTimeout(resolve, ms);
         });
+
+        if (motionPreference?.matches) return undefined;
 
         const run = async () => {
             while (!cancelled) {
