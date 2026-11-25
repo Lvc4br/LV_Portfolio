@@ -62,7 +62,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
 
   return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
-      {!compact && <header className="section-head"><span className="eyebrow">03 / THREE.JS LAB</span><div><h2 className="section-title">Modelos 3D interativos.</h2><p className="section-copy">Visualização baseada nos módulos oficiais do Three.js, com câmera orbital e inspeção geométrica.</p></div></header>}
+      {!compact && <header className="section-head"><span className="eyebrow">03 / THREE.JS LAB</span><div><h2 className="section-title">Um estudo 3D que você pode explorar de verdade.</h2><p className="section-copy">Visualização baseada nos módulos oficiais do Three.js, com câmera orbital e inspeção geométrica.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label="Visualizador 3D" aria-busy={status === "loading"}>
           {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{!active || status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setStatus("loading"); setMessage("Inicializando Three.js…"); }}> {status === "error" ? "Tentar novamente" : "Ativar visualização 3D"}</button> : null}</div>}
