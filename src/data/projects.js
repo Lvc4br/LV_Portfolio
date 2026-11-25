@@ -556,10 +556,32 @@ public class A1 {
     category: "Code",
     area: "code",
     status: "In progress",
-    tools: ["PowerShell", "GitHub Actions", "JSON"],
-    description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
+    tools: ["PowerShell 7.2+", "GitHub Actions", "JSON"],
+    description: "Orquestrador modular de CI/CD multiplataforma em PowerShell 7.2+, versão 0.5.0-dev. Detecta projetos, gera planos sem executar comandos, exige aprovação explícita para execução e produz relatórios JSON. A maturidade dos adaptadores varia por ecossistema.",
     repositoryUrl: "https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-",
     repositoryLabel: "Ver repositório no GitHub",
+    codeSample: {
+      title: "cicd.ps1 / execução com aprovação",
+      language: "PowerShell",
+      note: "Trecho do script principal do repositório. Sem a opção -Approve, o executor permanece em modo de simulação; este código é exibido para inspeção e não é executado no navegador.",
+      code: `function Invoke-Run {
+    $config = Get-CicdConfig -Path $script:ConfigPath
+    $execution = Invoke-CicdPipeline -ProjectRoot $script:ProjectRoot -Config $config -Approve:$Approve -TimeoutSeconds $TimeoutSeconds
+
+    if (-not $execution.approved) {
+        Write-CicdLog -Level WARN -Message "Modo de simulação: nenhuma etapa foi executada. Use -Approve após revisar o plano."
+        foreach ($result in $execution.results) {
+            Write-Host ("  [{0}] {1}" -f $result.status, $result.name)
+        }
+        return
+    }
+
+    foreach ($result in $execution.results) {
+        Write-Host ("  [{0}] {1} — {2}" -f $result.status, $result.name, $result.summary)
+    }
+    Write-Host "Relatório: $($execution.reportPath)"
+}`,
+    },
     visualLabel: "PowerShell · Pipelines",
     visual: "visual--tool",
   },
