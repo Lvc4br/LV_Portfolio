@@ -14,12 +14,12 @@ describe("home hero", () => {
     const { container } = render(<Hero />);
     const slides = container.querySelectorAll(".hero__slide");
 
-    expect(slides).toHaveLength(2);
+    expect(slides).toHaveLength(5);
     expect(slides[0]).toHaveClass("is-active");
     expect(slides[1]).not.toHaveClass("is-active");
 
     await act(async () => {
-      vi.advanceTimersByTime(7000);
+      vi.advanceTimersByTime(6500);
     });
 
     expect(slides[0]).not.toHaveClass("is-active");
@@ -53,7 +53,7 @@ describe("home hero", () => {
     preference.matches = true;
     await act(async () => {
       changePreference(true);
-      vi.advanceTimersByTime(14000);
+      vi.advanceTimersByTime(13000);
     });
     expect(slides[1]).toHaveClass("is-active");
 
