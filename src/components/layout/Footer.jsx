@@ -24,6 +24,7 @@ export default function Footer() {
             GitHub ↗
           </a>
           <a href="/curriculo">Currículo ↗</a>
+          <a href="/privacidade">Privacidade</a>
           <a href="#contact" onClick={goToContact}>
             Contato ↗
           </a>
