@@ -1460,7 +1460,7 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
 }
 .project-architecture__flow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
   list-style: none;
   counter-reset: architecture-step;
