@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # Never publish a feature branch through a manual dispatch.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -50,6 +52,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
