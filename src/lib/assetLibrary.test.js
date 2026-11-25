@@ -1,20 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 import { importCatalogFile, validateGlbFile } from "./assetLibrary.js";
 
-function createGlb({ magic = 0x46546c67, version = 2, declaredLength = 24, chunkLength = 4, chunkType = 0x4e4f534a } = {}) {
-  const bytes = new Uint8Array(24);
+function createGlb({ magic = 0x46546c67, version = 2, declaredLength, chunkLength, chunkType = 0x4e4f534a, json = '{"asset":{"version":"2.0"}}', trailingBytes = 0 } = {}) {
+  const encoded = new TextEncoder().encode(json);
+  const actualChunkLength = Math.ceil(encoded.length / 4) * 4;
+  const bytes = new Uint8Array(20 + actualChunkLength + trailingBytes);
+  bytes.fill(0x20, 20);
+  bytes.set(encoded, 20);
   const view = new DataView(bytes.buffer);
   view.setUint32(0, magic, true);
   view.setUint32(4, version, true);
-  view.setUint32(8, declaredLength, true);
-  view.setUint32(12, chunkLength, true);
+  view.setUint32(8, declaredLength ?? bytes.length, true);
+  view.setUint32(12, chunkLength ?? actualChunkLength, true);
   view.setUint32(16, chunkType, true);
-  bytes.set([0x7b, 0x7d, 0x20, 0x20], 20);
   return new Blob([bytes], { type: "model/gltf-binary" });
 }
 
 describe("asset library file validation", () => {
-  it("accepts a structurally valid GLB 2.0 header and JSON chunk", async () => {
+  it("accepts a valid GLB 2.0 header, chunk table and glTF document", async () => {
     await expect(validateGlbFile(createGlb())).resolves.toBe(true);
   });
 
@@ -28,8 +31,17 @@ describe("asset library file validation", () => {
   });
 
   it("rejects a non-JSON first chunk and chunk lengths outside the file", async () => {
-    await expect(validateGlbFile(createGlb({ chunkType: 0x004e4942 }))).rejects.toThrow(/bloco JSON/i);
-    await expect(validateGlbFile(createGlb({ chunkLength: 8 }))).rejects.toThrow(/bloco JSON/i);
+    await expect(validateGlbFile(createGlb({ chunkType: 0x004e4942 }))).rejects.toThrow(/primeiro bloco JSON/i);
+    await expect(validateGlbFile(createGlb({ chunkLength: 4096 }))).rejects.toThrow(/tamanho inválido/i);
+  });
+
+  it("rejects malformed JSON and documents that do not declare glTF 2.0", async () => {
+    await expect(validateGlbFile(createGlb({ json: "{not-json" }))).rejects.toThrow(/JSON.*corrompido/i);
+    await expect(validateGlbFile(createGlb({ json: '{"asset":{"version":"1.0"}}' }))).rejects.toThrow(/asset.version 2.0/i);
+  });
+
+  it("rejects incomplete trailing chunk headers", async () => {
+    await expect(validateGlbFile(createGlb({ trailingBytes: 4 }))).rejects.toThrow(/cabeçalho de bloco incompleto/i);
   });
 
   it("rejects files that are too small or exceed the local storage limit", async () => {
