@@ -255,7 +255,7 @@ export default function ProjectDetail({ area }) {
             <ThreeJSViewer modelUrl={project.modelUrl} />
           )}
 
-          <ProjectArchitecture projectId={project.id} />
+          <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
 
           {project.caseStudy && (
             <section className="project-detail__story" aria-label="Processo e decisões do projeto">
