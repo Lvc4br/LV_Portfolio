@@ -8,6 +8,7 @@ import RouteErrorBoundary from "./components/ui/RouteErrorBoundary.jsx";
 const Home = lazy(() => import("./pages/Home.jsx"));
 const Work = lazy(() => import("./pages/Work.jsx"));
 const Gallery3D = lazy(() => import("./pages/Gallery3D.jsx"));
+const AssetLibrary = lazy(() => import("./pages/AssetLibrary.jsx"));
 const Programming = lazy(() => import("./pages/Programming.jsx"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="/privacidade" element={<Privacy />} />
           <Route path="/work" element={<Work />} />
           <Route path="/work/3d" element={<Gallery3D />} />
+          <Route path="/biblioteca-3d" element={<AssetLibrary />} />
           <Route path="/work/3d/:id" element={<ProjectDetail area="3d" />} />
           <Route path="/work/code" element={<Programming />} />
           <Route path="/work/code/:id" element={<ProjectDetail area="code" />} />
