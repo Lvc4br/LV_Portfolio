@@ -17,7 +17,8 @@ const Privacy = lazy(() => import("./pages/Privacy.jsx"));
 import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
-const SITE_URL = "https://luca-toniolo.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\\/$/, "");
 
 function RouteMetadata() {
   const { pathname } = useLocation();
@@ -67,7 +68,7 @@ function RouteMetadata() {
       }
     }
 
-    const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
+    const canonical = `${SITE_URL}${BASE_PATH}${path === "/" ? "/" : path}`;
     const updates = [
       ["title", null, title],
       ["name", "description", description],
