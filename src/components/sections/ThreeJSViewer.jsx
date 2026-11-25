@@ -27,6 +27,11 @@ export default function ThreeJSViewer({ modelUrl = null }) {
     let inViewport = true;
     let handleVisibilityChange;
     let handleContextLost;
+    let themeObserver;
+    let floor;
+    let rimLight;
+    let accentMaterial;
+    let accentCoreMaterial;
 
     const requestRender = () => {
       if (disposed || !renderer || !inViewport || !pageVisible || animationFrame !== null) return;
@@ -40,6 +45,21 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       });
     };
 
+    const syncSceneTheme = () => {
+      if (!scene || !floor || !rimLight) return;
+      const styles = getComputedStyle(document.documentElement);
+      const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+      const background = read("--viewer-bg", "#101318");
+      scene.background.set(background);
+      scene.fog.color.set(read("--viewer-fog", background));
+      floor.material.color.set(read("--viewer-floor", "#191F28"));
+      rimLight.color.set(read("--viewer-rim", "#D5DCE5"));
+      accentMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
+      accentCoreMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
+      accentCoreMaterial?.emissive.set(read("--viewer-emissive", "#343A44"));
+      requestRender();
+    };
+
     async function initialize() {
       try {
         const THREE = await import("three");
@@ -48,8 +68,10 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         const width = Math.max(1, mountRef.current.clientWidth || 640);
         const height = Math.max(1, mountRef.current.clientHeight || 440);
         scene = new THREE.Scene();
-        scene.background = new THREE.Color("#101114");
-        scene.fog = new THREE.Fog("#101114", 8, 18);
+        const initialStyles = getComputedStyle(document.documentElement);
+        const initialBackground = initialStyles.getPropertyValue("--viewer-bg").trim() || "#101318";
+        scene.background = new THREE.Color(initialBackground);
+        scene.fog = new THREE.Fog(initialBackground, 8, 18);
 
         camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
         camera.position.set(0, 0.4, viewRef.current.zoom);
@@ -82,13 +104,13 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
         keyLight.position.set(4, 5, 6);
         scene.add(keyLight);
-        const rimLight = new THREE.PointLight(0xe52b49, 12, 12);
+        rimLight = new THREE.PointLight(0xd5dce5, 8, 12);
         rimLight.position.set(-4, 1.5, -2);
         scene.add(rimLight);
 
-        const floor = new THREE.Mesh(
+        floor = new THREE.Mesh(
           new THREE.CircleGeometry(5.5, 32),
-          new THREE.MeshStandardMaterial({ color: "#191b20", roughness: 0.95, metalness: 0.02 })
+          new THREE.MeshStandardMaterial({ color: initialStyles.getPropertyValue("--viewer-floor").trim() || "#191F28", roughness: 0.95, metalness: 0.02 })
         );
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -1.7;
@@ -122,21 +144,27 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           });
           const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), material);
           object.add(knot);
+          accentMaterial = new THREE.MeshBasicMaterial({ color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5" });
           const accent = new THREE.Mesh(
             new THREE.TorusGeometry(1.43, 0.025, 8, 64),
-            new THREE.MeshBasicMaterial({ color: "#e52b49" })
+            accentMaterial
           );
           accent.rotation.x = Math.PI * 0.36;
           accent.rotation.y = Math.PI * 0.18;
           object.add(accent);
-          object.add(new THREE.Mesh(
-            new THREE.SphereGeometry(0.12, 16, 16),
-            new THREE.MeshStandardMaterial({ color: "#e52b49", emissive: "#3c0712", roughness: 0.35 })
-          ));
+          accentCoreMaterial = new THREE.MeshStandardMaterial({
+            color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5",
+            emissive: initialStyles.getPropertyValue("--viewer-emissive").trim() || "#343A44",
+            roughness: 0.35,
+          });
+          object.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), accentCoreMaterial));
           setMessage("Estudo procedural em Three.js. Modelos GLB/glTF poderão ser conectados aqui.");
         }
 
         if (disposed) return;
+        syncSceneTheme();
+        themeObserver = new MutationObserver(syncSceneTheme);
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         setStatus("ready");
         renderRequestRef.current = requestRender;
 
@@ -193,6 +221,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
+      themeObserver?.disconnect();
       if (handleVisibilityChange) document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (renderer?.domElement && handleContextLost) {
         renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
