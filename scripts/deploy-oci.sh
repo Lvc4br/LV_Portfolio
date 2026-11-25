@@ -5,8 +5,9 @@ set -Eeuo pipefail
 : "${OCI_SSH_USER:?Set OCI_SSH_USER to the deployment user on the VM}"
 
 # Keep rsync --delete confined to the dedicated directory served by Nginx.
+REQUESTED_DEPLOY_PATH="${OCI_DEPLOY_PATH:-/var/www/luca-toniolo}"
 readonly OCI_DEPLOY_PATH="/var/www/luca-toniolo"
-if [[ -n "${OCI_DEPLOY_PATH:-}" && "${OCI_DEPLOY_PATH}" != "$OCI_DEPLOY_PATH" ]]; then
+if [[ "$REQUESTED_DEPLOY_PATH" != "$OCI_DEPLOY_PATH" ]]; then
   echo "OCI_DEPLOY_PATH must be exactly $OCI_DEPLOY_PATH; rsync --delete is restricted to this dedicated directory." >&2
   exit 1
 fi
