@@ -58,8 +58,8 @@ Este checklist diferencia correções feitas no código de verificações execut
 - [ ] Revisar PR e obter autorização explícita para merge/publicação.
 
 ## Registro desta revisão
-- HEAD de código: preencher com o SHA final após esta atualização documental.
-- CI: não confirmado nesta revisão.
+- HEAD de código validado: `44127621b9a601873b06c0d634cede9d82399e11` (antes da atualização documental abaixo).
+- CI GitHub Actions #45611781763: sucesso; lint, 85 testes, build e auditorias npm aprovados.
 - Vercel: o commit final ainda não tem Preview localizado; o status reportado pelo Vercel indica limite de builds do plano Hobby.
 - Preview anterior READY: `ebccd4a003d195e9c0b6f000c658888ee018bd0d` (não é o HEAD atual).
 - Inspeção visual: não executada.
