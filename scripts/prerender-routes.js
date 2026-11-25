@@ -8,7 +8,11 @@ const template = await readFile(new URL("../dist/index.html", import.meta.url), 
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(url).pathname);
 
-const pageMetadata = {\n  "/biblioteca-3d": {\n    title: "Biblioteca 3D — Atelier Silver | Luca Toniolo",\n    description: "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.",\n  },
+const pageMetadata = {
+  "/biblioteca-3d": {
+    title: "Biblioteca 3D — Atelier Silver | Luca Toniolo",
+    description: "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.",
+  },
   "/privacidade": {
     title: "Aviso de privacidade — Luca Toniolo",
     description: "Informações sobre os dados tratados pelo portfólio de Luca Toniolo, formulário de contato e métricas de navegação.",
