@@ -56,11 +56,10 @@ export default function AssetLibrary() {
     const searchable = [asset.name, asset.category, asset.format, ...(asset.tags || [])].join(" ").toLowerCase();
     return matchesCategory && searchable.includes(query.trim().toLowerCase());
   }), [assets, category, query]);
-  const selected = assets.find((asset) => asset.id === selectedId) || filtered[0] || null;
+  const selected = filtered.find((asset) => asset.id === selectedId) || filtered[0] || null;
 
   useEffect(() => {
-    let cancelled = false;
-    async function resolveModel() {
+    function resolveModel() {
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
         objectUrlRef.current = null;
@@ -80,8 +79,7 @@ export default function AssetLibrary() {
       }
     }
     resolveModel();
-    return () => { cancelled = true; };
-  }, [selectedId, assets]);
+  }, [selected]);
 
   useEffect(() => () => {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
@@ -97,6 +95,14 @@ export default function AssetLibrary() {
       return;
     }
     try {
+      if (file.size > 100 * 1024 * 1024) {
+        throw new Error("O arquivo excede o limite de 100 MB desta biblioteca local.");
+      }
+      if (file.size < 20) throw new Error("O arquivo GLB está incompleto ou corrompido.");
+      const header = new DataView(await file.slice(0, 12).arrayBuffer());
+      if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== file.size) {
+        throw new Error("O arquivo não possui um cabeçalho GLB 2.0 válido.");
+      }
       const asset = createAssetDocument(file);
       await saveAsset(asset, file);
       await refresh(asset.id);
@@ -127,7 +133,7 @@ export default function AssetLibrary() {
       link.href = url;
       link.download = "atelier-silver-catalog.json";
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Catálogo documental exportado.");
     } catch (error) {
       setMessage(error.message || "Não foi possível exportar o catálogo.");
