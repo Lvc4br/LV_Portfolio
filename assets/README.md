@@ -1,28 +1,30 @@
-# Atelier Silver — Asset Library (prototype)
+# Atelier Silver — Asset Library
 
-A small document-oriented catalog intended to grow into a non-relational asset library for 3D portfolio assets.
+A document-oriented 3D asset catalog prototype integrated with the portfolio at `/biblioteca-3d`.
 
-## Current prototype
-- `assets/cubo.glb`: compact glTF 2.0 binary cube, with normals, indices and metallic material.
-- `catalog.json`: document-style records (flexible metadata, tags, relations, version and file fields).
-- `schema/catalog.schema.json`: JSON Schema validation for the catalog shape.
+## Included files
+- `assets/cubo.glb`: glTF 2.0 binary cube, with normals, indices and a metallic material. Centered at the origin and spanning -1 to +1 on each axis.
+- `assets/catalog.json`: starter asset documents with flexible metadata, tags, relations, version and file references.
+- `assets/schema/catalog.schema.json`: JSON Schema for the portable catalog document shape.
+- `src/lib/assetLibrary.js`: IndexedDB persistence and catalog import/export helpers.
+- `src/pages/AssetLibrary.jsx`: browser library interface and Three.js viewer integration.
 
-## Test in Three.js
-Load the GLB with `GLTFLoader` from Three.js, e.g. `loader.load('/assets/cubo.glb', ...)` or from a local path after hosting it. The cube is centered at the origin and spans -1 to +1 on each axis.
+## Current capabilities
+- Loads the starter catalog into IndexedDB on first use.
+- Imports self-contained `.glb` files and stores the binary Blob with its document in IndexedDB.
+- Searches by name, category, format and tags; filters by category.
+- Displays the selected document metadata and previews the selected model using the existing on-demand Three.js viewer.
+- Downloads an asset, deletes imported local assets, and imports/exports catalog JSON.
 
-## Library architecture direction
-Treat the catalog as a collection of independent asset documents, not a relational table:
-- Stable document ID, version and timestamps.
-- Flexible nested metadata, tags and relationship references.
-- Binary asset files separate from catalog documents.
-- Future adapter boundary: local JSON prototype → IndexedDB client-side persistence → optional server/document database.
-- IndexedDB is a suitable next browser persistence layer; it is not implemented in this prototype.
+## Data model
+Each asset is an independent document with a stable ID, name, type, format, category, tags, file reference, version, nested metadata, relations and timestamps. Binary content is stored separately from portable JSON exports. Relations are reference fields, not enforced foreign keys.
 
-## Suggested collections
-- assets: asset documents, metadata and file pointer.
-- tags: optional tag definitions.
-- projects: project references to assets.
-- versions: optional version history/change records.
+## Storage and limitations
+- IndexedDB is local to the browser profile/device. There is no account sync, remote API, access control, backup service or multi-user concurrency.
+- Catalog JSON exports metadata only. It does not embed GLB binary data; keep original model files separately when moving the library to another device.
+- This iteration accepts `.glb` only. A standalone `.gltf` can refer to external buffers and textures, so full package import needs a dedicated dependency resolver or archive workflow.
+- If IndexedDB is unavailable, the starter catalog can still be read, but importing and modifying local assets is disabled.
+- This is not yet a production database. A future remote document store can be introduced behind the same repository API without changing the document-oriented UI contract.
 
-## Important
-This is a catalog prototype—not a database engine, not synced, not secured, and not yet connected to the portfolio's viewer.
+## Three.js smoke test
+Open `/biblioteca-3d`, select **Cubo de teste**, activate the 3D viewer and check that the cube renders, rotates and zooms. The page uses the existing lazy Three.js viewer and loads `/assets/cubo.glb`.
