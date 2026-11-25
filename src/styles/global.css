@@ -1594,3 +1594,59 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
 @media (prefers-reduced-motion: reduce) {
   .hero__slide, .hero__showcase-track span { transition: none; }
 }
+
+
+/* Cinematic project reel: restrained framing and a subtle living-image effect. */
+.hero__carousel {
+  transform: translate3d(
+    calc(var(--hero-depth-x, 0px) * -.28),
+    calc(var(--hero-parallax-y, 0px) + var(--hero-depth-y, 0px) * -.28),
+    0
+  ) scale(1.035);
+}
+.hero__slide img {
+  transform: translate3d(
+    var(--hero-depth-x, 0px),
+    calc(var(--hero-depth-y, 0px) + var(--hero-parallax-y, 0px)),
+    0
+  ) scale(1.015);
+}
+.hero__slide.is-active img {
+  animation: hero-cinematic-drift 6.5s cubic-bezier(.2, .65, .25, 1) both;
+}
+.hero__slide:nth-child(even).is-active img {
+  animation-direction: reverse;
+}
+@keyframes hero-cinematic-drift {
+  from {
+    transform: translate3d(
+      var(--hero-depth-x, 0px),
+      calc(var(--hero-depth-y, 0px) + var(--hero-parallax-y, 0px)),
+      0
+    ) scale(1.015);
+  }
+  to {
+    transform: translate3d(
+      calc(var(--hero-depth-x, 0px) - 9px),
+      calc(var(--hero-depth-y, 0px) + var(--hero-parallax-y, 0px) + 4px),
+      0
+    ) scale(1.055);
+  }
+}
+@media (max-width: 720px) {
+  .hero__carousel {
+    transform: translate3d(0, var(--hero-parallax-y, 0px), 0) scale(1.045);
+  }
+  .hero__slide img {
+    object-position: center 48%;
+  }
+  .hero__slide.is-active img {
+    animation-duration: 6.5s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__slide.is-active img {
+    animation: none;
+    transform: none;
+  }
+}
