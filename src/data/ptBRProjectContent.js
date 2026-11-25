@@ -155,13 +155,19 @@ export const ptBRProjectContent = {
   "universal-cicd": {
     title: "Universal CI/CD",
     repositoryLabel: "Ver repositório no GitHub",
-    description: "Versão de desenvolvimento de um orquestrador de pipelines em PowerShell que detecta projetos e executa etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java, com geração de relatórios em JSON.",
+    description: "Orquestrador modular de CI/CD multiplataforma em PowerShell 7.2+, versão 0.5.0-dev. Detecta projetos, gera planos sem executar comandos, exige aprovação explícita para execução e produz relatórios JSON. A matriz inicial inclui adaptadores para Python, JavaScript/TypeScript, Go, Rust, C#/.NET, Java, PHP, Ruby, Lua, C/C++, Kotlin, Swift, Dart, HTML, CSS e SQL; a maturidade varia entre ecossistemas.",
     visualLabel: "PowerShell · Pipelines",
+    codeSample: {
+      title: "cicd.ps1 / execução com aprovação",
+      note: "Trecho original do script principal. Sem -Approve, a execução permanece em simulação. O exemplo é exibido para consulta e não é executado no navegador."
+    },
     caseStudy: [
-      { title: "Objetivo", description: "Criar um fluxo de integração e entrega contínuas que reduza a configuração manual e consiga reconhecer diferentes tipos de projeto para aplicar verificações compatíveis com cada stack." },
-      { title: "Detecção e cobertura", description: "A descrição atual do projeto prevê detecção de projetos e etapas para Python, JavaScript/TypeScript, Go, Rust, .NET e Java. A cobertura real deve ser demonstrada com repositórios de exemplo e resultados de execução, não apenas listada como compatibilidade declarada." },
-      { title: "Orquestração e relatórios", description: "O núcleo descrito utiliza PowerShell para coordenar as etapas e JSON para registrar relatórios. O GitHub Actions aparece como parte do ecossistema de automação do projeto; a página deve distinguir os fluxos locais dos fluxos executados no CI." },
-      { title: "Estado e evidências", description: "O projeto permanece em desenvolvimento. Antes de apresentá-lo como ferramenta pronta, é necessário publicar evidências reproduzíveis de detecção, execução, tratamento de falhas, relatórios e instalação. A experiência como extensão do VS Code só deve ser anunciada como concluída quando o pacote e o fluxo de instalação estiverem validados." }
+      { title: "Objetivo", description: "Criar um orquestrador modular e multiplataforma de CI/CD que reduza a configuração manual e organize verificações para projetos de diferentes linguagens." },
+      { title: "Detecção e planejamento", description: "O comando detect identifica tecnologias e apresenta evidências encontradas no projeto. O comando plan gera um plano de execução sem iniciar testes ou builds, permitindo revisar as etapas antes de qualquer ação." },
+      { title: "Execução e segurança", description: "O núcleo em PowerShell 7.2+ oferece execução com aprovação explícita por -Approve, timeout configurável, captura de saída e relatórios JSON. A aprovação não é um sandbox: scripts, plugins e dependências do projeto ainda podem executar código com os privilégios do runner." },
+      { title: "Matriz de adaptadores", description: "A matriz inicial reconhece Python, JavaScript/TypeScript, Go, Rust, C#/.NET, Java, PHP, Ruby, Lua, C/C++, Kotlin, Swift, Dart, HTML, CSS e SQL. As etapas e os pré-requisitos variam; adaptadores adicionais ainda exigem fixtures e validação repetível, portanto a lista não é uma garantia universal de compatibilidade." },
+      { title: "Integrações e entrega", description: "O repositório inclui modelos para GitHub Actions, GitLab CI, Azure Pipelines e Jenkins. O empacotamento de código-fonte em ZIP é local; publicação remota de artefatos e deploy ainda não estão implementados." },
+      { title: "Versão e escopo atual", description: "O repositório identifica a versão 0.5.0-dev como experimental, não estável e não recomendada para produção. A experiência como extensão do VS Code não é apresentada como recurso entregue nesta página sem validação específica do pacote e da instalação." }
     ]
   },
 };
