@@ -28,6 +28,18 @@ describe("portfolio navigation", () => {
     expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
   });
 
+  it("opens the complete project list at the top without smooth-scroll drift", async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    await renderAppAt("/");
+
+    await user.click(screen.getByRole("link", { name: "Ver todos os projetos" }));
+    await screen.findByRole("heading", { name: /ideias que ganham forma/i });
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: "instant" });
+    scrollTo.mockRestore();
+  });
+
   it("renders the programming page at /work/code", async () => {
     await renderAppAt("/work/code");
 
