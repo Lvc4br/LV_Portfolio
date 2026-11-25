@@ -67,8 +67,6 @@ async function seedCatalog(database) {
     await transaction(database, "readwrite", (store) => store.put({ key: "catalog-seeded", value: true }), META_STORE_NAME);
     return current;
   }
-  const response = await fetch(LEGACY_CATALOG_URL);
-  if (!response.ok) throw new Error("Não foi possível carregar o catálogo inicial.");
   const now = new Date().toISOString();
   const records = getSeedAssets().map((asset) => ({
     ...asset,
