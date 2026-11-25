@@ -5,11 +5,11 @@
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de preparação: `fix/mobile-scroll-performance-ptbr`
 - PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), aberto e mantido em Draft para revisão final.
-- Head validado: `52cd313b3ee4d398b107da9676457ac24eb5042e`
-- Base preservada: `main` em `35c7c5df8994454012893b6b7498e25d6eaf8004`
-- Comparação: 49 commits à frente, 0 atrás; GitHub informou `mergeable=true` e `mergeable_state=clean`.
+- Head de código com aviso de privacidade: `8ef571aa7681082c4f4c58221ee4039898428bb7`.
+- Base preservada: `main` em `35c7c5df8994454012893b6b7498e25d6eaf8004`.
+- A comparação anterior com a main estava sem divergência de base e sem conflito; confirmar novamente no head final.
 - Produção: permanece no deployment anterior `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, baseado na `main`.
-- Preview do head atual: [READY](https://luca-toniolo-8hdj5hpeu-etec-estudantes.vercel.app), commit `52cd313`.
+- Preview do head de código: [READY](https://luca-toniolo-r2luk7x1r-etec-estudantes.vercel.app), commit `8ef571a`.
 - Nenhum merge na `main` ou deploy de produção foi realizado.
 
 ## Correções versionadas na branch
@@ -23,7 +23,11 @@
 - Adicionado Error Boundary para falhas de carregamento/renderização de rotas lazy.
 - Adicionados quatro projetos com base no currículo: Nexo Analytics, Java Lab, SFI e Universal CI/CD.
 - Criada a página `/curriculo`, acessível pelo menu, rodapé e contato, com opção de imprimir/salvar PDF pelo navegador.
-- Criado pré-renderizador de metadados por rota e incluída a rota de currículo no sitemap.
+- Criada a página `/privacidade`, com descrição dos dados tratados por Getform, Vercel Analytics e rastreador Nexo.
+- O formulário agora exige confirmação de leitura do aviso de privacidade antes do envio.
+- O aviso está ligado no rodapé e no formulário.
+- Corrigido o sitemap para usar quebras de linha reais e incluir currículo e privacidade.
+- O pré-renderizador gera metadados próprios para as rotas estáticas.
 - Atualizado o CI para exigir auditoria de dependências sem vulnerabilidades e validar lint, testes e build.
 
 ## Segurança e dependências
@@ -31,28 +35,23 @@
 - Vite atualizado para `8.3.8`.
 - ESLint atualizado para `10.15.0`.
 - Lockfile atualizado para `@eslint/config-array 0.23.6`, `minimatch 11.0.9` e `zod 4.6.7`.
-- `npm audit`: 0 vulnerabilidades (0 críticas, altas, moderadas ou baixas).
-- `npm audit --omit=dev`: 0 vulnerabilidades.
+- Auditoria geral e auditoria de produção: 0 vulnerabilidades no último head completamente validado.
 - O workflow agora reprova se uma auditoria futura encontrar vulnerabilidades.
 
-## Verificações automatizadas concluídas no head
+## Verificações automatizadas
 
-- GitHub Actions [#45530858469](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45530858469): sucesso no head `52cd313`.
-- Instalação via `npm ci`: aprovada.
-- Auditoria geral e auditoria de produção: 0 vulnerabilidades em ambas.
-- Lint: aprovado.
-- Testes: 13 arquivos e 65 testes aprovados.
-- Build de produção: aprovado.
-- Pré-renderização: 15 rotas geradas.
-- Deployment Preview Vercel do mesmo head: READY.
+- Head `52cd313`: GitHub Actions [#45530858469](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45530858469) terminou com sucesso.
+- Nesse head: `npm ci`, auditorias, lint, 13 arquivos de teste/65 testes e build passaram; 15 rotas foram pré-renderizadas.
+- As alterações de privacidade e sitemap foram adicionadas depois. O CI do head `8ef571a` está aguardando execução final; não declarar esse head aprovado até a conclusão.
+- Preview Vercel do head `8ef571a`: READY.
 - O build ainda informa um chunk Three.js de aproximadamente 743 kB sem compressão (188 kB gzip). O carregamento permanece dinâmico e só ocorre após ativação do visitante.
 
 ## Pendências para a revisão final antes de publicar
 
 1. **Teste visual em aparelho real:** testar no celular e desktop a rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro, formulário e impressão do currículo. Testes jsdom e build não substituem o teste em navegador real.
-2. **Metadados por HTTP:** confirmar na Preview que cada rota entrega seu HTML pré-renderizado com title, description, canonical e Open Graph específicos, e não apenas o fallback da SPA.
+2. **Metadados por HTTP:** confirmar na Preview que cada rota entrega seu HTML pré-renderizado com title, description, canonical e Open Graph específicos, e não apenas o fallback da SPA. A ferramenta de inspeção disponível não conseguiu abrir diretamente os domínios Preview.
 3. **Formulário:** fazer um envio real controlado pelo formulário Getform e confirmar o recebimento. Não enviar mensagem de teste sem um destinatário/caixa de recebimento controlado.
-4. **Privacidade:** antes de abrir o formulário ao público, publicar aviso de privacidade claro. O código envia nome, e-mail e mensagem ao Getform; o Vercel Analytics está integrado; o rastreador Nexo, quando configurado, registra caminho, evento, duração, identificador de sessão e perfil técnico de dispositivo/navegador/SO, respeitando Do Not Track. Confirmar os detalhes operacionais/retensão e disponibilizar um canal para solicitações LGPD.
+4. **Privacidade:** o aviso foi adicionado, mas precisa de revisão do titular antes da publicação. Confirmar especialmente o prazo de retenção e a hospedagem do endpoint Nexo, pois isso depende da configuração do serviço de coleta e não pode ser inferido do código do front-end.
 5. **Revisão final do conteúdo:** confirmar que os estados dos projetos em desenvolvimento continuam corretos e que os links externos estão acessíveis.
 
 ## Melhorias recomendadas, não bloqueadoras
@@ -64,13 +63,12 @@
 ## Checklist de liberação
 
 - [x] Dependências atualizadas e auditorias sem vulnerabilidades.
-- [x] CI aprovado no head atual.
-- [x] Preview READY gerada a partir exatamente do head atual.
-- [x] Branch atualizada com a `main`, sem conflito detectado.
+- [ ] CI aprovado no head final com aviso de privacidade.
+- [x] Preview READY gerada para o head de código atual.
+- [ ] Confirmar por HTTP os metadados das rotas na Preview.
 - [ ] Teste visual e funcional em desktop e celular.
-- [ ] Validar por HTTP os metadados das rotas na Preview.
 - [ ] Teste real do formulário e confirmação de recebimento.
-- [ ] Aviso de privacidade e canal para solicitações LGPD.
+- [ ] Revisão do aviso de privacidade e confirmação da retenção do Nexo.
 - [ ] Revisão final do conteúdo.
 - [ ] Tornar o PR pronto para revisão e obter aprovação explícita para merge.
 - [ ] Obter aprovação explícita para publicação em produção.
