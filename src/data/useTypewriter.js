@@ -9,14 +9,16 @@ export function useTypewriter(
         pauseAfterDelete = 400,
     } = {}
 ) {
-    const [displayed, setDisplayed] = useState('');
+    const [displayed, setDisplayed] = useState(() => {
+        if (typeof window === 'undefined') return '';
+        return window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? (texts[0] ?? '') : '';
+    });
     const timeoutRef = useRef(null);
 
     useEffect(() => {
         let textIndex = 0;
         let cancelled = false;
         const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-        setDisplayed(motionPreference?.matches ? texts[0] : "");
 
         const wait = (ms) => new Promise((resolve) => {
             timeoutRef.current = setTimeout(resolve, ms);
