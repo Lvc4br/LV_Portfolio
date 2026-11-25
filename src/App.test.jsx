@@ -89,6 +89,17 @@ describe("portfolio navigation", () => {
     expect(within(diagram).getByText(node)).toBeInTheDocument();
   });
 
+  it("shows the verified Universal CI/CD source excerpt and repository link", async () => {
+    await renderAppAt("/work/code/universal-cicd");
+
+    expect(screen.getByRole("heading", { name: /cicd\.ps1 \/ execução com aprovação/i })).toBeInTheDocument();
+    expect(screen.getByText(/sem -Approve, a execução permanece em simulação/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ver repositório no github/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Lvc4br/Especifica-o-Universal-CI-CD-"
+    );
+  });
+
   it("renders the Colosseum gallery and allows selecting an image", async () => {
     const user = userEvent.setup();
     await renderAppAt("/work/3d/colosseum");
