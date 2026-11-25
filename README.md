@@ -112,11 +112,25 @@ Vercel Web Analytics é separado do tracker Nexo. O tracker próprio envia event
 
 Consulte o status de cada projeto no catálogo. Galerias e wireframes são demonstrações, não prova de funcionalidades de produção.
 
-## Implantação
+## Implantação em múltiplas plataformas
 
-Preparado para Vercel a partir da raiz do repositório. O roteamento do lado do cliente precisa de rewrite para `index.html`. `VITE_SITE_URL` define a origem pública usada nos metadados do site.
+O mesmo código-fonte pode ser compilado e hospedado em três ambientes:
 
-Variáveis prefixadas com `VITE_` ficam disponíveis no bundle do navegador; não coloque nelas valores privados. Para detalhes do tracker, veja o README do [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+| Plataforma | Papel | Endereço / estratégia |
+|---|---|---|
+| **Oracle Cloud (principal)** | Hospedagem de produção recomendada | VM Ubuntu + Nginx, domínio próprio e HTTPS |
+| **Vercel** | Preview e alternativa de publicação | Build automático a partir do Git; rewrite para a SPA |
+| **GitHub Pages** | Espelho público e contingência estática | GitHub Actions; base `/LV_Portfolio/` e rotas pré-renderizadas |
+
+A configuração de build é portátil: `VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. Use `/` na Oracle Cloud e na Vercel; o workflow do GitHub Pages já usa `/LV_Portfolio/`. O script de build gera metadados, sitemap e robots.txt para o endereço escolhido.
+
+**Guia completo:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
+
+- Vercel: mantenha o projeto conectado ao repositório; `vercel.json` contém o fallback de rotas.
+- GitHub Pages: habilite Pages com origem **GitHub Actions** em Settings → Pages. O workflow publica a branch `main`.
+- Oracle Cloud: prepare uma VM Ubuntu com Nginx e configure os segredos descritos no guia. A publicação pelo workflow é manual (`workflow_dispatch`) para evitar deploys involuntários.
+
+O formulário continua usando Getform. Vercel Web Analytics é específico da Vercel; a hospedagem Oracle não depende dele. O tracker Nexo só coleta quando sua API HTTPS e as variáveis correspondentes estão configuradas. Variáveis prefixadas com `VITE_` são incorporadas ao bundle do navegador; nunca coloque segredos nelas. Para detalhes do tracker, veja o README do [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
