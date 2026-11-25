@@ -27,7 +27,7 @@ const examples = {
   header p{color:#B3BAC2;margin:0 0 24px}
   nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
   button{border:1px solid #3A4047;background:transparent;color:#F0F2F4;padding:9px 14px;cursor:pointer}
-  button.active,button:hover{background:#C5CCD3;border-color:#C5CCD3;color:white}
+  button.active,button:hover{background:#C5CCD3;border-color:#C5CCD3;color:#17191C}
   .projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   article{padding:18px;border:1px solid #3A4047;background:#25292E;min-width:0}
   article h2{font-size:18px;margin:12px 0 4px}article p{color:#B3BAC2;margin:0}
@@ -71,7 +71,7 @@ const examples = {
   label,.total span{font:11px ui-monospace,monospace;color:#555D65}
   .stepper{display:flex;align-items:center;gap:18px;margin:12px 0 24px}
   button{width:42px;height:42px;border:1px solid #B8B6B0;background:transparent;font-size:20px;cursor:pointer}
-  button:hover{background:#58616B;color:#17191C;border-color:#58616B}
+  button:hover{background:#58616B;color:#FFFFFF;border-color:#58616B}
   output{font-size:20px;font-variant-numeric:tabular-nums}
   .total{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid #E3E1DC}
   .total strong{font-size:20px}
@@ -118,7 +118,7 @@ export default function CodePlayground() {
   const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
   const documentSource = useMemo(
-     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:"></head><body>${preview}</body></html>`,
+     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"></head><body>${preview}</body></html>`,
     [preview]
   );
 
