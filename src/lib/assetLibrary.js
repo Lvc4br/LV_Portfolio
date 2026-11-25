@@ -177,17 +177,53 @@ export async function validateGlbFile(file) {
     throw new Error("O arquivo excede o limite de 100 MB desta biblioteca local.");
   }
   if (file.size < 20) throw new Error("O arquivo GLB está incompleto ou corrompido.");
+
   const header = new DataView(await file.slice(0, 20).arrayBuffer());
   const magic = header.getUint32(0, true);
   const version = header.getUint32(4, true);
   const declaredLength = header.getUint32(8, true);
-  const jsonChunkLength = header.getUint32(12, true);
-  const jsonChunkType = header.getUint32(16, true);
   if (magic !== 0x46546c67 || version !== 2 || declaredLength !== file.size) {
     throw new Error("O arquivo não possui um cabeçalho GLB 2.0 válido.");
   }
-  if (jsonChunkType !== 0x4e4f534a || jsonChunkLength < 2 || jsonChunkLength % 4 !== 0 || jsonChunkLength > file.size - 20) {
-    throw new Error("O primeiro bloco JSON do arquivo GLB é inválido.");
+
+  let offset = 12;
+  let chunkIndex = 0;
+  let jsonText = "";
+  while (offset < file.size) {
+    if (offset + 8 > file.size) {
+      throw new Error("O arquivo GLB contém um cabeçalho de bloco incompleto.");
+    }
+    const chunkHeader = new DataView(await file.slice(offset, offset + 8).arrayBuffer());
+    const chunkLength = chunkHeader.getUint32(0, true);
+    const chunkType = chunkHeader.getUint32(4, true);
+    const chunkStart = offset + 8;
+    const chunkEnd = chunkStart + chunkLength;
+
+    if (chunkLength % 4 !== 0 || chunkEnd > file.size) {
+      throw new Error("O arquivo GLB contém um bloco com tamanho inválido.");
+    }
+    if (chunkIndex === 0) {
+      if (chunkType !== 0x4e4f534a || chunkLength < 2) {
+        throw new Error("O primeiro bloco JSON do arquivo GLB é inválido.");
+      }
+      jsonText = await file.slice(chunkStart, chunkEnd).text();
+    }
+    offset = chunkEnd;
+    chunkIndex += 1;
+  }
+
+  if (offset !== file.size || chunkIndex === 0) {
+    throw new Error("A estrutura de blocos do arquivo GLB está incompleta.");
+  }
+
+  let document;
+  try {
+    document = JSON.parse(jsonText.trim());
+  } catch {
+    throw new Error("O bloco JSON do arquivo GLB está corrompido.");
+  }
+  if (document?.asset?.version !== "2.0") {
+    throw new Error("O documento GLB não declara asset.version 2.0.");
   }
   return true;
 }
