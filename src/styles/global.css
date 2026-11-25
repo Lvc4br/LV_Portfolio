@@ -1125,7 +1125,7 @@ ul {
   --code-string: #2F704C;
   --code-function: #855B1A;
   --code-number: #76558A;
-  --code-comment: #666E76;
+  --code-comment: #626A72;
   --code-variable: #24272B;
   --code-operator: #555D65;
   --code-error: #A64444;
@@ -1141,7 +1141,7 @@ ul {
   --surface-hover: #E5E3DE;
   --text-primary: #24272B;
   --text-secondary: #555D65;
-  --text-muted: #666E76;
+  --text-muted: #626A72;
   --border: #D2D0CA;
   --border-subtle: #E3E1DC;
 }
