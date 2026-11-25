@@ -18,7 +18,7 @@ Este checklist diferencia correções feitas no código de verificações execut
 
 ## 1. Integridade automatizada — ainda precisa de execução
 - [x] `npm ci`, lint, testes, build e auditorias executados com sucesso na CI #483 (commit `d935a136f3b52784789634bc39c6b562a51f1436`).
-- [ ] Reexecutar CI no HEAD atual após as últimas alterações no workflow OCI.
+- [ ] Reexecutar CI no HEAD atual após a correção do sitemap/base path.
 - [ ] Confirmar prerender, sitemap e canonical sem rotas ausentes ou duplicadas.
 - [ ] Conferir logs de build, warnings e console.
 
@@ -56,7 +56,8 @@ Este checklist diferencia correções feitas no código de verificações execut
 
 ## Registro desta revisão
 - CI GitHub Actions #483 no commit `d935a136f3b52784789634bc39c6b562a51f1436`: sucesso; lint, testes, build padrão, build Pages subpath e auditorias npm aprovados.
-- Commit mais recente no momento desta revisão: `7225eb70eeff441da0b346a4e4a7bd8632c8504c`; CI correspondente ainda não apareceu na consulta.
+- CI #488 no SHA `a193d6ad5cef0b03a308980f69d69310902212c4`: lint e 89 testes passaram; build falhou porque a origem do sitemap passou a conter `/LV_Portfolio/`, e o pré-renderizador tratou o prefixo como parte da rota. Corrigidos o sitemap-fonte, robots.txt e a normalização do base path no pré-renderizador.
+- HEAD posterior à correção: `359d7af77afde61cb41f2024b532c47e58adceaa`; nova CI ainda não apareceu na consulta.
 - Vercel: status externo `build-rate-limit`; não é falha da CI GitHub Actions. Não há Preview atualizado confirmado para o HEAD.
 - Nenhum Preview antigo deve ser tratado como validação do HEAD atual.
 - Inspeção visual: não executada.
