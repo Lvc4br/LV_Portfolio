@@ -320,8 +320,8 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         <div className="section-head">
           <span className="eyebrow">03 / 3D EM TEMPO REAL</span>
           <div>
-            <h2 className="section-title" id="threejs-viewer-title">Um modelo que você pode explorar de verdade.</h2>
-            <p className="section-copy">Renderizado com Three.js. Ative a cena quando quiser explorar o objeto em 3D.</p>
+            <h2 className="section-title" id="threejs-viewer-title">Um estudo 3D que você pode explorar de verdade.</h2>
+            <p className="section-copy">Este componente industrial foi construído proceduralmente em Three.js. Modelos dos projetos específicos serão conectados quando seus arquivos GLB/glTF estiverem disponíveis.</p>
           </div>
         </div>
         <div className="threejs-viewer__layout" ref={experienceRef}>
