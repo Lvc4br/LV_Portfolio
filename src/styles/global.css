@@ -1927,3 +1927,60 @@ body.is-3d-fullscreen {
   .threejs-viewer__inspector dd { font-size: 12px; }
   .asset-library__document-details pre { max-height: 220px; }
 }
+
+
+/* Primary navigation contrast and state clarity */
+.nav__links a {
+  position: relative;
+  min-height: 44px;
+  color: var(--text);
+  font-weight: 500;
+  transition: color .18s ease, background-color .18s ease;
+}
+.nav__links a:hover {
+  color: var(--accent1);
+}
+.nav__links a.active {
+  color: var(--text);
+  font-weight: 600;
+}
+.nav__links a.active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background: var(--accent1);
+}
+.nav__links a:focus-visible {
+  color: var(--text);
+  outline: 2px solid var(--focus);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+:root[data-theme="light"] .nav__links a {
+  color: #24272B;
+}
+:root[data-theme="light"] .nav__links a:hover,
+:root[data-theme="light"] .nav__links a.active {
+  color: #111111;
+}
+:root[data-theme="light"] .nav__links a.active::after {
+  background: #3E4751;
+}
+:root[data-theme="light"] .nav__links a:focus-visible {
+  outline-color: #3E4751;
+}
+@media (max-width: 720px) {
+  .nav__links a {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 0;
+  }
+  .nav__links a.active::after {
+    right: auto;
+    bottom: 2px;
+    width: 28px;
+  }
+}
