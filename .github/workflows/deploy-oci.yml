@@ -21,12 +21,17 @@ jobs:
           OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
           OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
+          OCI_DEPLOY_PATH: ${{ secrets.OCI_DEPLOY_PATH }}
         run: |
           test -n "$OCI_SSH_HOST"
           test -n "$OCI_SSH_USER"
           test -n "$OCI_SSH_PRIVATE_KEY"
           test -n "$OCI_KNOWN_HOSTS"
           test -n "$VITE_SITE_URL"
+          if [[ -n "$OCI_DEPLOY_PATH" && "$OCI_DEPLOY_PATH" != "/var/www/luca-toniolo" ]]; then
+            echo "OCI_DEPLOY_PATH must be /var/www/luca-toniolo; rsync --delete is restricted to this dedicated directory." >&2
+            exit 1
+          fi
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -57,17 +62,15 @@ jobs:
           OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Upload site to Oracle Cloud VM
         env:
           OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
-          OCI_DEPLOY_PATH: ${{ secrets.OCI_DEPLOY_PATH }}
         run: |
-          DEPLOY_PATH="${OCI_DEPLOY_PATH:-/var/www/luca-toniolo}"
-          ssh "$OCI_SSH_USER@$OCI_SSH_HOST" "mkdir -p '$DEPLOY_PATH'"
-          rsync -az --delete --checksum -e "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes" dist/ "$OCI_SSH_USER@$OCI_SSH_HOST:$DEPLOY_PATH/"
+          ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes "$OCI_SSH_USER@$OCI_SSH_HOST" "mkdir -p /var/www/luca-toniolo"
+          rsync -az --delete --checksum -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" dist/ "$OCI_SSH_USER@$OCI_SSH_HOST:/var/www/luca-toniolo/"
