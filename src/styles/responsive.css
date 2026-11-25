@@ -1135,3 +1135,35 @@
 .threejs-viewer__layout:fullscreen .threejs-viewer__controls{align-self:center}
 @media(max-width:760px){.discipline-index{grid-template-columns:repeat(2,minmax(0,1fr))}.discipline-card{grid-template-columns:minmax(0,1fr);gap:20px}.nexo-callout{align-items:flex-start;flex-direction:column}.threejs-viewer__layout:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.threejs-viewer__layout:fullscreen .threejs-viewer__stage{min-height:55vh}}
 @media(prefers-reduced-motion:reduce){.code-cursor{animation:none}}
+
+
+/* Atelier Silver — local 3D asset library */
+.asset-library__toolbar,.asset-library__asset-actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.asset-library__message{min-height:24px;color:var(--muted);font:11px/1.6 var(--mono)}
+.asset-library__filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.32fr);gap:16px;margin:22px 0}
+.asset-library__filters label{display:grid;gap:8px;color:var(--muted);font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.asset-library__filters input,.asset-library__filters select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--text);font:14px var(--sans)}
+.asset-library__workspace{display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,1fr);gap:22px;align-items:start}
+.asset-library__list,.asset-library__details{min-width:0;border:1px solid var(--line);background:var(--surface)}
+.asset-library__list-heading,.asset-library__metadata-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.asset-library__list-heading strong,.asset-library__metadata-heading h3{font-size:14px}
+.asset-library__list-heading span,.asset-library__metadata-heading span,.asset-library__format{color:var(--muted);font:10px var(--mono);letter-spacing:.08em}
+.asset-library__item{display:flex;width:100%;min-height:70px;align-items:center;gap:12px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.asset-library__item[aria-pressed=true]{background:var(--surface-2);box-shadow:inset 3px 0 var(--accent1)}
+.asset-library__item-icon{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;border:1px solid var(--line);color:var(--accent1);font-size:22px}
+.asset-library__item strong,.asset-library__item small{display:block;overflow-wrap:anywhere}
+.asset-library__item strong{font-size:13px}
+.asset-library__item small{margin-top:5px;color:var(--muted);font:10px var(--mono)}
+.asset-library__preview-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:18px;border-bottom:1px solid var(--line)}
+.asset-library__preview-heading h2{margin-top:8px;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}
+.asset-library__details .threejs-viewer{padding-block:20px}
+.asset-library__details .threejs-viewer .container{width:100%;padding-inline:16px}
+.asset-library__metadata{margin:16px;border:1px solid var(--line)}
+.asset-library__metadata pre{max-height:340px;overflow:auto;margin:0;padding:16px;background:var(--bg);color:var(--text);font:11px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.asset-library__asset-actions{padding:0 16px 16px;margin:0}
+.asset-library__empty{padding:22px;color:var(--muted);font-size:13px;line-height:1.7}
+.asset-library__empty--preview{display:grid;min-height:300px;place-items:center;text-align:center;border-bottom:1px solid var(--line)}
+.asset-library__footnote{margin-top:28px;padding:18px;border-left:2px solid var(--accent1);background:var(--surface)}
+.asset-library__footnote strong{font-size:13px}
+.asset-library__footnote p{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:760px){.asset-library__workspace{grid-template-columns:minmax(0,1fr)}.asset-library__filters{grid-template-columns:minmax(0,1fr)}.asset-library__list{max-height:320px;overflow:auto}.asset-library__toolbar .button{flex:1 1 100%;justify-content:center}.asset-library__details .threejs-viewer .container{padding-inline:10px}}
