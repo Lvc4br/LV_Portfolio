@@ -17,11 +17,8 @@ Este checklist diferencia correções feitas no código de verificações execut
 - [x] Adicionados testes unitários para validação estrutural GLB, limites de importação e preferência de privacidade Nexo.
 
 ## 1. Integridade automatizada — ainda precisa de execução
-- [ ] `npm ci`
-- [ ] `npm run lint`
-- [ ] `npm test` — inclui os novos testes `assetLibrary.test.js` e `Privacy.test.jsx`
-- [ ] `npm run build`
-- [ ] `npm audit` e `npm audit --omit=dev`
+- [x] `npm ci`, lint, testes, build e auditorias executados com sucesso na CI #483 (commit `d935a136f3b52784789634bc39c6b562a51f1436`).
+- [ ] Reexecutar CI no HEAD atual após as últimas alterações no workflow OCI.
 - [ ] Confirmar prerender, sitemap e canonical sem rotas ausentes ou duplicadas.
 - [ ] Conferir logs de build, warnings e console.
 
@@ -45,7 +42,7 @@ Este checklist diferencia correções feitas no código de verificações execut
 - [ ] Revisar validação, feedback de envio e checkbox de ciência do aviso.
 - [ ] Confirmar retenção e hospedagem do endpoint Nexo/Getform com as configurações das contas.
 - [ ] Conferir que não há secrets ou dados pessoais indevidos no bundle, logs ou repositório.
-- [ ] Vercel Web Analytics e Nexo têm controles distintos; o opt-out atual cobre Nexo, não o Vercel Web Analytics.
+- [x] Removido Vercel Web Analytics do bundle e das dependências do portfólio; Nexo permanece como integração externa opcional e independente.
 
 ## 5. SEO, performance e publicação
 - [ ] Verificar title, description, canonical, Open Graph, robots e sitemap para todas as rotas.
@@ -53,15 +50,15 @@ Este checklist diferencia correções feitas no código de verificações execut
 - [ ] Rodar Lighthouse ou equivalente em Home e páginas representativas (mobile e desktop).
 - [ ] Conferir imagens, dimensões, compressão, lazy loading e layout stability.
 - [ ] Confirmar carregamento 3D sob demanda e fallback.
-- [ ] Obter Preview READY correspondente ao HEAD final.
-- [ ] Inspecionar visualmente o Preview em desktop e celular.
+- [ ] Definir destino de preview sem depender da integração Vercel bloqueada; validar localmente ou via Pages após autorização de publicação.
+- [ ] Inspecionar visualmente o site publicado/preview em desktop e celular.
 - [ ] Revisar PR e obter autorização explícita para merge/publicação.
 
 ## Registro desta revisão
-- HEAD de código validado: `ed77d8209b98cafaec2058e6e6b3c25384ee6ab8`.
-- CI GitHub Actions #45612471105: sucesso; lint, 89 testes, build e auditorias npm aprovados.
-- Vercel: o commit final ainda não tem Preview localizado; o status reportado pelo Vercel indica limite de builds do plano Hobby.
-- Preview anterior READY: `ebccd4a003d195e9c0b6f000c658888ee018bd0d` (não é o HEAD atual).
+- CI GitHub Actions #483 no commit `d935a136f3b52784789634bc39c6b562a51f1436`: sucesso; lint, testes, build padrão, build Pages subpath e auditorias npm aprovados.
+- Commit mais recente no momento desta revisão: `7225eb70eeff441da0b346a4e4a7bd8632c8504c`; CI correspondente ainda não apareceu na consulta.
+- Vercel: status externo `build-rate-limit`; não é falha da CI GitHub Actions. Não há Preview atualizado confirmado para o HEAD.
+- Nenhum Preview antigo deve ser tratado como validação do HEAD atual.
 - Inspeção visual: não executada.
 - Formulário: recebimento confirmado pelo proprietário; novo envio controlado não executado.
 - Merge/publicação: não autorizados nesta etapa.
