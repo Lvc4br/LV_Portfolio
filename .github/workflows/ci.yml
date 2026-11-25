@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, fix/mobile-scroll-performance-ptbr]
+    branches: [main]
   pull_request:
-    types: [opened, reopened, ready_for_review, synchronize, edited]
+    types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   contents: read
