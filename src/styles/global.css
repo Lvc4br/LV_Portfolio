@@ -43,6 +43,14 @@
   --code-variable: #E0E4E8;
   --code-operator: #B3BAC2;
   --code-error: #D98989;
+  --cube-face: linear-gradient(145deg, #C5CCD3, #737D87);
+  --cube-face-text: #17191C;
+  --cube-face-label: #343A41;
+  --cube-back: #454C54;
+  --cube-right: #5B646E;
+  --cube-left: #343A41;
+  --cube-top: #E3E6E8;
+  --cube-bottom: #25292E;
   /* Semantic aliases retained for existing components. */
   --surface-elevated: #2D3238;
   --surface-hover: #343A41;
@@ -1121,6 +1129,14 @@ ul {
   --code-variable: #24272B;
   --code-operator: #555D65;
   --code-error: #B34D4D;
+  --cube-face: linear-gradient(145deg, #7A848E, #58616B);
+  --cube-face-text: #FFFFFF;
+  --cube-face-label: #E3E1DC;
+  --cube-back: #58616B;
+  --cube-right: #7A848E;
+  --cube-left: #3E4751;
+  --cube-top: #D2D0CA;
+  --cube-bottom: #24272B;
   --surface-elevated: #FFFFFF;
   --surface-hover: #E5E3DE;
   --text-primary: #24272B;
@@ -1295,20 +1311,13 @@ ul {
 .project-card:hover .project-card__visual { border-color: var(--accent1); }
 .work-index__filter:hover, .work-index__filter[aria-pressed="true"] { border-color: var(--accent1); background: var(--accent1); color: var(--accent-contrast); }
 .interactive-3d__stage { background: var(--stage-bg); border-color: var(--line); }
-.interactive-3d__face { background: linear-gradient(145deg, #D5DCE5, #8C98A8); color: #101318; border-color: rgba(255,255,255,.55); }
-.interactive-3d__face span { color: #35404D; }
-.face-back { background: #778394; }
-.face-right { background: #AAB4C1; }
-.face-left { background: #657181; }
-.face-top { background: #E7EBF0; }
-.face-bottom { background: #46515F; }
-:root[data-theme="light"] .interactive-3d__face { background: linear-gradient(145deg, #647181, #35404D); color: #FFFFFF; }
-:root[data-theme="light"] .interactive-3d__face span { color: #EAE5DC; }
-:root[data-theme="light"] .face-back { background: #46515F; }
-:root[data-theme="light"] .face-right { background: #7D8998; }
-:root[data-theme="light"] .face-left { background: #35404D; }
-:root[data-theme="light"] .face-top { background: #AAB4C1; }
-:root[data-theme="light"] .face-bottom { background: #20242B; }
+.interactive-3d__face { background: var(--cube-face); color: var(--cube-face-text); border-color: var(--line); }
+.interactive-3d__face span { color: var(--cube-face-label); }
+.face-back { background: var(--cube-back); }
+.face-right { background: var(--cube-right); }
+.face-left { background: var(--cube-left); }
+.face-top { background: var(--cube-top); }
+.face-bottom { background: var(--cube-bottom); }
 .interactive-3d__hint { color: var(--muted); }
 
 /* Subtle theme transitions; reduced-motion preferences remain respected. */
