@@ -5,11 +5,11 @@
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de preparação: `fix/mobile-scroll-performance-ptbr`
 - PR: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), aberto e mantido em Draft para revisão final.
-- Head de código com aviso de privacidade: `8ef571aa7681082c4f4c58221ee4039898428bb7`.
+- Head de código com aviso de privacidade: `2c8d769d43e581c713acbb36dd34628634bfb477`.
 - Base preservada: `main` em `35c7c5df8994454012893b6b7498e25d6eaf8004`.
-- A comparação anterior com a main estava sem divergência de base e sem conflito; confirmar novamente no head final.
+- Comparação atual com a main: 62 commits à frente e 0 atrás; sem divergência de base identificada.
 - Produção: permanece no deployment anterior `dpl_7rCtnMHg3sf4vKxGFEgJkckPn2UP`, baseado na `main`.
-- Preview do head de código: [READY](https://luca-toniolo-r2luk7x1r-etec-estudantes.vercel.app), commit `8ef571a`.
+- Preview do head de código: [READY](https://luca-toniolo-5gz7anu60-etec-estudantes.vercel.app), commit `8ef571a`.
 - Nenhum merge na `main` ou deploy de produção foi realizado.
 
 ## Correções versionadas na branch
@@ -40,10 +40,10 @@
 
 ## Verificações automatizadas
 
-- Head `52cd313`: GitHub Actions [#45530858469](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45530858469) terminou com sucesso.
-- Nesse head: `npm ci`, auditorias, lint, 13 arquivos de teste/65 testes e build passaram; 15 rotas foram pré-renderizadas.
-- As alterações de privacidade e sitemap foram adicionadas depois. O CI do head `8ef571a` está aguardando execução final; não declarar esse head aprovado até a conclusão.
-- Preview Vercel do head `8ef571a`: READY.
+- GitHub Actions [#45531782111](https://github.com/Lvc4br/LV_Portfolio/actions/runs/45531782111): sucesso no head `2c8d769`.
+- `npm ci`, auditorias, lint, 14 arquivos de teste/66 testes e build passaram. Auditoria geral e de produção: 0 vulnerabilidades.
+- Pré-renderização: 16 rotas geradas, incluindo `/curriculo` e `/privacidade`.
+- Preview Vercel do mesmo head: READY.
 - O build ainda informa um chunk Three.js de aproximadamente 743 kB sem compressão (188 kB gzip). O carregamento permanece dinâmico e só ocorre após ativação do visitante.
 
 ## Pendências para a revisão final antes de publicar
@@ -51,7 +51,7 @@
 1. **Teste visual em aparelho real:** testar no celular e desktop a rolagem antes/depois de ativar o 3D, navegação, galerias, tema claro/escuro, formulário e impressão do currículo. Testes jsdom e build não substituem o teste em navegador real.
 2. **Metadados por HTTP:** confirmar na Preview que cada rota entrega seu HTML pré-renderizado com title, description, canonical e Open Graph específicos, e não apenas o fallback da SPA. A ferramenta de inspeção disponível não conseguiu abrir diretamente os domínios Preview.
 3. **Formulário:** fazer um envio real controlado pelo formulário Getform e confirmar o recebimento. Não enviar mensagem de teste sem um destinatário/caixa de recebimento controlado.
-4. **Privacidade:** o aviso foi adicionado, mas precisa de revisão do titular antes da publicação. Confirmar especialmente o prazo de retenção e a hospedagem do endpoint Nexo, pois isso depende da configuração do serviço de coleta e não pode ser inferido do código do front-end.
+4. **Privacidade:** o aviso `/privacidade` e a confirmação obrigatória no formulário foram implementados. O titular ainda deve revisar o texto e confirmar especialmente o prazo de retenção e a hospedagem do endpoint Nexo, que dependem da configuração do serviço de coleta.
 5. **Revisão final do conteúdo:** confirmar que os estados dos projetos em desenvolvimento continuam corretos e que os links externos estão acessíveis.
 
 ## Melhorias recomendadas, não bloqueadoras
@@ -63,7 +63,7 @@
 ## Checklist de liberação
 
 - [x] Dependências atualizadas e auditorias sem vulnerabilidades.
-- [ ] CI aprovado no head final com aviso de privacidade.
+- [x] CI aprovado no head atual (14 arquivos de teste/66 testes).
 - [x] Preview READY gerada para o head de código atual.
 - [ ] Confirmar por HTTP os metadados das rotas na Preview.
 - [ ] Teste visual e funcional em desktop e celular.
