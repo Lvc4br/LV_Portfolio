@@ -1005,7 +1005,7 @@
 .playground__presets button.is-active {
   border-color: var(--accent1);
   background: var(--accent1);
-  color: #fff;
+  color: var(--accent-contrast);
 }
 .playground__presets button:focus-visible {
   outline: 2px solid var(--text);
