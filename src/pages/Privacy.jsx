@@ -75,21 +75,7 @@ export default function Privacy() {
 
         <section className="resume-page__section">
           <h2>Métricas de navegação</h2>
-          <h3>Vercel Web Analytics</h3>
-          <p>
-            O site utiliza Vercel Web Analytics para estatísticas agregadas de acesso.
-            A documentação da Vercel informa que as métricas podem incluir páginas
-            acessadas, origem de referência, data e hora, localização aproximada,
-            sistema operacional, navegador e tipo de dispositivo. A Vercel informa que
-            o produto não usa cookies de terceiros e que o identificador de visitante
-            baseado em hash expira automaticamente após 24 horas.
-          </p>
-          <p>
-            Mais detalhes na{" "}
-            <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noreferrer">
-              documentação de privacidade do Vercel Web Analytics
-            </a>.
-          </p>
+          <p>Este portfólio não utiliza Vercel Web Analytics. As métricas opcionais descritas abaixo referem-se exclusivamente ao rastreador Nexo.</p>
 
           <h3>Rastreador Nexo</h3>
           <div className="privacy-analytics-control" role="group" aria-label="Preferência de métricas Nexo">
@@ -117,9 +103,8 @@ export default function Privacy() {
             o nome, o e-mail ou o texto digitado no formulário para esse endpoint.
           </p>
           <p>
-            A preferência acima controla apenas o rastreador Nexo; ela não desativa o
-            Vercel Web Analytics. Os eventos Nexo são enviados ao serviço de coleta
-            configurado para o site. A hospedagem e o prazo de retenção dependem da
+            A preferência acima controla o rastreador Nexo. Os eventos são enviados
+            ao serviço de coleta configurado para o site. A hospedagem e o prazo de retenção dependem da
             configuração desse serviço, portanto não é informado aqui um prazo fixo
             que não possa ser confirmado pelo código do portfólio.
           </p>
@@ -129,8 +114,8 @@ export default function Privacy() {
           <h2>Compartilhamento e transferências</h2>
           <p>
             Os dados são compartilhados apenas com os provedores necessários para as
-            finalidades descritas: Getform para receber o formulário, Vercel para
-            hospedagem e métricas, e o endpoint Nexo configurado para estatísticas
+            finalidades descritas: Getform para receber o formulário, GitHub Pages
+            para hospedagem estática e, se configurado, o endpoint Nexo para estatísticas
             técnicas. O Getform informa que seus servidores de armazenamento ficam nos
             Estados Unidos. O tratamento realizado por cada provedor também está sujeito
             aos documentos e configurações próprios desses serviços.
