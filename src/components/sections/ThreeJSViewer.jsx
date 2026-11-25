@@ -50,15 +50,15 @@ export default function ThreeJSViewer({ modelUrl = null }) {
       if (!scene || !floor || !rimLight) return;
       const styles = getComputedStyle(document.documentElement);
       const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
-      const background = read("--viewer-bg", "#101318");
+      const background = read("--viewer-bg", "#17191C");
       scene.background.set(background);
       scene.fog.color.set(read("--viewer-fog", background));
-      floor.material.color.set(read("--viewer-floor", "#191F28"));
-      rimLight.color.set(read("--viewer-rim", "#D5DCE5"));
-      accentMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
+      floor.material.color.set(read("--viewer-floor", "#25292E"));
+      rimLight.color.set(read("--viewer-rim", "#DCE2E8"));
+      accentMaterial?.color.set(read("--viewer-accent", "#C5CCD3"));
       accentCoreMaterial?.color.set(read("--viewer-accent", "#D5DCE5"));
-      accentCoreMaterial?.emissive.set(read("--viewer-emissive", "#343A44"));
-      objectMaterial?.color.set(read("--viewer-metal", "#C0C7D1"));
+      accentCoreMaterial?.emissive.set(read("--viewer-emissive", "#383F47"));
+      objectMaterial?.color.set(read("--viewer-metal", "#C4CBD2"));
       requestRender();
     };
 
@@ -71,7 +71,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         const height = Math.max(1, mountRef.current.clientHeight || 440);
         scene = new THREE.Scene();
         const initialStyles = getComputedStyle(document.documentElement);
-        const initialBackground = initialStyles.getPropertyValue("--viewer-bg").trim() || "#101318";
+        const initialBackground = initialStyles.getPropertyValue("--viewer-bg").trim() || "#17191C";
         scene.background = new THREE.Color(initialBackground);
         scene.fog = new THREE.Fog(initialBackground, 8, 18);
 
@@ -102,17 +102,17 @@ export default function ThreeJSViewer({ modelUrl = null }) {
         };
         renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
 
-        scene.add(new THREE.HemisphereLight(0xdce7ff, 0x171015, 1.6));
+        scene.add(new THREE.HemisphereLight(0xf1f3f5, 0x34383e, 1.35));
         const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
         keyLight.position.set(4, 5, 6);
         scene.add(keyLight);
-        rimLight = new THREE.PointLight(0xd5dce5, 8, 12);
+        rimLight = new THREE.PointLight(0xdce2e8, 7, 12);
         rimLight.position.set(-4, 1.5, -2);
         scene.add(rimLight);
 
         floor = new THREE.Mesh(
           new THREE.CircleGeometry(5.5, 32),
-          new THREE.MeshStandardMaterial({ color: initialStyles.getPropertyValue("--viewer-floor").trim() || "#191F28", roughness: 0.95, metalness: 0.02 })
+          new THREE.MeshStandardMaterial({ color: initialStyles.getPropertyValue("--viewer-floor").trim() || "#25292E", roughness: 0.95, metalness: 0.02 })
         );
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -1.7;
@@ -140,13 +140,13 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           setMessage("Modelo GLB/glTF carregado. Arraste para explorá-lo.");
         } else {
           objectMaterial = new THREE.MeshStandardMaterial({
-            color: initialStyles.getPropertyValue("--viewer-metal").trim() || "#C0C7D1",
+            color: initialStyles.getPropertyValue("--viewer-metal").trim() || "#C4CBD2",
             metalness: 0.62,
             roughness: 0.32,
           });
           const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.29, 96, 12, 2, 3), objectMaterial);
           object.add(knot);
-          accentMaterial = new THREE.MeshBasicMaterial({ color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5" });
+          accentMaterial = new THREE.MeshBasicMaterial({ color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#C5CCD3" });
           const accent = new THREE.Mesh(
             new THREE.TorusGeometry(1.43, 0.025, 8, 64),
             accentMaterial
@@ -156,7 +156,7 @@ export default function ThreeJSViewer({ modelUrl = null }) {
           object.add(accent);
           accentCoreMaterial = new THREE.MeshStandardMaterial({
             color: initialStyles.getPropertyValue("--viewer-accent").trim() || "#D5DCE5",
-            emissive: initialStyles.getPropertyValue("--viewer-emissive").trim() || "#343A44",
+            emissive: initialStyles.getPropertyValue("--viewer-emissive").trim() || "#383F47",
             roughness: 0.35,
           });
           object.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), accentCoreMaterial));
