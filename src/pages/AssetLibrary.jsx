@@ -8,6 +8,7 @@ import {
   listAssets,
   removeAsset,
   saveAsset,
+  validateGlbFile,
 } from "../lib/assetLibrary.js";
 
 const formatBytes = (bytes = 0) => {
@@ -95,14 +96,7 @@ export default function AssetLibrary() {
       return;
     }
     try {
-      if (file.size > 100 * 1024 * 1024) {
-        throw new Error("O arquivo excede o limite de 100 MB desta biblioteca local.");
-      }
-      if (file.size < 20) throw new Error("O arquivo GLB está incompleto ou corrompido.");
-      const header = new DataView(await file.slice(0, 12).arrayBuffer());
-      if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== file.size) {
-        throw new Error("O arquivo não possui um cabeçalho GLB 2.0 válido.");
-      }
+      await validateGlbFile(file);
       const asset = createAssetDocument(file);
       await saveAsset(asset, file);
       await refresh(asset.id);
@@ -140,6 +134,16 @@ export default function AssetLibrary() {
     }
   }
 
+  async function handleCopyMetadata(asset) {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("A cópia não está disponível neste navegador.");
+      await navigator.clipboard.writeText(documentPreview(asset));
+      setMessage("Metadados copiados para a área de transferência.");
+    } catch (error) {
+      setMessage(error.message || "Não foi possível copiar os metadados.");
+    }
+  }
+
   async function handleDelete(asset) {
     if (!window.confirm(`Excluir “${asset.name}” da biblioteca deste navegador?`)) return;
     try {
@@ -159,7 +163,7 @@ export default function AssetLibrary() {
       link.href = url;
       link.download = asset.metadata?.fileName || `${asset.name}.${asset.format}`;
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       setMessage(error.message || "Não foi possível baixar o modelo.");
     }
@@ -213,7 +217,7 @@ export default function AssetLibrary() {
             {selected && modelUrl ? (
               <ThreeJSViewer key={selected.id} modelUrl={modelUrl} />
             ) : (
-              <div className="asset-library__empty asset-library__empty--preview">Importe um arquivo GLB ou GLTF para visualizá-lo aqui.</div>
+              <div className="asset-library__empty asset-library__empty--preview">Importe um arquivo GLB para visualizá-lo aqui.</div>
             )}
 
             {selectedDocument && (
@@ -222,7 +226,7 @@ export default function AssetLibrary() {
                 <pre>{documentPreview(selectedDocument)}</pre>
                 <div className="asset-library__asset-actions">
                   <button className="button button--secondary" type="button" onClick={() => handleDownload(selectedDocument)}>Baixar modelo</button>
-                  <button className="button button--secondary" type="button" onClick={() => navigator.clipboard?.writeText(documentPreview(selectedDocument))}>Copiar metadados</button>
+                  <button className="button button--secondary" type="button" onClick={() => handleCopyMetadata(selectedDocument)}>Copiar metadados</button>
                   {selectedDocument.id !== "cube-test-001" && <button className="button" type="button" onClick={() => handleDelete(selectedDocument)}>Excluir asset local</button>}
                 </div>
               </div>
