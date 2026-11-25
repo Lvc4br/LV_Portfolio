@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  // "/" for Oracle Cloud; "/LV_Portfolio/" for the GitHub project Pages site.
+  // "/" for Oracle Cloud or a root-domain host; "/LV_Portfolio/" for GitHub project Pages.
   base: process.env.VITE_BASE_PATH || "/",
   server: {
     host: "localhost",
