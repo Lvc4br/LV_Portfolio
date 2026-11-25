@@ -225,7 +225,7 @@ export default function AssetLibrary() {
                 <div className="asset-library__metadata-heading"><h3>Documento do asset</h3><span>JSON / DOCUMENT MODEL</span></div>
                 <pre>{documentPreview(selectedDocument)}</pre>
                 <div className="asset-library__asset-actions">
-                  <button className="button button--secondary" type="button" onClick={() => handleDownload(selectedDocument)}>Baixar modelo</button>
+                  {(selectedDocument.fileBlob instanceof Blob || selectedDocument.file) && <button className="button button--secondary" type="button" onClick={() => handleDownload(selectedDocument)}>Baixar modelo</button>}
                   <button className="button button--secondary" type="button" onClick={() => handleCopyMetadata(selectedDocument)}>Copiar metadados</button>
                   {selectedDocument.id !== "cube-test-001" && <button className="button" type="button" onClick={() => handleDelete(selectedDocument)}>Excluir asset local</button>}
                 </div>
