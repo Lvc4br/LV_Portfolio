@@ -9,6 +9,9 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("A visualização 3D só será inicializada quando você solicitar.");
   const [zoom, setZoom] = useState(5.2);
+  const [wireframe, setWireframe] = useState(false);
+  const [sceneInfo, setSceneInfo] = useState(null);
+  const objectRef = useRef(null);
   const viewRef = useRef({ rotationX: -0.22, rotationY: 0.42, zoom: 5.2 });
   const renderRequestRef = useRef(null);
 
@@ -133,6 +136,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
         scene.add(floor);
 
         object = new THREE.Group();
+        objectRef.current = object;
         scene.add(object);
 
         if (modelUrl) {
@@ -225,6 +229,26 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
         }
 
         if (disposed) return;
+        const bounds = new THREE.Box3().setFromObject(object);
+        const dimensions = bounds.getSize(new THREE.Vector3());
+        const sceneStats = { meshes: 0, vertices: 0, triangles: 0, materials: new Set() };
+        object.traverse((node) => {
+          if (!node.isMesh || !node.geometry) return;
+          sceneStats.meshes += 1;
+          const position = node.geometry.getAttribute("position");
+          sceneStats.vertices += position?.count || 0;
+          const indexCount = node.geometry.index?.count || position?.count || 0;
+          sceneStats.triangles += Math.floor(indexCount / 3);
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.filter(Boolean).forEach((material) => sceneStats.materials.add(material));
+        });
+        setSceneInfo({
+          meshes: sceneStats.meshes,
+          vertices: sceneStats.vertices,
+          triangles: sceneStats.triangles,
+          materials: sceneStats.materials.size,
+          dimensions: [dimensions.x, dimensions.y, dimensions.z].map((value) => value.toFixed(2)),
+        });
         syncSceneTheme();
         themeObserver = new MutationObserver(syncSceneTheme);
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -294,6 +318,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
         renderer.domElement.remove();
       }
       disposeSceneResources(scene);
+      objectRef.current = null;
     };
   }, [activated, modelUrl]);
 
@@ -326,6 +351,19 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
       renderRequestRef.current?.();
     }
   }
+
+  useEffect(() => {
+    const root = objectRef.current;
+    if (!root) return;
+    root.traverse((node) => {
+      if (!node.isMesh) return;
+      const materials = Array.isArray(node.material) ? node.material : [node.material];
+      materials.filter(Boolean).forEach((material) => {
+        if ("wireframe" in material) material.wireframe = wireframe;
+      });
+    });
+    renderRequestRef.current?.();
+  }, [wireframe, activated]);
 
   function resetView() {
     viewRef.current = { rotationX: -0.22, rotationY: 0.42, zoom: 5.2 };
@@ -422,6 +460,19 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
               <>
                 <label htmlFor="threejs-zoom">Distância da câmera</label>
                 <input id="threejs-zoom" type="range" min="3.2" max="8" step="0.1" value={zoom} onChange={(event) => updateZoom(event.target.value)} />
+                <div className="threejs-viewer__inspector" aria-label="Estatísticas do modelo">
+                  <span className="eyebrow">INSPEÇÃO DO MODELO</span>
+                  {sceneInfo ? (
+                    <dl>
+                      <div><dt>Malhas</dt><dd>{sceneInfo.meshes.toLocaleString("pt-BR")}</dd></div>
+                      <div><dt>Vértices</dt><dd>{sceneInfo.vertices.toLocaleString("pt-BR")}</dd></div>
+                      <div><dt>Triângulos</dt><dd>{sceneInfo.triangles.toLocaleString("pt-BR")}</dd></div>
+                      <div><dt>Materiais</dt><dd>{sceneInfo.materials.toLocaleString("pt-BR")}</dd></div>
+                      <div className="threejs-viewer__inspector-dimensions"><dt>Dimensões normalizadas</dt><dd>{sceneInfo.dimensions.join(" × ")}</dd></div>
+                    </dl>
+                  ) : <p>Calculando informações da geometria…</p>}
+                </div>
+                <button className="button button--secondary" type="button" aria-pressed={wireframe} onClick={() => setWireframe((value) => !value)}>{wireframe ? "Desativar wireframe" : "Inspecionar wireframe"}</button>
                 <button className="button button--secondary" type="button" onClick={toggleFullscreen}>{isFullscreen ? "Sair da tela cheia" : "Explorar em tela cheia ⛶"}</button><button className="button button--secondary" type="button" onClick={resetView}>Redefinir visualização</button>
                 <button className="button" type="button" onClick={() => { setActivated(false); setStatus("idle"); }}>Desativar visualização 3D</button>
               </>
