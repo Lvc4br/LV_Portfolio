@@ -1,6 +1,7 @@
 const DB_NAME = "atelier-silver-assets";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = "assets";
+const META_STORE_NAME = "meta";
 const LEGACY_CATALOG_URL = "/assets/catalog.json";
 
 function openDatabase() {
@@ -14,16 +15,19 @@ function openDatabase() {
         store.createIndex("category", "category", { unique: false });
         store.createIndex("updatedAt", "updatedAt", { unique: false });
       }
+      if (!database.objectStoreNames.contains(META_STORE_NAME)) {
+        database.createObjectStore(META_STORE_NAME, { keyPath: "key" });
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Não foi possível abrir o IndexedDB."));
   });
 }
 
-function transaction(database, mode, operation) {
+function transaction(database, mode, operation, storeName = STORE_NAME) {
   return new Promise((resolve, reject) => {
-    const tx = database.transaction(STORE_NAME, mode);
-    const store = tx.objectStore(STORE_NAME);
+    const tx = database.transaction(storeName, mode);
+    const store = tx.objectStore(storeName);
     let result;
     try {
       result = operation(store);
@@ -43,7 +47,12 @@ async function requestAll(database) {
 
 async function seedCatalog(database) {
   const current = await requestAll(database);
-  if (current.length) return current;
+  const marker = await transaction(database, "readonly", (store) => store.get("catalog-seeded"), META_STORE_NAME);
+  if (marker?.value === true) return current;
+  if (current.length) {
+    await transaction(database, "readwrite", (store) => store.put({ key: "catalog-seeded", value: true }), META_STORE_NAME);
+    return current;
+  }
   const response = await fetch(LEGACY_CATALOG_URL);
   if (!response.ok) throw new Error("Não foi possível carregar o catálogo inicial.");
   const catalog = await response.json();
@@ -58,6 +67,7 @@ async function seedCatalog(database) {
   for (const record of records) {
     await transaction(database, "readwrite", (store) => store.put(record));
   }
+  await transaction(database, "readwrite", (store) => store.put({ key: "catalog-seeded", value: true }), META_STORE_NAME);
   return records;
 }
 
@@ -159,6 +169,28 @@ export async function importCatalogFile(file) {
   return imported.length;
 }
 
+export async function validateGlbFile(file) {
+  if (!file || typeof file.slice !== "function" || typeof file.size !== "number") {
+    throw new Error("Arquivo GLB inválido.");
+  }
+  if (file.size > 100 * 1024 * 1024) {
+    throw new Error("O arquivo excede o limite de 100 MB desta biblioteca local.");
+  }
+  if (file.size < 20) throw new Error("O arquivo GLB está incompleto ou corrompido.");
+  const header = new DataView(await file.slice(0, 20).arrayBuffer());
+  const magic = header.getUint32(0, true);
+  const version = header.getUint32(4, true);
+  const declaredLength = header.getUint32(8, true);
+  const jsonChunkLength = header.getUint32(12, true);
+  const jsonChunkType = header.getUint32(16, true);
+  if (magic !== 0x46546c67 || version !== 2 || declaredLength !== file.size) {
+    throw new Error("O arquivo não possui um cabeçalho GLB 2.0 válido.");
+  }
+  if (jsonChunkType !== 0x4e4f534a || jsonChunkLength < 2 || jsonChunkLength % 4 !== 0 || jsonChunkLength > file.size - 20) {
+    throw new Error("O primeiro bloco JSON do arquivo GLB é inválido.");
+  }
+  return true;
+}
 export function createAssetDocument(file, metadata = {}) {
   const id = crypto.randomUUID?.() ?? `asset-${Date.now()}`;
   const extension = file.name.split(".").pop()?.toLowerCase() || "bin";
