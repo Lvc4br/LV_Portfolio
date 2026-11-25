@@ -73,10 +73,11 @@ O workflow `.github/workflows/deploy-github-pages.yml` compila com:
 
 As páginas conhecidas são pré-renderizadas em diretórios próprios, permitindo abrir links diretos sem depender de regras de rewrite do servidor. O workflow publica somente a branch `main`; a execução manual também é bloqueada fora de `main` por condição nos dois jobs, evitando que um dispatch acidental publique uma branch de trabalho.
 
-Ativação inicial:
-1. Abra Settings → Pages no repositório.
-2. Em Build and deployment, selecione **GitHub Actions** como Source.
-3. Integre as alterações à `main`.
+### Ativação inicial
+
+1. O workflow usa `actions/configure-pages@v5` com `enablement: true` para tentar habilitar Pages automaticamente no primeiro deploy.
+2. Se a execução não tiver permissão para ativar Pages, abra Settings → Pages no repositório.
+3. Em Build and deployment, selecione **GitHub Actions** como Source.
 4. Acompanhe Actions → Deploy to GitHub Pages.
 
 Endereço esperado: `https://lvc4br.github.io/LV_Portfolio/`.
