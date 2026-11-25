@@ -3,7 +3,7 @@ import { createThreeScene } from "./threeViewerEngine.js";
 
 export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
-  const [active, setActive] = useState(false), [status, setStatus] = useState("idle");
+  const [active, setActive] = useState(false), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("Ative para carregar a cena 3D.");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(true), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5);
@@ -21,7 +21,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
       if (!cancelled) { setStatus("error"); setMessage("Falha ao iniciar 3D: " + (error?.message || "WebGL indisponível.")); }
     });
     return () => { cancelled = true; instance?.destroy(); if (engine.current === instance) engine.current = null; };
-  }, [active, modelUrl]);
+  }, [active, modelUrl, retry]);
 
   useEffect(() => {
     const e = engine.current; if (!e) return;
@@ -71,7 +71,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
       {!compact && <header className="section-head"><span className="eyebrow">03 / THREE.JS LAB</span><div><h2 className="section-title">Um estudo 3D que você pode explorar de verdade.</h2><p className="section-copy">Visualização baseada nos módulos oficiais do Three.js, com câmera orbital e inspeção geométrica.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label="Cena 3D interativa" data-renderer="three.js" aria-busy={status === "loading"}>
-          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{!active || status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setStatus("loading"); setMessage("Inicializando Three.js…"); }}> {status === "error" ? "Tentar novamente" : "Ativar visualização 3D"}</button> : null}</div>}
+          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{!active || status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}> {status === "error" ? "Tentar novamente" : "Ativar visualização 3D"}</button> : null}</div>}
           {status === "ready" && <span className="threejs-viewer__hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
