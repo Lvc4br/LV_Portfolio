@@ -1,30 +1,39 @@
 # Auditoria de pré-publicação — continuação (25/11/2026)
 
 ## Escopo
-Revisão estática adicional do código da branch `fix/mobile-scroll-performance-ptbr`, sem execução local, sem navegador e sem novo deploy. Não é certificação de runtime.
+Revisão estática da branch `fix/mobile-scroll-performance-ptbr` após correções na biblioteca 3D, privacidade e rotas. Não foi possível executar `npm ci`, lint, testes, build ou navegador neste ambiente; esta auditoria não certifica runtime.
 
-## Confirmações
-- Formulário Getform: o proprietário confirmou que recebe mensagens; considerado operacional para a versão atual. Banco de dados próprio é melhoria futura.
-- Contact usa validação HTML, limite de 280 caracteres, checkbox obrigatório de aviso de privacidade, estado de envio, feedback de erro/sucesso e POST para Getform. A confirmação do proprietário não equivale a teste técnico independente desta revisão.
-- O CodePlayground usa iframe sandbox `allow-scripts` (sem `allow-same-origin`) e CSP que bloqueia conexões externas, formulários, objetos e base-uri. Static review only.
-- ThreeJSViewer ativa sob demanda, reduz pixel ratio e usa observers para visibilidade e resize; há fallback em erro e controle de contexto perdido. Ainda precisa teste visual/device real.
-- As galerias referenciam WebP nas páginas de projetos. Várias imagens PNG/JPG duplicadas parecem arquivos originais e podem ser candidatos a limpeza futura, mas não foram removidas sem confirmar referências.
-- Sitemap lista home, áreas, 15 rotas de projeto, currículo e privacidade; robots permite rastreamento e declara sitemap.
-- A branch atual não tem workflow run associado ao HEAD `7f13d0f4bdb50e9e211a008efe980c1fc30faf1a` no resultado consultado. Não há status CI atual confirmando validação.
+## Correções confirmadas no código
+- Formulário Getform: o proprietário confirmou que recebe mensagens. O componente mantém validação HTML, limite de 280 caracteres, checkbox obrigatório de ciência do aviso, estados de envio/sucesso/erro e POST para Getform.
+- CodePlayground: iframe usa sandbox `allow-scripts` sem `allow-same-origin`, com CSP que bloqueia conexões externas, formulários, objetos e base-uri.
+- ThreeJSViewer: Three.js e GLTFLoader são importados sob demanda; o usuário ativa a cena explicitamente. Há controles de rotação/zoom por mouse, toque e teclado, fullscreen, resize/visibility observers, tratamento de contexto perdido e fallback de erro. Teste visual real ainda pendente.
+- Nexo tracker: respeita Do Not Track e a chave de opt-out persistente `portfolio-analytics-opt-out`. A página de privacidade controla apenas Nexo; Vercel Web Analytics permanece separado. O código não envia nome, e-mail ou conteúdo da mensagem ao endpoint Nexo.
+- Página de privacidade: leitura de preferência agora é segura durante prerender, sem acessar `localStorage` no servidor.
+- Currículo: o landmark `main` interno foi substituído por `div`, evitando landmark principal aninhado dentro do `main` global.
+- Biblioteca 3D: IndexedDB v2 tem marcador de seed persistente; excluir todos os itens não replanta catálogo. GLB valida magic, versão, tamanho declarado e primeiro chunk JSON; importação JSON tem limites e IDs novos. Catálogos importados não alegam conter binários.
+- Testes adicionados para validação GLB, limites de catálogo e preferência Nexo; ainda aguardam execução no CI.
 
-## Pendências de release
-1. CI atual: lint, testes, build, audit e prerender no HEAD final.
-2. Preview Vercel no SHA final e HTTP/metadata check de todas as rotas.
-3. QA manual desktop/mobile: scroll, navbar, anchors, filtros, galerias, impressão CV, 3D (ativação, fallback, fullscreen, drag, zoom, teclado), playground e tema.
-4. Revisar privacidade e transparência do Nexo tracker: ele coleta page views, eventos, duração, sessão e informações de device/browser/OS; respeita Do Not Track, mas não implementa consentimento granular. Avaliar base legal, aviso e mecanismo de preferência antes da produção.
-5. Revisar a configuração/retention do endpoint Nexo e provedores.
-6. Revisar links externos, mídias e acessibilidade (keyboard, focus, screen-reader labels, contrast, reduced motion).
-7. Conferir diff final, concluir PR e merge/publicação somente após autorização explícita.
+## Validação automatizada e deploy
+- O CI workflow foi atualizado para executar também em PR Draft e eventos `synchronize`/edição.
+- O conector não retornou execução GitHub Actions associada ao HEAD consultado.
+- O status Vercel para a branch reporta falha `build-rate-limit` do plano Hobby.
+- Não foi encontrado Preview para o HEAD mais recente.
+- Preview READY anterior: commit `ebccd4a003d195e9c0b6f000c658888ee018bd0d`; não representa as correções mais recentes.
+- A validação anteriormente registrada no PR para `e11c1e5` é histórica e não certifica os commits posteriores.
 
-## Não bloqueadores
-- Banco de dados próprio para o formulário.
-- Modelos GLB/glTF específicos em todos os projetos.
-- Screenshots adicionais para projetos de software; podem ser melhoria editorial posterior, desde que conteúdo existente seja honesto.
+## Pendências que exigem ambiente de execução
+1. Executar `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm audit` e `npm audit --omit=dev` no HEAD final.
+2. Obter Preview READY do HEAD e verificar HTTP status, title, canonical, sitemap e rotas de projetos.
+3. QA manual em desktop/celular: scroll, navbar, âncoras, filtros, galerias, tema, impressão do currículo, playground, viewer 3D (ativação, GLB, fallback, fullscreen, drag, zoom e teclado).
+4. Confirmar retenção/hospedagem do endpoint Nexo e provedores nas configurações das contas; a implementação não permite inferir essas configurações.
+5. Fazer novo envio controlado do formulário, caso seja necessária evidência técnica independente; o recebimento já foi confirmado pelo proprietário.
+6. Lighthouse ou equivalente e revisão de acessibilidade/contraste/reduced motion.
 
-## Estado
-Nenhuma merge ou publicação de produção efetuada. Sem validação runtime nesta auditoria.
+## Não bloqueadores da primeira versão
+- Banco remoto e sincronização da biblioteca.
+- Exportação ZIP com arquivos binários.
+- GLB/glTF específico em cada estudo de caso.
+- Capturas reais adicionais de Nexo, Java Lab e SFI quando os produtos tiverem evidências visuais disponíveis.
+
+## Estado de publicação
+PR #19 continua Draft. Nenhum merge na `main` ou deploy de produção foi realizado. A publicação permanece bloqueada até CI, Preview do HEAD, inspeção visual e autorização explícita.
