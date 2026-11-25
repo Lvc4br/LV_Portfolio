@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -23,9 +23,10 @@ const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 function ScrollToTop() {
   const { pathname, state } = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     if (state?.scrollTo) return;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, state]);
 
   return null;
@@ -126,6 +127,7 @@ function RouteMetadata() {
 }
 
 export default function App() {
+  const location = useLocation();
   const [loading, setLoading] = useState(true);
 
   const finishLoading = useCallback(() => setLoading(false), []);
@@ -143,7 +145,7 @@ export default function App() {
       <a className="skip-link" href="#main-content" >Pular para o conteúdo principal</a>
       <Navbar />
       <main id="main-content" tabIndex="-1">
-        <RouteErrorBoundary>
+        <RouteErrorBoundary key={location.pathname}>
         <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
