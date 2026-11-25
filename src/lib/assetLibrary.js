@@ -235,8 +235,8 @@ export async function validateGlbFile(file) {
     if (!Number.isSafeInteger(byteLength) || byteLength < 0 || binaryLength === null || byteLength > binaryLength) {
       throw new Error("O bloco binário não corresponde ao buffer declarado no documento GLB.");
     }
-  } else if (binaryLength !== null && buffers.length === 0) {
-    throw new Error("O arquivo contém um bloco binário sem buffer correspondente no JSON.");
+  } else if (binaryLength !== null) {
+    throw new Error("O arquivo contém um bloco binário sem buffer incorporado correspondente no JSON.");
   }
   return true;
 }
