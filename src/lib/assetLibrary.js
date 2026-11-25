@@ -1,0 +1,165 @@
+const DB_NAME = "atelier-silver-assets";
+const DB_VERSION = 1;
+const STORE_NAME = "assets";
+const LEGACY_CATALOG_URL = "/assets/catalog.json";
+
+function openDatabase() {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        const store = database.createObjectStore(STORE_NAME, { keyPath: "id" });
+        store.createIndex("category", "category", { unique: false });
+        store.createIndex("updatedAt", "updatedAt", { unique: false });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Não foi possível abrir o IndexedDB."));
+  });
+}
+
+function transaction(database, mode, operation) {
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(STORE_NAME, mode);
+    const store = tx.objectStore(STORE_NAME);
+    let result;
+    try {
+      result = operation(store);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    tx.oncomplete = () => resolve(result?.result ?? result);
+    tx.onerror = () => reject(tx.error || new Error("Falha ao acessar a biblioteca."));
+    tx.onabort = () => reject(tx.error || new Error("Operação cancelada."));
+  });
+}
+
+async function requestAll(database) {
+  return transaction(database, "readonly", (store) => store.getAll());
+}
+
+async function seedCatalog(database) {
+  const current = await requestAll(database);
+  if (current.length) return current;
+  const response = await fetch(LEGACY_CATALOG_URL);
+  if (!response.ok) throw new Error("Não foi possível carregar o catálogo inicial.");
+  const catalog = await response.json();
+  const now = new Date().toISOString();
+  const records = (catalog.assets || []).map((asset) => ({
+    ...asset,
+    createdAt: now,
+    updatedAt: now,
+    source: "catalog",
+    storage: "remote",
+  }));
+  for (const record of records) {
+    await transaction(database, "readwrite", (store) => store.put(record));
+  }
+  return records;
+}
+
+export async function listAssets() {
+  const database = await openDatabase();
+  if (!database) {
+    const response = await fetch(LEGACY_CATALOG_URL);
+    if (!response.ok) throw new Error("IndexedDB não está disponível e o catálogo não pôde ser carregado.");
+    const catalog = await response.json();
+    return catalog.assets || [];
+  }
+  try {
+    const records = await seedCatalog(database);
+    return records.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  } finally {
+    database.close();
+  }
+}
+
+export async function saveAsset(asset, file = null) {
+  const database = await openDatabase();
+  if (!database) throw new Error("Este navegador não oferece IndexedDB. A importação local não está disponível.");
+  const now = new Date().toISOString();
+  const record = {
+    ...asset,
+    id: asset.id || (crypto.randomUUID?.() ?? `asset-${Date.now()}`),
+    createdAt: asset.createdAt || now,
+    updatedAt: now,
+    storage: file ? "indexeddb" : (asset.storage || "remote"),
+    fileBlob: file || asset.fileBlob || null,
+  };
+  try {
+    await transaction(database, "readwrite", (store) => store.put(record));
+    return record;
+  } finally {
+    database.close();
+  }
+}
+
+export async function removeAsset(id) {
+  const database = await openDatabase();
+  if (!database) throw new Error("IndexedDB não está disponível.");
+  try {
+    await transaction(database, "readwrite", (store) => store.delete(id));
+  } finally {
+    database.close();
+  }
+}
+
+export async function getAssetFile(asset) {
+  if (asset.fileBlob instanceof Blob) return asset.fileBlob;
+  if (!asset.file) throw new Error("Este asset não possui arquivo associado.");
+  const response = await fetch(asset.file);
+  if (!response.ok) throw new Error(`Não foi possível carregar o arquivo: ${response.status}`);
+  return response.blob();
+}
+
+export async function exportCatalog(assets) {
+  const documents = assets.map(({ fileBlob, ...asset }) => ({
+    ...asset,
+    fileBlob: undefined,
+    hasLocalFile: Boolean(fileBlob),
+  }));
+  return new Blob([JSON.stringify({
+    schemaVersion: "1.0.0",
+    library: "Atelier Silver Asset Library",
+    exportedAt: new Date().toISOString(),
+    assets: documents,
+  }, null, 2)], { type: "application/json" });
+}
+
+export async function importCatalogFile(file) {
+  const parsed = JSON.parse(await file.text());
+  if (!parsed || !Array.isArray(parsed.assets)) {
+    throw new Error("O arquivo não contém uma coleção de assets válida.");
+  }
+  const imported = [];
+  for (const item of parsed.assets) {
+    if (!item || typeof item.name !== "string" || typeof item.format !== "string") continue;
+    imported.push(await saveAsset({
+      ...item,
+      id: item.id || (crypto.randomUUID?.() ?? `asset-${Date.now()}-${imported.length}`),
+      relations: Array.isArray(item.relations) ? item.relations : [],
+      tags: Array.isArray(item.tags) ? item.tags : [],
+    }));
+  }
+  return imported.length;
+}
+
+export function createAssetDocument(file, metadata = {}) {
+  const id = crypto.randomUUID?.() ?? `asset-${Date.now()}`;
+  const extension = file.name.split(".").pop()?.toLowerCase() || "bin";
+  return {
+    id,
+    name: metadata.name || file.name.replace(/\.[^.]+$/, ""),
+    type: "model-3d",
+    format: extension,
+    category: metadata.category || "Imported",
+    tags: metadata.tags || [],
+    file: null,
+    version: "1.0.0",
+    metadata: { fileName: file.name, size: file.size, mimeType: file.type || "application/octet-stream" },
+    relations: [],
+  };
+}
