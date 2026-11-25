@@ -5,7 +5,7 @@
 - Repositório: `Lvc4br/LV_Portfolio`
 - Branch de trabalho: `fix/mobile-scroll-performance-ptbr`
 - PR de acompanhamento: [#19](https://github.com/Lvc4br/LV_Portfolio/pull/19), mantido em Draft.
-- Head registrado neste checkpoint: `00189c0e6e4f9b1b1a4d8e8f99c3299243666d84`.
+- Head de código anterior à atualização desta nota: `afe7c5a637f82c09325dbfc4e554ae94ebe65374`.
 - `main`: não alterada.
 - Produção: não alterada.
 - Nenhum merge ou deploy de produção foi realizado.
@@ -19,6 +19,7 @@
 - Removidos os antigos reflexos vermelhos do CSS responsivo e o efeito cromático ciano/magenta do título.
 - Botões ativos e filtros agora usam o token de contraste do tema.
 - Barra de cor do navegador sincronizada com os novos temas.
+- Script inicial no `index.html` aplica preferência salva ou do sistema antes da primeira pintura, evitando flash de tema.
 - Contraste do tema claro reforçado para textos auxiliares e estados semânticos.
 
 ## 2. Projetos e estudos de caso
@@ -28,6 +29,8 @@
 - Java Lab, SFI e Universal CI/CD receberam estudos de caso em português com objetivo, fluxo, tecnologias, escopo e limitações.
 - Universal CI/CD agora aponta para o repositório verificado e exibe um trecho original do script PowerShell com aprovação explícita.
 - A página Universal CI/CD documenta a versão `0.5.0-dev`, PowerShell 7.2+, adaptadores com maturidade variável, templates de CI e ausência de sandbox/deploy remoto.
+- Universal CI/CD inclui um trecho original de `cicd.ps1` com aprovação explícita e timeout configurável.
+- Todos os projetos não planejados agora precisam de pelo menos três seções de estudo de caso e uma seção explícita de resultado, evidência, entrega ou escopo.
 - As páginas 3D continuam com galerias de imagens e estudos de caso; os espaços de modelo por projeto só serão substituídos quando houver arquivos GLB/glTF próprios.
 
 ## 3. Experiência 3D
@@ -55,6 +58,7 @@
 - Teste para exigir estudo de caso em todo projeto não planejado.
 - Testes para diagramas arquiteturais e fonte do Universal CI/CD.
 - Teste para a presença do botão acessível de ativação 3D.
+- Testes para a persistência do tema, contraste AA dos tokens e isolamento/CSP do playground.
 - Os testes, lint e build **ainda não foram executados neste checkpoint**.
 - A validação visual em navegador desktop e celular também está pendente.
 
