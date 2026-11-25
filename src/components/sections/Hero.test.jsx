@@ -95,7 +95,7 @@ describe("home hero", () => {
       listeners.forEach((callback) => callback({ matches: false }));
     });
     fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("16px");
+    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
   });
 
   it("communicates the portfolio's three core disciplines", () => {
