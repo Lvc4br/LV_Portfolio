@@ -10,7 +10,7 @@ describe("Contact privacy acknowledgement", () => {
   it("requires visitors to acknowledge the privacy notice before submitting", () => {
     render(<Contact />);
 
-    const consent = screen.getByRole("checkbox", { name: /li e concordo/i });
+    const consent = screen.getByRole("checkbox", { name: /estou ciente/i });
     expect(consent).toBeRequired();
     expect(screen.getByRole("link", { name: /aviso de privacidade/i })).toHaveAttribute("href", "/privacidade");
   });
