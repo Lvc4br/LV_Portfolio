@@ -8,6 +8,7 @@ describe("ThreeJSViewer", () => {
     render(<ThreeJSViewer />);
     expect(screen.getByText(/um estudo 3d que você pode explorar de verdade/i)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /ativar visualização 3d/i })).toBeInTheDocument();
   });
 
   it("disposes geometries, materials, and shared textures when a scene is released", () => {
