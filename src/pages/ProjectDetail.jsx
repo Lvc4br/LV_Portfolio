@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { getProjectById, projects } from "../data/projects.js";
+import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
+import tracker from "../lib/analytics.js";
+import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
+
+function ProjectGallery({ title, images, imageLabel }) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const touchStartX = useRef(0);
+  const selectedImage = images[selectedIndex];
+
+  function showImage(offset) {
+    setSelectedIndex((index) => (index + offset + images.length) % images.length);
+  }
+
+  return (
+    <section
+      className="project-detail__gallery"
+      aria-label={`Galeria de imagens de ${title}`}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") { event.preventDefault(); showImage(-1); }
+        if (event.key === "ArrowRight") { event.preventDefault(); showImage(1); }
+      }}
+      tabIndex={images.length > 1 ? 0 : undefined}
+    >
+      <figure
+        className="project-detail__image"
+        onTouchStart={(event) => { touchStartX.current = event.changedTouches[0].clientX; }}
+        onTouchEnd={(event) => {
+          const delta = event.changedTouches[0].clientX - touchStartX.current;
+          if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);
+        }}
+      >
+        <img src={selectedImage.src} alt={selectedImage.alt} />
+        {images.length > 1 && (
+          <div className="project-detail__gallery-controls">
+            <button type="button" onClick={() => showImage(-1)} aria-label="Imagem anterior">
+              ←
+            </button>
+            <span aria-live="polite">{selectedIndex + 1} / {images.length}</span>
+            <button type="button" onClick={() => showImage(1)} aria-label="Próxima imagem">
+              →
+            </button>
+          </div>
+        )}
+        <figcaption>
+          {imageLabel && <span className="project-detail__image-label">{imageLabel}</span>}
+          <span>{selectedImage.alt}</span>
+        </figcaption>
+      </figure>
+
+      {images.length > 1 && (
+        <div className="project-detail__thumbnails" aria-label="Escolher uma imagem">
+          {images.map((image, index) => (
+            <button
+              key={`${title}-${image.alt}`}
+              className={index === selectedIndex ? "is-active" : ""}
+              type="button"
+              onClick={() => setSelectedIndex(index)}
+              aria-label={`Mostrar imagem ${index + 1}: ${image.alt}`}
+              aria-pressed={index === selectedIndex}
+            >
+              <img src={image.src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ProjectVideo({ title, video, poster }) {
+  return (
+    <section className="project-detail__video" aria-label={`Vídeo de ${title}`}>
+      <h2 className="eyebrow">{video.title}</h2>
+      <video
+        controls
+        playsInline
+        preload="metadata"
+        poster={poster}
+        aria-label={video.title}
+      >
+        <source
+          src={`${import.meta.env.BASE_URL}${video.src}`}
+          type="video/mp4"
+        />
+        Seu navegador não oferece suporte a vídeo HTML.
+      </video>
+    </section>
+  );
+}
+
+export default function ProjectDetail({ area }) {
+  const { id } = useParams();
+  const projectData = getProjectById(id);
+  const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
+  const project = projectData ? {
+    ...projectData,
+    ...localizedContent,
+    gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
+    video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
+    codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
+  } : null;
+  const projectId = project?.area === area ? project.id : null;
+  const lastTrackedProjectId = useRef(null);
+
+  useEffect(() => {
+    if (!projectId) {
+      lastTrackedProjectId.current = null;
+      return;
+    }
+
+    if (lastTrackedProjectId.current !== projectId) {
+      tracker.track("project_open");
+      lastTrackedProjectId.current = projectId;
+    }
+  }, [projectId]);
+
+  if (!projectId) {
+    const routeByArea = {
+      "3d": "/work/3d",
+      code: "/work/code",
+    };
+    return <Navigate to={routeByArea[area] ?? "/work"} replace />;
+  }
+
+  const route = `/work/${area}`;
+  const areaLabel = area === "3d" ? "3D" : "programação";
+  const relatedProjects = projects.filter(
+    (item) => item.area === area && item.id !== project.id
+  );
+  const galleryImages = project.gallery?.length
+    ? project.gallery
+    : project.image
+      ? [{ src: project.image, alt: project.imageAlt }]
+      : [];
+
+  return (
+    <>
+      <section className="section project-detail">
+        <div className="container">
+          <Link className="project-detail__back" to={route}>
+            ← Todos os projetos de {areaLabel}
+          </Link>
+          <header className="project-detail__header">
+            <div className="project-detail__title-block">
+              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
+              <h1 className="section-title">{project.title}</h1>
+            </div>
+            <p className="project-detail__summary">{project.description}</p>
+          </header>
+
+          {project.galleryNotice && (
+            <p className="project-detail__notice">{project.galleryNotice}</p>
+          )}
+
+          {(project.prototypeFile || project.repositoryUrl) && (
+            <div className="project-detail__actions">
+              {project.prototypeFile && (
+                <a
+                  className="button button--solid"
+                  href={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                  onClick={() => tracker.track("prototype_open")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ver wireframes interativos ↗
+                </a>
+              )}
+              {project.repositoryUrl && (
+                <a
+                  className="button"
+                  href={project.repositoryUrl}
+                  onClick={() => tracker.track("source_click")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {project.repositoryLabel ?? "Ver código-fonte e créditos da equipe"} ↗
+                </a>
+              )}
+            </div>
+          )}
+
+          {project.sourceNotice && (
+            <p className="project-detail__notice" role="note">{project.sourceNotice}</p>
+          )}
+
+          {project.prototypeFile && (
+            <section className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
+              <div className="project-detail__interactive-heading">
+                <div>
+                  <span className="eyebrow">Protótipo interativo</span>
+                  <h2>Explore a experiência.</h2>
+                </div>
+                <span>PROTÓTIPO ISOLADO</span>
+              </div>
+              <iframe
+                title={`Protótipo interativo de ${project.title}`}
+                src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                loading="lazy"
+                sandbox="allow-scripts"
+                referrerPolicy="no-referrer"
+              />
+              <p className="project-detail__interactive-note">
+                Este é um protótipo interativo. Ele é executado em um quadro isolado e não se conecta a um sistema real de pedidos ou banco de dados.
+              </p>
+            </section>
+          )}
+
+          {project.area === "3d" && !project.modelUrl && (
+            <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
+              <div className="project-detail__model-heading">
+                <span className="eyebrow">3D interativo / Three.js</span>
+                <span>GLB / GLTF</span>
+              </div>
+              <div className="project-detail__model-placeholder">
+                <span className="project-detail__model-cross" aria-hidden="true">×</span>
+                <div>
+                  <span className="eyebrow">MODELO 3D PENDENTE</span>
+                  <h2>Prévia interativa do modelo</h2>
+                  <p>O modelo 3D exportado será inserido aqui. Este espaço reservado é temporário.</p>
+                </div>
+                <span className="project-detail__model-corner" aria-hidden="true">3D</span>
+              </div>
+              <p className="project-detail__model-note">Este espaço está reservado para o projeto. Quando o arquivo GLB/glTF estiver disponível, o espaço reservado será substituído pelo modelo interativo em Three.js.</p>
+            </section>
+          )}
+
+          {galleryImages.length > 0 && (
+            <section className="project-detail__preview" aria-label="Prévia visual do projeto">
+              <div className="project-detail__preview-heading">
+                <span className="eyebrow">Exploração visual</span>
+                <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "IMAGEM" : "IMAGENS"}</span>
+              </div>
+              <ProjectGallery
+                key={project.id}
+                title={project.title}
+                images={galleryImages}
+                imageLabel={project.galleryLabel}
+              />
+            </section>
+          )}
+
+          {project.video && (
+            <ProjectVideo
+              title={project.title}
+              video={project.video}
+              poster={project.image}
+            />
+          )}
+
+          {area === "3d" && project.modelUrl && (
+            <ThreeJSViewer modelUrl={project.modelUrl} />
+          )}
+
+          <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+
+          {project.caseStudy && (
+            <section className="project-detail__story" aria-label="Processo e decisões do projeto">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">Por trás do projeto</span>
+                <h2>Processo, decisões e resultado.</h2>
+              </div>
+              <div className="project-detail__case-study">
+                {project.caseStudy.map((item, index) => (
+                  <section key={item.title}>
+                    <span className="project-detail__case-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="eyebrow">{item.title}</span>
+                    <p>{item.description}</p>
+                  </section>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {project.codeSample && (
+            <section className="project-detail__code" aria-labelledby="project-code-title">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">{project.codeSample.language} / TRECHO DO CÓDIGO-FONTE</span>
+                <h2 id="project-code-title">{project.codeSample.title}</h2>
+              </div>
+              <pre><code>{project.codeSample.code}</code></pre>
+              <p>{project.codeSample.note}</p>
+            </section>
+          )}
+
+          {project.realityCheck && (
+            <div className="project-detail__case-study">
+              <section>
+                <span className="eyebrow">Escopo real</span>
+                <p>{project.realityCheck}</p>
+              </section>
+            </div>
+          )}
+
+          <div className="project-detail__facts">
+            {project.tools.length > 0 && (
+              <section>
+                <span className="eyebrow">Ferramentas</span>
+                <div className="tag-row">
+                  {project.tools.map((tool) => <span key={tool}>{({ "Architecture study": "Estudo arquitetônico", "Historical references": "Referências históricas", "Concept design": "Design conceitual", "AI-assisted briefing": "Briefing com apoio de IA", Conditionals: "Estruturas condicionais" }[tool] ?? tool)}</span>)}
+                </div>
+              </section>
+            )}
+            <section>
+              <span className="eyebrow">Situação</span>
+              <p>{({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      {relatedProjects.length > 0 && (
+        <section className="section project-detail__related">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Mais projetos</span>
+              <div>
+                <h2 className="section-title">Mais projetos de {areaLabel}</h2>
+              </div>
+            </div>
+            <div className="project-detail__links">
+              {relatedProjects.map((item) => (
+                <Link key={item.id} to={`/work/${area}/${item.id}`}>
+                  <span>{item.number} / {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[item.status] ?? item.status)}</span>
+                  <strong>{ptBRProjectContent[item.id]?.title || item.title}</strong>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
