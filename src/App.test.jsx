@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, vi } from "vitest";
@@ -83,9 +83,10 @@ describe("portfolio navigation", () => {
     await renderAppAt(path);
 
     expect(screen.getByRole("heading", { name: project })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: new RegExp("diagrama de arquitetura do projeto " + project, "i") })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
-    expect(screen.getByText(node)).toBeInTheDocument();
+    const diagram = screen.getByRole("region", { name: new RegExp("diagrama de arquitetura do projeto " + project, "i") });
+    expect(diagram).toBeInTheDocument();
+    expect(within(diagram).getByRole("heading", { name: heading })).toBeInTheDocument();
+    expect(within(diagram).getByText(node)).toBeInTheDocument();
   });
 
   it("renders the Colosseum gallery and allows selecting an image", async () => {
