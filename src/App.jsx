@@ -20,6 +20,17 @@ import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://lvc4br.github.io";
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+function ScrollToTop() {
+  const { pathname, state } = useLocation();
+
+  useEffect(() => {
+    if (state?.scrollTo) return;
+    window.scrollTo(0, 0);
+  }, [pathname, state]);
+
+  return null;
+}
+
 function RouteMetadata() {
   const { pathname } = useLocation();
 
@@ -126,6 +137,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       <RouteMetadata />
       {loading && <LoadingScreen onComplete={finishLoading} />}
       <a className="skip-link" href="#main-content" >Pular para o conteúdo principal</a>

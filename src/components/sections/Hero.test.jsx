@@ -9,17 +9,17 @@ afterEach(() => {
 
 describe("home hero", () => {
 
-  it("automatically changes the decorative hero image every seven seconds", async () => {
+  it("automatically rotates the finished project showcase", async () => {
     vi.useFakeTimers();
     const { container } = render(<Hero />);
     const slides = container.querySelectorAll(".hero__slide");
 
-    expect(slides).toHaveLength(2);
+    expect(slides).toHaveLength(5);
     expect(slides[0]).toHaveClass("is-active");
     expect(slides[1]).not.toHaveClass("is-active");
 
     await act(async () => {
-      vi.advanceTimersByTime(7000);
+      vi.advanceTimersByTime(6500);
     });
 
     expect(slides[0]).not.toHaveClass("is-active");
@@ -53,7 +53,7 @@ describe("home hero", () => {
     preference.matches = true;
     await act(async () => {
       changePreference(true);
-      vi.advanceTimersByTime(14000);
+      vi.advanceTimersByTime(13000);
     });
     expect(slides[1]).toHaveClass("is-active");
 
@@ -62,7 +62,7 @@ describe("home hero", () => {
       changePreference(false);
       vi.advanceTimersByTime(7000);
     });
-    expect(slides[0]).toHaveClass("is-active");
+    expect(slides[2]).toHaveClass("is-active");
   });
 
   it("disables and restores parallax when the reduced-motion preference changes", () => {
@@ -82,7 +82,7 @@ describe("home hero", () => {
     render(<Hero />);
     Object.defineProperty(window, "scrollY", { configurable: true, value: 100 });
     fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("16px");
+    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
 
     act(() => {
       preference.matches = true;
@@ -95,7 +95,7 @@ describe("home hero", () => {
       listeners.forEach((callback) => callback({ matches: false }));
     });
     fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("16px");
+    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
   });
 
   it("communicates the portfolio's three core disciplines", () => {

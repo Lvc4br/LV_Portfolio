@@ -1,8 +1,14 @@
+import catalogSeed from "../../assets/catalog.json";
+import cubeModelUrl from "../../assets/cubo.glb?url";
+
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
 const STORE_NAME = "assets";
 const META_STORE_NAME = "meta";
-const LEGACY_CATALOG_URL = "/assets/catalog.json";
+const getSeedAssets = () => (catalogSeed.assets || []).map((asset) => ({
+  ...asset,
+  file: asset.id === "cube-test-001" ? cubeModelUrl : asset.file,
+}));
 
 function openDatabase() {
   if (typeof indexedDB === "undefined") return Promise.resolve(null);
@@ -48,16 +54,21 @@ async function requestAll(database) {
 async function seedCatalog(database) {
   const current = await requestAll(database);
   const marker = await transaction(database, "readonly", (store) => store.get("catalog-seeded"), META_STORE_NAME);
-  if (marker?.value === true) return current;
+  if (marker?.value === true) {
+    const existingCube = current.find((asset) => asset.id === "cube-test-001");
+    if (existingCube?.file === "/assets/cubo.glb") {
+      const migratedCube = { ...existingCube, file: cubeModelUrl, updatedAt: new Date().toISOString() };
+      await transaction(database, "readwrite", (store) => store.put(migratedCube));
+      return current.map((asset) => asset.id === migratedCube.id ? migratedCube : asset);
+    }
+    return current;
+  }
   if (current.length) {
     await transaction(database, "readwrite", (store) => store.put({ key: "catalog-seeded", value: true }), META_STORE_NAME);
     return current;
   }
-  const response = await fetch(LEGACY_CATALOG_URL);
-  if (!response.ok) throw new Error("Não foi possível carregar o catálogo inicial.");
-  const catalog = await response.json();
   const now = new Date().toISOString();
-  const records = (catalog.assets || []).map((asset) => ({
+  const records = getSeedAssets().map((asset) => ({
     ...asset,
     createdAt: now,
     updatedAt: now,
@@ -74,10 +85,7 @@ async function seedCatalog(database) {
 export async function listAssets() {
   const database = await openDatabase();
   if (!database) {
-    const response = await fetch(LEGACY_CATALOG_URL);
-    if (!response.ok) throw new Error("IndexedDB não está disponível e o catálogo não pôde ser carregado.");
-    const catalog = await response.json();
-    return catalog.assets || [];
+    return getSeedAssets();
   }
   try {
     const records = await seedCatalog(database);

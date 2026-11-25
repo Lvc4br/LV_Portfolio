@@ -30,7 +30,7 @@ export default function AssetLibrary() {
   const [category, setCategory] = useState("all");
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
-  const [modelUrl, setModelUrl] = useState("/assets/cubo.glb");
+  const [modelUrl, setModelUrl] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
   const fileInputRef = useRef(null);
   const catalogInputRef = useRef(null);
