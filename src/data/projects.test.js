@@ -20,6 +20,10 @@ describe("project catalogue integrity", () => {
       const sections = ptBRProjectContent[project.id]?.caseStudy;
       expect(Array.isArray(sections), project.id + " needs a case study").toBe(true);
       expect(sections.length, project.id + " needs at least three case-study sections").toBeGreaterThanOrEqual(3);
+      expect(
+        sections.some((section) => /resultado|evidência|entregável|demonstra|registro|evolução|escopo/i.test(section.title)),
+        project.id + " needs an explicit outcome or evidence section"
+      ).toBe(true);
       sections.forEach((section) => {
         expect(section.title?.trim(), project.id + " has an unnamed case-study section").toBeTruthy();
         expect(section.description?.trim(), project.id + " has an empty case-study section").toBeTruthy();
