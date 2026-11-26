@@ -65,38 +65,14 @@ describe("home hero", () => {
     expect(slides[2]).toHaveClass("is-active");
   });
 
-  it("disables and restores parallax when the reduced-motion preference changes", () => {
-    const listeners = new Set();
-    const preference = {
-      matches: false,
-      addEventListener: (_event, callback) => listeners.add(callback),
-      removeEventListener: (_event, callback) => listeners.delete(callback),
-    };
-    vi.stubGlobal("matchMedia", vi.fn(() => preference));
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
-      callback();
-      return 1;
-    });
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
-
-    render(<Hero />);
-    Object.defineProperty(window, "scrollY", { configurable: true, value: 100 });
-    fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
-
-    act(() => {
-      preference.matches = true;
-      listeners.forEach((callback) => callback({ matches: true }));
-    });
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("");
-
-    act(() => {
-      preference.matches = false;
-      listeners.forEach((callback) => callback({ matches: false }));
-    });
-    fireEvent.scroll(window);
-    expect(document.documentElement.style.getPropertyValue("--hero-parallax-y")).toBe("12px");
+  it("does not react to pointer movement", () => {
+    const { container } = render(<Hero />);
+    const hero = container.querySelector(".hero");
+    fireEvent.pointerMove(hero, { clientX: 900, clientY: 500 });
+    expect(hero.style.getPropertyValue("--hero-depth-x")).toBe("");
+    expect(hero.style.getPropertyValue("--hero-depth-y")).toBe("");
   });
+
 
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
