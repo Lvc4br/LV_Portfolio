@@ -45,61 +45,7 @@ export default function Hero() {
     };
   }, []);
 
-  useEffect(() => {
-    const section = carouselRef.current?.parentElement;
-    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!section || motionPreference?.matches) return undefined;
-    let frame = 0;
-    const onPointerMove = (event) => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        const bounds = section.getBoundingClientRect();
-        const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-        const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-        section.style.setProperty("--hero-depth-x", (x * 10).toFixed(2) + "px");
-        section.style.setProperty("--hero-depth-y", (y * 8).toFixed(2) + "px");
-        frame = 0;
-      });
-    };
-    const onPointerLeave = () => {
-      section.style.setProperty("--hero-depth-x", "0px");
-      section.style.setProperty("--hero-depth-y", "0px");
-    };
-    section.addEventListener("pointermove", onPointerMove, { passive: true });
-    section.addEventListener("pointerleave", onPointerLeave);
-    const update = () => {
-      if (frame || motionPreference?.matches) return;
-      frame = window.requestAnimationFrame(() => {
-        document.documentElement.style.setProperty("--hero-parallax-y", `${Math.min(window.scrollY * 0.12, 72)}px`);
-        frame = 0;
-      });
-    };
-    let listening = false;
-    const syncParallax = () => {
-      if (motionPreference?.matches) {
-        if (listening) window.removeEventListener("scroll", update);
-        listening = false;
-        if (frame) window.cancelAnimationFrame(frame);
-        frame = 0;
-        document.documentElement.style.removeProperty("--hero-parallax-y");
-      } else if (!listening) {
-        window.addEventListener("scroll", update, { passive: true });
-        listening = true;
-      }
-    };
-    motionPreference?.addEventListener?.("change", syncParallax);
-    syncParallax();
-    return () => {
-      section.removeEventListener("pointermove", onPointerMove);
-      section.removeEventListener("pointerleave", onPointerLeave);
-      if (frame) window.cancelAnimationFrame(frame);
-      section.style.removeProperty("--hero-depth-x");
-      section.style.removeProperty("--hero-depth-y");
-      motionPreference?.removeEventListener?.("change", syncParallax);
-      if (listening) window.removeEventListener("scroll", update);
-      document.documentElement.style.removeProperty("--hero-parallax-y");
-    };
-  }, []);
+
 
   const activeProject = featuredProjects[activeImage] || featuredProjects[0];
 
