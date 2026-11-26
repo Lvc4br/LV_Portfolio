@@ -2,27 +2,26 @@
 
 > Portfólio pessoal que reúne desenvolvimento de software, experiências web e trabalhos de 3D/arte digital.
 
-<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · GitHub Pages · Oracle Cloud</sub>
+<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · Vercel · GitHub Actions · Oracle Cloud (planejada)</sub>
 
-**Acessar o portfólio:** https://lvc4br.github.io/LV_Portfolio/ (publicação após integração do PR) · **Perfil:** https://github.com/Lvc4br
+**Portfólio público:** https://luca-toniolo.vercel.app  
+**GitHub:** https://github.com/Lvc4br
 
-Este projeto apresenta estudos e projetos selecionados em duas frentes — **Software Development** e **Creative Technology**. As páginas de projeto identificam o escopo e o estágio de cada trabalho; galerias e protótipos não representam, por si só, sistemas comerciais completos.
+Este projeto apresenta estudos e projetos selecionados em duas frentes — **Software Development** e **Creative Technology**. As páginas identificam o escopo e o estágio de cada trabalho; galerias e protótipos não representam, por si só, sistemas comerciais completos.
 
 [![CI](https://github.com/Lvc4br/LV_Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Lvc4br/LV_Portfolio/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-## Visualizar alterações sem instalar nada
+## Publicação e desenvolvimento
 
-Para abrir uma versão navegável da branch de desenvolvimento no navegador, use o ambiente online StackBlitz:
+- **GitHub (privado):** código, histórico, issues, pull requests e automações. O repositório é privado.
+- **Vercel (produção):** plataforma pública oficial. [Abrir portfólio](https://luca-toniolo.vercel.app).
+- **Oracle Cloud Infrastructure (futura):** infraestrutura alternativa planejada; ainda não configurada.
 
-**[Abrir branch de desenvolvimento no StackBlitz](https://stackblitz.com/github/Lvc4br/LV_Portfolio/tree/fix/mobile-scroll-performance-ptbr)**
+O Vercel é o endereço público para currículo, LinkedIn e divulgação. O CI executa verificações no push para `main` e em pull requests. Deploys podem gerar ambientes Preview para validação e Production para publicação, conforme a integração e configuração do projeto.
 
-O StackBlitz importa o repositório/branch e instala as dependências no ambiente virtual. Quando o projeto terminar de iniciar, abra a pré-visualização do servidor Vite. O primeiro carregamento pode demorar; disponibilidade e compatibilidade dependem do serviço externo.
-
-Alternativas:
-- [Endereço gratuito planejado](https://lvc4br.github.io/LV_Portfolio/) — será ativado após a integração do PR e a configuração do GitHub Pages.
-- [Pull request #19](https://github.com/Lvc4br/LV_Portfolio/pull/19) — acompanhar commits e validação.
+GitHub Pages permanece como fluxo alternativo legado, não como endereço oficial. Como o repositório é privado, a disponibilidade do Pages depende do plano e das configurações; não se deve pressupor que esse fluxo esteja acessível.
 
 ## Arquitetura
 
@@ -42,12 +41,12 @@ flowchart TD
 ```text
 src/
 ├── App.jsx / main.jsx         # entrada e composição
-├── components/                # layout, seções e componentes de interface
-├── data/projects.js           # catálogo e metadados dos projetos
+├── components/                # layout, seções e componentes
+├── data/projects.js           # catálogo e metadados
 ├── assets/                    # imagens dos projetos
 └── lib/
-    ├── analytics.js           # inicialização do tracker opcional
-    ├── nexo-tracker.js        # coleta de eventos no navegador
+    ├── analytics.js           # tracker opcional
+    ├── nexo-tracker.js        # eventos no navegador
     └── analytics-path.js      # normalização de caminhos
 public/
 ├── pizzeria-wireframes.html   # protótipo interativo
@@ -66,7 +65,7 @@ public/
 | `/work/code` | galeria de programação |
 | `/work/code/:id` | detalhe de projeto de código |
 
-Os dados de cada projeto (status, ferramentas, descrição, galeria e estudo de caso) são definidos em `src/data/projects.js`. O status da página descreve o trabalho apresentado, não a conclusão de um sistema comercial.
+Os dados de cada projeto são definidos em `src/data/projects.js`. O status da página descreve o trabalho apresentado, não a conclusão de um sistema comercial.
 
 ## Tecnologias
 
@@ -91,15 +90,15 @@ npm run preview
 npm run optimize:images
 ```
 
-O servidor Vite usa a porta `4173` e exige que ela esteja disponível. A otimização de imagens regenera assets WebP e a imagem social. O workflow de CI executa lint, testes e build em cada push para `main` e pull request.
+O servidor Vite usa a porta `4173` e exige que ela esteja disponível. A otimização de imagens regenera assets WebP e a imagem social. O CI executa lint, testes e build, incluindo uma verificação para o subpath do GitHub Pages.
 
-Os testes incluem navegação por rotas, componentes, normalização de caminhos de analytics, comportamento do loader com movimento reduzido e integridade do catálogo (IDs únicos, metadados mínimos, texto alternativo e ordenação). Eles não substituem uma verificação visual em navegadores reais, dispositivos móveis ou o teste do formulário publicado.
+Os testes incluem navegação por rotas, componentes, normalização de analytics, comportamento do loader com movimento reduzido e integridade do catálogo. Eles não substituem verificação visual em navegadores reais, dispositivos móveis ou teste do formulário publicado.
 
 ## Analytics
 
-O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEXO_COLLECT_URL` e `VITE_NEXO_SITE_ID` estão configuradas e as condições de execução permitem coleta. O payload usa nomes de eventos controlados e caminhos permitidos; não envia valores de formulário, query strings ou referenciador. Respeita Do Not Track e ignora falhas de coleta para não bloquear a interface.
+O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEXO_COLLECT_URL` e `VITE_NEXO_SITE_ID` estão configuradas e as condições de execução permitem coleta. O payload não envia valores de formulário, query strings ou referenciador. Respeita Do Not Track e ignora falhas de coleta para não bloquear a interface.
 
-**Limite de implantação:** a configuração local do tracker não ativa coleta no site publicado. Para produção, a API Nexo precisa estar acessível por HTTPS, aceitar a origem do portfólio e usar armazenamento persistente. Se as variáveis do Nexo não estiverem configuradas no ambiente de produção, o tracker fica inativo.
+**Limite de implantação:** a configuração local não ativa coleta no site publicado. Para produção, a API Nexo precisa estar acessível por HTTPS, aceitar a origem e usar armazenamento persistente. Sem as variáveis no ambiente de produção, o tracker fica inativo.
 
 ## Projetos apresentados
 
@@ -111,28 +110,23 @@ O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEX
 
 Consulte o status de cada projeto no catálogo. Galerias e wireframes são demonstrações, não prova de funcionalidades de produção.
 
-## Implantação em múltiplas plataformas
+## Estratégia de infraestrutura
 
-O mesmo código-fonte pode ser compilado e hospedado em dois ambientes:
-
-| Plataforma | Papel | Endereço / estratégia |
+| Plataforma | Papel | Estado |
 |---|---|---|
-| **GitHub Pages (agora)** | Publicação gratuita temporária | GitHub Actions; base `/LV_Portfolio/`, HTTPS e rotas pré-renderizadas |
-| **Oracle Cloud (objetivo futuro)** | Hospedagem principal, se permanecer gratuita | VM Ubuntu + Nginx; DNS gratuito e HTTPS, sem comprar domínio |
+| **GitHub** | Código-fonte e automações | Repositório privado |
+| **Vercel** | Site público principal | Produção |
+| **GitHub Pages** | Publicação alternativa/legada | Configuração presente; não oficial |
+| **Oracle Cloud** | Infraestrutura futura (Ubuntu + Nginx) | Planejada, não implantada |
 
-A configuração de build é portátil: `VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. O workflow do GitHub Pages usa `/LV_Portfolio/`; a futura OCI usará `/`. O script de build gera metadados, sitemap e robots.txt para o endereço escolhido.
+`VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. Hospedagem na raiz usa `/`; o workflow legado do Pages usa `/LV_Portfolio/`.
 
-**Guia completo:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
+**Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-- Vercel: não faz parte do fluxo de publicação deste portfólio.
-- GitHub Pages: habilite Pages com origem **GitHub Actions** em Settings → Pages. O workflow publica a branch `main`.
-- Oracle Cloud: prepare uma VM Ubuntu com Nginx e configure os segredos descritos no guia. A publicação pelo workflow é manual (`workflow_dispatch`) para evitar deploys involuntários.
-
-O formulário continua usando Getform. O tracker Nexo só coleta quando sua API HTTPS e as variáveis correspondentes estão configuradas. Variáveis prefixadas com `VITE_` são incorporadas ao bundle do navegador; nunca coloque segredos nelas. Para detalhes do tracker, veja o README do [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário continua usando Getform. Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
 ## Uso de IA
 
-Este projeto foi desenvolvido com apoio de IA.
-O autor revisa e testa o código incorporado.
+Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código incorporado.
