@@ -105,6 +105,7 @@ export const projects = [
     category: "3D",
     area: "3d",
     status: "Complete",
+    modelUrl: `${import.meta.env.BASE_URL}models/inbox/PlayDate.glb`,
     tools: ["Blender"],
     description:
       "A compact crank-powered handheld console concept, presented through a set of product renders that highlight its yellow enclosure, controls, screen, and distinctive silhouette.",
