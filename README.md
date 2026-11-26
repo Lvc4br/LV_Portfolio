@@ -76,6 +76,12 @@ Os dados de cada projeto são definidos em `src/data/projects.js`. O status da p
 - Vitest, Testing Library, jsdom e ESLint
 - Sharp para otimização de imagens
 
+## Adicionar modelos 3D e preparar o computador
+
+- Entrada de modelos: `public/models/inbox/` (GLB/GLTF). Os arquivos não são publicados automaticamente.
+- [Guia para adicionar modelos](docs/add-3d-models.md).
+- Depois de clonar, use `setup-portfolio.ps1` para instalar dependências e iniciar o ambiente local.
+
 ## Executar e verificar
 
 Requisitos: Node.js e npm.
