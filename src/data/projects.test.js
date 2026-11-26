@@ -3,6 +3,12 @@ import { projects, projectStatusOrder, sortProjects } from "./projects.js";
 import { ptBRProjectContent } from "./ptBRProjectContent.js";
 
 describe("project catalogue integrity", () => {
+  it("connects the Playdate project to its committed GLB model", () => {
+    const playdate = projects.find(({ id }) => id === "handheld-console");
+
+    expect(playdate?.modelUrl).toBe(`${import.meta.env.BASE_URL}models/inbox/PlayDate.glb`);
+  });
+
   it("provides Brazilian Portuguese content for every published project", () => {
     const projectIds = projects.map(({ id }) => id);
 
