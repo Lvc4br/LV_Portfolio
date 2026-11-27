@@ -1167,3 +1167,23 @@
 .asset-library__footnote strong{font-size:13px}
 .asset-library__footnote p{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:760px){.asset-library__workspace{grid-template-columns:minmax(0,1fr)}.asset-library__filters{grid-template-columns:minmax(0,1fr)}.asset-library__list{max-height:320px;overflow:auto}.asset-library__toolbar .button{flex:1 1 100%;justify-content:center}.asset-library__details .threejs-viewer .container{padding-inline:10px}}
+
+
+/* Project model viewer: open by default, visual-first and compact controls. */
+.threejs-viewer__layout { grid-template-columns: minmax(0, 1.8fr) minmax(220px, .55fr); gap: clamp(14px, 2vw, 26px); }
+.threejs-viewer__stage { min-height: clamp(480px, 52vw, 680px); }
+.threejs-viewer__controls { gap: 12px; padding: clamp(16px, 2vw, 24px); }
+.threejs-viewer__controls strong { font-size: clamp(18px, 2vw, 24px); }
+.threejs-viewer__controls .button { width: 100%; }
+.threejs-viewer__toggle-row { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.threejs-viewer__toggle-row .button { flex: 1 1 auto; width: auto; min-width: 0; }
+.threejs-viewer__inspector { width: 100%; }
+.threejs-viewer__inspector summary { color: var(--muted); cursor: pointer; font: 11px/1.6 var(--mono); }
+.threejs-viewer__inspector[open] { display: grid; gap: 12px; }
+.threejs-viewer__animation-controls { display: grid; width: 100%; gap: 10px; }
+@media (max-width: 760px) {
+  .threejs-viewer__layout { grid-template-columns: minmax(0, 1fr); }
+  .threejs-viewer__stage { min-height: clamp(360px, 90vw, 520px); }
+  .threejs-viewer__controls { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .threejs-viewer__controls .button { width: 100%; }
+}
