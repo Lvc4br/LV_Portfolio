@@ -1,67 +1,3 @@
-function repairPlaydateCrankGLB(sourceBuffer) {
-  const source = sourceBuffer.slice(0);
-  const view = new DataView(source);
-  if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2) return sourceBuffer;
-
-  const jsonLength = view.getUint32(12, true);
-  const jsonStart = 20;
-  const document = JSON.parse(new TextDecoder().decode(new Uint8Array(source, jsonStart, jsonLength)));
-  const crankIndex = document.nodes?.findIndex((node) => node.name === "crank" && Array.isArray(node.children)) ?? -1;
-  if (crankIndex < 0) return sourceBuffer;
-
-  const crank = document.nodes[crankIndex];
-  const currentScale = crank.scale ?? [1, 1, 1];
-  if (Math.max(...currentScale) >= 0.7) return sourceBuffer;
-
-  const binHeader = jsonStart + jsonLength;
-  const binLength = view.getUint32(binHeader, true);
-  const binStart = binHeader + 8;
-  const bin = new Uint8Array(source, binStart, binLength).slice();
-
-  crank.scale = [1, 1, 1];
-  const binView = new DataView(bin.buffer);
-  for (const animation of document.animations ?? []) {
-    for (const channel of animation.channels ?? []) {
-      if (channel.target?.node !== crankIndex || channel.target?.path !== "scale") continue;
-      const sampler = animation.samplers?.[channel.sampler];
-      const accessor = document.accessors?.[sampler?.output];
-      const bufferView = document.bufferViews?.[accessor?.bufferView];
-      if (!accessor || !bufferView || accessor.type !== "VEC3" || accessor.componentType !== 5126) continue;
-      const start = (bufferView.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
-      for (let i = 0; i < accessor.count; i++) {
-        binView.setFloat32(start + i * 12, 1, true);
-        binView.setFloat32(start + i * 12 + 4, 1, true);
-        binView.setFloat32(start + i * 12 + 8, 1, true);
-      }
-    }
-  }
-
-  const encoder = new TextEncoder();
-  let json = encoder.encode(JSON.stringify(document));
-  const paddedLength = Math.ceil(json.length / 4) * 4;
-  if (paddedLength !== json.length) {
-    const padded = new Uint8Array(paddedLength);
-    padded.set(json);
-    padded.fill(0x20, json.length);
-    json = padded;
-  }
-
-  const totalLength = 12 + 8 + json.length + 8 + bin.length;
-  const output = new ArrayBuffer(totalLength);
-  const outputView = new DataView(output);
-  outputView.setUint32(0, 0x46546c67, true);
-  outputView.setUint32(4, 2, true);
-  outputView.setUint32(8, totalLength, true);
-  outputView.setUint32(12, json.length, true);
-  outputView.setUint32(16, 0x4e4f534a, true);
-  new Uint8Array(output, 20, json.length).set(json);
-  const outputBinHeader = 20 + json.length;
-  outputView.setUint32(outputBinHeader, bin.length, true);
-  outputView.setUint32(outputBinHeader + 4, 0x004e4942, true);
-  new Uint8Array(output, outputBinHeader + 8, bin.length).set(bin);
-  return output;
-}
-
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
   let mixer = null, animationClock = null, animationFrame = null;
@@ -117,8 +53,9 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       const response = await fetch(modelUrl);
       if (!response.ok) throw new Error(`Não foi possível carregar o modelo 3D (HTTP ${response.status}).`);
       const sourceBuffer = await response.arrayBuffer();
-      const repairedBuffer = repairPlaydateCrankGLB(sourceBuffer);
-      const gltf = await new Promise((resolve, reject) => loader.parse(repairedBuffer, "", resolve, reject));
+      // Preserve the original Blender transforms: the crank uses non-uniform
+      // scale intentionally. Forcing it to [1, 1, 1] stretches the arm and distorts its tip.
+      const gltf = await new Promise((resolve, reject) => loader.parse(sourceBuffer, "", resolve, reject));
       root = gltf.scene;
       // Blender exports can preserve hidden state on objects. The portfolio viewer
       // is a product-inspection view, so restore visibility throughout the GLB scene.
