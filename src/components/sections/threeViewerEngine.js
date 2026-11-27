@@ -1,7 +1,11 @@
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
-  const lights = [];
+  let mixer = null, animationClock = null, animationFrame = null;
   let controlChangeHandler = null, contextLostHandler = null;
+  const lights = [];
+  const animationActions = [];
+  const animations = [];
+
   const disposeTree = (object) => {
     object?.traverse?.((node) => {
       node.geometry?.dispose?.();
@@ -12,7 +16,13 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       });
     });
   };
+  const stopAnimations = () => {
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    animationActions.forEach((action) => action.stop());
+  };
   const cleanup = () => {
+    stopAnimations();
     if (raf !== null) cancelAnimationFrame(raf);
     observer?.disconnect();
     if (controls && controlChangeHandler) controls.removeEventListener("change", controlChangeHandler);
@@ -39,7 +49,18 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
 
     if (modelUrl) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
-      const gltf = await new GLTFLoader().loadAsync(modelUrl); root = gltf.scene;
+      const gltf = await new GLTFLoader().loadAsync(modelUrl);
+      root = gltf.scene;
+      // Blender exports can preserve hidden state on objects. The portfolio viewer
+      // is a product-inspection view, so restore visibility throughout the GLB scene.
+      root.traverse((node) => { node.visible = true; });
+      (gltf.animations ?? []).forEach((clip, index) => {
+        animations.push({ index, name: clip.name || `Animação ${index + 1}`, duration: clip.duration });
+      });
+      if (animations.length) {
+        mixer = new THREE.AnimationMixer(root);
+        (gltf.animations ?? []).forEach((clip) => animationActions.push(mixer.clipAction(clip)));
+      }
     } else {
       root = new THREE.Group();
       const colors = [0x9eacba, 0x78899b, 0xbac5cf, 0x596b7e, 0x8798aa, 0x6b7c8f];
@@ -56,7 +77,6 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     if (largest > 0) root.scale.multiplyScalar(2/largest);
     root.updateMatrixWorld(true);
 
-    // Load and validate the model before allocating a WebGL context or attaching a canvas.
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
@@ -67,7 +87,6 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
     renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
     container.appendChild(renderer.domElement);
-
     scene.add(root);
 
     const bounds = new THREE.Box3().setFromObject(root);
@@ -91,12 +110,26 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     });
     const dimensions = bounds.getSize(new THREE.Vector3());
     const render = () => { if (raf !== null) cancelAnimationFrame(raf); raf = requestAnimationFrame(()=>{raf=null;renderer.render(scene,camera);}); };
+    const playAnimation = (index) => {
+      if (!mixer || !animationActions[index]) return false;
+      stopAnimations();
+      animationActions[index].reset().play();
+      animationClock = new THREE.Clock();
+      const tick = () => {
+        if (!mixer || animationFrame === null) return;
+        mixer.update(animationClock.getDelta());
+        renderer.render(scene,camera);
+        animationFrame = requestAnimationFrame(tick);
+      };
+      animationFrame = requestAnimationFrame(tick);
+      return true;
+    };
     controlChangeHandler = render; controls.addEventListener("change",render);
     const resize = () => { const width=Math.max(1,container.clientWidth),height=Math.max(1,container.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();render(); };
     observer = new ResizeObserver(resize); observer.observe(container); render();
     let destroyed = false;
     return {
-      THREE,scene,camera,renderer,controls,root,grid,lights,render,
+      THREE,scene,camera,renderer,controls,root,grid,lights,render,animations,playAnimation,stopAnimations,
       stats:{meshes:stats.meshes,vertices:stats.vertices,triangles:stats.triangles,materials:stats.materials.size,dimensions:[dimensions.x,dimensions.y,dimensions.z].map(n=>n.toFixed(2)).join(" × ")},
       destroy(){if(destroyed)return;destroyed=true;cleanup();}
     };
