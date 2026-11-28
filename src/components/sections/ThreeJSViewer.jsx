@@ -69,11 +69,6 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     e.controls.update(); setZoom(Number(e.controls.getDistance().toFixed(1))); e.render();
   }
 
-  async function deactivate() {
-    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); } catch { /* browser may already have exited */ }
-    setFullscreen(false); setActive(false); setStatus("loading"); setMessage("Carregando modelo interativo…");
-  }
-
   return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
       {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste para girar, use a roda ou pinça para aproximar e afaste para explorar.</p></div></header>}
