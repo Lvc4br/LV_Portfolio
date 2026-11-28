@@ -33,7 +33,7 @@ export default function AssetLibrary() {
     listAssets().then((records) => {
       if (!live) return;
       setAssets(records);
-      const chosen = records.find((item) => item.id === selectedId) || records[0] || null;
+      const chosen = records.find((item) => item.id === "cube-test-001") || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
       setMessage(records.length + " asset(s) na biblioteca local.");
     }).catch((error) => { if (live) setMessage(error.message || "Não foi possível abrir a biblioteca."); })
