@@ -1403,7 +1403,7 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
   background: var(--bg);
   color: var(--text);
 }
-:root[data-theme="light"] .threejs-viewer__hint {
+:root[data-theme="light"] .threejs-viewer__control-hint {
   background: rgba(32,36,43,.82);
   color: #FFFFFF;
 }
@@ -1873,7 +1873,7 @@ body.is-3d-fullscreen {
   height: 100%;
 }
 .threejs-viewer__stage .threejs-viewer__status,
-.threejs-viewer__stage .threejs-viewer__hint { z-index: 2; }
+.threejs-viewer__stage .threejs-viewer__control-hint { z-index: 2; }
 @media (max-width: 760px) {
   .asset-library__workspace { grid-template-columns: minmax(0, 1fr); }
   .asset-library__list { order: 2; }
@@ -2016,7 +2016,7 @@ body.is-3d-fullscreen {
 .threejs-viewer__stage { position:relative; isolation:isolate; min-width:0; min-height:clamp(480px,58vw,700px); overflow:hidden; border:1px solid rgba(148,163,184,.16); border-radius:12px; background:radial-gradient(ellipse at 50% 42%,rgba(90,112,139,.18),transparent 54%),linear-gradient(145deg,#18212c 0%,#10161e 55%,#0b1118 100%); }
 .threejs-viewer__stage::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.34; background-image:linear-gradient(rgba(190,205,220,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(190,205,220,.045) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,black,transparent 86%); }
 .threejs-viewer__stage .threejs-viewer__canvas { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; outline:none; touch-action:none; }
-.threejs-viewer__hint { position:absolute; z-index:2; left:18px; bottom:18px; padding:9px 12px; border:1px solid rgba(255,255,255,.13); border-radius:6px; background:rgba(9,14,20,.72); color:rgba(255,255,255,.76); backdrop-filter:blur(14px); font:9px/1.4 var(--mono); letter-spacing:.12em; }
+.threejs-viewer__control-hint { position:absolute; z-index:2; left:18px; bottom:18px; padding:9px 12px; border:1px solid rgba(255,255,255,.13); border-radius:6px; background:rgba(9,14,20,.72); color:rgba(255,255,255,.76); backdrop-filter:blur(14px); font:9px/1.4 var(--mono); letter-spacing:.12em; }
 .threejs-viewer__status { position:absolute; z-index:3; inset:0; display:grid; align-content:center; justify-items:center; gap:12px; padding:28px; text-align:center; color:#f4f6f8; background:rgba(12,18,25,.84); backdrop-filter:blur(12px); }
 .threejs-viewer__status strong { font-size:clamp(20px,3vw,30px); letter-spacing:-.04em; }
 .threejs-viewer__status p { max-width:420px; color:rgba(230,237,244,.68); font-size:13px; line-height:1.7; }
@@ -2068,7 +2068,7 @@ body.is-3d-fullscreen {
 
 
 /* Keep the interaction hint compact instead of stretching with the viewer stage. */
-.threejs-viewer__hint {
+.threejs-viewer__control-hint {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2078,4 +2078,29 @@ body.is-3d-fullscreen {
   line-height: 1;
   white-space: nowrap;
   flex: 0 0 auto;
+}
+
+
+/* Keep the 3D interaction hint as a compact floating label, never a full-height overlay. */
+.threejs-viewer__control-hint {
+  position: absolute !important;
+  inset: 16px auto auto 16px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: max-content !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: calc(100% - 32px);
+  flex: 0 0 auto !important;
+  padding: 8px 10px !important;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(8, 8, 8, .72);
+  color: rgba(255,255,255,.76);
+  font: 10px/1.2 var(--mono);
+  letter-spacing: .08em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-sizing: border-box;
 }
