@@ -15,17 +15,17 @@ Este projeto apresenta estudos e projetos selecionados em duas frentes — **Sof
 
 ## Publicação e desenvolvimento
 
-- **GitHub (privado):** código, histórico, issues, pull requests e automações. O repositório é privado.
+- **GitHub (público):** código, histórico, issues, pull requests e automações. O repositório está público por decisão do autor.
 - **Vercel (produção):** plataforma pública oficial. [Abrir portfólio](https://luca-toniolo.vercel.app).
 - **Oracle Cloud Infrastructure (futura):** infraestrutura alternativa planejada; ainda não configurada.
 
 O Vercel é o endereço público para currículo, LinkedIn e divulgação. O CI executa verificações no push para `main` e em pull requests. Deploys podem gerar ambientes Preview para validação e Production para publicação, conforme a integração e configuração do projeto.
 
-GitHub Pages permanece como fluxo alternativo legado, não como endereço oficial. Como o repositório é privado, a disponibilidade do Pages depende do plano e das configurações; não se deve pressupor que esse fluxo esteja acessível.
+GitHub Pages permanece como fluxo alternativo legado, não como endereço oficial. A disponibilidade do Pages depende do plano e das configurações; não se deve pressupor que esse fluxo esteja acessível.
 
 ## Arquitetura
 
-A aplicação é uma SPA em React/Vite. O React Router organiza a navegação; o catálogo de projetos e os assets são mantidos no próprio repositório, sem CMS ou banco de dados para o conteúdo.
+A aplicação publicada segue sendo uma SPA React/Vite, com conteúdo local. Uma fundação FastAPI está sendo preparada em uma branch de desenvolvimento (PR #40); ainda não está integrada ao frontend nem implantada.
 
 ```mermaid
 flowchart TD
@@ -120,7 +120,7 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 | Plataforma | Papel | Estado |
 |---|---|---|
-| **GitHub** | Código-fonte e automações | Repositório privado |
+| **GitHub** | Código-fonte e automações | Público (decisão do autor) |
 | **Vercel** | Site público principal | Produção |
 | **GitHub Pages** | Publicação alternativa/legada | Configuração presente; não oficial |
 | **Oracle Cloud** | Infraestrutura futura (Ubuntu + Nginx) | Planejada, não implantada |
