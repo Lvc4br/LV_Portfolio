@@ -133,6 +133,12 @@ Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao b
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
+
+## Documentação de evolução
+
+- [Arquitetura backend e roadmap](docs/architecture-backend.md).
+- [Segurança do repositório e acesso de IAs](docs/repository-security-and-ai-access.md).
+
 ## Uso de IA
 
 Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código incorporado.
