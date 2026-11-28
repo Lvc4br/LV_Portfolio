@@ -32,7 +32,7 @@ describe("project detail case study", () => {
 
     expect(screen.getByRole("heading", { name: "Console Playdate" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ativar visualização 3d/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /explore o modelo/i })).toBeInTheDocument();
   });
 
   it("changes the selected image with accessible gallery controls", async () => {
