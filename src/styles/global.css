@@ -2043,3 +2043,25 @@ body.is-3d-fullscreen {
 .threejs-viewer__layout:fullscreen .threejs-viewer__controls { overflow:auto; }
 @media(max-width:900px) { .threejs-viewer__layout { grid-template-columns:minmax(0,1fr); } .threejs-viewer__stage { min-height:clamp(380px,65vw,560px); } .threejs-viewer__controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .threejs-viewer__controls>.eyebrow,.threejs-viewer__controls>strong,.threejs-viewer__inspector,.threejs-viewer__animation-controls,.threejs-viewer__note { grid-column:1/-1; } }
 @media(max-width:560px) { .threejs-viewer__layout { padding:7px; gap:8px; border-radius:12px; } .threejs-viewer__stage { min-height:360px; } .threejs-viewer__controls { padding:16px 12px; } .threejs-viewer__controls .button { min-width:0; padding-inline:8px; } .threejs-viewer__layout:fullscreen { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:10px; padding:8px; } .threejs-viewer__layout:fullscreen .threejs-viewer__stage { min-height:0; } .threejs-viewer__layout:fullscreen .threejs-viewer__controls { max-height:34vh; } }
+
+
+/* Final polish: studio background without a decorative grid overlay */
+.threejs-viewer__stage::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at 50% 42%, rgba(143,169,197,.10), transparent 58%),
+              linear-gradient(180deg, transparent 52%, rgba(3,7,12,.22) 100%);
+  mask-image: none;
+}
+.threejs-viewer__stage {
+  background: radial-gradient(ellipse at 50% 42%, #253443 0%, #18232f 48%, #101821 100%);
+}
+.threejs-viewer__controls {
+  align-self: stretch;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+}
+.threejs-viewer__controls .button {
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+.threejs-viewer__controls .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
