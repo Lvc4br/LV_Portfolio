@@ -134,6 +134,10 @@ Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao b
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
 
+## Backend (em implementação)
+
+A fundação FastAPI está em branch de trabalho e ainda não está publicada nem integrada ao frontend. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), e [segurança de backend](backend/app/security_notes.md). Não use a API em produção até concluir a lista de pré-produção.
+
 ## Documentação de evolução
 
 - [Arquitetura backend e roadmap](docs/architecture-backend.md).
