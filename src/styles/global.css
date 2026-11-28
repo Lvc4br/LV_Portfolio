@@ -2065,3 +2065,17 @@ body.is-3d-fullscreen {
 .threejs-viewer__controls .button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
+
+
+/* Keep the interaction hint compact instead of stretching with the viewer stage. */
+.threejs-viewer__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  height: fit-content;
+  min-height: 0;
+  line-height: 1;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
