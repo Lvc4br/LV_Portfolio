@@ -75,7 +75,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label="Cena 3D interativa" data-renderer="three.js" aria-busy={status === "loading"}>
           {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
-          {status === "ready" && <span className="threejs-viewer__hint">ORBITAR · ZOOM · PAN</span>}
+          {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
           <span className="eyebrow">CONTROLES DO MODELO</span><strong>{modelUrl ? "Modelo 3D" : "Demonstração"}</strong>
