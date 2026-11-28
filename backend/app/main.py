@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from .core import settings
 from .db import Base, engine, get_db
 from . import models, schemas
-from .auth import current_admin, create_token
+from .auth import current_admin, create_token, verify_admin
 
 Base.metadata.create_all(bind=engine)
-app = FastAPI(title="LV Portfolio API", version="1.0.0", description="API do portfólio pessoal LV.")
+app = FastAPI(title="LV Portfolio API", version="1.0.0", description="API do portfólio pessoal.")
 origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET","POST","PUT","PATCH","DELETE"], allow_headers=["Authorization","Content-Type"])
 
@@ -45,7 +45,7 @@ def submit_contact(payload: schemas.ContactIn, db: Session = Depends(get_db)):
 
 @app.post("/api/v1/admin/token")
 def login(form: OAuth2PasswordRequestForm = Depends()):
-    if form.username != settings.admin_username or form.password != settings.admin_password:
+    if not verify_admin(form.username, form.password):
         raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
     return {"access_token": create_token(form.username), "token_type": "bearer"}
 
