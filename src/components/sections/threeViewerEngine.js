@@ -100,7 +100,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x111821, 1);
     pmrem = new THREE.PMREMGenerator(renderer);
-    environmentScene = new RoomEnvironment(THREE);
+    environmentScene = new RoomEnvironment();
     environmentTarget = pmrem.fromScene(environmentScene, 0.04);
     scene.environment = environmentTarget.texture;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
