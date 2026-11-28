@@ -139,6 +139,10 @@ Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao b
 - [Arquitetura backend e roadmap](docs/architecture-backend.md).
 - [Segurança do repositório e acesso de IAs](docs/repository-security-and-ai-access.md).
 
+## Licença e direitos autorais
+
+Este repositório e seus conteúdos originais estão sob licença proprietária — **All Rights Reserved**. Não é concedida autorização geral para copiar, modificar, distribuir, publicar ou reutilizar esses materiais sem permissão prévia por escrito, salvo materiais de terceiros que estejam sujeitos a licenças próprias e direitos previstos em lei. O acesso concedido a ferramentas ou IAs para tarefas autorizadas não constitui concessão de direitos de reutilização. Consulte o arquivo [LICENSE](LICENSE).
+
 ## Uso de IA
 
 Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código incorporado.
