@@ -7,7 +7,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [animations, setAnimations] = useState([]), [selectedAnimation, setSelectedAnimation] = useState("0"), [animationPlaying, setAnimationPlaying] = useState(false);
-  const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(true), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
+  const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(false), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
 
   useEffect(() => {
     if (!active || !stage.current) return undefined;
