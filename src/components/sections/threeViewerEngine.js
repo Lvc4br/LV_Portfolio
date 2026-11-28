@@ -38,14 +38,14 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     THREE = await import("three");
     const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe8edf2);
+    scene.background = new THREE.Color(0x111821);
     camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
-    const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(4, 7, 5);
-    const fill = new THREE.DirectionalLight(0xc8d9ef, 1.2); fill.position.set(-5, 2, -4);
+    const hemi = new THREE.HemisphereLight(0xe6eef8, 0x293746, 2.1);
+    const key = new THREE.DirectionalLight(0xffffff, 3.1); key.position.set(4, 7, 5);
+    const fill = new THREE.DirectionalLight(0x9db9d8, 1.45); fill.position.set(-5, 2, -4);
     lights.push(hemi, key, fill); scene.add(...lights);
-    grid = new THREE.GridHelper(12, 24, 0x99a7b5, 0xcbd3dc);
-    grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+    grid = new THREE.GridHelper(4, 20, 0x64778b, 0x344353);
+    grid.material.transparent = true; grid.material.opacity = 0.38; scene.add(grid);
 
     if (modelUrl) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -88,7 +88,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
     renderer.domElement.className = "threejs-viewer__canvas";
     contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
     renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
