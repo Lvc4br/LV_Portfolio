@@ -1,6 +1,8 @@
+import re
+import unicodedata
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from fastapi.security import OAuth2PasswordRequestForm
@@ -9,6 +11,13 @@ from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin
 from .rate_limit import limiter
+
+
+def make_slug(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii").lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", normalized).strip("-")
+    return (slug[:170].rstrip("-") or "modelo")
+
 
 app = FastAPI(
     title="LV Portfolio Private Admin API",
@@ -89,9 +98,17 @@ def admin_models(db: Session = Depends(get_db)):
 
 @app.post("/api/v1/admin/models", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
 def create_model(payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
-    item = models.ModelAsset(**payload.model_dump())
+    data = payload.model_dump()
+    data["slug"] = make_slug(data["slug"] or data["name"])
+    if db.query(models.ModelAsset).filter_by(slug=data["slug"]).first():
+        raise HTTPException(409, "Slug de modelo já existe")
+    item = models.ModelAsset(**data)
     db.add(item)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Slug de modelo já existe")
     db.refresh(item)
     return item
 
@@ -101,9 +118,21 @@ def update_model(asset_id: int, payload: schemas.ModelAssetIn, db: Session = Dep
     item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
-    for key, value in payload.model_dump().items():
+    data = payload.model_dump()
+    data["slug"] = make_slug(data["slug"] or data["name"])
+    duplicate = db.query(models.ModelAsset).filter(
+        models.ModelAsset.slug == data["slug"],
+        models.ModelAsset.id != asset_id,
+    ).first()
+    if duplicate:
+        raise HTTPException(409, "Slug de modelo já existe")
+    for key, value in data.items():
         setattr(item, key, value)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Slug de modelo já existe")
     db.refresh(item)
     return item
 
@@ -148,7 +177,11 @@ def admin_messages(
 
 
 @app.patch("/api/v1/admin/messages/{message_id}/status", dependencies=[Depends(current_admin)])
-def set_message_status(message_id: int, status: str, db: Session = Depends(get_db)):
+def update_message_status(
+    message_id: int,
+    status: str,
+    db: Session = Depends(get_db),
+):
     if status not in {"new", "read", "replied", "archived"}:
         raise HTTPException(422, "Status inválido")
     item = db.query(models.ContactMessage).filter_by(id=message_id).first()
@@ -162,14 +195,9 @@ def set_message_status(message_id: int, status: str, db: Session = Depends(get_d
 @app.get("/api/v1/admin/messages/summary", dependencies=[Depends(current_admin)])
 def admin_message_summary(db: Session = Depends(get_db)):
     from sqlalchemy import func
-
-    counts = (
-        db.query(models.ContactMessage.status, func.count(models.ContactMessage.id))
-        .group_by(models.ContactMessage.status)
-        .all()
-    )
-    summary = {status: count for status, count in counts}
-    for status in {"new", "read", "replied", "archived"}:
+    rows = db.query(models.ContactMessage.status, func.count(models.ContactMessage.id)).group_by(models.ContactMessage.status).all()
+    summary = {status: count for status, count in rows}
+    for status in ("new", "read", "replied", "archived"):
         summary.setdefault(status, 0)
-    summary["total"] = db.query(models.ContactMessage).count()
+    summary["total"] = sum(summary.values())
     return summary
