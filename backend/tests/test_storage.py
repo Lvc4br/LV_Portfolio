@@ -196,7 +196,10 @@ def test_reconcile_object_inventory_reports_drift_without_deleting():
     assert report == {
         "orphan_private": ["models/playdate/orphan-private.glb"],
         "orphan_public": ["models/playdate/orphan-public.glb"],
-        "missing_private": ["models/playdate/missing-private.glb"],
+        "missing_private": [
+            "models/playdate/missing-private.glb",
+            "models/playdate/v2.glb",
+        ],
         "missing_public": ["models/playdate/missing-public.glb"],
     }
 
