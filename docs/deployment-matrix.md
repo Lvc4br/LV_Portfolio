@@ -23,7 +23,7 @@ Não divulgue URLs temporárias de deployment como substitutas do domínio ofici
 
 ## 2. Oracle Cloud — migração futura
 
-OCI ainda não está configurada: não há VM provisionada nem domínio/DNS vinculados. As instruções abaixo são planejamento. O workflow atual `Deploy to Oracle Cloud` publica somente o frontend estático; o backend FastAPI está preparado no repositório, mas ainda não foi implantado publicamente. Não execute o workflow de produção até provisionar e proteger a VM.
+OCI ainda não está configurada: não há VM provisionada nem domínio/DNS vinculados. Existem dois workflows manuais e independentes: `Deploy to Oracle Cloud` publica o frontend estático; `Deploy Backend to Oracle Cloud` publica os serviços FastAPI. Nenhum deles provisiona a VM, DNS, firewall ou TLS. O backend está preparado e validado por CI, mas ainda não foi implantado publicamente. Não execute os workflows de produção até provisionar e proteger a infraestrutura correspondente.
 
 ### Preparar a VM
 
