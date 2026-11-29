@@ -452,3 +452,36 @@ def test_admin_login_failure_is_audited_without_username():
         assert event is not None and event.admin_subject is None
     finally:
         db.close()
+
+
+
+def test_admin_token_is_backed_by_hashed_persisted_session():
+    from jose import jwt
+    from app.auth import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminSession
+    login = admin_client.post("/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    claims = jwt.decode(token, admin_settings.jwt_secret, algorithms=["HS256"])
+    digest = hashlib.sha256(claims["jti"].encode("utf-8")).hexdigest()
+    db = SessionLocal()
+    try:
+        session = db.query(AdminSession).filter_by(jti_digest=digest).one()
+        assert session.admin_subject == "portfolio-admin"
+        assert claims["jti"] not in session.jti_digest
+        assert session.revoked_at is None
+    finally:
+        db.close()
+
+
+def test_admin_rejects_tampered_session_token():
+    login = admin_client.post("/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    tampered = token[:-1] + ("a" if token[-1] != "a" else "b")
+    response = admin_client.get("/api/v1/admin/projects",
+        headers={"Authorization": f"Bearer {tampered}"})
+    assert response.status_code == 401
