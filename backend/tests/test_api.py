@@ -543,7 +543,7 @@ def _install_test_admin_mfa(monkeypatch):
     import pyotp
     from datetime import datetime, timezone
     from cryptography.fernet import Fernet
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.mfa import encrypt_totp_secret, generate_recovery_codes, recovery_code_digest, generate_totp_secret
     from app.models import AdminMfaCredential, AdminMfaRecoveryCode
@@ -601,7 +601,7 @@ def _remove_test_admin_mfa():
 
 
 def test_admin_mfa_required_rejects_password_only_and_invalid_totp(monkeypatch):
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     _install_test_admin_mfa(monkeypatch)
     try:
         password_only = admin_client.post(
@@ -750,7 +750,7 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
     import json
     import pyotp
     from cryptography.fernet import Fernet
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.models import AdminAuditEvent, AdminMfaCredential, AdminMfaRecoveryCode
     from app.provision_mfa import _activate, _provision
@@ -806,7 +806,7 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
 
 def test_admin_mfa_provisioning_never_deletes_existing_output(monkeypatch, tmp_path):
     from cryptography.fernet import Fernet
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.models import AdminMfaCredential
     from app.provision_mfa import _provision
@@ -827,7 +827,7 @@ def test_admin_mfa_provisioning_never_deletes_existing_output(monkeypatch, tmp_p
 
 
 def test_production_mfa_requirement_fails_closed_without_provisioned_credential(monkeypatch):
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.models import AdminMfaCredential, AdminMfaRecoveryCode, AdminSession
 
@@ -858,7 +858,7 @@ def test_production_mfa_requirement_fails_closed_without_provisioned_credential(
 def test_admin_mfa_decryption_failure_fails_closed_without_session(monkeypatch):
     import pyotp
     from cryptography.fernet import Fernet
-    from app.core import admin_settings
+    from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.models import AdminSession
 
