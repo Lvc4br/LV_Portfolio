@@ -20,7 +20,9 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-Swagger: http://localhost:8000/docs
+Swagger: http://localhost:8000/docs  
+Liveness: http://localhost:8000/health  
+Readiness (checks database): http://localhost:8000/ready
 
 Sempre aplique as migrações antes de iniciar a API. A aplicação não cria nem altera tabelas automaticamente ao importar o módulo.
 
@@ -64,7 +66,7 @@ A migração `0001_initial` foi aplicada e verificada. Ela criou `projects`, `mo
 
 ## Execução com Docker Compose
 
-O arquivo `compose.yaml` prepara a API e um Redis privado, sem publicar a porta do Redis. A API escuta somente em `127.0.0.1:8000`, apropriado para ficar atrás de um proxy reverso com TLS.
+O arquivo `compose.yaml` prepara a API e um Redis privado, sem publicar a porta do Redis. A API escuta somente em `127.0.0.1:8000`, apropriado para ficar atrás de um proxy reverso com TLS. O healthcheck usa `/ready`, que verifica a conectividade com o banco; `/health` é apenas liveness.
 
 1. Copie `.env.example` para `.env`.
 2. Configure os valores de produção abaixo, além de `REDIS_PASSWORD` (segredo aleatório forte).
@@ -83,6 +85,8 @@ O container executa `alembic upgrade head` antes de iniciar o Uvicorn. Redis fic
 Configure os valores como variáveis de ambiente ou em `backend/.env` no servidor, nunca em arquivos versionados:
 
 - `APP_ENV=production`
+- `DATABASE_URL` deve ser PostgreSQL com a role `portfolio_app` (preferencialmente pooled).
+- `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`.
 - `DATABASE_URL` (role `portfolio_app`, pooled)
 - `MIGRATION_DATABASE_URL` (role `portfolio_owner`, direct)
 - `ADMIN_USERNAME` (nome próprio, não `admin`)
