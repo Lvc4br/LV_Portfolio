@@ -54,6 +54,9 @@ Configure em `/opt/luca-portfolio-backend/.env` no servidor, com permissão `060
 - `ADMIN_PASSWORD_HASH`: hash Argon2, nunca senha em texto puro.
 - `JWT_SECRET`: segredo aleatório único com pelo menos 32 caracteres.
 - `JWT_EXPIRE_MINUTES=20`.
+- `ADMIN_MFA_REQUIRED=true` (obrigatório em produção).
+- `ADMIN_MFA_ENCRYPTION_KEY`: chave Fernet aleatória e exclusiva, independente do JWT secret.
+- `ADMIN_MFA_RECOVERY_PEPPER`: segredo HMAC independente com pelo menos 32 caracteres.
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app` (ajustar somente para a origem pública real do frontend).
 - `REDIS_PASSWORD`: segredo aleatório forte e exclusivo.
 
@@ -87,7 +90,7 @@ API pública:
 - POST `/api/v1/contact`
 
 API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
-- POST `/api/v1/admin/token`
+- POST `/api/v1/admin/token` (senha + TOTP ou código de recuperação após ativação MFA)
 - CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions`, `PUT /api/v1/admin/models/{id}/versions/{version_id}/upload` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
 - Consulta e atualização de status de mensagens.
 
