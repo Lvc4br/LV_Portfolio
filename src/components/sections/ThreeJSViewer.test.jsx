@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
@@ -50,6 +50,43 @@ describe("ThreeJSViewer", () => {
     expect(screen.getByRole("button", { name: "Grade" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reenquadrar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
+  });
+
+  it("locks page scrolling only while the viewer is fullscreen", async () => {
+    let fullscreenElement = null;
+    const originalFullscreenDescriptor = Object.getOwnPropertyDescriptor(document, "fullscreenElement");
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => fullscreenElement,
+    });
+
+    const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument());
+
+    const layout = screen.getByRole("region", { name: /cena 3d interativa/i }).parentElement;
+    layout.requestFullscreen = vi.fn(async () => {
+      fullscreenElement = layout;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    document.exitFullscreen = vi.fn(async () => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
+    await waitFor(() => expect(document.body).toHaveClass("is-3d-fullscreen"));
+    expect(layout.requestFullscreen).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sair da tela cheia" }));
+    await waitFor(() => expect(document.body).not.toHaveClass("is-3d-fullscreen"));
+
+    unmount();
+    if (originalFullscreenDescriptor) {
+      Object.defineProperty(document, "fullscreenElement", originalFullscreenDescriptor);
+    } else {
+      delete document.fullscreenElement;
+    }
+    delete document.exitFullscreen;
   });
 
   it("destroys the initialized scene when the viewer unmounts", async () => {
