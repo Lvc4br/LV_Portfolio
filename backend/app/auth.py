@@ -16,7 +16,7 @@ def verify_admin(username: str, password: str) -> bool:
     if not secrets.compare_digest(username, admin_settings.admin_username) or not admin_settings.admin_password_hash:
         return False
     try:
-        return password_hash.verify(password, settings.admin_password_hash)
+        return password_hash.verify(password, admin_settings.admin_password_hash)
     except (ValueError, TypeError):
         return False
 
@@ -32,9 +32,9 @@ def create_token(username: str) -> str:
 
 def current_admin(token: str = Depends(oauth2)):
     try:
-        payload = jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+        payload = jwt.decode(token, admin_settings.jwt_secret, algorithms=["HS256"])
         subject = payload.get("sub")
-        if not isinstance(subject, str) or subject != settings.admin_username:
+        if not isinstance(subject, str) or subject != admin_settings.admin_username:
             raise ValueError("invalid subject")
     except (JWTError, ValueError):
         raise HTTPException(
