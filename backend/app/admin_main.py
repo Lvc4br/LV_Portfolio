@@ -150,6 +150,14 @@ def delete_model(asset_id: int, db: Session = Depends(get_db)):
     item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
+    versions_count = db.query(func.count(models.ModelAssetVersion.id)).filter_by(
+        model_asset_id=asset_id
+    ).scalar()
+    if versions_count or item.file_url:
+        raise HTTPException(
+            409,
+            "Modelo com arquivos associados não pode ser removido por este endpoint; arquive-o e use uma rotina de limpeza auditada",
+        )
     db.delete(item)
     db.commit()
     return {"status": "deleted"}
