@@ -84,3 +84,8 @@ def test_admin_settings_require_independent_mfa_encryption_key():
 def test_admin_settings_reject_disabled_mfa_in_production():
     with pytest.raises(ValidationError, match="ADMIN_MFA_REQUIRED"):
         AdminSettings(**production_admin_settings(admin_mfa_required=False))
+
+
+def test_admin_settings_reject_invalid_fernet_key():
+    with pytest.raises(ValidationError, match="valid Fernet key"):
+        AdminSettings(**production_admin_settings(admin_mfa_encryption_key="not-a-fernet-key"))
