@@ -1,0 +1,54 @@
+# Decisão: OCI Object Storage para assets públicos 3D
+
+Status: decisão técnica para implementação. Nenhum recurso OCI foi provisionado.
+
+## Decisão de acesso
+
+Os modelos que aparecem na vitrine são conteúdo deliberadamente público. A arquitetura-alvo será:
+
+- Escrita privada, exclusivamente pelo backend administrativo autenticado na OCI por Instance Principals.
+- Leitura pública de objetos sem permissão de listar o bucket (ObjectReadWithoutList).
+- Sem URLs pré-autenticadas (PAR) para leitura normal do catálogo: PAR é uma credencial temporária, não uma URL pública estável.
+- O frontend recebe URL estável do objeto publicado e o Three.js carrega GLB/GLTF diretamente do Object Storage.
+- Nunca disponibilizar credenciais OCI ou permissão de escrita no navegador.
+
+A proteção deve impedir escrita e enumeração do bucket, não esconder assets que o próprio portfólio publicou.
+
+## Requisitos de provisionamento
+
+1. Criar bucket dedicado, inicialmente privado.
+2. Criar política IAM de privilégio mínimo para Dynamic Group da VM, limitada ao bucket.
+3. Habilitar leitura pública sem listagem somente quando o domínio/ambiente de produção estiver pronto.
+4. Configurar CORS para origens HTTPS do portfólio, métodos GET/HEAD e cabeçalhos necessários.
+5. Testar suporte a Range/206 Partial Content para arquivos grandes.
+6. Preferir domínio próprio/CDN quando disponível.
+7. Configurar namespace, bucket, região e endpoint base no ambiente privado. Não armazenar chaves OCI.
+
+## Upload e validação
+
+- Receber arquivo pela API administrativa privada.
+- Escrever em diretório temporário com limite de tamanho e nome aleatório.
+- Validar magic bytes (GLB começa com glTF), formato, tamanho e SHA-256.
+- Gerar object key no servidor com UUID.
+- Fazer upload multipart pelo OCI SDK UploadManager; confirmar objeto com HEAD e comparar tamanho.
+- Somente após validação a versão pode mudar para ready.
+- Arquivos publicados são imutáveis; novas versões usam novas object keys.
+- Excluir temporários em finally, inclusive em falhas.
+
+O adapter inicial usa UploadManager e Instance Principals, mas ainda não está ligado aos endpoints de upload nem ao ciclo de publicação. Não considerar upload funcional até a integração e os testes ponta a ponta.
+
+## Limites e segurança
+
+- Definir MAX_MODEL_UPLOAD_BYTES com base nos assets e recursos reais da VM.
+- GLB é o formato inicial recomendado por ser um único arquivo. GLTF externo exige validar e reescrever referências a texturas/buffers para impedir path traversal, URLs remotas e SSRF.
+- Não aceitar URL arbitrária para importar modelos.
+- Bucket sem listagem ou escrita pública.
+- Não armazenar binários em PostgreSQL/JSONB.
+
+## Estado atual
+
+- Neon guarda metadados e histórico de versões.
+- Adapter OCI implementado com testes simulados.
+- Bucket, Dynamic Group, IAM policy, domínio/CDN e CORS pendentes.
+- Endpoint multipart, validação GLB e publicação integrada pendentes.
+- Migrations 0004 e 0005 no branch, ainda não aplicadas ao Neon principal.
