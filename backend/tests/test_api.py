@@ -45,6 +45,8 @@ def test_contact_honeypot_returns_received():
             "subject": "",
             "message": "spam message long enough",
             "honeypot": "filled",
+            "privacy_consent": True,
+            "privacy_notice_version": "2026-11-28",
         },
     )
     assert response.status_code == 200
@@ -100,6 +102,8 @@ def test_admin_message_filters_and_pagination():
             "subject": "Pagination check",
             "message": "This is a valid test message for the inbox.",
             "honeypot": "",
+            "privacy_consent": True,
+            "privacy_notice_version": "2026-11-28",
         },
     )
     assert created.status_code == 200
@@ -118,6 +122,8 @@ def test_admin_message_filters_and_pagination():
     if response.json():
         assert response.json()[0]["subject"] == "Pagination check"
         assert "created_at" in response.json()[0]
+        assert response.json()[0]["privacy_consent_at"]
+        assert response.json()[0]["privacy_notice_version"] == "2026-11-28"
 
 
 def test_admin_message_summary_requires_auth_and_counts():
