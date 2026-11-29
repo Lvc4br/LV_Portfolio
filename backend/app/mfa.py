@@ -56,5 +56,5 @@ def generate_recovery_codes(count: int = 10) -> list[str]:
 
 
 def recovery_code_digest(code: str, pepper: str) -> str:
-    normalized = "".join(ch for ch in code.upper() if ch.isalnum())
+    normalized = "".join(ch for ch in code.upper() if ch in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     return hmac.new(pepper.encode("utf-8"), normalized.encode("ascii"), hashlib.sha256).hexdigest()
