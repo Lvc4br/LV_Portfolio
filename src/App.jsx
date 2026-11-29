@@ -38,7 +38,7 @@ function RouteMetadata() {
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
     let title = "Luca Toniolo — 3D × Código";
-    let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
+    let description = "Portfólio de Luca Toniolo: desenvolvimento de sistemas, automação, inteligência artificial, projetos 3D e tecnologia criativa.";
     let indexable = true;
 
     if (path === "/biblioteca-3d") {
