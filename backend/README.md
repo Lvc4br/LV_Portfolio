@@ -57,7 +57,7 @@ Configure em `/opt/luca-portfolio-backend/.env` no servidor, com permissão `060
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app` (ajustar somente para a origem pública real do frontend).
 - `REDIS_PASSWORD`: segredo aleatório forte e exclusivo.
 
-O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas e Redis. A credencial proprietária só é passada ao serviço `migrate`.
+O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas e Redis. A credencial proprietária só é passada ao serviço `migrate`, que não precisa de Redis.
 
 Gerar segredos localmente em ambiente confiável. Nunca compartilhar credenciais em issues, commits, logs ou chat público. Se alguma credencial for exposta, rotacione-a no Neon/servidor.
 
@@ -111,7 +111,7 @@ Pré-requisitos ainda a provisionar/verificar:
 5. Firewall: SSH 22 restrito a IP administrativo; 80/443 conforme DNS/TLS; nunca expor 8000, 8001 ou 6379.
 6. GitHub Environment `production` com proteção e secrets `OCI_SSH_HOST`, `OCI_SSH_USER`, `OCI_SSH_PRIVATE_KEY`, `OCI_KNOWN_HOSTS`.
 
-O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` e `/health`. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
+O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
 Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. Somente então configurar `VITE_API_BASE_URL` no build do frontend; até lá, o Getform permanece como fallback.
 
