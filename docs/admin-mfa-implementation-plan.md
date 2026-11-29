@@ -29,13 +29,13 @@ O comando operacional é executado localmente no host administrativo, nunca por 
 
 A primeira etapa grava o segredo cifrado e os hashes de recuperação, mas deixa a credencial pendente/desativada. A segunda exige um TOTP válido, ativa a credencial, grava o passo usado na ativação para impedir que o mesmo código seja reutilizado imediatamente no login, revoga todas as sessões administrativas existentes e registra o evento admin.mfa.activate na mesma transação.
 
-O arquivo de bootstrap é criado com O_EXCL e permissão 0600; um caminho já existente nunca é sobrescrito ou removido. O arquivo contém segredo TOTP e códigos de recuperação em texto claro, portanto deve ser transferido por canal seguro e apagado de forma segura após a guarda apropriada. O nome admin-mfa-bootstrap*.json também está no .gitignore.
+O arquivo de bootstrap é criado com O_EXCL e permissão 0600; um caminho já existente nunca é sobrescrito ou removido. O arquivo contém segredo TOTP e códigos de recuperação em texto claro, portanto deve ser transferido por canal seguro e removido após a guarda apropriada; exclusão simples não garante sobrescrita física em SSD, portanto o host deve usar armazenamento criptografado. O nome admin-mfa-bootstrap*.json também está no .gitignore.
 
 No host OCI, quando o serviço estiver implantado e autorizado, o operador pode executar o comando dentro do container administrativo e copiar o arquivo para uma pasta local protegida:
-1. docker compose exec admin-api python -m app.provision_mfa --output /tmp/admin-mfa-bootstrap.json
-2. docker cp "$(docker compose ps -q admin-api)":/tmp/admin-mfa-bootstrap.json ./admin-mfa-bootstrap.json
+1. docker compose exec admin-api python -m app.provision_mfa --output /dev/shm/admin-mfa-bootstrap.json
+2. docker cp "$(docker compose ps -q admin-api)":/dev/shm/admin-mfa-bootstrap.json ./admin-mfa-bootstrap.json
 3. chmod 600 ./admin-mfa-bootstrap.json
-4. docker compose exec admin-api rm -f /tmp/admin-mfa-bootstrap.json
+4. docker compose exec admin-api rm -f /dev/shm/admin-mfa-bootstrap.json
 5. Após importar o autenticador, ativar com docker compose exec admin-api python -m app.provision_mfa --activate-code 123456
 
 O material de inscrição nunca deve ser enviado ao repositório, anexado a issue/PR ou impresso em logs. O comando de ativação não recebe nem imprime o segredo.
