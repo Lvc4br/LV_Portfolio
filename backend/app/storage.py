@@ -90,6 +90,28 @@ class OciObjectStorage:
             "content_type": response.headers.get("content-type"),
         }
 
+    def _sha256_in_bucket(self, bucket: str, object_key: str) -> tuple[str, int]:
+        """Read the stored object back and hash its actual bytes, not upload input."""
+        response = self.client.get_object(
+            namespace_name=self.namespace,
+            bucket_name=bucket,
+            object_name=object_key,
+        )
+        digest = hashlib.sha256()
+        total = 0
+        try:
+            while True:
+                chunk = response.data.read(1024 * 1024)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                total += len(chunk)
+        finally:
+            close = getattr(response.data, "close", None)
+            if callable(close):
+                close()
+        return digest.hexdigest(), total
+
     def head_object(self, object_key: str) -> dict[str, Any]:
         self._validate_key(object_key)
         try:
@@ -98,13 +120,13 @@ class OciObjectStorage:
             raise ObjectStorageError("Falha ao consultar objeto de ingestão na OCI") from exc
 
     def publish_object(self, source_key: str, destination_key: str) -> dict[str, Any]:
-        """Promote a reviewed object by streaming it into the public bucket."""
+        """Promote a reviewed object and verify the bytes stored in the public bucket."""
         self._validate_key(source_key)
         self._validate_key(destination_key)
         temp_path = None
         upload_started = False
-        digest = hashlib.sha256()
-        total = 0
+        source_digest = hashlib.sha256()
+        source_total = 0
         try:
             response = self.client.get_object(
                 namespace_name=self.namespace,
@@ -117,9 +139,13 @@ class OciObjectStorage:
                     chunk = response.data.read(1024 * 1024)
                     if not chunk:
                         break
-                    digest.update(chunk)
-                    total += len(chunk)
+                    source_digest.update(chunk)
+                    source_total += len(chunk)
                     temp.write(chunk)
+            close = getattr(response.data, "close", None)
+            if callable(close):
+                close()
+
             upload_started = True
             self.upload_manager.upload_file(
                 namespace_name=self.namespace,
@@ -131,9 +157,17 @@ class OciObjectStorage:
                 allow_multipart_uploads=True,
             )
             metadata = self._head_in_bucket(self.public_bucket, destination_key)
-            if metadata["content_length"] != total:
-                raise ObjectStorageError("Tamanho do objeto publicado não confere")
-            metadata["sha256"] = digest.hexdigest()
+            published_digest, published_total = self._sha256_in_bucket(
+                self.public_bucket, destination_key
+            )
+            expected_digest = source_digest.hexdigest()
+            if (
+                metadata["content_length"] != source_total
+                or published_total != source_total
+                or published_digest != expected_digest
+            ):
+                raise ObjectStorageError("Integridade do objeto publicado não confere")
+            metadata["sha256"] = published_digest
             return metadata
         except ObjectStorageError:
             if upload_started:
