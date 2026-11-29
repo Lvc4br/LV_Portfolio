@@ -22,6 +22,12 @@ def test_health():
     assert client.get("/health").json() == {"status": "ok"}
 
 
+def test_readiness_checks_database():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
 def test_public_project_list():
     response = client.get("/api/v1/projects")
     assert response.status_code == 200
