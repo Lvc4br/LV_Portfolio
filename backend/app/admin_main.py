@@ -320,16 +320,21 @@ def _storage_for_request(request: Request):
     if configured is not None:
         return configured
     namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
-    bucket = os.getenv("OCI_STORAGE_BUCKET", "").strip()
+    ingest_bucket = os.getenv("OCI_INGEST_BUCKET", "").strip()
+    public_bucket = os.getenv("OCI_PUBLIC_BUCKET", "").strip()
     region = os.getenv("OCI_REGION", "").strip()
-    if not all((namespace, bucket, region)):
-        raise HTTPException(503, "Armazenamento OCI ainda não configurado")
-    from .storage import OciObjectStorage, ObjectStorageError
+    if not all((namespace, ingest_bucket, public_bucket, region)) or ingest_bucket == public_bucket:
+        raise HTTPException(503, "Buckets OCI privados e públicos ainda não configurados")
+    from .storage import OciObjectStorage
     try:
         return OciObjectStorage.from_instance_principal(
-            namespace=namespace, bucket=bucket, region=region
+            namespace=namespace,
+            ingest_bucket=ingest_bucket,
+            public_bucket=public_bucket,
+            region=region,
         )
     except Exception:
+        logger.exception("Could not initialize OCI object storage")
         raise HTTPException(503, "Não foi possível inicializar o armazenamento")
 
 
@@ -438,7 +443,6 @@ async def upload_model_version(
                 temp.write(chunk)
         _validate_glb_file(temp_path, total, header)
 
-        public_url = _public_object_url(version.storage_key)
         storage = _storage_for_request(request)
         from .storage import ObjectStorageError
         try:
@@ -456,7 +460,8 @@ async def upload_model_version(
             # The outer exception handler performs the single best-effort cleanup.
             raise HTTPException(502, "Tamanho do objeto armazenado não confere")
 
-        version.file_url = public_url
+        # The object remains private in the ingest bucket until explicit activation.
+        version.file_url = ""
         version.size_bytes = total
         version.checksum_sha256 = digest.hexdigest()
         version.processing_status = "ready"
@@ -494,6 +499,7 @@ async def upload_model_version(
 def activate_model_version(
     asset_id: int,
     version_id: int,
+    request: Request,
     db: Session = Depends(get_db),
 ):
     asset = (
@@ -511,21 +517,46 @@ def activate_model_version(
         raise HTTPException(404, "Versão não encontrada")
     if version.processing_status != "ready":
         raise HTTPException(409, "Somente versões processadas e prontas podem ser ativadas")
+    if version.size_bytes is None or not version.checksum_sha256:
+        raise HTTPException(409, "Versão sem metadados íntegros de upload")
 
-    db.query(models.ModelAssetVersion).filter_by(
-        model_asset_id=asset_id, is_active=True
-    ).update({"is_active": False}, synchronize_session=False)
-    version.is_active = True
-    asset.file_url = version.file_url
-    asset.thumbnail_url = version.thumbnail_url
-    asset.format = version.format
-    asset.size_bytes = version.size_bytes
-    asset.checksum_sha256 = version.checksum_sha256
-    asset.processing_status = "ready"
+    storage = _storage_for_request(request)
+    public_url = _public_object_url(version.storage_key)
+    published = False
     try:
+        metadata = storage.publish_object(version.storage_key, version.storage_key)
+        published = True
+        if metadata.get("content_length") != version.size_bytes:
+            raise HTTPException(502, "Tamanho do objeto publicado não confere")
+
+        db.query(models.ModelAssetVersion).filter_by(
+            model_asset_id=asset_id, is_active=True
+        ).update({"is_active": False}, synchronize_session=False)
+        version.file_url = public_url
+        version.is_active = True
+        asset.file_url = public_url
+        asset.thumbnail_url = version.thumbnail_url
+        asset.format = version.format
+        asset.size_bytes = version.size_bytes
+        asset.checksum_sha256 = version.checksum_sha256
+        asset.processing_status = "ready"
         db.commit()
-    except IntegrityError:
+        db.refresh(version)
+        return version
+    except HTTPException:
         db.rollback()
-        raise HTTPException(409, "Não foi possível ativar esta versão")
-    db.refresh(version)
-    return version
+        if published:
+            try:
+                storage.delete_published_object(version.storage_key)
+            except Exception:
+                logger.exception("Failed to remove uncommitted public model object (asset_id=%s, version_id=%s)", asset_id, version_id)
+        raise
+    except Exception:
+        logger.exception("Model version publication failed (asset_id=%s, version_id=%s)", asset_id, version_id)
+        db.rollback()
+        if published:
+            try:
+                storage.delete_published_object(version.storage_key)
+            except Exception:
+                logger.exception("Failed to remove uncommitted public model object (asset_id=%s, version_id=%s)", asset_id, version_id)
+        raise HTTPException(502, "Não foi possível publicar a versão do modelo")
