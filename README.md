@@ -51,7 +51,8 @@ src/
 public/
 ├── pizzeria-wireframes.html   # protótipo interativo
 ├── og-image.jpg               # imagem social
-└── curriculo-luca-toniolo.pdf
+├── robots.txt / sitemap.xml   # indexação
+└── models/ e videos/          # mídia dos projetos
 ```
 
 ## Rotas
