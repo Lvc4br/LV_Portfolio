@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -35,6 +36,8 @@ class ContactIn(BaseModel):
     subject: str = Field(default="", max_length=200)
     message: str = Field(min_length=10, max_length=5000)
     honeypot: str = Field(default="", max_length=100)
+    privacy_consent: Literal[True]
+    privacy_notice_version: Literal["2026-11-28"]
 
 
 class ContactOut(BaseModel):
@@ -45,4 +48,6 @@ class ContactOut(BaseModel):
     message: str
     status: str
     created_at: datetime
+    privacy_consent_at: datetime | None
+    privacy_notice_version: str | None
     model_config = ConfigDict(from_attributes=True)
