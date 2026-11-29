@@ -115,6 +115,8 @@ class AdminAuditEvent(Base):
     __table_args__ = (Index("ix_admin_audit_events_created_at", "created_at"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     event_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    entity_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     admin_subject: Mapped[str | None] = mapped_column(String(160), nullable=True)
     session_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("admin_sessions.id", ondelete="SET NULL"), nullable=True)
     outcome: Mapped[str] = mapped_column(String(20), nullable=False)
