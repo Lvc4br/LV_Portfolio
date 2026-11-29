@@ -73,11 +73,11 @@ O workflow **Deploy to Oracle Cloud** é manual. Cadastre em Settings → Secret
 | `OCI_DEPLOY_PATH` | opcional; deve ser `/var/www/luca-toniolo` |
 | `VITE_SITE_URL` | origem HTTPS pública |
 
-O usuário SSH precisa de escrita no diretório de destino. Não use root. Depois de configurar os secrets, execute Actions → Deploy to Oracle Cloud → Run workflow. OCI não é publicada automaticamente a cada push.
+O usuário SSH precisa de escrita no diretório de destino. Não use root. Depois de configurar os secrets, execute Actions → Deploy to Oracle Cloud → Run workflow. OCI não é publicada automaticamente a cada push. O deploy da API é separado: configure também o servidor conforme a seção Backend FastAPI, prepare `/opt/luca-portfolio-backend/.env` manualmente e execute Actions → Deploy Backend to Oracle Cloud.
 
 ### Backend FastAPI — etapa futura
 
-O backend usa Docker Compose com API em `127.0.0.1:8000` e Redis em rede privada. Antes de publicar, será necessário provisionar uma VM, instalar Docker Engine e o plugin Compose, configurar um proxy reverso com TLS e criar `backend/.env` no servidor. O `.env` deve conter as URLs Neon de runtime/migração, identidade administrativa, hash Argon2, segredo JWT e senha Redis; nunca deve ser versionado ou enviado ao frontend. A rota `/ready` verifica conectividade com o banco; `/health` verifica somente liveness. O backend não deve ser considerado implantado até executar smoke tests externos com HTTPS.
+O backend usa Docker Compose com API em `127.0.0.1:8000` e Redis em rede privada. Antes de publicar, será necessário provisionar uma VM, instalar Docker Engine e o plugin Compose, configurar um proxy reverso com TLS e criar `backend/.env` no servidor. O `.env` deve conter as URLs Neon de runtime/migração, identidade administrativa, hash Argon2, segredo JWT e senha Redis; nunca deve ser versionado ou enviado ao frontend. A rota `/ready` verifica conectividade com o banco; `/health` verifica somente liveness. O workflow manual `.github/workflows/deploy-oci-backend.yml` publica o diretório `backend/` em `/opt/luca-portfolio-backend`, sem copiar `.env`, e só conclui quando `http://127.0.0.1:8000/ready` responde na VM. Ele pressupõe VM, Docker/Compose, usuário SSH dedicado, arquivo `.env` preparado manualmente, Nginx, DNS e TLS já configurados. O exemplo de proxy está em `deploy/oci/nginx-api.conf.example`. A porta 8000 e a porta Redis 6379 não devem ser expostas publicamente. O backend não deve ser considerado implantado até executar smoke tests externos com HTTPS.
 
 ## 3. GitHub Pages — fluxo alternativo legado
 
