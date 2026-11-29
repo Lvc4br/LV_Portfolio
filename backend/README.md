@@ -100,11 +100,11 @@ O adapter OCI usa Instance Principals e UploadManager. O fluxo de upload adminis
 2. Criar versão em `POST /api/v1/admin/models/{asset_id}/versions`.
 3. Enviar multipart em `PUT /api/v1/admin/models/{asset_id}/versions/{version_id}/upload`.
 4. O backend valida cabeçalho GLB 2.0, chunk JSON e referências externas, aplica `MAX_MODEL_UPLOAD_BYTES`, calcula SHA-256, envia o arquivo e confirma tamanho via HEAD.
-5. Ativar separadamente em `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`. Apenas versões `ready` podem ser ativadas.
+5. A versão permanece privada em estado `ready`, sem URL pública. Ao ativar por `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`, o backend promove o arquivo para o bucket público, verifica tamanho e SHA-256 e só então atualiza o catálogo.
 
 O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de processamento. GLB é o único formato aceito neste primeiro fluxo. Os testes automatizados usam armazenamento simulado; ainda falta teste ponta a ponta com OCI real e carregamento do GLB pelo Three.js.
 
-Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_STORAGE_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. A URL pública deve apontar para bucket dedicado com leitura sem listagem. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
+Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
 Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004/0005 foi aplicada ao Neon principal.
 
