@@ -126,6 +126,8 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 
 ## Deploy automatizado na Oracle Cloud
 
+Quando a API estiver publicada, configure `VITE_API_BASE_URL` no ambiente de build do frontend com a URL pública HTTPS (sem barra final). O formulário envia JSON para `/api/v1/contact`. Enquanto a variável estiver vazia, o formulário mantém o provedor Getform atual como fallback, evitando interromper o contato antes do deploy.
+
 O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` e exige que `/ready` responda antes de concluir.
 
 Pré-requisitos no servidor:
