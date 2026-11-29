@@ -136,7 +136,7 @@ O hostname deve apontar somente para o bucket público ou CDN escolhido, sem bar
 ## 10. Teste de aceite com PlayDate.glb
 
 Depois de:
-- migrations 0004/0005 aprovadas e aplicadas em janela autorizada;
+- migrations 0004–0009 revisadas, validadas por CI e aplicadas em janela de manutenção explicitamente autorizada;
 - VM, Instance Principal, bucket, IAM, CORS e hostname validados;
 - backend implantado e admin acessível somente por túnel SSH;
 
