@@ -97,7 +97,7 @@ export default function Hero() {
         </div>
         <div className="hero__bottom">
           <span>LUCA TONIOLO</span>
-          <span>3D / FRONT-END / AUTOMAÇÃO / DESIGN</span>
+          <span>3D / SOFTWARE / IA / AUTOMAÇÃO</span>
         </div>
       </div>
     </section>
