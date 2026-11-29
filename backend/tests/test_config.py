@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+from cryptography.fernet import Fernet
 
 from app.core import AdminSettings, Settings
 
@@ -23,6 +24,9 @@ def production_admin_settings(**overrides):
         "admin_password_hash": "$argon2id$example-hash",
         "jwt_secret": "unique-production-jwt-secret-value-123456",
         "jwt_expire_minutes": 20,
+        "admin_mfa_required": True,
+        "admin_mfa_encryption_key": Fernet.generate_key().decode("ascii"),
+        "admin_mfa_recovery_pepper": "test-production-recovery-pepper-32chars",
     }
     values.update(overrides)
     return values
