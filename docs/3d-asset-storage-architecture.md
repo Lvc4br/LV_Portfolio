@@ -34,7 +34,7 @@ Para a vitrine, avaliar duas opções antes da produção:
 1. Bucket com leitura pública de objetos, sem listagem, com domínio/CDN à frente.
 2. Bucket privado com URLs de leitura temporárias emitidas pelo backend.
 
-Decisão atual: bucket dedicado com leitura pública de objetos sem listagem para assets que o portfólio publicou, escrita privada somente pelo backend administrativo via Instance Principals. Não usar PAR para leitura normal do catálogo. Essa configuração ainda precisa ser provisionada e validada na OCI.
+Decisão atual: bucket dedicado com leitura pública de objetos sem listagem, escrita privada somente pelo backend administrativo via Instance Principals. Não usar PAR para leitura normal do catálogo. **Limitação conhecida:** ao tornar o bucket público, qualquer objeto nele pode ser baixado anonimamente se a object key for conhecida, inclusive uma versão ainda pendente; a key UUID reduz descoberta, mas não é autorização. Até implementar bucket privado de ingestão + cópia/publicação para bucket público, só enviar conteúdo já aprovado para divulgação. Essa configuração ainda precisa ser provisionada e validada na OCI.
 
 ### Upload
 
