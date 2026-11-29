@@ -228,6 +228,18 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
+          {area === "3d" && project.modelUrl && (
+            <ThreeJSViewer modelUrl={project.modelUrl} />
+          )}
+
+          {project.video && (
+            <ProjectVideo
+              title={project.title}
+              video={project.video}
+              poster={project.image}
+            />
+          )}
+
           {galleryImages.length > 0 && (
             <section className="project-detail__preview" aria-label="Prévia visual do projeto">
               <div className="project-detail__preview-heading">
@@ -241,18 +253,6 @@ export default function ProjectDetail({ area }) {
                 imageLabel={project.galleryLabel}
               />
             </section>
-          )}
-
-          {project.video && (
-            <ProjectVideo
-              title={project.title}
-              video={project.video}
-              poster={project.image}
-            />
-          )}
-
-          {area === "3d" && project.modelUrl && (
-            <ThreeJSViewer modelUrl={project.modelUrl} />
           )}
 
           <ProjectArchitecture projectId={project.id} projectTitle={project.title} />

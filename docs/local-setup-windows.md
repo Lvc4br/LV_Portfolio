@@ -1,6 +1,6 @@
 # Começar no Windows (automático)
 
-O bootstrap `bootstrap-portfolio.ps1` instala/verifica Git e Node.js, clona o repositório privado, instala as dependências e inicia o site local. Requer acesso autorizado ao GitHub.
+O bootstrap `bootstrap-portfolio.ps1` instala/verifica Git e Node.js, clona o repositório público, instala as dependências e inicia o site local. Não exige autenticação para clonar; autentique-se no GitHub apenas se for enviar alterações.
 
 1. Baixe o script: https://github.com/Lvc4br/LV_Portfolio/blob/main/bootstrap-portfolio.ps1
 2. Na página do script, clique em **Raw**, salve como `bootstrap-portfolio.ps1`.

@@ -1,8 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import ProjectDetail from "./ProjectDetail.jsx";
+vi.mock("../components/sections/ThreeJSViewer.jsx", () => ({
+  default: ({ modelUrl }) => (
+    <section role="region" aria-label="Cena 3D interativa" data-model-url={modelUrl}>
+      Visualizador 3D de teste
+    </section>
+  ),
+}));
+
 
 function renderProject(path = "/work/3d/atem-mini-pro") {
   const area = path.startsWith("/work/code/") ? "code" : "3d";
@@ -27,12 +35,18 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
-  it("shows the interactive GLB viewer on the Playdate project page", () => {
+  it("passes the Playdate GLB asset to the interactive viewer", () => {
     renderProject("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: "Console Playdate" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /explore o modelo/i })).toBeInTheDocument();
+    const viewer = screen.getByRole("region", { name: /cena 3d interativa/i });
+    expect(viewer).toBeInTheDocument();
+    expect(viewer).toHaveAttribute("data-model-url", "/models/inbox/gameboy.glb");
+
+    const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
+    const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
+    expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("changes the selected image with accessible gallery controls", async () => {

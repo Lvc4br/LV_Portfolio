@@ -1,0 +1,791 @@
+import hashlib
+import json
+import logging
+import os
+import re
+import tempfile
+import unicodedata
+import uuid
+from typing import Any
+from urllib.parse import quote
+from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
+from starlette.concurrency import run_in_threadpool
+from sqlalchemy import func, text, update
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.orm import Session
+from .db import get_db
+from . import models, schemas
+from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
+from .rate_limit import limiter
+from .admin_core import admin_settings
+from .mfa import decrypt_totp_secret, verify_totp, recovery_code_digest
+
+
+def make_slug(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii").lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", normalized).strip("-")
+    return (slug[:170].rstrip("-") or "modelo")
+
+
+logger = logging.getLogger(__name__)
+
+
+def _audit_mutation(db: Session, request: Request, event_type: str, entity_type: str, entity_id: int) -> None:
+    """Add a minimal audit record to the caller's transaction; never store user payloads."""
+    subject = getattr(request.state, "admin_subject", None)
+    session_id = getattr(request.state, "admin_session_id", None)
+    if not subject or not session_id:
+        raise HTTPException(401, "Sessão administrativa não identificada")
+    db.add(models.AdminAuditEvent(
+        event_type=event_type,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        admin_subject=subject,
+        session_id=session_id,
+        outcome="success",
+        created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+    ))
+
+
+app = FastAPI(
+    title="LV Portfolio Private Admin API",
+    version="1.0.0",
+    description="API privada de administração. Não publicar atrás do proxy público.",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def readiness(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ready"}
+
+
+@app.post("/api/v1/admin/token")
+@limiter.limit("5/minute")
+def login(
+    request: Request,
+    response: Response,
+    form: OAuth2PasswordRequestForm = Depends(),
+    totp_code: str | None = Form(default=None),
+    recovery_code: str | None = Form(default=None),
+    db: Session = Depends(get_db),
+):
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+
+    def reject_login():
+        db.rollback()
+        db.add(models.AdminAuditEvent(
+            event_type="admin.login",
+            admin_subject=None,
+            session_id=None,
+            outcome="failure",
+            created_at=now,
+        ))
+        db.commit()
+        raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
+
+    if not verify_admin(form.username, form.password):
+        reject_login()
+
+    credential = db.query(models.AdminMfaCredential).filter_by(
+        admin_subject=form.username
+    ).first()
+    mfa_enabled = bool(credential and credential.enabled)
+    if admin_settings.admin_mfa_required and not mfa_enabled:
+        reject_login()
+    if mfa_enabled:
+        # Exactly one second factor is accepted. A password alone never creates a session.
+        if bool(totp_code) == bool(recovery_code):
+            reject_login()
+        if totp_code:
+            try:
+                secret = decrypt_totp_secret(
+                    credential.encrypted_secret,
+                    admin_settings.admin_mfa_encryption_key,
+                )
+            except RuntimeError:
+                logger.exception("Administrator MFA credential could not be decrypted")
+                reject_login()
+            accepted_step = verify_totp(secret, totp_code, now=int(now.timestamp()))
+            if accepted_step is None:
+                reject_login()
+            consumed = db.execute(
+                update(models.AdminMfaCredential)
+                .where(
+                    models.AdminMfaCredential.id == credential.id,
+                    models.AdminMfaCredential.enabled.is_(True),
+                    (models.AdminMfaCredential.last_totp_step.is_(None))
+                    | (models.AdminMfaCredential.last_totp_step < accepted_step),
+                )
+                .values(last_totp_step=accepted_step, updated_at=now)
+            )
+            if consumed.rowcount != 1:
+                reject_login()
+        else:
+            digest = recovery_code_digest(
+                recovery_code or "",
+                admin_settings.admin_mfa_recovery_pepper,
+            )
+            consumed = db.execute(
+                update(models.AdminMfaRecoveryCode)
+                .where(
+                    models.AdminMfaRecoveryCode.credential_id == credential.id,
+                    models.AdminMfaRecoveryCode.code_digest == digest,
+                    models.AdminMfaRecoveryCode.consumed_at.is_(None),
+                )
+                .values(consumed_at=now)
+            )
+            if consumed.rowcount != 1:
+                reject_login()
+    elif totp_code or recovery_code:
+        reject_login()
+
+    # create_token persists the session and successful audit in this transaction.
+    return {"access_token": create_token(form.username, db), "token_type": "bearer"}
+
+
+@app.post("/api/v1/admin/logout")
+def logout(token: str = Depends(oauth2), subject: str = Depends(current_admin), db: Session = Depends(get_db)):
+    payload = token_payload(token)
+    digest = hashlib.sha256(payload["jti"].encode("utf-8")).hexdigest()
+    session = db.query(models.AdminSession).filter_by(jti_digest=digest, admin_subject=subject, revoked_at=None).first()
+    if session:
+        now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        session.revoked_at = now
+        db.add(models.AdminAuditEvent(event_type="admin.logout", admin_subject=subject, session_id=session.id, outcome="success", created_at=now))
+        db.commit()
+    return {"status": "logged_out"}
+
+
+@app.get("/api/v1/admin/projects", response_model=list[schemas.ProjectOut], dependencies=[Depends(current_admin)])
+def admin_projects(db: Session = Depends(get_db)):
+    return db.query(models.Project).order_by(models.Project.id.desc()).all()
+
+
+@app.post("/api/v1/admin/projects", response_model=schemas.ProjectOut, dependencies=[Depends(current_admin)])
+def create_project(payload: schemas.ProjectIn, request: Request, db: Session = Depends(get_db)):
+    if db.query(models.Project).filter_by(slug=payload.slug).first():
+        raise HTTPException(409, "Slug já existe")
+    item = models.Project(**payload.model_dump())
+    db.add(item)
+    db.flush()
+    _audit_mutation(db, request, "project.create", "project", item.id)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@app.put("/api/v1/admin/projects/{project_id}", response_model=schemas.ProjectOut, dependencies=[Depends(current_admin)])
+def update_project(project_id: int, payload: schemas.ProjectIn, request: Request, db: Session = Depends(get_db)):
+    item = db.query(models.Project).filter_by(id=project_id).first()
+    if not item:
+        raise HTTPException(404, "Projeto não encontrado")
+    for key, value in payload.model_dump().items():
+        setattr(item, key, value)
+    _audit_mutation(db, request, "project.update", "project", item.id)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@app.delete("/api/v1/admin/projects/{project_id}", dependencies=[Depends(current_admin)])
+def delete_project(project_id: int, request: Request, db: Session = Depends(get_db)):
+    item = db.query(models.Project).filter_by(id=project_id).first()
+    if not item:
+        raise HTTPException(404, "Projeto não encontrado")
+    _audit_mutation(db, request, "project.delete", "project", item.id)
+    db.delete(item)
+    db.commit()
+    return {"status": "deleted"}
+
+
+@app.get("/api/v1/admin/models", response_model=list[schemas.ModelAssetOut], dependencies=[Depends(current_admin)])
+def admin_models(db: Session = Depends(get_db)):
+    return db.query(models.ModelAsset).order_by(models.ModelAsset.id.desc()).all()
+
+
+@app.get("/api/v1/admin/storage/reconciliation", dependencies=[Depends(current_admin)])
+def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)):
+    """Read-only inventory comparison. Never deletes or modifies stored objects."""
+    storage = _storage_for_request(request)
+    if not callable(getattr(storage, "list_bucket_objects", None)):
+        raise HTTPException(503, "Inventário de objetos não suportado pelo storage configurado")
+    try:
+        private_inventory = storage.list_bucket_objects(public=False)
+        public_inventory = storage.list_bucket_objects(public=True)
+        versions = db.query(models.ModelAssetVersion).filter(
+            models.ModelAssetVersion.processing_status == "ready"
+        ).all()
+        referenced_private = {version.storage_key for version in versions}
+        # Retain public copies for every ready version, including rollback candidates.
+        referenced_public = {
+            version.storage_key
+            for version in versions
+            if bool(version.file_url)
+        }
+        from .storage import reconcile_object_inventory
+        private_by_name = {item["name"]: item for item in private_inventory}
+        public_by_name = {item["name"]: item for item in public_inventory}
+        report = reconcile_object_inventory(
+            private_objects=set(private_by_name),
+            public_objects=set(public_by_name),
+            referenced_private=referenced_private,
+            referenced_public=referenced_public,
+        )
+
+        size_mismatch_private = []
+        size_mismatch_public = []
+        checksum_mismatch_private = []
+        checksum_mismatch_public = []
+        checksum_unavailable = []
+        hash_cache = {}
+        for version in versions:
+            expected_size = version.size_bytes
+            expected_hash = version.checksum_sha256
+            key = version.storage_key
+            if key in private_by_name:
+                actual_size = private_by_name[key].get("size")
+                if expected_size is not None and actual_size is not None and int(actual_size) != expected_size:
+                    size_mismatch_private.append(key)
+                if expected_hash:
+                    cache_key = (False, key)
+                    if cache_key not in hash_cache:
+                        hash_cache[cache_key] = storage.sha256_object(key, public=False)
+                    actual_hash, actual_bytes = hash_cache[cache_key]
+                    if expected_size is not None and actual_bytes != expected_size and key not in size_mismatch_private:
+                        size_mismatch_private.append(key)
+                    if actual_hash.lower() != expected_hash.lower():
+                        checksum_mismatch_private.append(key)
+                else:
+                    checksum_unavailable.append(key)
+            if version.file_url and key in public_by_name:
+                actual_size = public_by_name[key].get("size")
+                if expected_size is not None and actual_size is not None and int(actual_size) != expected_size:
+                    size_mismatch_public.append(key)
+                if expected_hash:
+                    cache_key = (True, key)
+                    if cache_key not in hash_cache:
+                        hash_cache[cache_key] = storage.sha256_object(key, public=True)
+                    actual_hash, actual_bytes = hash_cache[cache_key]
+                    if expected_size is not None and actual_bytes != expected_size and key not in size_mismatch_public:
+                        size_mismatch_public.append(key)
+                    if actual_hash.lower() != expected_hash.lower():
+                        checksum_mismatch_public.append(key)
+                else:
+                    checksum_unavailable.append(key)
+
+        return {
+            "mode": "read-only",
+            "private_object_count": len(private_inventory),
+            "public_object_count": len(public_inventory),
+            "database_ready_version_count": len(versions),
+            "size_mismatch_private": sorted(set(size_mismatch_private)),
+            "size_mismatch_public": sorted(set(size_mismatch_public)),
+            "checksum_mismatch_private": sorted(set(checksum_mismatch_private)),
+            "checksum_mismatch_public": sorted(set(checksum_mismatch_public)),
+            "checksum_unavailable": sorted(set(checksum_unavailable)),
+            **report,
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Storage reconciliation inventory failed")
+        raise HTTPException(502, "Não foi possível concluir o inventário do armazenamento")
+
+
+@app.post("/api/v1/admin/models", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
+def create_model(payload: schemas.ModelAssetIn, request: Request, db: Session = Depends(get_db)):
+    data = payload.model_dump()
+    data["slug"] = make_slug(data["slug"] or data["name"])
+    if db.query(models.ModelAsset).filter_by(slug=data["slug"]).first():
+        raise HTTPException(409, "Slug de modelo já existe")
+    data.update({"file_url": "", "processing_status": "pending", "size_bytes": None, "checksum_sha256": None})
+    item = models.ModelAsset(**data)
+    db.add(item)
+    try:
+        db.flush()
+        _audit_mutation(db, request, "model.create", "model_asset", item.id)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Slug de modelo já existe")
+    db.refresh(item)
+    return item
+
+
+@app.put("/api/v1/admin/models/{asset_id}", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
+def update_model(asset_id: int, payload: schemas.ModelAssetIn, request: Request, db: Session = Depends(get_db)):
+    item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not item:
+        raise HTTPException(404, "Modelo não encontrado")
+    data = payload.model_dump()
+    data["slug"] = make_slug(data["slug"] or data["name"])
+    duplicate = db.query(models.ModelAsset).filter(
+        models.ModelAsset.slug == data["slug"],
+        models.ModelAsset.id != asset_id,
+    ).first()
+    if duplicate:
+        raise HTTPException(409, "Slug de modelo já existe")
+    for key, value in data.items():
+        setattr(item, key, value)
+    try:
+        _audit_mutation(db, request, "model.update", "model_asset", item.id)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Slug de modelo já existe")
+    db.refresh(item)
+    return item
+
+
+@app.delete("/api/v1/admin/models/{asset_id}", dependencies=[Depends(current_admin)])
+def delete_model(asset_id: int, request: Request, db: Session = Depends(get_db)):
+    item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not item:
+        raise HTTPException(404, "Modelo não encontrado")
+    versions_count = db.query(func.count(models.ModelAssetVersion.id)).filter_by(
+        model_asset_id=asset_id
+    ).scalar()
+    if versions_count or item.file_url:
+        raise HTTPException(
+            409,
+            "Modelo com arquivos associados não pode ser removido por este endpoint; arquive-o e use uma rotina de limpeza auditada",
+        )
+    _audit_mutation(db, request, "model.delete", "model_asset", item.id)
+    db.delete(item)
+    db.commit()
+    return {"status": "deleted"}
+
+
+@app.get("/api/v1/admin/messages", response_model=list[schemas.ContactOut], dependencies=[Depends(current_admin)])
+def admin_messages(
+    status: str | None = None,
+    search: str | None = None,
+    limit: int = 25,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+):
+    limit = min(max(limit, 1), 100)
+    offset = max(offset, 0)
+    query = db.query(models.ContactMessage)
+    if status:
+        if status not in {"new", "read", "replied", "archived"}:
+            raise HTTPException(422, "Status inválido")
+        query = query.filter(models.ContactMessage.status == status)
+    if search:
+        term = search.strip()[:120]
+        if term:
+            query = query.filter(
+                models.ContactMessage.name.ilike(f"%{term}%")
+                | models.ContactMessage.email.ilike(f"%{term}%")
+                | models.ContactMessage.subject.ilike(f"%{term}%")
+            )
+    return query.order_by(
+        models.ContactMessage.created_at.desc(),
+        models.ContactMessage.id.desc(),
+    ).offset(offset).limit(limit).all()
+
+
+@app.patch("/api/v1/admin/messages/{message_id}/status", dependencies=[Depends(current_admin)])
+def update_message_status(
+    message_id: int,
+    status: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    if status not in {"new", "read", "replied", "archived"}:
+        raise HTTPException(422, "Status inválido")
+    item = db.query(models.ContactMessage).filter_by(id=message_id).first()
+    if not item:
+        raise HTTPException(404, "Mensagem não encontrada")
+    item.status = status
+    _audit_mutation(db, request, "contact.status.update", "contact_message", item.id)
+    db.commit()
+    return {"status": status}
+
+
+@app.get("/api/v1/admin/messages/summary", dependencies=[Depends(current_admin)])
+def admin_message_summary(db: Session = Depends(get_db)):
+    from sqlalchemy import func
+    rows = db.query(models.ContactMessage.status, func.count(models.ContactMessage.id)).group_by(models.ContactMessage.status).all()
+    summary = {status: count for status, count in rows}
+    for status in ("new", "read", "replied", "archived"):
+        summary.setdefault(status, 0)
+    summary["total"] = sum(summary.values())
+    return summary
+
+
+
+@app.get(
+    "/api/v1/admin/models/{asset_id}/versions",
+    response_model=list[schemas.ModelAssetVersionOut],
+    dependencies=[Depends(current_admin)],
+)
+def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
+    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    return (
+        db.query(models.ModelAssetVersion)
+        .filter_by(model_asset_id=asset_id)
+        .order_by(models.ModelAssetVersion.version_number.desc())
+        .all()
+    )
+
+
+
+def _validate_glb_file(path: str, total: int, header: bytes) -> None:
+    """Validate GLB v2 container structure and reject external resource URIs."""
+    if total < 20 or header[:4] != b"glTF":
+        raise HTTPException(422, "Arquivo não possui assinatura GLB válida")
+    version = int.from_bytes(header[4:8], "little")
+    declared_length = int.from_bytes(header[8:12], "little")
+    json_length = int.from_bytes(header[12:16], "little")
+    if version != 2 or declared_length != total:
+        raise HTTPException(422, "Cabeçalho GLB inválido")
+
+    try:
+        with open(path, "rb") as glb_file:
+            glb_file.seek(12)
+            chunk_header = glb_file.read(8)
+            if len(chunk_header) != 8:
+                raise ValueError("Missing JSON chunk header")
+            json_length = int.from_bytes(chunk_header[:4], "little")
+            if (
+                chunk_header[4:8] != b"JSON"
+                or json_length < 2
+                or json_length % 4 != 0
+                or json_length > min(total - 20, 8 * 1024 * 1024)
+            ):
+                raise ValueError("Invalid JSON chunk")
+            document = json.loads(glb_file.read(json_length).decode("utf-8"))
+            if not isinstance(document, dict) or not isinstance(document.get("asset"), dict):
+                raise ValueError("Invalid glTF root")
+            if document["asset"].get("version") != "2.0":
+                raise ValueError("Unsupported glTF asset version")
+
+            def contains_uri(value: Any) -> bool:
+                if isinstance(value, dict):
+                    return "uri" in value or any(contains_uri(item) for item in value.values())
+                if isinstance(value, list):
+                    return any(contains_uri(item) for item in value)
+                return False
+
+            if contains_uri(document):
+                raise ValueError("External resource URIs are not allowed")
+
+            offset = 20 + json_length
+            binary_length = None
+            while offset < total:
+                glb_file.seek(offset)
+                chunk = glb_file.read(8)
+                if len(chunk) != 8:
+                    raise ValueError("Incomplete GLB chunk header")
+                chunk_length = int.from_bytes(chunk[:4], "little")
+                chunk_type = chunk[4:8]
+                if chunk_length % 4 != 0 or offset + 8 + chunk_length > total:
+                    raise ValueError("Invalid GLB chunk length")
+                if chunk_type == b"BIN\x00":
+                    if binary_length is not None:
+                        raise ValueError("Multiple GLB binary chunks")
+                    binary_length = chunk_length
+                offset += 8 + chunk_length
+            if offset != total:
+                raise ValueError("Invalid GLB chunk boundaries")
+
+            buffers = document.get("buffers", [])
+            if not isinstance(buffers, list):
+                raise ValueError("Invalid buffers collection")
+            if buffers:
+                if len(buffers) != 1 or binary_length is None:
+                    raise ValueError("GLB must contain one embedded buffer")
+                byte_length = buffers[0].get("byteLength") if isinstance(buffers[0], dict) else None
+                if (
+                    type(byte_length) is not int
+                    or byte_length <= 0
+                    or byte_length > binary_length
+                    or binary_length - byte_length > 3
+                ):
+                    raise ValueError("Invalid embedded buffer length")
+            elif binary_length is not None:
+                raise ValueError("Unexpected GLB binary chunk")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
+        raise HTTPException(422, "Estrutura interna do GLB inválida")
+
+def _storage_for_request(request: Request):
+    configured = getattr(request.app.state, "object_storage", None)
+    if configured is not None:
+        return configured
+    namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
+    ingest_bucket = os.getenv("OCI_INGEST_BUCKET", "").strip()
+    public_bucket = os.getenv("OCI_PUBLIC_BUCKET", "").strip()
+    region = os.getenv("OCI_REGION", "").strip()
+    if not all((namespace, ingest_bucket, public_bucket, region)) or ingest_bucket == public_bucket:
+        raise HTTPException(503, "Buckets OCI privados e públicos ainda não configurados")
+    from .storage import OciObjectStorage
+    try:
+        return OciObjectStorage.from_instance_principal(
+            namespace=namespace,
+            ingest_bucket=ingest_bucket,
+            public_bucket=public_bucket,
+            region=region,
+        )
+    except Exception:
+        logger.exception("Could not initialize OCI object storage")
+        raise HTTPException(503, "Não foi possível inicializar o armazenamento")
+
+
+def _public_object_url(object_key: str) -> str:
+    base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base.startswith("https://"):
+        raise HTTPException(503, "URL pública do armazenamento não configurada")
+    return f"{base}/{quote(object_key, safe='/')}"
+
+
+@app.post(
+    "/api/v1/admin/models/{asset_id}/versions",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+def create_model_version(
+    asset_id: int,
+    payload: schemas.ModelAssetVersionCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    asset = (
+        db.query(models.ModelAsset)
+        .filter_by(id=asset_id)
+        .with_for_update()
+        .first()
+    )
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    latest = db.query(func.max(models.ModelAssetVersion.version_number)).filter_by(
+        model_asset_id=asset_id
+    ).scalar() or 0
+    item = models.ModelAssetVersion(
+        model_asset_id=asset_id,
+        version_number=latest + 1,
+        storage_key=f"models/{asset.slug}/{uuid.uuid4().hex}.glb",
+        file_url="",
+        thumbnail_url=asset.thumbnail_url or "",
+        format=payload.format,
+        processing_status="pending",
+        is_active=False,
+    )
+    db.add(item)
+    try:
+        db.flush()
+        _audit_mutation(db, request, "model.version.create", "model_asset_version", item.id)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Conflito ao criar versão; tente novamente")
+    db.refresh(item)
+    return item
+
+
+@app.put(
+    "/api/v1/admin/models/{asset_id}/versions/{version_id}/upload",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+@limiter.limit("10/hour")
+async def upload_model_version(
+    asset_id: int,
+    version_id: int,
+    request: Request,
+    response: Response,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    version = (
+        db.query(models.ModelAssetVersion)
+        .filter_by(id=version_id, model_asset_id=asset_id)
+        .with_for_update()
+        .first()
+    )
+    if not version:
+        raise HTTPException(404, "Versão não encontrada")
+    # Keep the row locked until the object is verified and the DB commit finishes.
+    # This prevents concurrent requests from overwriting the same immutable object key.
+    if version.processing_status == "ready" or version.is_active:
+        raise HTTPException(409, "Versões prontas são imutáveis; crie uma nova versão")
+    if version.format != "glb":
+        raise HTTPException(422, "Somente GLB é aceito neste fluxo inicial")
+
+    try:
+        max_bytes = int(os.getenv("MAX_MODEL_UPLOAD_BYTES", str(100 * 1024 * 1024)))
+    except ValueError:
+        raise HTTPException(500, "Limite de upload inválido")
+    if max_bytes < 20:
+        raise HTTPException(500, "Limite de upload inválido")
+    digest = hashlib.sha256()
+    total = 0
+    temp_path = None
+    storage = None
+    object_uploaded = False
+    database_commit_started = False
+    try:
+        with tempfile.NamedTemporaryFile(prefix="portfolio-model-", suffix=".glb", delete=False) as temp:
+            temp_path = temp.name
+            header = b""
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise HTTPException(413, "Modelo excede o limite de upload")
+                if len(header) < 20:
+                    header += chunk[: 20 - len(header)]
+                digest.update(chunk)
+                temp.write(chunk)
+        _validate_glb_file(temp_path, total, header)
+
+        storage = _storage_for_request(request)
+        from .storage import ObjectStorageError
+        try:
+            await run_in_threadpool(
+                storage.upload_file,
+                version.storage_key,
+                temp_path,
+                "model/gltf-binary",
+            )
+            object_uploaded = True
+            metadata = await run_in_threadpool(storage.head_object, version.storage_key)
+        except ObjectStorageError:
+            raise HTTPException(502, "Falha no armazenamento do modelo")
+        if metadata.get("content_length") != total:
+            # The outer exception handler performs the single best-effort cleanup.
+            raise HTTPException(502, "Tamanho do objeto armazenado não confere")
+
+        # The object remains private in the ingest bucket until explicit activation.
+        version.file_url = ""
+        version.size_bytes = total
+        version.checksum_sha256 = digest.hexdigest()
+        version.processing_status = "ready"
+        _audit_mutation(db, request, "model.version.upload", "model_asset_version", version.id)
+        # A dropped connection during/after COMMIT has an ambiguous outcome. Do not
+        # delete the uploaded bytes once the database may have committed their reference.
+        database_commit_started = True
+        db.commit()
+        db.refresh(version)
+        return version
+    except HTTPException:
+        db.rollback()
+        if object_uploaded and storage is not None and not database_commit_started:
+            try:
+                await run_in_threadpool(storage.delete_object, version.storage_key)
+            except Exception:
+                pass
+        raise
+    except Exception:
+        logger.exception("Model version upload failed (asset_id=%s, version_id=%s)", asset_id, version_id)
+        db.rollback()
+        if object_uploaded and storage is not None and not database_commit_started:
+            try:
+                await run_in_threadpool(storage.delete_object, version.storage_key)
+            except Exception:
+                logger.exception("Failed to clean up uploaded object (asset_id=%s, version_id=%s)", asset_id, version_id)
+        raise HTTPException(500, "Não foi possível processar o upload")
+    finally:
+        await file.close()
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
+@app.post(
+    "/api/v1/admin/models/{asset_id}/versions/{version_id}/activate",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+def activate_model_version(
+    asset_id: int,
+    version_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    asset = (
+        db.query(models.ModelAsset)
+        .filter_by(id=asset_id)
+        .with_for_update()
+        .first()
+    )
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    version = db.query(models.ModelAssetVersion).filter_by(
+        id=version_id, model_asset_id=asset_id
+    ).first()
+    if not version:
+        raise HTTPException(404, "Versão não encontrada")
+    if version.processing_status != "ready":
+        raise HTTPException(409, "Somente versões processadas e prontas podem ser ativadas")
+    if version.size_bytes is None or not version.checksum_sha256:
+        raise HTTPException(409, "Versão sem metadados íntegros de upload")
+
+    storage = _storage_for_request(request)
+    public_url = _public_object_url(version.storage_key)
+    published = False
+    database_commit_started = False
+    try:
+        metadata = storage.publish_object(version.storage_key, version.storage_key)
+        published = True
+        if (
+            metadata.get("content_length") != version.size_bytes
+            or metadata.get("sha256") != version.checksum_sha256
+        ):
+            raise HTTPException(502, "Integridade do objeto publicado não confere")
+
+        db.query(models.ModelAssetVersion).filter_by(
+            model_asset_id=asset_id, is_active=True
+        ).update({"is_active": False}, synchronize_session=False)
+        version.file_url = public_url
+        version.is_active = True
+        asset.file_url = public_url
+        asset.thumbnail_url = version.thumbnail_url
+        asset.format = version.format
+        asset.size_bytes = version.size_bytes
+        asset.checksum_sha256 = version.checksum_sha256
+        asset.processing_status = "ready"
+        _audit_mutation(db, request, "model.version.activate", "model_asset_version", version.id)
+        # Once COMMIT begins, its outcome can be ambiguous if the connection drops.
+        # Keep the public object rather than risk deleting bytes already referenced by DB.
+        database_commit_started = True
+        db.commit()
+        db.refresh(version)
+        return version
+    except HTTPException:
+        db.rollback()
+        if published and not database_commit_started:
+            try:
+                storage.delete_published_object(version.storage_key)
+            except Exception:
+                logger.exception("Failed to remove uncommitted public model object (asset_id=%s, version_id=%s)", asset_id, version_id)
+        raise
+    except Exception:
+        logger.exception("Model version publication failed (asset_id=%s, version_id=%s)", asset_id, version_id)
+        db.rollback()
+        if published and not database_commit_started:
+            try:
+                storage.delete_published_object(version.storage_key)
+            except Exception:
+                logger.exception("Failed to remove uncommitted public model object (asset_id=%s, version_id=%s)", asset_id, version_id)
+        raise HTTPException(502, "Não foi possível publicar a versão do modelo")

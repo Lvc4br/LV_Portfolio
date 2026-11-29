@@ -41,9 +41,17 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     e.render();
   }, [studio, active]);
   useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === layout.current);
+    const sync = () => {
+      const isFullscreen = document.fullscreenElement === layout.current;
+      setFullscreen(isFullscreen);
+      document.body.classList.toggle("is-3d-fullscreen", isFullscreen);
+    };
     document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
+    sync();
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.body.classList.remove("is-3d-fullscreen");
+    };
   }, []);
 
   async function full() {

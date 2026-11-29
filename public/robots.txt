@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lvc4br.github.io/LV_Portfolio/sitemap.xml
+Sitemap: https://luca-toniolo.vercel.app/sitemap.xml

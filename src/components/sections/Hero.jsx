@@ -3,9 +3,9 @@ import tracker from "../../lib/analytics.js";
 import { projects } from "../../data/projects.js";
 
 const disciplines = [
-  { title: "3D e visualização", detail: "Modelagem, materiais e narrativa visual" },
-  { title: "Front-end e UX", detail: "Interfaces, sistemas responsivos e interação" },
-  { title: "Automação e programação", detail: "Ferramentas, fluxos de trabalho e software" },
+  { title: "3D e Technical Art", detail: "Modelagem, materiais e visualização interativa" },
+  { title: "Desenvolvimento de sistemas", detail: "APIs, aplicações web e arquitetura de software" },
+  { title: "IA e automação", detail: "Ferramentas, análise e fluxos de trabalho inteligentes" },
 ];
 
 // The home carousel is a portfolio showcase: only finished projects with visual evidence.
@@ -97,7 +97,7 @@ export default function Hero() {
         </div>
         <div className="hero__bottom">
           <span>LUCA TONIOLO</span>
-          <span>3D / FRONT-END / AUTOMAÇÃO / DESIGN</span>
+          <span>3D / SOFTWARE / IA / AUTOMAÇÃO</span>
         </div>
       </div>
     </section>

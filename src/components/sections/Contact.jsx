@@ -12,7 +12,6 @@ export default function Contact() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     const form = event.currentTarget;
 
     setSending(true);
@@ -20,14 +19,36 @@ export default function Contact() {
     setError("");
 
     try {
-      const response = await fetch("https://getform.io/f/anlqkeea", {
-        method: "POST",
-        body: new FormData(form),
-        headers: { Accept: "application/json" },
-      });
+      const formData = new FormData(form);
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+      let response;
 
-      if (!response.ok) {
-        throw new Error("O serviço de contato recusou o envio.");
+      if (apiBaseUrl) {
+        const payload = {
+          name: String(formData.get("name") || "").trim(),
+          email: String(formData.get("email") || "").trim(),
+          subject: "Contato pelo portfólio",
+          message: String(formData.get("message") || "").trim(),
+          honeypot: "",
+          privacy_consent: formData.get("privacy_consent") === "yes",
+          privacy_notice_version: "2026-11-28",
+        };
+        response = await fetch(`${apiBaseUrl}/api/v1/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error("A API recusou o envio.");
+        const result = await response.json();
+        if (result.status !== "received") throw new Error("Resposta inesperada da API.");
+      } else {
+        // Keep the existing contact channel working until the API has a public HTTPS URL.
+        response = await fetch("https://getform.io/f/anlqkeea", {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error("O serviço de contato recusou o envio.");
       }
 
       form.reset();
@@ -49,8 +70,8 @@ export default function Contact() {
           <div>
             <h2 className="section-title">Vamos construir algo claro, útil e memorável.</h2>
             <p className="section-copy">
-              Estou aberto a estágios, oportunidades júnior em front-end e colaborações de design à programação
-              em que pensamento visual e clareza de produto sejam importantes.
+              Estou aberto a oportunidades de estágio e posições júnior em desenvolvimento de sistemas,
+              automação, IA aplicada e 3D/Technical Art, além de colaborações que conectem software e criação visual.
             </p>
           </div>
         </div>
@@ -65,13 +86,7 @@ export default function Contact() {
 
           <label>
             E-mail
-            <input
-              required
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="voce@exemplo.com"
-            />
+            <input required type="email" name="email" autoComplete="email" placeholder="voce@exemplo.com" />
           </label>
 
           <label>
@@ -79,8 +94,10 @@ export default function Contact() {
             <textarea
               required
               name="message"
+              aria-label="Mensagem"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
+              minLength={10}
               maxLength={MAX_CHARS}
               rows={3}
               aria-describedby="contact-message-count"
@@ -89,6 +106,8 @@ export default function Contact() {
               {message.length} / {MAX_CHARS}
             </span>
           </label>
+
+          <input type="hidden" name="privacy_notice_version" value="2026-11-28" />
 
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />

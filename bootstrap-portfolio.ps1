@@ -11,8 +11,8 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
   if (Get-Command winget -ErrorAction SilentlyContinue) { winget install --id OpenJS.NodeJS.LTS --exact --accept-source-agreements --accept-package-agreements; throw "Node.js instalado. Feche e reabra o PowerShell e execute novamente." }
   throw "Instale Node.js LTS: https://nodejs.org"
 }
-if (-not (Test-Path $RepoDir)) { git clone $RepoUrl $RepoDir; if ($LASTEXITCODE -ne 0) { throw "Clone falhou. Verifique login/autorizacao do GitHub para o repositorio privado." } }
-else { git -C $RepoDir pull --ff-only; if ($LASTEXITCODE -ne 0) { throw "Atualizacao falhou. Verifique o login do GitHub." } }
+if (-not (Test-Path $RepoDir)) { git clone $RepoUrl $RepoDir; if ($LASTEXITCODE -ne 0) { throw "Clone falhou. Verifique sua conexão com a internet e a disponibilidade do GitHub." } }
+else { git -C $RepoDir pull --ff-only; if ($LASTEXITCODE -ne 0) { throw "Atualização falhou. Verifique sua conexão com a internet e se há alterações locais conflitantes." } }
 Set-Location $RepoDir
 npm install
 if ($LASTEXITCODE -ne 0) { throw "Instalacao de dependencias falhou." }

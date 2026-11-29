@@ -36,7 +36,7 @@ export default function Privacy() {
           <p className="resume-page__role">
             Como os dados são tratados neste portfólio e no formulário de contato.
           </p>
-          <p className="resume-page__muted">Última atualização: 25 de novembro de 2026</p>
+          <p className="resume-page__muted">Última atualização: 28 de novembro de 2026</p>
         </header>
 
         <section className="resume-page__section">
@@ -52,17 +52,21 @@ export default function Privacy() {
           <h2>Dados enviados pelo formulário</h2>
           <p>
             Se você entrar em contato pelo formulário, serão enviados o nome, o endereço
-            de e-mail e o conteúdo da mensagem que você preencher. Esses dados são usados
-            para ler e responder à sua solicitação. O envio é feito ao Getform, serviço
-            responsável por receber e disponibilizar as mensagens ao titular do site.
+            de e-mail e o conteúdo da mensagem que você preencher. O envio também registra
+            a confirmação de ciência deste aviso, a data e hora do registro e a versão
+            do aviso apresentada no momento do envio. Esses dados são usados para receber,
+            ler e responder à sua solicitação. Enquanto o formulário estiver usando o
+            provedor externo, os dados serão enviados ao Getform. Quando a API própria
+            estiver ativada, os dados serão recebidos pelo backend do portfólio e
+            armazenados no banco de dados do projeto.
           </p>
           <p>
-            Segundo a documentação do Getform, além dos campos preenchidos, o serviço
-            registra endereço IP, localização aproximada, sistema operacional, navegador
-            e tipo de dispositivo. O Getform informa que armazena os dados em servidores
-            da Amazon nos Estados Unidos e que, por padrão, mantém os dados enquanto a
-            conta do titular existe; após a exclusão da conta, informa um prazo adicional
-            de 30 dias para remoção.
+            Quando o Getform estiver recebendo o formulário, segundo a documentação do
+            próprio serviço, ele também poderá registrar endereço IP, localização
+            aproximada, sistema operacional, navegador e tipo de dispositivo. O Getform
+            informa que armazena os dados em servidores da Amazon nos Estados Unidos e
+            que, por padrão, mantém os dados enquanto a conta do titular existe; após a
+            exclusão da conta, informa um prazo adicional de 30 dias para remoção.
           </p>
           <p>
             Consulte a{" "}
@@ -115,12 +119,12 @@ export default function Privacy() {
         <section className="resume-page__section">
           <h2>Compartilhamento e transferências</h2>
           <p>
-            Os dados são compartilhados apenas com os provedores necessários para as
-            finalidades descritas: Getform para receber o formulário, GitHub Pages
-            para hospedagem estática e, se configurado, o endpoint Nexo para estatísticas
-            técnicas. O Getform informa que seus servidores de armazenamento ficam nos
-            Estados Unidos. O tratamento realizado por cada provedor também está sujeito
-            aos documentos e configurações próprios desses serviços.
+            Os dados são compartilhados com os provedores necessários à operação:
+            Getform enquanto estiver configurado como receptor do formulário; o serviço
+            de hospedagem do backend e o provedor do banco de dados quando a API própria
+            estiver em uso; hospedagem estática do site; e, se configurado, o endpoint
+            Nexo para estatísticas técnicas. A infraestrutura e a localização do
+            armazenamento dependem do provedor ativo no momento do envio.
           </p>
         </section>
 
@@ -130,8 +134,10 @@ export default function Privacy() {
             Nos termos da legislação aplicável, incluindo a LGPD, você pode solicitar
             confirmação do tratamento, acesso, correção, informação sobre compartilhamento
             e, quando cabível, anonimização, bloqueio, eliminação ou revogação do
-            consentimento. Para fazer uma solicitação, utilize o e-mail informado no
-            início desta página.
+            consentimento. As mensagens serão mantidas pelo período necessário para
+            responder e acompanhar o contato profissional, sendo revistas para exclusão
+            quando deixarem de ser necessárias. Para exercer seus direitos ou solicitar
+            a exclusão, utilize o e-mail informado no início desta página.
           </p>
         </section>
 

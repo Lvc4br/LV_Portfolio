@@ -1,0 +1,135 @@
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    environment:
+      APP_ENV: production
+      MIGRATION_MODE: "true"
+      DATABASE_URL: ${MIGRATION_DATABASE_URL:?Configure direct MIGRATION_DATABASE_URL with portfolio_owner}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Configure direct MIGRATION_DATABASE_URL with portfolio_owner}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${PUBLIC_DATABASE_URL:?Configure PUBLIC_DATABASE_URL with portfolio_public}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips=172.30.0.1
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - proxy_ingress
+      - backend_services
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  admin-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${ADMIN_DATABASE_URL:?Configure ADMIN_DATABASE_URL with portfolio_admin}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Configure ADMIN_PASSWORD_HASH}
+      JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-20}
+      ADMIN_MFA_ENCRYPTION_KEY: ${ADMIN_MFA_ENCRYPTION_KEY:?Configure ADMIN_MFA_ENCRYPTION_KEY}
+      ADMIN_MFA_RECOVERY_PEPPER: ${ADMIN_MFA_RECOVERY_PEPPER:?Configure ADMIN_MFA_RECOVERY_PEPPER}
+      ADMIN_MFA_REQUIRED: ${ADMIN_MFA_REQUIRED:-true}
+      OCI_REGION: ${OCI_REGION:-}
+      OCI_STORAGE_NAMESPACE: ${OCI_STORAGE_NAMESPACE:-}
+      OCI_INGEST_BUCKET: ${OCI_INGEST_BUCKET:-}
+      OCI_PUBLIC_BUCKET: ${OCI_PUBLIC_BUCKET:-}
+      OCI_PUBLIC_BASE_URL: ${OCI_PUBLIC_BASE_URL:-}
+      MAX_MODEL_UPLOAD_BYTES: ${MAX_MODEL_UPLOAD_BYTES:-104857600}
+    command:
+      - uvicorn
+      - app.admin_main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8001"
+    networks:
+      - backend_services
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Configure REDIS_PASSWORD in backend/.env}
+    command:
+      - sh
+      - -c
+      - 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
+    volumes:
+      - redis-data:/data
+    networks:
+      - backend_services
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  redis-data:
+
+networks:
+  proxy_ingress:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+  backend_services:

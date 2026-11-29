@@ -1,0 +1,1154 @@
+import hashlib
+import os
+
+from pwdlib import PasswordHash
+import pytest
+
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("ADMIN_USERNAME", "portfolio-admin")
+os.environ.setdefault("ADMIN_PASSWORD_HASH", PasswordHash.recommended().hash("test-password-strong"))
+os.environ.setdefault("JWT_SECRET", "test-secret-key-that-is-long-enough-123456")
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+
+from fastapi.testclient import TestClient
+from app.main import app as public_app
+from app.admin_main import app as admin_app
+from app.rate_limit import limiter
+
+client = TestClient(public_app)
+admin_client = TestClient(admin_app)
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits_between_tests():
+    # Each test is an isolated request scenario; preserve production limits while
+    # preventing unrelated test cases from exhausting the shared in-memory bucket.
+    limiter.reset()
+
+
+class FakeStorage:
+    def __init__(self):
+        self.objects = {}
+        self.public_objects = {}
+
+    def upload_file(self, object_key, file_path, content_type):
+        with open(file_path, "rb") as source:
+            self.objects[object_key] = source.read()
+
+    def head_object(self, object_key):
+        return {"content_length": len(self.objects[object_key]), "content_type": "model/gltf-binary"}
+
+    def publish_object(self, source_key, destination_key):
+        payload = self.objects[source_key]
+        self.public_objects[destination_key] = payload
+        return {
+            "content_length": len(payload),
+            "content_type": "model/gltf-binary",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+
+    def delete_object(self, object_key):
+        self.objects.pop(object_key, None)
+
+    def delete_published_object(self, object_key):
+        self.public_objects.pop(object_key, None)
+
+
+def make_glb(document, binary=None):
+    if isinstance(document, str):
+        document = document.encode("utf-8")
+    document += b" " * ((4 - len(document) % 4) % 4)
+    chunks = (
+        len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    if binary is not None:
+        chunks += len(binary).to_bytes(4, "little") + b"BIN\x00" + binary
+    total_length = 12 + len(chunks)
+    return (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + chunks
+    )
+
+
+def valid_glb():
+    return make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
+        b"\x00\x00\x00\x00",
+    )
+
+
+_admin_token = None
+
+def admin_headers():
+    global _admin_token
+    if _admin_token is None:
+        login = admin_client.post("/api/v1/admin/token", data={"username": "portfolio-admin", "password": "test-password-strong"})
+        assert login.status_code == 200, login.text
+        _admin_token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {_admin_token}"}
+
+
+def create_asset(name="Test Model", published=True):
+    return admin_client.post(
+        "/api/v1/admin/models",
+        headers=admin_headers(),
+        json={"name": name, "published": published},
+    )
+
+
+def create_version(asset_id):
+    return admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+        json={"format": "glb"},
+    )
+
+
+def upload_version(asset_id, version_id, payload=None):
+    return admin_client.put(
+        f"/api/v1/admin/models/{asset_id}/versions/{version_id}/upload",
+        headers=admin_headers(),
+        files={"file": ("model.glb", payload if payload is not None else valid_glb(), "model/gltf-binary")},
+    )
+
+
+def test_health_and_readiness():
+    assert client.get("/health").json() == {"status": "ok"}
+    assert admin_client.get("/health").json() == {"status": "ok"}
+    assert client.get("/ready").status_code == 200
+    assert admin_client.get("/ready").status_code == 200
+
+
+def test_public_project_list():
+    response = client.get("/api/v1/projects")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_contact_requires_privacy_consent_and_known_notice_version():
+    payload = {
+        "name": "Visitante",
+        "email": "visitante@example.com",
+        "subject": "Contato",
+        "message": "Mensagem de contato válida.",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    assert client.post("/api/v1/contact", json={**payload, "privacy_consent": False}).status_code == 422
+    assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
+
+
+def test_contact_honeypot_returns_received():
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Bot",
+            "email": "bot@example.com",
+            "subject": "",
+            "message": "spam message long enough",
+            "honeypot": "filled",
+            "privacy_consent": True,
+            "privacy_notice_version": "2026-11-28",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "received"
+
+
+def test_public_api_does_not_expose_admin_routes():
+    assert client.post("/api/v1/admin/token", data={"username": "x", "password": "x"}).status_code == 404
+    assert client.get("/api/v1/admin/projects").status_code == 404
+
+
+def test_admin_requires_authentication_and_login_works():
+    assert admin_client.get("/api/v1/admin/projects").status_code == 401
+    login = admin_client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    assert login.status_code == 200
+    assert login.json()["token_type"] == "bearer"
+    assert login.json()["access_token"]
+
+
+def test_admin_message_summary_requires_auth_and_counts():
+    assert admin_client.get("/api/v1/admin/messages/summary").status_code == 401
+    response = admin_client.get("/api/v1/admin/messages/summary", headers=admin_headers())
+    assert response.status_code == 200
+    assert {"new", "read", "replied", "archived", "total"} <= response.json().keys()
+
+
+def test_storage_reconciliation_detects_corrupted_public_copy(monkeypatch):
+    class IntegrityStorage(FakeStorage):
+        def list_bucket_objects(self, *, public=False, page_size=1000):
+            bucket = self.public_objects if public else self.objects
+            return [{"name": key, "size": len(value)} for key, value in bucket.items()]
+
+        def sha256_object(self, object_key, *, public=False):
+            bucket = self.public_objects if public else self.objects
+            payload = bucket[object_key]
+            return hashlib.sha256(payload).hexdigest(), len(payload)
+
+    storage = IntegrityStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    asset = create_asset("Integrity Diagnostic Model")
+    assert asset.status_code == 200, asset.text
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    assert version.status_code == 200, version.text
+    version_id = version.json()["id"]
+    uploaded = upload_version(asset_id, version_id)
+    assert uploaded.status_code == 200, uploaded.text
+    activated = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{version_id}/activate",
+        headers=admin_headers(),
+    )
+    assert activated.status_code == 200, activated.text
+
+    object_key = uploaded.json()["storage_key"]
+    original = storage.public_objects[object_key]
+    storage.public_objects[object_key] = b"x" * len(original)
+
+    response = admin_client.get(
+        "/api/v1/admin/storage/reconciliation",
+        headers=admin_headers(),
+    )
+
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["checksum_mismatch_private"] == []
+    assert report["checksum_mismatch_public"] == [object_key]
+    assert report["size_mismatch_private"] == []
+    assert report["size_mismatch_public"] == []
+    assert report["missing_private"] == []
+    assert report["missing_public"] == []
+    assert storage.objects[object_key] == original
+
+
+def test_storage_reconciliation_endpoint_is_private_and_read_only():
+    class InventoryStorage(FakeStorage):
+        def __init__(self):
+            super().__init__()
+            self.inventory_calls = []
+
+        def list_bucket_objects(self, *, public=False, page_size=1000):
+            self.inventory_calls.append(public)
+            if public:
+                return [{"name": "models/active.glb", "size": 10}]
+            return [{"name": "models/active.glb", "size": 10},
+                    {"name": "models/orphan.glb", "size": 20}]
+
+    assert admin_client.get("/api/v1/admin/storage/reconciliation").status_code == 401
+    storage = InventoryStorage()
+    admin_app.state.object_storage = storage
+
+    response = admin_client.get(
+        "/api/v1/admin/storage/reconciliation",
+        headers=admin_headers(),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["mode"] == "read-only"
+    assert response.json()["private_object_count"] == 2
+    assert response.json()["public_object_count"] == 1
+    assert response.json()["orphan_private"] == [
+        "models/active.glb", "models/orphan.glb"
+    ]
+    assert response.json()["orphan_public"] == ["models/active.glb"]
+    assert storage.inventory_calls == [False, True]
+    assert storage.objects == {}
+    assert storage.public_objects == {}
+
+
+def test_admin_creates_model_without_client_controlled_file_metadata():
+    response = create_asset("PlayDate Console")
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["slug"] == "playdate-console"
+    assert data["file_url"] == ""
+    assert data["processing_status"] == "pending"
+    assert data["size_bytes"] is None
+
+
+def test_admin_cannot_supply_external_file_url_or_ready_status():
+    response = admin_client.post(
+        "/api/v1/admin/models",
+        headers=admin_headers(),
+        json={
+            "name": "External Model",
+            "file_url": "https://untrusted.example/model.glb",
+            "processing_status": "ready",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_public_catalog_hides_model_until_upload_and_activation(monkeypatch):
+    asset = create_asset("Catalog Model")
+    asset_id = asset.json()["id"]
+    assert "catalog-model" not in {item["slug"] for item in client.get("/api/v1/models").json()}
+
+    version = create_version(asset_id)
+    assert version.status_code == 200, version.text
+    fake_storage = FakeStorage()
+    admin_app.state.object_storage = fake_storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+    uploaded = upload_version(asset_id, version.json()["id"])
+    assert uploaded.status_code == 200, uploaded.text
+    assert uploaded.json()["file_url"] == ""
+    assert fake_storage.public_objects == {}
+    assert version.json()["id"] is not None
+
+    activated = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{version.json()['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert activated.status_code == 200, activated.text
+    assert activated.json()["file_url"] == "https://assets.example.test/" + uploaded.json()["storage_key"]
+    assert fake_storage.public_objects[uploaded.json()["storage_key"]] == valid_glb()
+    assert "catalog-model" in {item["slug"] for item in client.get("/api/v1/models").json()}
+
+
+def test_activation_rejects_checksum_mismatch_and_cleans_public_object(monkeypatch):
+    class CorruptPromotionStorage(FakeStorage):
+        def publish_object(self, source_key, destination_key):
+            metadata = super().publish_object(source_key, destination_key)
+            metadata["sha256"] = "0" * 64
+            return metadata
+
+    asset = create_asset("Checksum Guard")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    storage = CorruptPromotionStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    uploaded = upload_version(asset_id, version.json()["id"])
+    assert uploaded.status_code == 200, uploaded.text
+    assert storage.objects
+    assert storage.public_objects == {}
+
+    activation = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{version.json()['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert activation.status_code == 502
+    assert storage.public_objects == {}
+
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+    )
+    assert versions.status_code == 200
+    assert versions.json()[0]["is_active"] is False
+    assert versions.json()[0]["file_url"] == ""
+
+
+def test_upload_rejects_invalid_glb_before_storage():
+    asset = create_asset("Invalid Upload")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], b"not a GLB")
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_requires_admin_authentication():
+    response = admin_client.put(
+        "/api/v1/admin/models/1/versions/1/upload",
+        files={"file": ("model.glb", valid_glb(), "model/gltf-binary")},
+    )
+    assert response.status_code == 401
+
+
+def test_model_versioning_requires_ready_upload_before_activation(monkeypatch):
+    asset = create_asset("Versioned Model")
+    asset_id = asset.json()["id"]
+    first = create_version(asset_id)
+    assert first.status_code == 200
+    first_data = first.json()
+    assert first_data["version_number"] == 1
+    assert first_data["processing_status"] == "pending"
+    assert first_data["file_url"] == ""
+
+    rejected = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{first_data['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert rejected.status_code == 409
+
+    admin_app.state.object_storage = FakeStorage()
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+    uploaded = upload_version(asset_id, first_data["id"])
+    assert uploaded.status_code == 200, uploaded.text
+    assert uploaded.json()["processing_status"] == "ready"
+    assert uploaded.json()["file_url"] == ""
+    assert uploaded.json()["size_bytes"] == len(valid_glb())
+    assert len(uploaded.json()["checksum_sha256"]) == 64
+
+    activated = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{first_data['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert activated.status_code == 200
+    assert activated.json()["is_active"] is True
+
+    second = create_version(asset_id)
+    assert second.status_code == 200
+    assert second.json()["version_number"] == 2
+    assert admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{second.json()['id']}/activate",
+        headers=admin_headers(),
+    ).status_code == 409
+
+    # Upload and activate v2, then explicitly reactivate v1 as a rollback.
+    second_upload = upload_version(asset_id, second.json()["id"])
+    assert second_upload.status_code == 200, second_upload.text
+    second_activation = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{second.json()['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert second_activation.status_code == 200, second_activation.text
+    assert second_activation.json()["is_active"] is True
+
+    rollback = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{first_data['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert rollback.status_code == 200, rollback.text
+    assert rollback.json()["is_active"] is True
+    assert rollback.json()["version_number"] == 1
+
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+    )
+    assert [item["version_number"] for item in versions.json()] == [2, 1]
+    assert [item["is_active"] for item in versions.json()] == [False, True]
+
+
+def test_model_with_versions_cannot_be_deleted_and_orphan_assets():
+    asset = create_asset("Protected Model")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    assert version.status_code == 200
+    response = admin_client.delete(
+        f"/api/v1/admin/models/{asset_id}",
+        headers=admin_headers(),
+    )
+    assert response.status_code == 409
+
+
+
+def test_upload_rejects_files_over_configured_limit(monkeypatch):
+    asset = create_asset("Oversized Model")
+    version = create_version(asset.json()["id"])
+    admin_app.state.object_storage = FakeStorage()
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+    monkeypatch.setenv("MAX_MODEL_UPLOAD_BYTES", "32")
+    response = upload_version(asset.json()["id"], version.json()["id"])
+    assert response.status_code == 413
+    assert admin_app.state.object_storage.objects == {}
+
+
+
+
+def test_upload_rejects_storage_size_mismatch_and_cleans_up(monkeypatch):
+    class MismatchedStorage(FakeStorage):
+        def __init__(self):
+            super().__init__()
+            self.deleted = []
+
+        def head_object(self, object_key):
+            return {"content_length": len(self.objects[object_key]) + 1}
+
+        def delete_object(self, object_key):
+            self.deleted.append(object_key)
+            super().delete_object(object_key)
+
+    asset = create_asset("Mismatched Storage Model")
+    version = create_version(asset.json()["id"])
+    fake = MismatchedStorage()
+    admin_app.state.object_storage = fake
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    response = upload_version(asset.json()["id"], version.json()["id"])
+
+    assert response.status_code == 502
+    assert fake.objects == {}
+    assert len(fake.deleted) >= 1
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset.json()['id']}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "pending"
+    assert versions[0]["file_url"] == ""
+
+
+def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
+    class FailingStorage(FakeStorage):
+        def upload_file(self, object_key, file_path, content_type):
+            raise RuntimeError("simulated storage outage")
+
+    asset = create_asset("Storage Failure Model")
+    version = create_version(asset.json()["id"])
+    admin_app.state.object_storage = FailingStorage()
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    response = upload_version(asset.json()["id"], version.json()["id"])
+
+    assert response.status_code == 500
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset.json()['id']}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "pending"
+    assert versions[0]["file_url"] == ""
+
+
+
+def test_upload_preserves_object_when_post_commit_refresh_fails(monkeypatch):
+    from sqlalchemy.orm import Session as OrmSession
+    from app import models
+
+    asset = create_asset("Ambiguous Upload Commit")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    storage = FakeStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    original_refresh = OrmSession.refresh
+
+    def fail_version_refresh(self, instance, *args, **kwargs):
+        if isinstance(instance, models.ModelAssetVersion):
+            raise RuntimeError("simulated connection loss after commit")
+        return original_refresh(self, instance, *args, **kwargs)
+
+    monkeypatch.setattr(OrmSession, "refresh", fail_version_refresh)
+    response = upload_version(asset_id, version.json()["id"])
+
+    assert response.status_code == 500
+    assert len(storage.objects) == 1
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "ready"
+    assert versions[0]["storage_key"] in storage.objects
+
+
+
+def test_upload_rejects_glb_buffer_with_excessive_binary_padding():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
+        b"\x00" * 8,
+    )
+    asset = create_asset("Excessive GLB Padding")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_rejects_zero_length_glb_buffer():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":0}]}',
+        b"\x00" * 4,
+    )
+    asset = create_asset("Zero Length GLB Buffer")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_rejects_boolean_glb_buffer_length():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":true}]}',
+        b"\x00" * 4,
+    )
+    asset = create_asset("Boolean GLB Buffer Length")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_rejects_nested_external_glb_uri():
+    document = b'{"asset":{"version":"2.0"},"extensions":{"EXT_example":{"uri":"https://evil.example/resource.bin"}}}'
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 20 + len(document)
+    invalid = (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    asset = create_asset("Nested External Resource Model")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+def test_upload_rejects_external_glb_buffer_uri():
+    document = b'{"asset":{"version":"2.0"},"buffers":[{"uri":"https://evil.example/file.bin"}]}'
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 20 + len(document)
+    invalid = (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    asset = create_asset("External Resource Model")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_admin_session_can_be_revoked_by_logout():
+    login = admin_client.post("/api/v1/admin/token", data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert admin_client.get("/api/v1/admin/projects", headers=headers).status_code == 200
+    assert admin_client.post("/api/v1/admin/logout", headers=headers).status_code == 200
+    assert admin_client.get("/api/v1/admin/projects", headers=headers).status_code == 401
+
+
+def test_admin_login_failure_is_audited_without_username():
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent
+    response = admin_client.post("/api/v1/admin/token", data={"username": "not-the-admin", "password": "wrong-password"})
+    assert response.status_code == 401
+    db = SessionLocal()
+    try:
+        event = db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="failure").order_by(AdminAuditEvent.id.desc()).first()
+        assert event is not None and event.admin_subject is None
+    finally:
+        db.close()
+
+
+
+def test_admin_token_is_backed_by_hashed_persisted_session():
+    from jose import jwt
+    from app.auth import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminSession
+    login = admin_client.post("/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    claims = jwt.decode(token, admin_settings.jwt_secret, algorithms=["HS256"])
+    digest = hashlib.sha256(claims["jti"].encode("utf-8")).hexdigest()
+    db = SessionLocal()
+    try:
+        session = db.query(AdminSession).filter_by(jti_digest=digest).one()
+        assert session.admin_subject == "portfolio-admin"
+        assert claims["jti"] not in session.jti_digest
+        assert session.revoked_at is None
+    finally:
+        db.close()
+
+
+def test_admin_rejects_tampered_session_token():
+    login = admin_client.post("/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+    header, payload, signature = token.split(".")
+    signature = ("a" if signature[0] != "a" else "b") + signature[1:]
+    tampered = ".".join((header, payload, signature))
+    response = admin_client.get("/api/v1/admin/projects",
+        headers={"Authorization": f"Bearer {tampered}"})
+    assert response.status_code == 401
+
+
+def test_admin_mutations_write_transactional_audit_events():
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent
+
+    project = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": "audit-project", "title": "Audit Project"},
+    )
+    assert project.status_code == 200, project.text
+    project_id = project.json()["id"]
+
+    updated = admin_client.put(
+        f"/api/v1/admin/projects/{project_id}",
+        headers=admin_headers(),
+        json={"slug": "audit-project", "title": "Updated Audit Project"},
+    )
+    assert updated.status_code == 200, updated.text
+
+    asset = create_asset("Audit Model")
+    assert asset.status_code == 200, asset.text
+    version = create_version(asset.json()["id"])
+    assert version.status_code == 200, version.text
+
+    db = SessionLocal()
+    try:
+        events = db.query(AdminAuditEvent).filter(
+            AdminAuditEvent.entity_id.in_([project_id, asset.json()["id"], version.json()["id"]])
+        ).all()
+        pairs = {(event.event_type, event.entity_type, event.entity_id) for event in events}
+        assert ("project.create", "project", project_id) in pairs
+        assert ("project.update", "project", project_id) in pairs
+        assert ("model.create", "model_asset", asset.json()["id"]) in pairs
+        assert ("model.version.create", "model_asset_version", version.json()["id"]) in pairs
+        assert all(event.admin_subject == "portfolio-admin" for event in events)
+        assert all(event.session_id is not None for event in events)
+        assert all(event.outcome == "success" for event in events)
+    finally:
+        db.close()
+
+
+def _install_test_admin_mfa(monkeypatch):
+    import pyotp
+    from datetime import datetime, timezone
+    from cryptography.fernet import Fernet
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.mfa import encrypt_totp_secret, generate_recovery_codes, recovery_code_digest, generate_totp_secret
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+
+    key = Fernet.generate_key().decode("ascii")
+    pepper = "test-recovery-pepper-" + __import__("secrets").token_hex(24)
+    monkeypatch.setattr(admin_settings, "admin_mfa_required", True)
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", key)
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", pepper)
+    secret = generate_totp_secret()
+    codes = generate_recovery_codes()
+    db = SessionLocal()
+    try:
+        old = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if old:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=old.id).delete()
+            db.delete(old)
+            db.commit()
+        now = datetime.now(timezone.utc)
+        credential = AdminMfaCredential(
+            admin_subject="portfolio-admin",
+            encrypted_secret=encrypt_totp_secret(secret, key),
+            enabled=True,
+            last_totp_step=None,
+            created_at=now,
+            enabled_at=now,
+            updated_at=now,
+        )
+        db.add(credential)
+        db.flush()
+        for code in codes:
+            db.add(AdminMfaRecoveryCode(
+                credential_id=credential.id,
+                code_digest=recovery_code_digest(code, pepper),
+                created_at=now,
+            ))
+        db.commit()
+        return secret, codes
+    finally:
+        db.close()
+
+
+def _remove_test_admin_mfa():
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+    finally:
+        db.close()
+
+
+def test_admin_mfa_required_rejects_password_only_and_invalid_totp(monkeypatch):
+    from app.admin_core import admin_settings
+    _install_test_admin_mfa(monkeypatch)
+    try:
+        password_only = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong"},
+        )
+        assert password_only.status_code == 401
+        invalid = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": "123456"},
+        )
+        assert invalid.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_accepts_totp_once_and_rejects_replay(monkeypatch):
+    import pyotp
+    from app.db import SessionLocal
+    from app.models import AdminSession
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    try:
+        before = None
+        db = SessionLocal()
+        try:
+            before = db.query(AdminSession).count()
+        finally:
+            db.close()
+        code = pyotp.TOTP(secret).now()
+        first = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": code},
+        )
+        assert first.status_code == 200, first.text
+        replay = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": code},
+        )
+        assert replay.status_code == 401
+        db = SessionLocal()
+        try:
+            assert db.query(AdminSession).count() == before + 1
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_recovery_code_is_consumed_once(monkeypatch):
+    _, codes = _install_test_admin_mfa(monkeypatch)
+    try:
+        payload = {
+            "username": "portfolio-admin",
+            "password": "test-password-strong",
+            "recovery_code": codes[0],
+        }
+        first = admin_client.post("/api/v1/admin/token", data=payload)
+        assert first.status_code == 200, first.text
+        replay = admin_client.post("/api/v1/admin/token", data=payload)
+        assert replay.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_requires_exactly_one_second_factor(monkeypatch):
+    import pyotp
+    secret, codes = _install_test_admin_mfa(monkeypatch)
+    try:
+        response = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": pyotp.TOTP(secret).now(),
+                "recovery_code": codes[0],
+            },
+        )
+        assert response.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_public_api_has_no_mfa_or_admin_login_route():
+    assert client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": "123456"},
+    ).status_code == 404
+
+
+@pytest.mark.skipif(
+    not os.environ.get("DATABASE_URL", "").startswith("postgresql"),
+    reason="Concurrent MFA consumption is verified by the PostgreSQL integration job",
+)
+def test_admin_mfa_recovery_code_is_consumed_once_under_concurrent_requests(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from fastapi.testclient import TestClient
+
+    _, codes = _install_test_admin_mfa(monkeypatch)
+    payload = {
+        "username": "portfolio-admin",
+        "password": "test-password-strong",
+        "recovery_code": codes[0],
+    }
+
+    def attempt_login():
+        with TestClient(admin_app) as concurrent_client:
+            return concurrent_client.post("/api/v1/admin/token", data=payload).status_code
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(lambda _: attempt_login(), range(2)))
+        assert sorted(statuses) == [200, 401]
+    finally:
+        _remove_test_admin_mfa()
+
+
+@pytest.mark.skipif(
+    not os.environ.get("DATABASE_URL", "").startswith("postgresql"),
+    reason="Concurrent MFA consumption is verified by the PostgreSQL integration job",
+)
+def test_admin_totp_step_is_consumed_once_under_concurrent_requests(monkeypatch):
+    import pyotp
+    from concurrent.futures import ThreadPoolExecutor
+    from fastapi.testclient import TestClient
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    payload = {
+        "username": "portfolio-admin",
+        "password": "test-password-strong",
+        "totp_code": pyotp.TOTP(secret).now(),
+    }
+
+    def attempt_login():
+        with TestClient(admin_app) as concurrent_client:
+            return concurrent_client.post("/api/v1/admin/token", data=payload).status_code
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(lambda _: attempt_login(), range(2)))
+        assert sorted(statuses) == [200, 401]
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch, tmp_path):
+    import json
+    import pyotp
+    from cryptography.fernet import Fernet
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent, AdminMfaCredential, AdminMfaRecoveryCode
+    from app.provision_mfa import _activate, _provision
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", "test-provision-pepper-" + __import__("secrets").token_hex(20))
+    db = SessionLocal()
+    output = tmp_path / "admin-mfa-bootstrap.json"
+    try:
+        existing = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if existing:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=existing.id).delete()
+            db.delete(existing)
+            db.commit()
+
+        assert _provision(db, output) == 0
+        assert output.stat().st_mode & 0o777 == 0o600
+        material = json.loads(output.read_text(encoding="utf-8"))
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+        assert credential.enabled is False
+        assert credential.enabled_at is None
+        assert credential.encrypted_secret != material["totp_secret"]
+        stored_recovery_digests = {item.code_digest for item in db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()}
+        assert len(stored_recovery_digests) == 10
+        assert not stored_recovery_digests.intersection(material["recovery_codes"])
+
+        # A pre-existing password-only session must be revoked at MFA activation.
+        pre_mfa_login = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong"},
+        )
+        assert pre_mfa_login.status_code == 200, pre_mfa_login.text
+        old_session_headers = {"Authorization": f"Bearer {pre_mfa_login.json()['access_token']}"}
+
+        code = pyotp.TOTP(material["totp_secret"]).now()
+        assert _activate(db, code) == 0
+        db.refresh(credential)
+        assert credential.enabled is True
+        assert credential.enabled_at is not None
+        assert credential.last_totp_step is not None
+        # The proof used to activate MFA is consumed and cannot immediately log in.
+        activation_code_replay = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": code,
+            },
+        )
+        assert activation_code_replay.status_code == 401
+        assert admin_client.get("/api/v1/admin/projects", headers=old_session_headers).status_code == 401
+        activation_event = db.query(AdminAuditEvent).filter_by(event_type="admin.mfa.activate", admin_subject="portfolio-admin", outcome="success").order_by(AdminAuditEvent.id.desc()).first()
+        assert activation_event is not None
+    finally:
+        db.rollback()
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+        db.close()
+
+
+def test_admin_mfa_provisioning_never_deletes_existing_output(monkeypatch, tmp_path):
+    from cryptography.fernet import Fernet
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential
+    from app.provision_mfa import _provision
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", "test-provision-pepper-" + __import__("secrets").token_hex(20))
+    output = tmp_path / "existing.json"
+    output.write_text("keep-existing-content", encoding="utf-8")
+    db = SessionLocal()
+    try:
+        with pytest.raises(FileExistsError):
+            _provision(db, output)
+        assert output.read_text(encoding="utf-8") == "keep-existing-content"
+        assert db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first() is None
+    finally:
+        db.rollback()
+        db.close()
+
+
+def test_production_mfa_requirement_fails_closed_without_provisioned_credential(monkeypatch):
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode, AdminSession
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_required", True)
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+        before = db.query(AdminSession).count()
+    finally:
+        db.close()
+
+    response = admin_client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    assert response.status_code == 401
+    db = SessionLocal()
+    try:
+        assert db.query(AdminSession).count() == before
+    finally:
+        db.close()
+
+
+def test_admin_mfa_decryption_failure_fails_closed_without_session(monkeypatch):
+    import pyotp
+    from cryptography.fernet import Fernet
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminSession
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    db = SessionLocal()
+    try:
+        before = db.query(AdminSession).count()
+    finally:
+        db.close()
+    try:
+        response = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": pyotp.TOTP(secret).now(),
+            },
+        )
+        assert response.status_code == 401
+        db = SessionLocal()
+        try:
+            assert db.query(AdminSession).count() == before
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_factor_and_session_roll_back_if_login_audit_fails(monkeypatch):
+    import hashlib
+    import pyotp
+    import secrets
+    from datetime import datetime, timedelta, timezone
+    from fastapi.testclient import TestClient
+    from app import admin_main
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent, AdminMfaCredential, AdminSession
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+        assert credential.last_totp_step is None
+        sessions_before = db.query(AdminSession).count()
+        success_audits_before = db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="success").count()
+    finally:
+        db.close()
+
+    def fail_after_session_and_audit(username, db):
+        now = datetime.now(timezone.utc)
+        expires = now + timedelta(minutes=20)
+        jti = secrets.token_urlsafe(32)
+        session = AdminSession(
+            jti_digest=hashlib.sha256(jti.encode("utf-8")).hexdigest(),
+            admin_subject=username,
+            created_at=now,
+            expires_at=expires,
+            last_seen_at=now,
+            revoked_at=None,
+        )
+        db.add(session)
+        db.flush()
+        db.add(AdminAuditEvent(
+            event_type="admin.login",
+            admin_subject=username,
+            session_id=session.id,
+            outcome="success",
+            created_at=now,
+        ))
+        raise RuntimeError("simulated login audit transaction failure")
+
+    monkeypatch.setattr(admin_main, "create_token", fail_after_session_and_audit)
+    try:
+        with TestClient(admin_app, raise_server_exceptions=False) as failing_client:
+            response = failing_client.post(
+                "/api/v1/admin/token",
+                data={
+                    "username": "portfolio-admin",
+                    "password": "test-password-strong",
+                    "totp_code": pyotp.TOTP(secret).now(),
+                },
+            )
+        assert response.status_code == 500
+        db = SessionLocal()
+        try:
+            credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+            assert credential.last_totp_step is None
+            assert db.query(AdminSession).count() == sessions_before
+            assert db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="success").count() == success_audits_before
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()

@@ -1,14 +1,158 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+const { createThreeScene } = vi.hoisted(() => ({
+  createThreeScene: vi.fn(),
+}));
+
+vi.mock("./threeViewerEngine.js", () => ({ createThreeScene }));
+
+function createSceneResult() {
+  return {
+    root: { traverse: vi.fn() },
+    controls: {
+      minDistance: 1.5,
+      maxDistance: 18,
+      getDistance: () => 5,
+      reset: vi.fn(),
+      update: vi.fn(),
+    },
+    camera: { position: { clone: () => ({ sub: () => ({ normalize: () => ({}) }) }) } },
+    THREE: { MathUtils: { clamp: (value, min, max) => Math.min(max, Math.max(min, value)) } },
+    grid: { visible: true },
+    lights: [{ intensity: 1.9 }, { intensity: 2.8 }, { intensity: 1.2 }],
+    stats: { meshes: 2, vertices: 120, triangles: 40, materials: 1, dimensions: "2 × 1 × 1" },
+    animations: [],
+    render: vi.fn(),
+    destroy: vi.fn(),
+  };
+}
+
 describe("ThreeJSViewer", () => {
-  it("shows the interactive 3D showcase even when no model asset is supplied", () => {
-    render(<ThreeJSViewer />);
-    expect(screen.getByRole("heading", { name: /explore o modelo/i })).toBeInTheDocument();
+  beforeEach(() => {
+    createThreeScene.mockReset();
+    createThreeScene.mockResolvedValue(createSceneResult());
+  });
+
+  it("loads the requested GLB and exposes the interactive viewer controls", async () => {
+    render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
-    expect(screen.getByText(/carregando modelo interativo/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+    expect(createThreeScene).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      "/models/demo.glb",
+      expect.any(Function),
+    );
+    expect(screen.getByRole("button", { name: "Wireframe" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Grade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reenquadrar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
+  });
+
+  it("locks page scrolling only while the viewer is fullscreen", async () => {
+    let fullscreenElement = null;
+    const originalFullscreenDescriptor = Object.getOwnPropertyDescriptor(document, "fullscreenElement");
+    const originalExitFullscreen = document.exitFullscreen;
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      get: () => fullscreenElement,
+    });
+
+    let unmount;
+    try {
+      ({ unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument());
+
+      const layout = screen.getByRole("region", { name: /cena 3d interativa/i }).parentElement;
+      layout.requestFullscreen = vi.fn(async () => {
+        fullscreenElement = layout;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+      document.exitFullscreen = vi.fn(async () => {
+        fullscreenElement = null;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
+      await waitFor(() => expect(document.body).toHaveClass("is-3d-fullscreen"));
+      expect(layout.requestFullscreen).toHaveBeenCalledOnce();
+
+      fireEvent.click(screen.getByRole("button", { name: "Sair da tela cheia" }));
+      await waitFor(() => expect(document.body).not.toHaveClass("is-3d-fullscreen"));
+    } finally {
+      unmount?.();
+      if (originalFullscreenDescriptor) {
+        Object.defineProperty(document, "fullscreenElement", originalFullscreenDescriptor);
+      } else {
+        delete document.fullscreenElement;
+      }
+      if (originalExitFullscreen) {
+        document.exitFullscreen = originalExitFullscreen;
+      } else {
+        delete document.exitFullscreen;
+      }
+      document.body.classList.remove("is-3d-fullscreen");
+    }
+  });
+
+  it("destroys the initialized scene when the viewer unmounts", async () => {
+    const scene = createSceneResult();
+    createThreeScene.mockResolvedValueOnce(scene);
+
+    const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+
+    unmount();
+
+    expect(scene.destroy).toHaveBeenCalledOnce();
+  });
+
+  it("destroys the previous scene when the requested GLB changes", async () => {
+    const firstScene = createSceneResult();
+    const secondScene = createSceneResult();
+    createThreeScene
+      .mockResolvedValueOnce(firstScene)
+      .mockResolvedValueOnce(secondScene);
+
+    const { rerender, unmount } = render(<ThreeJSViewer modelUrl="/models/first.glb" />);
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+
+    rerender(<ThreeJSViewer modelUrl="/models/second.glb" />);
+
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(firstScene.destroy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Wireframe" })).toBeInTheDocument());
+
+    unmount();
+    expect(secondScene.destroy).toHaveBeenCalledOnce();
+  });
+
+  it("destroys a scene that finishes initializing after the viewer unmounts", async () => {
+    let resolveScene;
+    createThreeScene.mockReturnValueOnce(new Promise((resolve) => { resolveScene = resolve; }));
+
+    const { unmount } = render(<ThreeJSViewer modelUrl="/models/slow.glb" />);
+    unmount();
+
+    const lateScene = createSceneResult();
+    await act(async () => {
+      resolveScene(lateScene);
+    });
+
+    expect(lateScene.destroy).toHaveBeenCalledOnce();
+  });
+
+  it("shows a recoverable error when the 3D engine cannot initialize", async () => {
+    createThreeScene.mockRejectedValueOnce(new Error("WebGL indisponível."));
+
+    render(<ThreeJSViewer modelUrl="/models/broken.glb" />);
+
+    expect(await screen.findByText(/Falha ao iniciar 3D: WebGL indisponível/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
   });
 
   it("disposes geometries, materials, and shared textures when a scene is released", () => {
@@ -27,7 +171,9 @@ describe("ThreeJSViewer", () => {
         });
       },
     };
+
     disposeSceneResources(scene);
+
     expect(geometryDispose).toHaveBeenCalledOnce();
     expect(texture.dispose).toHaveBeenCalledOnce();
     expect(firstMaterialDispose).toHaveBeenCalledOnce();

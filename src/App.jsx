@@ -17,7 +17,7 @@ const Privacy = lazy(() => import("./pages/Privacy.jsx"));
 import { getProjectById } from "./data/projects.js";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://lvc4br.github.io";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function ScrollToTop() {
@@ -38,7 +38,7 @@ function RouteMetadata() {
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
     let title = "Luca Toniolo — 3D × Código";
-    let description = "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e tecnologia criativa.";
+    let description = "Portfólio de Luca Toniolo: desenvolvimento de sistemas, automação, inteligência artificial, projetos 3D e tecnologia criativa.";
     let indexable = true;
 
     if (path === "/biblioteca-3d") {

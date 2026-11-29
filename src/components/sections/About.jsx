@@ -6,12 +6,10 @@ export default function About() {
           <span className="eyebrow">07 / Sobre</span>
           <div>
             <h2 className="section-title">
-              Atuo entre criação visual, pensamento de produto digital e desenvolvimento front-end.
+              Atuo entre desenvolvimento de sistemas, tecnologia criativa e produção 3D.
             </h2>
             <p className="section-copy">
-              Meu processo começa pelo raciocínio visual — forma, hierarquia e clareza — e depois
-              segue para o código, transformando essas ideias em experiências úteis e responsivas. Gosto
-              de projetos que conectam estética a decisões reais de produto.
+              Desenvolvo ferramentas, automações e interfaces, além de projetos 3D com foco em forma, materiais e apresentação. Também exploro IA como apoio à análise, prototipação e organização de fluxos de trabalho, sempre buscando transformar ideias em soluções verificáveis.
             </p>
           </div>
         </div>
@@ -19,26 +17,23 @@ export default function About() {
         <div className="timeline">
           <div>
             <span>01 / 3D</span>
-            <strong>Comunicação visual</strong>
+            <strong>Modelagem e Technical Art</strong>
             <p>
-              Estudos no Blender, exploração de materiais, apresentação de produtos e pensamento
-              visual orientado ao design.
+              Estudos no Blender, materiais, iluminação, otimização de assets e apresentação interativa de modelos.
             </p>
           </div>
           <div>
-            <span>02 / WEB</span>
-            <strong>Interfaces e front-end</strong>
+            <span>02 / SOFTWARE</span>
+            <strong>Desenvolvimento de sistemas</strong>
             <p>
-              HTML, CSS, JavaScript, layouts responsivos e interfaces desenvolvidas com foco em
-              estrutura e clareza.
+              Python, APIs, bancos de dados, aplicações web e automações documentadas com testes e integração contínua.
             </p>
           </div>
           <div>
-            <span>03 / NOW</span>
-            <strong>Design-to-code</strong>
+            <span>03 / IA</span>
+            <strong>Automação e inteligência artificial</strong>
             <p>
-              Combino pensamento 3D com lógica de interfaces para criar trabalhos digitais intencionais,
-              coerentes e úteis em contextos reais.
+              Exploro IA para apoiar desenvolvimento, análise e fluxos de trabalho, mantendo revisão humana e validação técnica.
             </p>
           </div>
         </div>

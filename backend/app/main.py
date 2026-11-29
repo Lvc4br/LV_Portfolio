@@ -1,0 +1,112 @@
+from datetime import datetime, timezone
+from fastapi import FastAPI, Depends, HTTPException, Request, Response
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from fastapi.middleware.cors import CORSMiddleware
+from .core import settings
+from .db import get_db
+from . import models, schemas
+from .rate_limit import limiter
+
+app = FastAPI(title="LV Portfolio Public API", version="1.0.0", description="API pública da vitrine do portfólio.")
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def readiness(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ready"}
+
+
+@app.get("/api/v1/projects", response_model=list[schemas.ProjectOut])
+def list_projects(db: Session = Depends(get_db)):
+    return (
+        db.query(models.Project)
+        .filter(models.Project.published.is_(True))
+        .order_by(models.Project.id.desc())
+        .all()
+    )
+
+
+@app.get("/api/v1/projects/{slug}", response_model=schemas.ProjectOut)
+def get_project(slug: str, db: Session = Depends(get_db)):
+    project = db.query(models.Project).filter_by(slug=slug, published=True).first()
+    if not project:
+        raise HTTPException(404, "Projeto não encontrado")
+    return project
+
+
+@app.get("/api/v1/models", response_model=list[schemas.ModelAssetOut])
+def list_models(db: Session = Depends(get_db)):
+    return (
+        db.query(models.ModelAsset)
+        .filter(
+            models.ModelAsset.published.is_(True),
+            models.ModelAsset.processing_status == "ready",
+        )
+        .order_by(models.ModelAsset.id.desc())
+        .all()
+    )
+
+
+@app.get("/api/v1/models/slug/{slug}", response_model=schemas.ModelAssetOut)
+def get_model_by_slug(slug: str, db: Session = Depends(get_db)):
+    item = db.query(models.ModelAsset).filter_by(
+        slug=slug, published=True, processing_status="ready"
+    ).first()
+    if not item:
+        raise HTTPException(404, "Modelo não encontrado")
+    return item
+
+
+@app.get("/api/v1/models/{asset_id}", response_model=schemas.ModelAssetOut)
+def get_model(asset_id: int, db: Session = Depends(get_db)):
+    item = db.query(models.ModelAsset).filter_by(
+        id=asset_id, published=True, processing_status="ready"
+    ).first()
+    if not item:
+        raise HTTPException(404, "Modelo não encontrado")
+    return item
+
+
+@app.post("/api/v1/contact")
+@limiter.limit("3/hour")
+def submit_contact(
+    request: Request,
+    response: Response,
+    payload: schemas.ContactIn,
+    db: Session = Depends(get_db),
+):
+    if payload.honeypot:
+        return {"status": "received"}
+    message = models.ContactMessage(
+        name=payload.name,
+        email=payload.email,
+        subject=payload.subject,
+        message=payload.message,
+        privacy_consent_at=datetime.now(timezone.utc),
+        privacy_notice_version=payload.privacy_notice_version,
+    )
+    db.add(message)
+    db.commit()
+    return {"status": "received"}

@@ -1,0 +1,191 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, feat/backend-foundation]
+    paths:
+      - "backend/**"
+      - "deploy/oci/nginx-api.conf.example"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "deploy/oci/nginx-api.conf.example"
+      - ".github/workflows/backend-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: .
+      DATABASE_URL: sqlite:///./test.db
+      JWT_SECRET: test-only-secret-not-for-production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Apply database migrations
+        run: alembic upgrade head
+      - name: Check migration/model consistency
+        run: alembic check
+      - name: Run backend tests
+        run: pytest -q
+      - name: Validate Docker Compose configuration
+        env:
+          DATABASE_URL: postgresql://portfolio_app:ci-placeholder@localhost:5432/portfolio
+          PUBLIC_DATABASE_URL: postgresql://portfolio_public:ci-placeholder@localhost:5432/portfolio
+          ADMIN_DATABASE_URL: postgresql://portfolio_admin:ci-placeholder@localhost:5432/portfolio
+          MIGRATION_DATABASE_URL: postgresql://portfolio_owner:ci-placeholder@localhost:5432/portfolio
+          CORS_ORIGINS: https://portfolio.example.test
+          REDIS_PASSWORD: ci-only-placeholder-not-a-secret
+          ADMIN_USERNAME: ci-admin
+          ADMIN_PASSWORD_HASH: $argon2id$ci-placeholder
+          JWT_SECRET: ci-only-jwt-secret-not-for-production-123456
+          ADMIN_MFA_REQUIRED: "true"
+          ADMIN_MFA_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+          ADMIN_MFA_RECOVERY_PEPPER: ci-only-recovery-pepper-not-secret
+        run: |
+          cp .env.example .env
+          docker compose -f compose.yaml config --quiet
+          docker compose -f compose.yaml config --format json > /tmp/compose.json
+          python - <<'PY'
+          import json
+          with open("/tmp/compose.json", encoding="utf-8") as handle:
+              services = json.load(handle)["services"]
+          api_env = services["api"]["environment"]
+          admin_env = services["admin-api"]["environment"]
+          migrate_env = services["migrate"]["environment"]
+          assert "ADMIN_PASSWORD_HASH" not in api_env
+          assert "JWT_SECRET" not in api_env
+          assert "ADMIN_MFA_ENCRYPTION_KEY" not in api_env
+          assert "ADMIN_MFA_RECOVERY_PEPPER" not in api_env
+          assert "ADMIN_MFA_REQUIRED" not in api_env
+          assert "MIGRATION_DATABASE_URL" not in api_env
+          assert "MIGRATION_MODE" not in api_env
+          assert "MIGRATION_DATABASE_URL" not in admin_env
+          assert "MIGRATION_MODE" not in admin_env
+          assert "ADMIN_MFA_ENCRYPTION_KEY" in admin_env
+          assert "ADMIN_MFA_RECOVERY_PEPPER" in admin_env
+          assert admin_env["ADMIN_MFA_REQUIRED"] == "true"
+          assert api_env["DATABASE_URL"].startswith("postgresql://portfolio_public:")
+          assert admin_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
+          assert migrate_env["DATABASE_URL"].startswith("postgresql://portfolio_owner:")
+          assert "ADMIN_PASSWORD_HASH" not in migrate_env
+          assert "JWT_SECRET" not in migrate_env
+          assert "ADMIN_MFA_ENCRYPTION_KEY" not in migrate_env
+          assert "ADMIN_MFA_RECOVERY_PEPPER" not in migrate_env
+          assert "ADMIN_MFA_REQUIRED" not in migrate_env
+          assert "MIGRATION_DATABASE_URL" in migrate_env
+          assert migrate_env["MIGRATION_MODE"] == "true"
+          assert "ADMIN_USERNAME" not in migrate_env
+          assert "ADMIN_DATABASE_URL" not in migrate_env
+          assert "RATE_LIMIT_STORAGE_URI" not in migrate_env
+          assert services["api"]["ports"][0]["published"] == "8000"
+          assert services["admin-api"]["ports"][0]["published"] == "8001"
+          assert services["api"]["ports"][0]["host_ip"] == "127.0.0.1"
+          assert services["admin-api"]["ports"][0]["host_ip"] == "127.0.0.1"
+          api_command = services["api"]["command"]
+          assert "--proxy-headers" in api_command
+          assert "--forwarded-allow-ips=172.30.0.1" in api_command
+          assert "proxy_ingress" in services["api"]["networks"]
+          assert "backend_services" in services["api"]["networks"]
+          networks = json.load(open("/tmp/compose.json", encoding="utf-8"))["networks"]
+          assert networks["proxy_ingress"]["ipam"]["config"][0]["gateway"] == "172.30.0.1"
+          with open("../deploy/oci/nginx-api.conf.example", encoding="utf-8") as handle:
+              nginx = handle.read()
+          assert "proxy_set_header X-Forwarded-For $remote_addr;" in nginx
+          assert "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;" not in nginx
+          print("Compose trust boundaries and trusted proxy configured.")
+          PY
+      - name: Build backend container image
+        run: docker build --tag lv-portfolio-api:ci .
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: portfolio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d portfolio_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PYTHONPATH: .
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/portfolio_test
+      RATE_LIMIT_STORAGE_URI: redis://localhost:6379
+      JWT_SECRET: test-only-secret-not-for-production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Create runtime role for migration grant verification
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -v ON_ERROR_STOP=1 -c "CREATE ROLE portfolio_admin; CREATE ROLE portfolio_public"
+      - name: Apply PostgreSQL migrations
+        run: alembic upgrade head
+      - name: Verify private model-version grants
+        run: |
+          table_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_admin', 'public.model_asset_versions', 'SELECT') AND has_table_privilege('portfolio_admin', 'public.model_asset_versions', 'INSERT') AND has_table_privilege('portfolio_admin', 'public.model_asset_versions', 'UPDATE') AND has_table_privilege('portfolio_admin', 'public.model_asset_versions', 'DELETE')")"
+          sequence_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_admin', pg_get_serial_sequence('public.model_asset_versions', 'id'), 'USAGE')")"
+          public_table_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_public', 'public.model_asset_versions', 'SELECT')")"
+          public_sequence_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_public', pg_get_serial_sequence('public.model_asset_versions', 'id'), 'USAGE')")"
+          admin_sessions_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_admin', 'public.admin_sessions', 'SELECT') AND has_table_privilege('portfolio_admin', 'public.admin_sessions', 'INSERT') AND has_table_privilege('portfolio_admin', 'public.admin_sessions', 'UPDATE')")"
+          admin_audit_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_admin', 'public.admin_audit_events', 'SELECT') AND has_table_privilege('portfolio_admin', 'public.admin_audit_events', 'INSERT') AND NOT has_table_privilege('portfolio_admin', 'public.admin_audit_events', 'UPDATE') AND NOT has_table_privilege('portfolio_admin', 'public.admin_audit_events', 'DELETE')")"
+          admin_mfa_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_admin', 'public.admin_mfa_credentials', 'SELECT') AND has_table_privilege('portfolio_admin', 'public.admin_mfa_credentials', 'INSERT') AND has_table_privilege('portfolio_admin', 'public.admin_mfa_credentials', 'UPDATE') AND has_table_privilege('portfolio_admin', 'public.admin_mfa_recovery_codes', 'SELECT') AND has_table_privilege('portfolio_admin', 'public.admin_mfa_recovery_codes', 'INSERT') AND has_table_privilege('portfolio_admin', 'public.admin_mfa_recovery_codes', 'UPDATE') AND NOT has_table_privilege('portfolio_admin', 'public.admin_mfa_credentials', 'DELETE') AND NOT has_table_privilege('portfolio_admin', 'public.admin_mfa_recovery_codes', 'DELETE')")"
+          admin_mfa_sequence_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_admin', 'public.admin_mfa_credentials_id_seq', 'USAGE') AND has_sequence_privilege('portfolio_admin', 'public.admin_mfa_recovery_codes_id_seq', 'USAGE')")"
+          public_mfa_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_public', 'public.admin_mfa_credentials', 'SELECT') OR has_table_privilege('portfolio_public', 'public.admin_mfa_credentials', 'INSERT') OR has_table_privilege('portfolio_public', 'public.admin_mfa_recovery_codes', 'SELECT') OR has_table_privilege('portfolio_public', 'public.admin_mfa_recovery_codes', 'INSERT') OR has_table_privilege('portfolio_public', 'public.admin_mfa_credentials', 'UPDATE') OR has_table_privilege('portfolio_public', 'public.admin_mfa_credentials', 'DELETE') OR has_table_privilege('portfolio_public', 'public.admin_mfa_recovery_codes', 'UPDATE') OR has_table_privilege('portfolio_public', 'public.admin_mfa_recovery_codes', 'DELETE')")"
+          public_mfa_sequence_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_public', 'public.admin_mfa_credentials_id_seq', 'USAGE') OR has_sequence_privilege('portfolio_public', 'public.admin_mfa_recovery_codes_id_seq', 'USAGE')")"
+          public_session_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_public', 'public.admin_sessions', 'SELECT') OR has_table_privilege('portfolio_public', 'public.admin_sessions', 'INSERT') OR has_table_privilege('portfolio_public', 'public.admin_audit_events', 'SELECT') OR has_table_privilege('portfolio_public', 'public.admin_audit_events', 'INSERT')")"
+          admin_session_sequence="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_admin', pg_get_serial_sequence('public.admin_sessions', 'id'), 'USAGE')")"
+          admin_audit_sequence="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_admin', pg_get_serial_sequence('public.admin_audit_events', 'id'), 'USAGE')")"
+          test "$table_grants" = "t"
+          test "$sequence_grants" = "t"
+          test "$public_table_grants" = "f"
+          test "$public_sequence_grants" = "f"
+          test "$admin_sessions_grants" = "t"
+          test "$admin_audit_grants" = "t"
+          test "$admin_mfa_grants" = "t"
+          test "$admin_mfa_sequence_grants" = "t"
+          test "$public_mfa_grants" = "f"
+          test "$public_mfa_sequence_grants" = "f"
+          test "$public_session_grants" = "f"
+          test "$admin_session_sequence" = "t"
+          test "$admin_audit_sequence" = "t"
+      - name: Check PostgreSQL migration/model consistency
+        run: alembic check
+      - name: Run API tests against PostgreSQL
+        run: pytest -q
