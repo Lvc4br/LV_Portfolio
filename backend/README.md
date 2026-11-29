@@ -79,7 +79,8 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 - Em APP_ENV=production, a API rejeita username padrão, hash ausente, JWT secret fraco/padrão, CORS wildcard e duração de token fora do intervalo permitido.
 - Gere JWT_SECRET aleatório e exclusivo por ambiente; nunca reutilize o segredo de desenvolvimento.
 - CORS deve conter somente as origens reais do frontend.
-- Contato ainda precisa de rate limiting, anti-bot mais forte, política de privacidade, retenção e processo de exclusão.
+- Login administrativo é limitado a 5 tentativas por minuto por IP; contato é limitado a 3 envios por hora por IP. Em desenvolvimento usa armazenamento em memória; em produção exige Redis compartilhado via RATE_LIMIT_STORAGE_URI.
+- O honeypot é apenas uma camada anti-bot básica; ainda faltam proteção antiabuso adicional, política de privacidade, retenção e processo de exclusão.
 - Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
-- Admin usa uma credencial de ambiente única e JWT básico; ainda faltam gestão de usuários, armazenamento seguro de senha, MFA e proteção contra tentativas repetidas.
-- Antes de produção: PostgreSQL, TLS, backups com teste de restauração, monitoramento, rate limiting e revisão de segurança.
+- Admin ainda usa uma única identidade configurada por ambiente e JWT; faltam gestão de usuários, revogação/rotação de sessões e MFA.
+- Antes de produção: configurar PostgreSQL, Redis, TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
