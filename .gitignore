@@ -28,3 +28,7 @@ Thumbs.db
 
 # Vite
 *.local
+
+# One-time administrator MFA enrollment material (contains secrets)
+admin-mfa-bootstrap*.json
+*.mfa-bootstrap.json
