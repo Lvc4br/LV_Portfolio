@@ -20,8 +20,6 @@ jobs:
     env:
       PYTHONPATH: .
       DATABASE_URL: sqlite:///./test.db
-      ADMIN_USERNAME: admin
-      ADMIN_PASSWORD: test-password
       JWT_SECRET: test-only-secret-not-for-production
     defaults:
       run:
