@@ -1,0 +1,104 @@
+name: Deploy Backend to Oracle Cloud
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-cloud-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Validate deployment configuration
+        env:
+          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$OCI_SSH_HOST"
+          test -n "$OCI_SSH_USER"
+          test -n "$OCI_SSH_PRIVATE_KEY"
+          test -n "$OCI_KNOWN_HOSTS"
+
+      - name: Checkout reviewed source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate backend files
+        run: |
+          test -f backend/Dockerfile
+          test -f backend/compose.yaml
+          test -f backend/requirements.txt
+          test ! -e backend/.env
+
+      - name: Configure SSH
+        env:
+          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verify server prerequisites
+        env:
+          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+        run: |
+          set -euo pipefail
+          ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes "$OCI_SSH_USER@$OCI_SSH_HOST" '
+            command -v docker >/dev/null
+            docker compose version >/dev/null
+            test -f /opt/luca-portfolio-backend/.env
+            test -w /opt/luca-portfolio-backend
+          '
+
+      - name: Upload backend source (never upload .env)
+        env:
+          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+        run: |
+          set -euo pipefail
+          rsync -az --checksum \
+            --exclude='.env' \
+            --exclude='.venv/' \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
+
+      - name: Build, restart and verify API
+        env:
+          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+        run: |
+          set -euo pipefail
+          ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes "$OCI_SSH_USER@$OCI_SSH_HOST" '
+            set -eu
+            cd /opt/luca-portfolio-backend
+            docker compose -f compose.yaml config --quiet
+            docker compose -f compose.yaml up -d --build
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent http://127.0.0.1:8000/ready >/dev/null; then
+                echo "Backend readiness check passed."
+                exit 0
+              fi
+              sleep 5
+            done
+            docker compose -f compose.yaml ps
+            docker compose -f compose.yaml logs --tail=100 api
+            exit 1
+          '
