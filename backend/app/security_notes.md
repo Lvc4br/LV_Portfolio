@@ -7,6 +7,8 @@
 - [ ] Private Admin API (`app.admin_main:app`): separate process on host loopback `127.0.0.1:8001`; never route it through the public Nginx virtual host or public DNS.
 - [ ] Operator access to Admin API only through an authenticated SSH tunnel; never open TCP 8001 in the cloud firewall.
 - [ ] Migration service: one-shot `migrate` container is the only service receiving `MIGRATION_DATABASE_URL` / `portfolio_owner`.
+- [x] Migration mode validates the direct owner URL but does not require API-only Redis/CORS configuration or instantiate administrator settings.
+- [x] Public API imports only public settings; administrator secrets are instantiated only by the private Admin API/provisioning CLI.
 - [ ] Public API uses `portfolio_public`: SELECT projects/model assets and INSERT contact messages only.
 - [ ] Verify all three integer primary keys have working sequence defaults; migration `0003_autoincrement_ids` repairs existing Neon tables without replacing existing IDs.
 - [ ] Private Admin API uses `portfolio_admin`: CRUD on application tables, but no access to `alembic_version`.
