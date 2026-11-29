@@ -96,3 +96,26 @@ class ModelAssetVersion(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
+
+
+class AdminSession(Base):
+    __tablename__ = "admin_sessions"
+    __table_args__ = (Index("ix_admin_sessions_subject", "admin_subject"), Index("ix_admin_sessions_expires_at", "expires_at"))
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jti_digest: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    admin_subject: Mapped[str] = mapped_column(String(160), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AdminAuditEvent(Base):
+    __tablename__ = "admin_audit_events"
+    __table_args__ = (Index("ix_admin_audit_events_created_at", "created_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    admin_subject: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    session_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("admin_sessions.id", ondelete="SET NULL"), nullable=True)
+    outcome: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
