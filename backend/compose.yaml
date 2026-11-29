@@ -9,7 +9,6 @@ services:
       DATABASE_URL: ${ADMIN_DATABASE_URL:?Configure ADMIN_DATABASE_URL with portfolio_admin}
       MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Configure direct MIGRATION_DATABASE_URL with portfolio_owner}
       CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
-      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
     command: ["alembic", "upgrade", "head"]
 
   api:
