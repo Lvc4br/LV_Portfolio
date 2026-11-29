@@ -41,7 +41,7 @@ No OCI Console:
 7. Não habilite Auto-Tiering ou replicação sem estimativa de custo e requisito explícito.
 8. Registre namespace, região e nome exato do bucket no inventário privado de infraestrutura.
 
-Não use um bucket que contenha arquivos pessoais ou de outros projetos.
+Não use um bucket que contenha arquivos pessoais ou de outros projetos. Como o bucket público permite GET anônimo de qualquer objeto conhecido, versões ainda pendentes também podem ser baixadas por quem conhecer a object key, mesmo que não apareçam no catálogo. As chaves aleatórias reduzem descoberta, mas não são controle de acesso. Até existir uma separação entre ingestão privada e publicação, envie somente modelos já aprovados para eventual divulgação pública.
 
 ## 4. Dynamic Group de privilégio mínimo
 
