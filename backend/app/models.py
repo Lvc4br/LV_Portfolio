@@ -128,7 +128,7 @@ class AdminMfaCredential(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     admin_subject: Mapped[str] = mapped_column(String(160), unique=True, nullable=False)
     encrypted_secret: Mapped[str] = mapped_column(Text, nullable=False)
-    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     last_totp_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
