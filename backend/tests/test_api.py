@@ -416,7 +416,7 @@ def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
 def test_upload_rejects_glb_buffer_with_excessive_binary_padding():
     invalid = make_glb(
         '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
-        b"\\x00" * 8,
+        b"\x00" * 8,
     )
     asset = create_asset("Excessive GLB Padding")
     version = create_version(asset.json()["id"])
@@ -430,7 +430,7 @@ def test_upload_rejects_glb_buffer_with_excessive_binary_padding():
 def test_upload_rejects_zero_length_glb_buffer():
     invalid = make_glb(
         '{"asset":{"version":"2.0"},"buffers":[{"byteLength":0}]}',
-        b"\\x00" * 4,
+        b"\x00" * 4,
     )
     asset = create_asset("Zero Length GLB Buffer")
     version = create_version(asset.json()["id"])
@@ -444,7 +444,7 @@ def test_upload_rejects_zero_length_glb_buffer():
 def test_upload_rejects_boolean_glb_buffer_length():
     invalid = make_glb(
         '{"asset":{"version":"2.0"},"buffers":[{"byteLength":true}]}',
-        b"\\x00" * 4,
+        b"\x00" * 4,
     )
     asset = create_asset("Boolean GLB Buffer Length")
     version = create_version(asset.json()["id"])
