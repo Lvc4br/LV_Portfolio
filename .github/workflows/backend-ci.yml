@@ -131,8 +131,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Create runtime role for migration grant verification
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test \\
+            -v ON_ERROR_STOP=1 -c "CREATE ROLE portfolio_admin"
       - name: Apply PostgreSQL migrations
         run: alembic upgrade head
+      - name: Verify private model-version grants
+        run: |
+          table_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_table_privilege('portfolio_admin', 'public.model_asset_versions', 'SELECT,INSERT,UPDATE,DELETE')")"
+          sequence_grants="$(PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -Atc "SELECT has_sequence_privilege('portfolio_admin', pg_get_serial_sequence('public.model_asset_versions', 'id'), 'USAGE')")"
+          test "$table_grants" = "t"
+          test "$sequence_grants" = "t"
       - name: Check PostgreSQL migration/model consistency
         run: alembic check
       - name: Run API tests against PostgreSQL
