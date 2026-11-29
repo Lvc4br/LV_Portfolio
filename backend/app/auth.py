@@ -6,7 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
-from .core import admin_settings
+from .admin_core import admin_settings
 from .db import get_db
 from . import models
 
