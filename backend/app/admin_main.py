@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 import os
 import re
 import tempfile
@@ -26,6 +27,8 @@ def make_slug(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", normalized).strip("-")
     return (slug[:170].rstrip("-") or "modelo")
 
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="LV Portfolio Private Admin API",
@@ -469,12 +472,13 @@ async def upload_model_version(
                 pass
         raise
     except Exception:
+        logger.exception("Model version upload failed (asset_id=%s, version_id=%s)", asset_id, version_id)
         db.rollback()
         if object_uploaded and storage is not None:
             try:
                 await run_in_threadpool(storage.delete_object, version.storage_key)
             except Exception:
-                pass
+                logger.exception("Failed to clean up uploaded object (asset_id=%s, version_id=%s)", asset_id, version_id)
         raise HTTPException(500, "Não foi possível processar o upload")
     finally:
         await file.close()
