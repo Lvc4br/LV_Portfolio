@@ -38,7 +38,13 @@ jobs:
         run: pytest -q
       - name: Validate Docker Compose configuration
         env:
+          DATABASE_URL: postgresql://portfolio_app:ci-placeholder@localhost:5432/portfolio
+          MIGRATION_DATABASE_URL: postgresql://portfolio_owner:ci-placeholder@localhost:5432/portfolio
+          CORS_ORIGINS: https://portfolio.example.test
           REDIS_PASSWORD: ci-only-placeholder-not-a-secret
+          ADMIN_USERNAME: ci-admin
+          ADMIN_PASSWORD_HASH: $argon2id$ci-placeholder
+          JWT_SECRET: ci-only-jwt-secret-not-for-production-123456
         run: |
           cp .env.example .env
           docker compose -f compose.yaml config --quiet
