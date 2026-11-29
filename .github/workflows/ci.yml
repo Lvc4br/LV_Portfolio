@@ -16,9 +16,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      VITE_SITE_URL: https://lvc4br.github.io
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
