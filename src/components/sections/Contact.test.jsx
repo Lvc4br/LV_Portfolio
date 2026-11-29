@@ -54,12 +54,15 @@ describe("Contact form", () => {
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
   });
 
-  it("does not send when the API URL is not configured", async () => {
+  it("keeps the current contact provider as fallback until the API URL is configured", async () => {
     vi.stubEnv("VITE_API_BASE_URL", "");
+    fetch.mockResolvedValue({ ok: true });
     render(<Contact />);
     fillAndSubmit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/API do portfólio for publicada/i);
-    expect(fetch).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(fetch.mock.calls[0][0]).toBe("https://getform.io/f/anlqkeea");
+    expect(fetch.mock.calls[0][1].body).toBeInstanceOf(FormData);
+    expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
   });
 });
