@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app as public_app
 from app.admin_main import app as admin_app
+from app.auth import create_token
 
 client = TestClient(public_app)
 admin_client = TestClient(admin_app)
@@ -167,12 +168,9 @@ def test_admin_message_summary_requires_auth_and_counts():
 
 
 def _admin_headers():
-    login = admin_client.post(
-        "/api/v1/admin/token",
-        data={"username": "portfolio-admin", "password": "test-password-strong"},
-    )
-    assert login.status_code == 200
-    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+    # Avoid consuming the endpoint's intentionally strict 5/minute login budget
+    # across independent catalog tests; dedicated login tests cover that endpoint.
+    return {"Authorization": f"Bearer {create_token('portfolio-admin')}"}
 
 
 def test_admin_creates_model_with_flexible_viewer_metadata():
