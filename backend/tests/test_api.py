@@ -274,3 +274,75 @@ def test_model_metadata_validation_rejects_invalid_format_and_checksum():
         },
     )
     assert invalid_checksum.status_code == 422
+
+
+
+def test_admin_model_versioning_and_activation():
+    headers = _admin_headers()
+    created_asset = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            "name": "Versioned Model",
+            "file_url": "https://assets.example.test/v0.glb",
+            "published": True,
+        },
+    )
+    assert created_asset.status_code == 200, created_asset.text
+    asset_id = created_asset.json()["id"]
+
+    first = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=headers,
+        json={
+            "storage_key": "models/versioned-model/v1/model.glb",
+            "file_url": "https://assets.example.test/v1.glb",
+            "format": "glb",
+            "size_bytes": 1024,
+            "checksum_sha256": "b" * 64,
+            "processing_status": "ready",
+        },
+    )
+    assert first.status_code == 200, first.text
+    first_data = first.json()
+    assert first_data["version_number"] == 1
+    assert first_data["is_active"] is False
+
+    activated = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{first_data['id']}/activate",
+        headers=headers,
+    )
+    assert activated.status_code == 200, activated.text
+    assert activated.json()["is_active"] is True
+
+    second = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=headers,
+        json={
+            "storage_key": "models/versioned-model/v2/model.glb",
+            "file_url": "https://assets.example.test/v2.glb",
+            "format": "glb",
+            "processing_status": "pending",
+        },
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["version_number"] == 2
+
+    rejected = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{second.json()['id']}/activate",
+        headers=headers,
+    )
+    assert rejected.status_code == 409
+
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=headers,
+    )
+    assert versions.status_code == 200
+    assert [item["version_number"] for item in versions.json()] == [2, 1]
+    assert [item["is_active"] for item in versions.json()] == [False, True]
+
+
+def test_model_versions_require_admin_authentication():
+    response = admin_client.get("/api/v1/admin/models/1/versions")
+    assert response.status_code == 401
