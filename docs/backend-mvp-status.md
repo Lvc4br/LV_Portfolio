@@ -26,7 +26,7 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 - Testes adicionados para login válido, senha incorreta e acesso com bearer token.
 - Backend CI passou após correções de dependências e integração do rate limiter.
 - Job de integração PostgreSQL 16 aplica migrações, verifica consistência e executa testes da API contra PostgreSQL; execução confirmada com sucesso.
-- Job PostgreSQL agora também usa Redis 7 para validar o armazenamento compartilhado do rate limiter; aguardando CI desta extensão.
+- Job PostgreSQL também usa Redis 7 para validar armazenamento compartilhado do rate limiter. A execução falhou na coleta de testes por falta do pacote Python redis; dependência adicionada e CI será reexecutado.
 - Rate limiting aplicado ao login (5/min por IP) e ao formulário de contato (3/h por IP).
 - Armazenamento em memória apenas para desenvolvimento; configuração de produção exige URI Redis compartilhada.
 - Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
