@@ -44,6 +44,8 @@ class FakeClient:
         self.delete_calls = []
         self.get_calls = []
         self.responses = []
+        self.list_calls = []
+        self.list_responses = []
         self.objects = {("portfolio-ingest", "models/playdate/9f1d/model.glb"): b"private-glb"}
 
     def head_object(self, **kwargs):
@@ -65,6 +67,10 @@ class FakeClient:
     def delete_object(self, **kwargs):
         self.delete_calls.append(kwargs)
         self.objects.pop((kwargs["bucket_name"], kwargs["object_name"]), None)
+
+    def list_objects(self, **kwargs):
+        self.list_calls.append(kwargs)
+        return self.list_responses.pop(0)
 
 
 def provider():
@@ -206,3 +212,52 @@ def test_reconcile_object_inventory_is_read_only_and_deterministic():
     assert report["orphan_public"] == []
     assert report["missing_private"] == []
     assert report["missing_public"] == []
+
+
+def test_list_bucket_objects_reads_all_pages_without_mutation():
+    storage, client, _ = provider()
+    def page(items, next_cursor=None):
+        data = type("ListData", (), {
+            "objects": [type("Object", (), item)() for item in items],
+            "next_start_with": next_cursor,
+        })()
+        return type("ListResponse", (), {"data": data})()
+
+    client.list_responses = [
+        page([{"name": "models/a/v1.glb", "size": 10, "etag": "e1"}], "models/b/"),
+        page([{"name": "models/b/v2.glb", "size": 20, "etag": "e2"}]),
+    ]
+
+    inventory = storage.list_bucket_objects(page_size=1)
+
+    assert [item["name"] for item in inventory] == [
+        "models/a/v1.glb", "models/b/v2.glb"
+    ]
+    assert [call["bucket_name"] for call in client.list_calls] == [
+        "portfolio-ingest", "portfolio-ingest"
+    ]
+    assert client.list_calls[1]["start"] == "models/b/"
+    assert client.delete_calls == []
+
+
+def test_list_bucket_objects_can_target_public_bucket():
+    storage, client, _ = provider()
+    data = type("ListData", (), {
+        "objects": [type("Object", (), {"name": "models/a/v1.glb", "size": 10})()],
+        "next_start_with": None,
+    })()
+    client.list_responses = [type("ListResponse", (), {"data": data})()]
+
+    assert storage.list_bucket_objects(public=True)[0]["name"] == "models/a/v1.glb"
+    assert client.list_calls[0]["bucket_name"] == "portfolio-public"
+
+
+def test_list_bucket_objects_rejects_repeated_pagination_cursor():
+    storage, client, _ = provider()
+    def page(cursor):
+        data = type("ListData", (), {"objects": [], "next_start_with": cursor})()
+        return type("ListResponse", (), {"data": data})()
+    client.list_responses = [page("same"), page("same")]
+
+    with pytest.raises(ObjectStorageError, match="cursor repetido"):
+        storage.list_bucket_objects()
