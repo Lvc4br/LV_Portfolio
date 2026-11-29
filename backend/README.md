@@ -1,8 +1,36 @@
 # Backend LV Portfolio
 
-Backend dividido em dois serviços FastAPI: API pública para a vitrine e API administrativa privada. O site público não contém login nem painel administrativo. A API administrativa não deve ser publicada no proxy público.
+Backend FastAPI separado em dois processos: API pública da vitrine e API administrativa privada. O portfólio público não possui login, painel ou rotas administrativas. A API administrativa não deve ser publicada no DNS nem no proxy público.
 
-## Configurar localmente
+## Arquitetura
+
+- `api`: API pública, publicada somente em `127.0.0.1:8000`.
+- `admin-api`: serviço administrativo separado, publicado somente em `127.0.0.1:8001`; acesso operacional via túnel SSH.
+- `migrate`: serviço one-shot que executa Alembic antes das APIs e é o único consumidor de `MIGRATION_DATABASE_URL`.
+- `redis`: rate limiting em rede interna, sem porta publicada.
+- Nginx termina TLS e encaminha somente para `127.0.0.1:8000`.
+
+Compose oficial: `backend/compose.yaml`. O arquivo legado `backend/docker-compose.yml` não deve ser usado para deploy.
+
+## Neon — estado confirmado
+
+- Projeto: `restless-pond-53230465`
+- Database: `portfolio`
+- Branch: `main` (`br-still-queen-b6c41rus`)
+- Região: São Paulo; PostgreSQL 16
+- Alembic: `0003_autoincrement_ids`
+
+Migrations aplicadas: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`.
+
+Roles:
+- `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
+- `portfolio_admin`: SELECT/INSERT/UPDATE/DELETE nas três tabelas de aplicação e USAGE nas sequences.
+- `portfolio_owner`: reservada ao serviço de migrations.
+- Nenhuma role de runtime tem privilégios na tabela `alembic_version`.
+
+A role legada `portfolio_app` ainda existe com privilégios antigos. Não a use em novos serviços; aposente-a somente após confirmar que nenhum deploy legado depende dela. Detalhes em `docs/neon-roles-and-migrations.md`.
+
+## Configuração local
 
 ```powershell
 cd backend
@@ -10,113 +38,58 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-# Configure DATABASE_URL com portfolio_app e MIGRATION_DATABASE_URL com portfolio_owner.
-# Gere um hash Argon2 para a senha administrativa:
-python -c "from pwdlib import PasswordHash; print(PasswordHash.recommended().hash('sua-senha-forte'))"
-# Cole o resultado em ADMIN_PASSWORD_HASH no .env.
-# Gere um segredo JWT exclusivo:
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-# Cole o resultado em JWT_SECRET no .env.
-alembic upgrade head
-uvicorn app.main:app --reload
 ```
 
-Swagger: http://localhost:8000/docs  
-Liveness: http://localhost:8000/health  
-Readiness (checks database): http://localhost:8000/ready
+Para desenvolvimento, configure `DATABASE_URL` com uma base local/role de desenvolvimento e mantenha `APP_ENV=development`. Gere hash Argon2 e JWT secret para testar a API privada. Em produção, use as três URLs dedicadas descritas abaixo; não use `portfolio_app`.
 
-Sempre aplique as migrações antes de iniciar a API. A aplicação não cria nem altera tabelas automaticamente ao importar o módulo.
+## Variáveis privadas de produção
 
-## Migrações
+Configure em `/opt/luca-portfolio-backend/.env` no servidor, com permissão `0600`. Nunca versionar nem copiar para o frontend.
 
-Criar uma migração após alterar os modelos:
+- `APP_ENV=production`
+- `PUBLIC_DATABASE_URL`: URL da role `portfolio_public` (pooler permitido).
+- `ADMIN_DATABASE_URL`: URL da role `portfolio_admin` (pooler permitido).
+- `MIGRATION_DATABASE_URL`: URL direta, sem `-pooler`, da role `portfolio_owner`.
+- `ADMIN_USERNAME`: nome não padrão para a identidade administrativa.
+- `ADMIN_PASSWORD_HASH`: hash Argon2, nunca senha em texto puro.
+- `JWT_SECRET`: segredo aleatório único com pelo menos 32 caracteres.
+- `JWT_EXPIRE_MINUTES=20`.
+- `CORS_ORIGINS=https://luca-toniolo.vercel.app` (ajustar somente para a origem pública real do frontend).
+- `REDIS_PASSWORD`: segredo aleatório forte e exclusivo.
 
-```bash
-alembic revision --autogenerate -m "describe schema change"
-alembic upgrade head
-```
+O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas e Redis. A credencial proprietária só é passada ao serviço `migrate`.
 
-Verificar se os modelos e o histórico estão sincronizados:
-
-```bash
-alembic check
-```
-
-Reverter uma migração (somente após avaliar o impacto):
-
-```bash
-alembic downgrade -1
-```
-
-### URLs separadas para aplicação e migrações
-
-- `PUBLIC_DATABASE_URL`: conexão pooled da role `portfolio_public`, com SELECT em projetos/modelos e INSERT somente em mensagens de contato.
-- `ADMIN_DATABASE_URL`: conexão pooled da role `portfolio_admin`, com CRUD nas tabelas da aplicação, sem acesso à `alembic_version`.
-- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. Somente o serviço `migrate` recebe esta URL; ela nunca é passada aos serviços de API.
-
-Não dê permissões de proprietário à role usada pela API. Não execute Alembic com a URL pooled do PgBouncer.
-
-## Neon provisionado
-
-Projeto: `lv-portfolio-db`  
-Database: `portfolio`  
-Branch: `main`  
-Região: São Paulo  
-PostgreSQL: 16
-
-A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. As migrações `0002_contact_consent` e `0003_autoincrement_ids` adicionam evidência de consentimento e corrigem a geração automática dos IDs quando ausente no schema existente; ambas serão aplicadas pelo próximo deploy/migration run. A role legada `portfolio_app` ainda possui permissões amplas e não deve ser usada pelos containers após a criação e validação das roles dedicadas `portfolio_public` e `portfolio_admin`. A role proprietária fica reservada às migrações.
+Gerar segredos localmente em ambiente confiável. Nunca compartilhar credenciais em issues, commits, logs ou chat público. Se alguma credencial for exposta, rotacione-a no Neon/servidor.
 
 ## Execução com Docker Compose
 
-O Compose inicia quatro serviços: `migrate` (one-shot Alembic), `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
-
-1. Copie `.env.example` para `.env`.
-2. Configure `PUBLIC_DATABASE_URL` com a role `portfolio_public`, `ADMIN_DATABASE_URL` com a role `portfolio_admin`, `MIGRATION_DATABASE_URL` com a role proprietária direta `portfolio_owner`, os segredos administrativos e `REDIS_PASSWORD`.
-3. Execute:
-
 ```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f api
+cd /opt/luca-portfolio-backend
+docker compose -f compose.yaml config --quiet
+docker compose -f compose.yaml up -d --build
+docker compose -f compose.yaml ps
+docker compose -f compose.yaml logs --tail=100 migrate api admin-api
 ```
 
-O serviço one-shot `migrate` executa `alembic upgrade head` com a credencial `portfolio_owner` e precisa terminar com sucesso antes dos serviços de API iniciarem. Essa credencial não é passada aos containers `api` ou `admin-api`. A API pública recebe somente `PUBLIC_DATABASE_URL` da role `portfolio_public`, CORS e Redis; o serviço administrativo recebe `ADMIN_DATABASE_URL` da role `portfolio_admin` e os segredos de autenticação. Nenhum dos serviços de API recebe `MIGRATION_DATABASE_URL`. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
+O serviço `migrate` precisa terminar com sucesso antes das APIs iniciarem. Alembic usa `MIGRATION_DATABASE_URL` direta e não o pooler. Não execute migrations manualmente com URL de runtime.
 
-## Variáveis obrigatórias no host de produção
+Health:
+- `GET /health`: liveness.
+- `GET /ready`: readiness com consulta ao banco.
 
-Configure os valores como variáveis de ambiente ou em `backend/.env` no servidor, nunca em arquivos versionados:
+Acesso administrativo: `ssh -L 8001:127.0.0.1:8001 usuario@servidor`, depois acesse `http://127.0.0.1:8001` localmente. Não crie DNS/proxy/firewall público para 8001.
 
-- `APP_ENV=production`
-- `PUBLIC_DATABASE_URL` deve usar a role `portfolio_public` (preferencialmente pooled), com privilégios mínimos para leitura pública e inserção de mensagens.
-- `ADMIN_DATABASE_URL` deve usar a role `portfolio_admin` (preferencialmente pooled), com CRUD nas tabelas da aplicação, sem privilégios em `alembic_version`.
-- `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`; é consumida somente pelo serviço temporário `migrate`.
-- `ADMIN_USERNAME` (identidade privada, não `admin`; entregue somente ao serviço privado)
-- `ADMIN_PASSWORD_HASH` (hash Argon2; entregue somente ao serviço privado)
-- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres; entregue somente ao serviço privado)
-- `JWT_EXPIRE_MINUTES=20`
-- `CORS_ORIGINS` (origem HTTPS exata do site)
-- `REDIS_PASSWORD` (segredo aleatório forte e exclusivo)
-- `RATE_LIMIT_STORAGE_URI` é configurada pelo Compose para o Redis privado
+## Endpoints
 
-Gere hash e segredos localmente ou em ambiente seguro. Nunca envie valores secretos por issue, commit, chat público ou variável `VITE_*`. O repositório não contém as credenciais do Neon. O Compose não configura TLS público: Nginx ou outro proxy reverso deve terminar HTTPS e encaminhar para `127.0.0.1:8000`.
-
-Comandos de release (executar em ambiente controlado com a credencial de migração):
-
-```bash
-cd backend
-alembic upgrade head
-alembic check
-```
-
-## Endpoints atuais
-
-- GET `/health` (liveness)
-- GET `/ready` (readiness com verificação do banco)
+API pública:
 - GET `/api/v1/projects` e `/api/v1/projects/{slug}`
 - GET `/api/v1/models` e `/api/v1/models/{id}`
 - POST `/api/v1/contact`
-- A API pública não registra nenhuma rota `/api/v1/admin/*`.
-- A API privada `app.admin_main:app`, disponível somente em `127.0.0.1:8001`, oferece login e CRUD administrativo de projetos, assets 3D e mensagens. Todas as operações administrativas exigem bearer token.
+
+API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
+- POST `/api/v1/admin/token`
+- CRUD de projetos e modelos em `/api/v1/admin/*`
+- Consulta e atualização de status de mensagens.
 
 ## Testes
 
@@ -124,35 +97,31 @@ alembic check
 pytest -q
 ```
 
-O workflow Backend CI aplica as migrações, verifica divergências entre modelos e migrações e executa os testes em SQLite e PostgreSQL 16 com Redis 7.
+O Backend CI testa SQLite e PostgreSQL 16, migrations, API, Compose e build Docker.
 
-## Deploy automatizado na Oracle Cloud
+## Deploy OCI
 
-Quando a API estiver publicada, configure `VITE_API_BASE_URL` no ambiente de build do frontend com a URL pública HTTPS (sem barra final). O formulário envia JSON para `/api/v1/contact`. Enquanto a variável estiver vazia, o formulário mantém o provedor Getform atual como fallback, evitando interromper o contato antes do deploy.
+Workflow manual: `.github/workflows/deploy-oci-backend.yml`, environment `production`.
 
-O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` (migração one-shot + APIs + Redis) e exige que as duas APIs respondam antes de concluir. O serviço `migrate` é o único que recebe `MIGRATION_DATABASE_URL`; a API pública não recebe segredos administrativos nem a credencial proprietária do banco.
+Pré-requisitos ainda a provisionar/verificar:
+1. VM Ubuntu OCI, usuário SSH dedicado e Docker Engine + Compose.
+2. Diretório `/opt/luca-portfolio-backend`, arquivo `.env` privado com as variáveis acima e permissão `0600`.
+3. DNS do hostname da API apontando para a VM.
+4. Nginx com TLS válido usando `deploy/oci/nginx-api.conf.example`, hostname e paths de certificado reais.
+5. Firewall: SSH 22 restrito a IP administrativo; 80/443 conforme DNS/TLS; nunca expor 8000, 8001 ou 6379.
+6. GitHub Environment `production` com proteção e secrets `OCI_SSH_HOST`, `OCI_SSH_USER`, `OCI_SSH_PRIVATE_KEY`, `OCI_KNOWN_HOSTS`.
 
-Pré-requisitos no servidor:
-- Ubuntu com Docker Engine, plugin Docker Compose e `curl`.
-- Usuário SSH dedicado, sem login root, com acesso ao Docker e escrita em `/opt/luca-portfolio-backend`.
-- Arquivo `/opt/luca-portfolio-backend/.env` criado manualmente e protegido (`chmod 600`), com todas as variáveis de produção descritas acima.
-- Nginx configurado para encaminhar o hostname público da API para `127.0.0.1:8000`, com TLS válido. O modelo está em `deploy/oci/nginx-api.conf.example`; substitua o hostname de exemplo e configure TLS antes de expor o serviço.
-- Firewall OCI permitindo 22 somente a partir de IPs administrativos, e 80/443 conforme DNS/TLS; não abra 8000 nem 6379 publicamente.
+O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` e `/health`. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Secrets necessários no GitHub Actions (Settings → Secrets and variables → Actions):
-- `OCI_SSH_HOST`, `OCI_SSH_USER`, `OCI_SSH_PRIVATE_KEY`, `OCI_KNOWN_HOSTS` — os mesmos secrets SSH usados pelo deploy do frontend.
-- Proteja o environment `production` com revisores obrigatórios e restrição à branch aprovada antes de habilitar deploy.
+Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. Somente então configurar `VITE_API_BASE_URL` no build do frontend; até lá, o Getform permanece como fallback.
 
-Execução: Actions → Deploy Backend to Oracle Cloud → Run workflow. Se o arquivo `.env`, Docker ou Compose não estiver pronto no servidor, o workflow interrompe antes de copiar e iniciar o serviço. Ele não provisiona VM, DNS, TLS nem secrets.
+## Segurança e limitações conhecidas
 
-## Limitações de segurança e produção
-
-- A senha administrativa deve ser armazenada somente como hash Argon2 em ADMIN_PASSWORD_HASH; nunca use senha em texto puro.
-- Em APP_ENV=production, a API rejeita username padrão, hash ausente, JWT secret fraco/padrão, CORS wildcard e duração de token fora do intervalo permitido.
-- Gere JWT_SECRET aleatório e exclusivo por ambiente; nunca reutilize o segredo de desenvolvimento.
-- CORS deve conter somente as origens reais do frontend.
-- Login administrativo é limitado a 5 tentativas por minuto por IP; contato é limitado a 3 envios por hora por IP. Em desenvolvimento usa armazenamento em memória; em produção exige Redis compartilhado via RATE_LIMIT_STORAGE_URI.
-- O honeypot é apenas uma camada anti-bot básica. O formulário exige confirmação do aviso de privacidade e registra timestamp UTC e versão do aviso; isso comprova o registro técnico da confirmação, não substitui revisão jurídica nem outras obrigações de transparência, retenção e atendimento aos direitos dos titulares.
-- Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
-- Admin ainda usa uma única identidade configurada por ambiente e JWT; faltam gestão de usuários, revogação/rotação de sessões e MFA.
-- Antes de produção: configurar TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
+- Não publicar a API administrativa nem guardar login/token no frontend.
+- Redis é privado e protegido por senha.
+- Em produção, CORS deve conter somente origens HTTPS explícitas.
+- Rate limit: login administrativo 5/min e contato 3/h por IP.
+- O consentimento registra timestamp UTC e versão do aviso; isso não substitui revisão jurídica e governança LGPD.
+- Upload de arquivos ainda não está implementado; modelos são referenciados por URL.
+- Admin ainda usa uma identidade configurada por ambiente; gestão de usuários, MFA e revogação de sessões são melhorias futuras.
+- Antes de produção: configurar backup e testar restauração, monitoramento, rotação de segredos e smoke tests.
