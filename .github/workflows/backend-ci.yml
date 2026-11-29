@@ -81,7 +81,7 @@ jobs:
           assert admin_env["ADMIN_MFA_REQUIRED"] == "true"
           assert api_env["DATABASE_URL"].startswith("postgresql://portfolio_public:")
           assert admin_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
-          assert migrate_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
+          assert migrate_env["DATABASE_URL"].startswith("postgresql://portfolio_owner:")
           assert "ADMIN_PASSWORD_HASH" not in migrate_env
           assert "JWT_SECRET" not in migrate_env
           assert "ADMIN_MFA_ENCRYPTION_KEY" not in migrate_env
