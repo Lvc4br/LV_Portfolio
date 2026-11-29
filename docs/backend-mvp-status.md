@@ -1,25 +1,37 @@
-# Backend MVP — implementação inicial
+# Backend MVP — status de implementação
 
-Status: código de fundação criado em branch de trabalho; não implantado, não integrado ao frontend e ainda requer CI/testes.
+Status: fundação em branch de trabalho; ainda não integrada ao frontend nem implantada.
 
-## Implementado nesta etapa
+## Implementado
+
 - API FastAPI com health endpoint.
 - Modelos SQLAlchemy para projetos, assets 3D e mensagens.
 - Endpoints públicos para projetos/modelos publicados.
-- Endpoint de contato com validação de payload e honeypot simples.
-- Token JWT para admin.
-- CRUD básico de projetos e assets; consulta e status de mensagens.
+- Endpoint de contato com validação de payload e honeypot básico.
+- Token JWT para administração.
+- CRUD administrativo de projetos e assets; consulta e atualização de status de mensagens.
 - CORS configurável por ambiente.
-- SQLite local como default; URL PostgreSQL configurável.
-- Dockerfile e compose.
-- Testes básicos e workflow de CI backend.
+- SQLite local e URL PostgreSQL configurável.
+- Dockerfile e Docker Compose.
+- Testes básicos e workflow Backend CI.
+- Migrações versionadas com Alembic e schema inicial.
+- Remoção de criação automática de tabelas durante a importação da aplicação.
+- CI aplica migrações, verifica consistência entre modelos e migrações e executa testes.
 
-## Ainda necessário antes de produção
-- Executar CI e corrigir falhas.
-- Alembic/migrações, evitar create_all em produção.
-- Rate limit no contato e login; captcha opcional.
-- Hash de senha e MFA/gestão de usuários para admin.
-- Upload seguro/isolado para arquivos.
-- Política de privacidade e retenção.
-- Integração real do frontend com a API, sem retirar fallback local até validação.
-- Deploy e monitoramento.
+## Próximas prioridades
+
+1. Executar e avaliar o workflow no GitHub; corrigir qualquer falha encontrada.
+2. Melhorar autenticação administrativa: hash de senha, credenciais não padrão obrigatórias em produção, rate limit de login, gestão de sessão/usuários e MFA conforme necessidade.
+3. Rate limit e proteção antiabuso no endpoint de contato.
+4. Validar transações, erros e respostas da API; expandir cobertura de testes.
+5. Definir política de privacidade, retenção e exclusão das mensagens.
+6. Conectar PostgreSQL/Neon por configuração segura e testar migrações nesse banco.
+7. Integrar o frontend mantendo fallback até validação.
+8. Definir storage seguro para mídia, sem upload público irrestrito.
+9. Deploy HTTPS, backups, monitoramento e procedimento de recuperação.
+
+## Fora do escopo imediato
+
+- Construir ou modificar modelos 3D.
+- Habilitar upload de GLB/GLTF antes de definir armazenamento e validação.
+- Colocar a API em produção antes da revisão de segurança e dos testes de implantação.
