@@ -1,6 +1,6 @@
 # Decisão: OCI Object Storage para assets públicos 3D
 
-Status: decisão técnica para implementação. Nenhum recurso OCI foi provisionado.
+Status: adapter e fluxo de upload implementados; infraestrutura OCI ainda não provisionada.
 
 ## Decisão de acesso
 
@@ -28,14 +28,14 @@ A proteção deve impedir escrita e enumeração do bucket, não esconder assets
 
 - Receber arquivo pela API administrativa privada.
 - Escrever em diretório temporário com limite de tamanho e nome aleatório.
-- Validar magic bytes (GLB começa com glTF), formato, tamanho e SHA-256.
+- Validar cabeçalho GLB 2.0, chunk JSON e ausência de referências externas em buffers/imagens, tamanho e SHA-256.
 - Gerar object key no servidor com UUID.
 - Fazer upload multipart pelo OCI SDK UploadManager; confirmar objeto com HEAD e comparar tamanho.
 - Somente após validação a versão pode mudar para ready.
 - Arquivos publicados são imutáveis; novas versões usam novas object keys.
 - Excluir temporários em finally, inclusive em falhas.
 
-O adapter inicial usa UploadManager e Instance Principals, mas ainda não está ligado aos endpoints de upload nem ao ciclo de publicação. Não considerar upload funcional até a integração e os testes ponta a ponta.
+O endpoint administrativo multipart está integrado ao adapter: o servidor gera a object key, valida GLB, calcula SHA-256, envia o objeto, confirma o tamanho com HEAD e só então marca a versão como `ready`. A ativação é separada e serializada por bloqueio da linha do modelo. Testes automatizados usam armazenamento simulado; o teste ponta a ponta com OCI real continua pendente.
 
 ## Limites e segurança
 
