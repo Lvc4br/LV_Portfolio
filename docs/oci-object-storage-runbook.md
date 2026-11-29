@@ -7,9 +7,9 @@ Este roteiro provisiona somente o armazenamento dos modelos 3D. Ele não cria VM
 ## 1. Decisões e limites
 
 - Região: a mesma região da VM que executará o backend (confirmar no tenancy).
-- Bucket dedicado: `lv-portfolio-assets-prod` (nome sugerido; confirmar disponibilidade).
-- Acesso inicial: `NoPublicAccess` durante a preparação.
-- Acesso final de leitura: `ObjectReadWithoutList`, somente quando o conteúdo publicado puder ser público.
+- Dois buckets dedicados e distintos: `lv-portfolio-ingest-prod` (privado) e `lv-portfolio-public-prod` (publicação; nomes sugeridos, confirmar disponibilidade).
+- Ingestão: `NoPublicAccess` permanentemente.
+- Publicação: `NoPublicAccess` durante a preparação; `ObjectReadWithoutList` somente após revisão e teste.
 - Escrita: somente pela identidade de instância OCI da VM do backend.
 - Listagem: nunca pública.
 - Autenticação do backend: Instance Principals; não criar nem armazenar API keys OCI.
@@ -28,20 +28,26 @@ Antes de começar, confirmar:
 
 Não cole OCIDs sensíveis, tokens ou credenciais em commits, issues ou frontend. OCIDs não são senhas, mas mantenha a configuração operacional no ambiente privado.
 
-## 3. Criar o bucket privado
+## 3. Criar os dois buckets separados
 
-No OCI Console:
+No OCI Console, repita o procedimento para dois buckets independentes:
+
+**Ingestão (`lv-portfolio-ingest-prod`)** — `NoPublicAccess` permanentemente.
+
+**Publicação (`lv-portfolio-public-prod`)** — `NoPublicAccess` até a validação final; depois pode receber `ObjectReadWithoutList`.
+
+Para cada bucket, no OCI Console:
 
 1. Abra **Storage → Object Storage & Archive Storage → Buckets**.
 2. Selecione o compartimento de produção.
-3. Crie um bucket dedicado, por exemplo `lv-portfolio-assets-prod`.
+3. Crie o bucket correspondente ao papel acima, com nome distinto.
 4. Use o storage tier Standard inicialmente.
 5. Defina **Emit Object Events** como desabilitado, salvo necessidade futura documentada.
 6. Defina **Public Access** como **No Public Access**.
 7. Não habilite Auto-Tiering ou replicação sem estimativa de custo e requisito explícito.
 8. Registre namespace, região e nome exato do bucket no inventário privado de infraestrutura.
 
-Não use um bucket que contenha arquivos pessoais ou de outros projetos. Como o bucket público permite GET anônimo de qualquer objeto conhecido, versões ainda pendentes também podem ser baixadas por quem conhecer a object key, mesmo que não apareçam no catálogo. As chaves aleatórias reduzem descoberta, mas não são controle de acesso. Até existir uma separação entre ingestão privada e publicação, envie somente modelos já aprovados para eventual divulgação pública.
+Não reutilize buckets de outros projetos. O bucket de ingestão nunca deve permitir leitura anônima. O bucket de publicação só recebe arquivos por promoção explícita da API privada; todo objeto nele é considerado público para quem conhece a chave. As chaves aleatórias não são controle de acesso.
 
 ## 4. Dynamic Group de privilégio mínimo
 
@@ -64,10 +70,11 @@ Crie uma policy no compartimento apropriado, associada ao Dynamic Group acima. A
 Exemplo de policy (substituir o nome real do Dynamic Group, compartimento e bucket):
 
 ```text
-Allow dynamic-group lv-portfolio-backend-prod to manage objects in compartment <COMPARTMENT_NAME> where target.bucket.name = 'lv-portfolio-assets-prod'
+Allow dynamic-group lv-portfolio-backend-prod to manage objects in compartment <COMPARTMENT_NAME> where target.bucket.name = 'lv-portfolio-ingest-prod'
+Allow dynamic-group lv-portfolio-backend-prod to manage objects in compartment <COMPARTMENT_NAME> where target.bucket.name = 'lv-portfolio-public-prod'
 ```
 
-Essa permissão permite ao UploadManager executar as operações de objeto e multipart necessárias, além de excluir um objeto recém-enviado quando a confirmação falhar. Não conceda `manage buckets`, `manage all-resources` ou acesso a outros buckets. Antes de produção, valide a policy com a ferramenta IAM Policy Simulator/diagnóstico disponível na tenancy e confirme que o Instance Principal consegue fazer upload, HEAD e delete apenas nesse bucket.
+As duas regras limitam o acesso aos buckets usados pelo fluxo. O backend precisa criar/ler/excluir objetos no bucket privado e ler do bucket privado, criar/ler/excluir no bucket público durante a promoção e compensação. Não conceda `manage buckets`, `manage all-resources` ou acesso a outros buckets. Antes de produção, valide a policy com a ferramenta IAM Policy Simulator/diagnóstico disponível na tenancy e confirme o escopo de cada operação.
 
 ## 6. Teste de identidade antes de abrir leitura pública
 
@@ -84,13 +91,13 @@ Não use o PlayDate.glb como primeiro teste de permissão; use um arquivo GLB pe
 
 ## 7. Habilitar leitura pública sem listagem
 
-Somente quando o hostname de assets e a política de publicação estiverem definidos:
+Somente para o bucket `lv-portfolio-public-prod`, quando o hostname de assets e a política de publicação estiverem definidos:
 
 1. Altere o bucket para **ObjectReadWithoutList**.
 2. Confirme que um objeto conhecido pode ser obtido por HTTPS sem autenticação.
 3. Confirme que a listagem do bucket continua negada.
 4. Confirme que PUT/DELETE anônimos continuam negados.
-5. Não habilite leitura pública em buckets que armazenem uploads pendentes ou arquivos privados. Se necessário, separar ingestão privada e publicação pública em buckets distintos; o fluxo atual pressupõe um bucket dedicado aos assets publicados.
+5. Nunca habilite leitura pública no bucket de ingestão. Não armazene rascunhos, arquivos privados ou uploads pendentes no bucket público.
 
 O conteúdo publicado no portfólio é público por definição. Não suba rascunhos, dados pessoais ou material licenciado sem autorização.
 
@@ -118,12 +125,13 @@ Configurar somente em `/opt/luca-portfolio-backend/.env`, com permissão `0600`,
 ```dotenv
 OCI_REGION=<OCI_REGION>
 OCI_STORAGE_NAMESPACE=<OBJECT_STORAGE_NAMESPACE>
-OCI_STORAGE_BUCKET=lv-portfolio-assets-prod
+OCI_INGEST_BUCKET=lv-portfolio-ingest-prod
+OCI_PUBLIC_BUCKET=lv-portfolio-public-prod
 OCI_PUBLIC_BASE_URL=https://<ASSET_HOSTNAME>
 MAX_MODEL_UPLOAD_BYTES=104857600
 ```
 
-O hostname deve apontar para o endpoint público de objetos ou CDN escolhido, sem barra final. Não adicionar essas variáveis ao frontend nem a workflows públicos. A API administrativa usa Instance Principals; não configurar `OCI_CONFIG_FILE`, private key ou API key.
+O hostname deve apontar somente para o bucket público ou CDN escolhido, sem barra final. O backend envia uploads para o bucket privado e promove o arquivo ao bucket público somente na ativação, conferindo tamanho e SHA-256. Não adicionar essas variáveis ao frontend nem a workflows públicos. A API administrativa usa Instance Principals; não configurar `OCI_CONFIG_FILE`, private key ou API key.
 
 ## 10. Teste de aceite com PlayDate.glb
 
@@ -154,7 +162,7 @@ executar:
 ## Estado em 29/11/2026
 
 - Código do adapter OCI e fluxo de upload GLB: implementados na branch `feat/backend-foundation`.
-- CI backend e frontend: aprovadas no commit verificado antes da atualização deste runbook; as alterações recentes de serialização de upload e testes ainda precisam de nova execução de CI.
+- CI anterior aprovada; as alterações recentes de dois buckets e promoção ainda precisam de nova execução de CI.
 - VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
 - Migrations 0004/0005: presentes no branch, não aplicadas no Neon principal.
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
