@@ -7,7 +7,9 @@
 - [ ] Private Admin API (`app.admin_main:app`): separate process on host loopback `127.0.0.1:8001`; never route it through the public Nginx virtual host or public DNS.
 - [ ] Operator access to Admin API only through an authenticated SSH tunnel; never open TCP 8001 in the cloud firewall.
 - [ ] Migration service: one-shot `migrate` container is the only service receiving `MIGRATION_DATABASE_URL` / `portfolio_owner`.
-- [ ] Runtime API containers use only the restricted `portfolio_app` database role.
+- [ ] Public API uses `portfolio_public`: SELECT projects/model assets and INSERT contact messages only.
+- [ ] Private Admin API uses `portfolio_admin`: CRUD on application tables, but no access to `alembic_version`.
+- [ ] Retire the legacy broad `portfolio_app` role from application containers after dedicated roles are provisioned and verified.
 - [ ] Public API container receives neither admin password hash/JWT secret nor migration database credentials.
 - [ ] Admin API receives admin credentials/JWT secret but never migration database credentials.
 - [ ] Redis is private to the Compose network and password-protected; never expose TCP 6379 publicly.
