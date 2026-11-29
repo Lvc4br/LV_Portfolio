@@ -11,8 +11,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Escape percent signs because ConfigParser treats them as interpolation markers.
-config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+# Migrations must use a direct PostgreSQL connection, never the PgBouncer pooler.
+migration_url = settings.migration_database_url or settings.database_url
+config.set_main_option("sqlalchemy.url", migration_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 
