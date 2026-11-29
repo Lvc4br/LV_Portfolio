@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.storage import OciObjectStorage, ObjectStorageError
+from app.storage import OciObjectStorage, ObjectStorageError, reconcile_object_inventory
 
 
 class FakeUploadManager:
@@ -164,3 +164,45 @@ def test_upload_rejects_missing_file(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         storage.upload_file("models/playdate/9f1d/model.glb", tmp_path / "missing.glb", "model/gltf-binary")
     assert uploader.calls == []
+
+
+def test_reconcile_object_inventory_reports_drift_without_deleting():
+    report = reconcile_object_inventory(
+        private_objects={
+            "models/playdate/v1.glb",
+            "models/playdate/orphan-private.glb",
+        },
+        public_objects={
+            "models/playdate/v2.glb",
+            "models/playdate/orphan-public.glb",
+        },
+        referenced_private={
+            "models/playdate/v1.glb",
+            "models/playdate/v2.glb",
+            "models/playdate/missing-private.glb",
+        },
+        referenced_public={
+            "models/playdate/v2.glb",
+            "models/playdate/missing-public.glb",
+        },
+    )
+
+    assert report == {
+        "orphan_private": ["models/playdate/orphan-private.glb"],
+        "orphan_public": ["models/playdate/orphan-public.glb"],
+        "missing_private": ["models/playdate/missing-private.glb"],
+        "missing_public": ["models/playdate/missing-public.glb"],
+    }
+
+
+def test_reconcile_object_inventory_is_read_only_and_deterministic():
+    report = reconcile_object_inventory(
+        private_objects={"models/z.glb", "models/a.glb"},
+        public_objects=set(),
+        referenced_private=set(),
+        referenced_public=set(),
+    )
+    assert report["orphan_private"] == ["models/a.glb", "models/z.glb"]
+    assert report["orphan_public"] == []
+    assert report["missing_private"] == []
+    assert report["missing_public"] == []
