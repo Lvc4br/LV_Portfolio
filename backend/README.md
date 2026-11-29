@@ -130,3 +130,24 @@ Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso adm
 - Upload de arquivos ainda não está implementado; modelos são referenciados por URL.
 - Admin ainda usa uma identidade configurada por ambiente; gestão de usuários, MFA e revogação de sessões são melhorias futuras.
 - Antes de produção: configurar backup e testar restauração, monitoramento, rotação de segredos e smoke tests.
+
+
+## Fluxo administrativo de upload GLB
+
+O cadastro de um modelo cria apenas metadados em estado `pending`. O cliente não pode definir `file_url`, `storage_key`, checksum, tamanho ou estado de processamento. Esses valores são produzidos pelo servidor.
+
+1. Criar modelo: `POST /api/v1/admin/models`.
+2. Criar versão pendente: `POST /api/v1/admin/models/{asset_id}/versions` com `{"format":"glb"}`.
+3. Enviar o arquivo: `PUT /api/v1/admin/models/{asset_id}/versions/{version_id}/upload`, multipart com campo `file`.
+4. O servidor verifica assinatura e cabeçalho GLB 2.0, documento JSON interno, limite de tamanho, calcula SHA-256, envia para OCI e confere o tamanho via HEAD.
+5. Somente depois disso a versão passa para `ready`; ativação é uma operação separada.
+6. Ativar: `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`.
+
+Configuração privada no serviço `admin-api`:
+- `OCI_REGION`
+- `OCI_STORAGE_NAMESPACE`
+- `OCI_STORAGE_BUCKET`
+- `OCI_PUBLIC_BASE_URL` (URL HTTPS base do bucket publicado)
+- `MAX_MODEL_UPLOAD_BYTES` (padrão 100 MiB)
+
+A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. A URL pública deve apontar somente para o bucket dedicado configurado para leitura de objetos sem listagem. O endpoint de upload ainda precisa de teste ponta a ponta com bucket real e limite de corpo equivalente no Nginx (`client_max_body_size`).
