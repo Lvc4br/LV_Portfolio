@@ -1,4 +1,5 @@
 from io import BytesIO
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -103,7 +104,7 @@ def test_publish_streams_from_private_to_public_bucket():
     assert uploader.calls[0]["bucket_name"] == "portfolio-public"
     assert uploader.calls[0]["object_name"] == "models/playdate/9f1d/model.glb"
     assert metadata["content_length"] == 11
-    assert metadata["sha256"] == "9fce9c8d8a0b6f8e7c7d9a2d9f8b7e9c8c7f6e5d4c3b2a190817161514131211"
+    assert metadata["sha256"] == hashlib.sha256(b"private-glb").hexdigest()
     assert client.head_calls[0]["bucket_name"] == "portfolio-public"
 
 
