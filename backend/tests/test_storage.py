@@ -29,6 +29,11 @@ class FakeResponse:
 class FakeObjectResponse:
     def __init__(self, payload=b"private-glb"):
         self.data = BytesIO(payload)
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+        self.data.close()
 
 
 class FakeClient:
@@ -36,6 +41,7 @@ class FakeClient:
         self.head_calls = []
         self.delete_calls = []
         self.get_calls = []
+        self.responses = []
         self.objects = {("portfolio-ingest", "models/playdate/9f1d/model.glb"): b"private-glb"}
 
     def head_object(self, **kwargs):
@@ -50,7 +56,9 @@ class FakeClient:
     def get_object(self, **kwargs):
         self.get_calls.append(kwargs)
         payload = self.objects[(kwargs["bucket_name"], kwargs["object_name"])]
-        return FakeObjectResponse(payload)
+        response = FakeObjectResponse(payload)
+        self.responses.append(response)
+        return response
 
     def delete_object(self, **kwargs):
         self.delete_calls.append(kwargs)
@@ -112,6 +120,7 @@ def test_publish_streams_from_private_to_public_bucket_and_verifies_readback():
     assert metadata["sha256"] == hashlib.sha256(b"private-glb").hexdigest()
     assert client.head_calls[0]["bucket_name"] == "portfolio-public"
     assert client.get_calls[1]["bucket_name"] == "portfolio-public"
+    assert all(response.closed for response in client.responses)
 
 
 def test_publish_rejects_corrupted_public_readback_and_cleans_object():
