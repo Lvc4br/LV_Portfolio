@@ -10,7 +10,7 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 - `redis`: rate limiting em rede interna, sem porta publicada.
 - Nginx termina TLS e encaminha somente para `127.0.0.1:8000`.
 
-Compose oficial: `backend/compose.yaml`. O arquivo legado `backend/docker-compose.yml` não deve ser usado para deploy.
+Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
 ## Neon — estado confirmado
 
