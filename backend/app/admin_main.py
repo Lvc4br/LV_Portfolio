@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import re
 import tempfile
@@ -333,8 +334,11 @@ async def upload_model_version(
     if version.format != "glb":
         raise HTTPException(422, "Somente GLB é aceito neste fluxo inicial")
 
-    max_bytes = int(os.getenv("MAX_MODEL_UPLOAD_BYTES", str(100 * 1024 * 1024)))
-    if max_bytes < 12:
+    try:
+        max_bytes = int(os.getenv("MAX_MODEL_UPLOAD_BYTES", str(100 * 1024 * 1024)))
+    except ValueError:
+        raise HTTPException(500, "Limite de upload inválido")
+    if max_bytes < 20:
         raise HTTPException(500, "Limite de upload inválido")
     digest = hashlib.sha256()
     total = 0
@@ -350,17 +354,35 @@ async def upload_model_version(
                 total += len(chunk)
                 if total > max_bytes:
                     raise HTTPException(413, "Modelo excede o limite de upload")
-                if len(header) < 12:
-                    header += chunk[: 12 - len(header)]
+                if len(header) < 20:
+                    header += chunk[: 20 - len(header)]
                 digest.update(chunk)
                 temp.write(chunk)
-        if total < 12 or header[:4] != b"glTF":
+        if total < 20 or header[:4] != b"glTF":
             raise HTTPException(422, "Arquivo não possui assinatura GLB válida")
         glb_version = int.from_bytes(header[4:8], "little")
         declared_length = int.from_bytes(header[8:12], "little")
-        if glb_version != 2 or declared_length != total:
-            raise HTTPException(422, "Cabeçalho GLB inválido ou arquivo truncado")
+        json_chunk_length = int.from_bytes(header[12:16], "little")
+        json_chunk_type = header[16:20]
+        if (
+            glb_version != 2
+            or declared_length != total
+            or json_chunk_type != b"JSON"
+            or json_chunk_length < 2
+            or json_chunk_length % 4 != 0
+            or json_chunk_length > min(total - 20, 8 * 1024 * 1024)
+        ):
+            raise HTTPException(422, "Cabeçalho ou chunk JSON GLB inválido")
+        try:
+            with open(temp_path, "rb") as glb_file:
+                glb_file.seek(20)
+                document = json.loads(glb_file.read(json_chunk_length).decode("utf-8"))
+            if not isinstance(document, dict) or document.get("asset", {}).get("version") != "2.0":
+                raise ValueError("GLB asset version invalid")
+        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError, ValueError):
+            raise HTTPException(422, "Documento JSON interno do GLB inválido")
 
+        public_url = _public_object_url(version.storage_key)
         storage = _storage_for_request(request)
         from .storage import ObjectStorageError
         try:
@@ -380,7 +402,7 @@ async def upload_model_version(
                 pass
             raise HTTPException(502, "Tamanho do objeto armazenado não confere")
 
-        version.file_url = _public_object_url(version.storage_key)
+        version.file_url = public_url
         version.size_bytes = total
         version.checksum_sha256 = digest.hexdigest()
         version.processing_status = "ready"
