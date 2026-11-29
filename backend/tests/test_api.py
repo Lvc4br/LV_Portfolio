@@ -325,6 +325,24 @@ def test_model_versioning_requires_ready_upload_before_activation(monkeypatch):
         headers=admin_headers(),
     ).status_code == 409
 
+    # Upload and activate v2, then explicitly reactivate v1 as a rollback.
+    second_upload = upload_version(asset_id, second.json()["id"])
+    assert second_upload.status_code == 200, second_upload.text
+    second_activation = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{second.json()['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert second_activation.status_code == 200, second_activation.text
+    assert second_activation.json()["is_active"] is True
+
+    rollback = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{first_data['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert rollback.status_code == 200, rollback.text
+    assert rollback.json()["is_active"] is True
+    assert rollback.json()["version_number"] == 1
+
     versions = admin_client.get(
         f"/api/v1/admin/models/{asset_id}/versions",
         headers=admin_headers(),
