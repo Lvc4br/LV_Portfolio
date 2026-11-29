@@ -1,15 +1,30 @@
 services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with the restricted portfolio_app role}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Configure direct MIGRATION_DATABASE_URL with portfolio_owner}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
+    command: ["alembic", "upgrade", "head"]
+
   api:
     build:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       APP_ENV: production
-      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD}@redis:6379/0
+      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with portfolio_app}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     ports:
@@ -30,11 +45,15 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       APP_ENV: production
-      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD}@redis:6379/0
+      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with portfolio_app}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
+      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Configure ADMIN_PASSWORD_HASH}
+      JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-20}
     command:
       - uvicorn
       - app.admin_main:app
@@ -43,8 +62,8 @@ services:
       - --port
       - "8001"
     depends_on:
-      api:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     ports:
