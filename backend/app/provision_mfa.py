@@ -61,6 +61,18 @@ def _activate(db, code: str) -> int:
     credential.enabled_at = now
     credential.last_totp_step = accepted_step
     credential.updated_at = now
+    # Force every pre-MFA or pre-rotation session to authenticate again with MFA.
+    db.query(models.AdminSession).filter(
+        models.AdminSession.admin_subject == admin_settings.admin_username,
+        models.AdminSession.revoked_at.is_(None),
+    ).update({models.AdminSession.revoked_at: now}, synchronize_session=False)
+    db.add(models.AdminAuditEvent(
+        event_type="admin.mfa.activate",
+        admin_subject=admin_settings.admin_username,
+        session_id=None,
+        outcome="success",
+        created_at=now,
+    ))
     db.commit()
     print("MFA successfully activated for the private administrator.")
     return 0
