@@ -535,3 +535,155 @@ def test_admin_mutations_write_transactional_audit_events():
         assert all(event.outcome == "success" for event in events)
     finally:
         db.close()
+
+
+def _install_test_admin_mfa(monkeypatch):
+    import pyotp
+    from datetime import datetime, timezone
+    from cryptography.fernet import Fernet
+    from app.core import admin_settings
+    from app.db import SessionLocal
+    from app.mfa import encrypt_totp_secret, generate_recovery_codes, recovery_code_digest, generate_totp_secret
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+
+    key = Fernet.generate_key().decode("ascii")
+    pepper = "test-recovery-pepper-" + __import__("secrets").token_hex(24)
+    monkeypatch.setattr(admin_settings, "admin_mfa_required", True)
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", key)
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", pepper)
+    secret = generate_totp_secret()
+    codes = generate_recovery_codes()
+    db = SessionLocal()
+    try:
+        old = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if old:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=old.id).delete()
+            db.delete(old)
+            db.commit()
+        now = datetime.now(timezone.utc)
+        credential = AdminMfaCredential(
+            admin_subject="portfolio-admin",
+            encrypted_secret=encrypt_totp_secret(secret, key),
+            enabled=True,
+            last_totp_step=None,
+            created_at=now,
+            enabled_at=now,
+            updated_at=now,
+        )
+        db.add(credential)
+        db.flush()
+        for code in codes:
+            db.add(AdminMfaRecoveryCode(
+                credential_id=credential.id,
+                code_digest=recovery_code_digest(code, pepper),
+                created_at=now,
+            ))
+        db.commit()
+        return secret, codes
+    finally:
+        db.close()
+
+
+def _remove_test_admin_mfa():
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+    finally:
+        db.close()
+
+
+def test_admin_mfa_required_rejects_password_only_and_invalid_totp(monkeypatch):
+    from app.core import admin_settings
+    _install_test_admin_mfa(monkeypatch)
+    try:
+        password_only = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong"},
+        )
+        assert password_only.status_code == 401
+        invalid = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": "123456"},
+        )
+        assert invalid.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_accepts_totp_once_and_rejects_replay(monkeypatch):
+    import pyotp
+    from app.db import SessionLocal
+    from app.models import AdminSession
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    try:
+        before = None
+        db = SessionLocal()
+        try:
+            before = db.query(AdminSession).count()
+        finally:
+            db.close()
+        code = pyotp.TOTP(secret).now()
+        first = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": code},
+        )
+        assert first.status_code == 200, first.text
+        replay = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": code},
+        )
+        assert replay.status_code == 401
+        db = SessionLocal()
+        try:
+            assert db.query(AdminSession).count() == before + 1
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_recovery_code_is_consumed_once(monkeypatch):
+    _, codes = _install_test_admin_mfa(monkeypatch)
+    try:
+        payload = {
+            "username": "portfolio-admin",
+            "password": "test-password-strong",
+            "recovery_code": codes[0],
+        }
+        first = admin_client.post("/api/v1/admin/token", data=payload)
+        assert first.status_code == 200, first.text
+        replay = admin_client.post("/api/v1/admin/token", data=payload)
+        assert replay.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_admin_mfa_requires_exactly_one_second_factor(monkeypatch):
+    import pyotp
+    secret, codes = _install_test_admin_mfa(monkeypatch)
+    try:
+        response = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": pyotp.TOTP(secret).now(),
+                "recovery_code": codes[0],
+            },
+        )
+        assert response.status_code == 401
+    finally:
+        _remove_test_admin_mfa()
+
+
+def test_public_api_has_no_mfa_or_admin_login_route():
+    assert client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": "123456"},
+    ).status_code == 404
