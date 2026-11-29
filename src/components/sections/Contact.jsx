@@ -3,7 +3,6 @@ import tracker from "../../lib/analytics.js";
 
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
 export default function Contact() {
   const [sending, setSending] = useState(false);
@@ -19,31 +18,36 @@ export default function Contact() {
     setSent(false);
     setError("");
 
-    if (!API_BASE_URL) {
-      setError("O formulário estará disponível assim que a API do portfólio for publicada.");
-      setSending(false);
-      return;
-    }
-
     try {
       const formData = new FormData(form);
-      const payload = {
-        name: String(formData.get("name") || "").trim(),
-        email: String(formData.get("email") || "").trim(),
-        subject: "Contato pelo portfólio",
-        message: String(formData.get("message") || "").trim(),
-        honeypot: "",
-      };
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\\/+$/, "");
+      let response;
 
-      const response = await fetch(`${API_BASE_URL}/api/v1/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("A API recusou o envio.");
-
-      const result = await response.json();
-      if (result.status !== "received") throw new Error("Resposta inesperada da API.");
+      if (apiBaseUrl) {
+        const payload = {
+          name: String(formData.get("name") || "").trim(),
+          email: String(formData.get("email") || "").trim(),
+          subject: "Contato pelo portfólio",
+          message: String(formData.get("message") || "").trim(),
+          honeypot: "",
+        };
+        response = await fetch(`${apiBaseUrl}/api/v1/contact`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error("A API recusou o envio.");
+        const result = await response.json();
+        if (result.status !== "received") throw new Error("Resposta inesperada da API.");
+      } else {
+        // Keep the existing contact channel working until the API has a public HTTPS URL.
+        response = await fetch("https://getform.io/f/anlqkeea", {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error("O serviço de contato recusou o envio.");
+      }
 
       form.reset();
       setMessage("");
