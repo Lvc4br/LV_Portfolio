@@ -18,7 +18,7 @@ Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e dupli
 - Database: `portfolio`
 - Branch: `main` (`br-still-queen-b6c41rus`)
 - Região: São Paulo; PostgreSQL 16
-- Alembic: `0003_autoincrement_ids`
+- Alembic aplicado no Neon: `0003_autoincrement_ids`; migration `0004_model_asset_metadata` adicionada ao código e pendente de aplicação no Neon
 
 Migrations aplicadas: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`.
 
@@ -83,7 +83,7 @@ Acesso administrativo: `ssh -L 8001:127.0.0.1:8001 usuario@servidor`, depois ace
 
 API pública:
 - GET `/api/v1/projects` e `/api/v1/projects/{slug}`
-- GET `/api/v1/models` e `/api/v1/models/{id}`
+- GET `/api/v1/models`, `/api/v1/models/{id}` e `/api/v1/models/slug/{slug}`
 - POST `/api/v1/contact`
 
 API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
@@ -93,7 +93,7 @@ API privada (somente túnel SSH; Bearer obrigatório nas operações administrat
 
 ## Armazenamento de modelos 3D
 
-O catálogo atual guarda metadados e URLs; os binários GLB/GLTF ainda não são enviados nem armazenados pelo backend. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado e nenhuma credencial de Object Storage está configurada.
+O catálogo guarda metadados do modelo, slug, descrição, categoria, tags, configuração flexível JSON/JSONB do viewer, tamanho, checksum e estado de processamento. A migration `0004_model_asset_metadata` está no branch, mas ainda precisa passar pela CI e ser aplicada ao Neon. O catálogo ainda referencia `file_url`: upload e armazenamento dos binários GLB/GLTF não estão implementados. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado e nenhuma credencial de Object Storage está configurada.
 
 ## Testes
 
