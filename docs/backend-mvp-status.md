@@ -26,14 +26,14 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 - Testes adicionados para login válido, senha incorreta e acesso com bearer token.
 - Backend CI passou após correções de dependências e integração do rate limiter.
 - Job de integração PostgreSQL 16 aplica migrações, verifica consistência e executa testes da API contra PostgreSQL; execução confirmada com sucesso.
-- Job PostgreSQL também usa Redis 7 para validar armazenamento compartilhado do rate limiter. A execução falhou na coleta de testes por falta do pacote Python redis; dependência adicionada e CI será reexecutado.
+- Job PostgreSQL 16 também usa Redis 7 para validar armazenamento compartilhado do rate limiter; execução mais recente passou.
 - Rate limiting aplicado ao login (5/min por IP) e ao formulário de contato (3/h por IP).
 - Armazenamento em memória apenas para desenvolvimento; configuração de produção exige URI Redis compartilhada.
 - Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
 
-Atenção: ainda falta confirmar CI verde após estas alterações e executar teste integrado com Redis. O backend continua não sendo apropriado para exposição pública.
+Backend CI integral validado no commit `cd1e369`: migrations, `alembic check`, testes SQLite, Compose, build Docker e integração PostgreSQL 16 com grants e testes API. O backend continua não implantado e não deve ser exposto publicamente antes da revisão operacional/segurança.
 
-## Segurança administrativa — MFA em implementação
+## Segurança administrativa — MFA implementada e validada em CI
 
 - Migration 0009 e modelos para credenciais MFA cifradas e códigos de recuperação por HMAC.
 - Login privado com senha + TOTP ou recovery code; nenhum JWT/sessão é criado antes da validação do segundo fator.
@@ -42,7 +42,7 @@ Atenção: ainda falta confirmar CI verde após estas alterações e executar te
 - Ativação revoga sessões administrativas anteriores e grava evento de auditoria.
 - TOTP/recovery code têm consumo atômico; testes cobrem replay e concorrência PostgreSQL.
 - Segredos MFA não são enviados à API pública nem ao serviço de migrations.
-- CI está em execução para validar migrations, testes, grants, Compose e build; MFA ainda não provisionada no Neon/OCI.
+- Backend CI passou no commit `cd1e369`, incluindo testes de replay, concorrência PostgreSQL, rollback transacional e provisionamento em duas fases; MFA ainda não provisionada no Neon/OCI.
 
 ## Próximas prioridades
 
