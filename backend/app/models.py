@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects import postgresql
 from .db import Base
@@ -76,16 +76,16 @@ class ModelAssetVersion(Base):
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     model_asset_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("model_assets.id", ondelete="CASCADE"), index=True
+        Integer, ForeignKey("model_assets.id", ondelete="CASCADE")
     )
     version_number: Mapped[int] = mapped_column(Integer)
-    storage_key: Mapped[str] = mapped_column(String(500), unique=True)
+    storage_key: Mapped[str] = mapped_column(String(500))
     file_url: Mapped[str] = mapped_column(String(1000))
     thumbnail_url: Mapped[str] = mapped_column(String(1000), default="")
     format: Mapped[str] = mapped_column(String(20))
     size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     checksum_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    processing_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    processing_status: Mapped[str] = mapped_column(String(20), default="pending")
     is_active: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
