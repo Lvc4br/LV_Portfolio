@@ -453,7 +453,12 @@ def activate_model_version(
     version_id: int,
     db: Session = Depends(get_db),
 ):
-    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    asset = (
+        db.query(models.ModelAsset)
+        .filter_by(id=asset_id)
+        .with_for_update()
+        .first()
+    )
     if not asset:
         raise HTTPException(404, "Modelo não encontrado")
     version = db.query(models.ModelAssetVersion).filter_by(
