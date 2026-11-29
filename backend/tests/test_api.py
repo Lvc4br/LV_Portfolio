@@ -810,3 +810,32 @@ def test_admin_mfa_provisioning_never_deletes_existing_output(monkeypatch, tmp_p
     finally:
         db.rollback()
         db.close()
+
+
+def test_production_mfa_requirement_fails_closed_without_provisioned_credential(monkeypatch):
+    from app.core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode, AdminSession
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_required", True)
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+        before = db.query(AdminSession).count()
+    finally:
+        db.close()
+
+    response = admin_client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    assert response.status_code == 401
+    db = SessionLocal()
+    try:
+        assert db.query(AdminSession).count() == before
+    finally:
+        db.close()
