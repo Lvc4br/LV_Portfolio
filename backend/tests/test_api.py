@@ -791,6 +791,16 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
         assert credential.enabled is True
         assert credential.enabled_at is not None
         assert credential.last_totp_step is not None
+        # The proof used to activate MFA is consumed and cannot immediately log in.
+        activation_code_replay = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": code,
+            },
+        )
+        assert activation_code_replay.status_code == 401
         assert admin_client.get("/api/v1/admin/projects", headers=old_session_headers).status_code == 401
         activation_event = db.query(AdminAuditEvent).filter_by(event_type="admin.mfa.activate", admin_subject="portfolio-admin", outcome="success").order_by(AdminAuditEvent.id.desc()).first()
         assert activation_event is not None
