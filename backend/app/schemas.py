@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime\nfrom pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class ProjectIn(BaseModel):
     slug: str = Field(min_length=2, max_length=160)
