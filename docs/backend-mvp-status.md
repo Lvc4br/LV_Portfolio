@@ -33,17 +33,28 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 
 Atenção: ainda falta confirmar CI verde após estas alterações e executar teste integrado com Redis. O backend continua não sendo apropriado para exposição pública.
 
+## Segurança administrativa — MFA em implementação
+
+- Migration 0009 e modelos para credenciais MFA cifradas e códigos de recuperação por HMAC.
+- Login privado com senha + TOTP ou recovery code; nenhum JWT/sessão é criado antes da validação do segundo fator.
+- Produção exige ADMIN_MFA_REQUIRED=true e chave Fernet/pepper exclusivos; falha fechada se a credencial não estiver ativa.
+- Provisionamento local em duas fases: arquivo temporário 0600 e ativação após prova TOTP.
+- Ativação revoga sessões administrativas anteriores e grava evento de auditoria.
+- TOTP/recovery code têm consumo atômico; testes cobrem replay e concorrência PostgreSQL.
+- Segredos MFA não são enviados à API pública nem ao serviço de migrations.
+- CI está em execução para validar migrations, testes, grants, Compose e build; MFA ainda não provisionada no Neon/OCI.
+
 ## Próximas prioridades
 
-1. Executar e avaliar o workflow no GitHub; corrigir qualquer falha encontrada.
-2. Melhorar autenticação administrativa: gestão de usuários, revogação/rotação de sessões e MFA conforme necessidade.
+1. Concluir CI backend SQLite e PostgreSQL, corrigindo falhas antes de marcar MFA como pronta.
+2. Adicionar procedimento auditado de rotação/recuperação MFA e gestão de identidade administrativa.
 3. Testar Redis compartilhado e ampliar proteção antiabuso do contato.
 4. Validar transações, erros e respostas da API; expandir cobertura de testes.
 5. Definir política de privacidade, retenção e exclusão das mensagens.
-6. Conectar PostgreSQL/Neon por configuração segura e testar migrações nesse banco.
+6. Revisar migrations 0004–0009 e somente então decidir aplicação no Neon principal, com autorização explícita.
 7. Integrar o frontend mantendo fallback até validação.
 8. Definir storage seguro para mídia, sem upload público irrestrito.
-9. Deploy HTTPS, backups, monitoramento e procedimento de recuperação.
+9. Provisionar OCI, HTTPS, backups, monitoramento e procedimento de recuperação após aprovação.
 
 ## Fora do escopo imediato
 
