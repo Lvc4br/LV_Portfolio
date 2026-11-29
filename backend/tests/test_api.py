@@ -1,24 +1,78 @@
 import os
-os.environ.setdefault("ADMIN_PASSWORD", "test-password")
-os.environ.setdefault("JWT_SECRET", "test-secret-key")
+
+from pwdlib import PasswordHash
+
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("ADMIN_USERNAME", "portfolio-admin")
+os.environ.setdefault(
+    "ADMIN_PASSWORD_HASH",
+    PasswordHash.recommended().hash("test-password-strong"),
+)
+os.environ.setdefault("JWT_SECRET", "test-secret-key-that-is-long-enough-123456")
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
+
 from fastapi.testclient import TestClient
+
 from app.main import app
 
-client=TestClient(app)
+client = TestClient(app)
+
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
 
+
 def test_public_project_list():
-    response=client.get("/api/v1/projects")
+    response = client.get("/api/v1/projects")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
+
 def test_contact_honeypot_returns_received():
-    response=client.post("/api/v1/contact",json={"name":"Bot","email":"bot@example.com","subject":"","message":"spam message long enough","honeypot":"filled"})
+    response = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Bot",
+            "email": "bot@example.com",
+            "subject": "",
+            "message": "spam message long enough",
+            "honeypot": "filled",
+        },
+    )
     assert response.status_code == 200
     assert response.json()["status"] == "received"
 
+
 def test_admin_requires_auth():
     assert client.get("/api/v1/admin/projects").status_code == 401
+
+
+def test_admin_login_issues_bearer_token():
+    response = client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"
+    assert response.json()["access_token"]
+
+
+def test_admin_login_rejects_wrong_password():
+    response = client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "wrong-password"},
+    )
+    assert response.status_code == 401
+
+
+def test_admin_token_grants_access():
+    login = client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    token = login.json()["access_token"]
+    response = client.get(
+        "/api/v1/admin/projects",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
