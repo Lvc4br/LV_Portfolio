@@ -264,3 +264,23 @@ def test_list_bucket_objects_rejects_repeated_pagination_cursor():
 
     with pytest.raises(ObjectStorageError, match="cursor repetido"):
         storage.list_bucket_objects()
+
+
+def test_sha256_object_hashes_actual_private_bytes_and_closes_stream():
+    storage, client, _ = provider()
+    digest, size = storage.sha256_object("models/playdate/9f1d/model.glb")
+    assert digest == hashlib.sha256(b"private-glb").hexdigest()
+    assert size == len(b"private-glb")
+    assert client.get_calls[-1]["bucket_name"] == "portfolio-ingest"
+    assert client.responses[-1].closed
+
+
+def test_sha256_object_can_hash_public_copy():
+    storage, client, _ = provider()
+    client.objects[("portfolio-public", "models/playdate/9f1d/model.glb")] = b"public-glb"
+    digest, size = storage.sha256_object(
+        "models/playdate/9f1d/model.glb", public=True
+    )
+    assert digest == hashlib.sha256(b"public-glb").hexdigest()
+    assert size == len(b"public-glb")
+    assert client.get_calls[-1]["bucket_name"] == "portfolio-public"
