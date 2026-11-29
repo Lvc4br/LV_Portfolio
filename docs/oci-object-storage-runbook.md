@@ -162,7 +162,7 @@ executar:
 ## Estado em 29/11/2026
 
 - Adapter OCI, fluxo de upload GLB, validação estrutural, buckets separados e promoção: implementados na branch `feat/backend-foundation`.
-- CI frontend do head `43edcad15199` aprovado; Backend CI do mesmo head está em execução, com verificação de consistência de migrations concluída e build Docker em andamento no job de testes; integração PostgreSQL ainda está instalando dependências.
+- Backend CI do head `43edcad15199` aprovado, incluindo testes e integração PostgreSQL. O head atual `11030bda1e7d` contém a proteção para commit ambíguo no upload e o teste de regressão correspondente; sua execução Backend CI foi disparada e aguarda processamento.
 - VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
 - Migrations 0004–0009: presentes na branch e validadas em PostgreSQL efêmero pelo CI; não aplicadas no Neon principal.
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
@@ -194,7 +194,7 @@ Não abrir a porta 8001 para facilitar testes. Não usar encaminhamento reverso 
 
 ## 13. Reconciliação de objetos e versões não ativas
 
-O fluxo de ativação publica uma cópia no bucket público e valida tamanho/SHA-256 antes de atualizar a versão ativa no banco. A promoção tenta remover o objeto público se a validação falhar. Se a transação do banco já começou, o serviço preserva o objeto em caso de resultado ambíguo do commit para evitar apagar bytes que talvez já estejam referenciados.
+O upload grava primeiro no bucket privado, valida o tamanho e só então marca a versão como `ready` no banco. A ativação publica uma cópia no bucket público e valida tamanho/SHA-256 antes de atualizar a versão ativa. Falhas conhecidas antes do início do commit permitem limpeza compensatória; depois que o commit começa, tanto no upload quanto na ativação, o serviço preserva o objeto em caso de resultado ambíguo para evitar apagar bytes que talvez já estejam referenciados no banco.
 
 A troca de versão não deve ser tratada como exclusão automática da versão anterior. Versões inativas podem continuar armazenadas no bucket público, e objetos também podem ficar órfãos quando uma limpeza compensatória falha. Até existir um processo automatizado e testado de reconciliação, manter retenção conservadora.
 
