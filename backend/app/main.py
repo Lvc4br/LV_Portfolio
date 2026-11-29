@@ -69,20 +69,20 @@ def list_models(db: Session = Depends(get_db)):
     )
 
 
-@app.get("/api/v1/models/{asset_id}", response_model=schemas.ModelAssetOut)
-def get_model(asset_id: int, db: Session = Depends(get_db)):
+@app.get("/api/v1/models/slug/{slug}", response_model=schemas.ModelAssetOut)
+def get_model_by_slug(slug: str, db: Session = Depends(get_db)):
     item = db.query(models.ModelAsset).filter_by(
-        id=asset_id, published=True, processing_status="ready"
+        slug=slug, published=True, processing_status="ready"
     ).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
     return item
 
 
-@app.get("/api/v1/models/slug/{slug}", response_model=schemas.ModelAssetOut)
-def get_model_by_slug(slug: str, db: Session = Depends(get_db)):
+@app.get("/api/v1/models/{asset_id}", response_model=schemas.ModelAssetOut)
+def get_model(asset_id: int, db: Session = Depends(get_db)):
     item = db.query(models.ModelAsset).filter_by(
-        slug=slug, published=True, processing_status="ready"
+        id=asset_id, published=True, processing_status="ready"
     ).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
