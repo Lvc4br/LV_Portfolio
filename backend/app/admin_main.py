@@ -240,17 +240,66 @@ def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)
             if bool(version.file_url)
         }
         from .storage import reconcile_object_inventory
+        private_by_name = {item["name"]: item for item in private_inventory}
+        public_by_name = {item["name"]: item for item in public_inventory}
         report = reconcile_object_inventory(
-            private_objects={item["name"] for item in private_inventory},
-            public_objects={item["name"] for item in public_inventory},
+            private_objects=set(private_by_name),
+            public_objects=set(public_by_name),
             referenced_private=referenced_private,
             referenced_public=referenced_public,
         )
+
+        size_mismatch_private = []
+        size_mismatch_public = []
+        checksum_mismatch_private = []
+        checksum_mismatch_public = []
+        checksum_unavailable = []
+        hash_cache = {}
+        for version in versions:
+            expected_size = version.size_bytes
+            expected_hash = version.checksum_sha256
+            key = version.storage_key
+            if key in private_by_name:
+                actual_size = private_by_name[key].get("size")
+                if expected_size is not None and actual_size is not None and int(actual_size) != expected_size:
+                    size_mismatch_private.append(key)
+                if expected_hash:
+                    cache_key = (False, key)
+                    if cache_key not in hash_cache:
+                        hash_cache[cache_key] = storage.sha256_object(key, public=False)
+                    actual_hash, actual_bytes = hash_cache[cache_key]
+                    if expected_size is not None and actual_bytes != expected_size and key not in size_mismatch_private:
+                        size_mismatch_private.append(key)
+                    if actual_hash.lower() != expected_hash.lower():
+                        checksum_mismatch_private.append(key)
+                else:
+                    checksum_unavailable.append(key)
+            if version.file_url and key in public_by_name:
+                actual_size = public_by_name[key].get("size")
+                if expected_size is not None and actual_size is not None and int(actual_size) != expected_size:
+                    size_mismatch_public.append(key)
+                if expected_hash:
+                    cache_key = (True, key)
+                    if cache_key not in hash_cache:
+                        hash_cache[cache_key] = storage.sha256_object(key, public=True)
+                    actual_hash, actual_bytes = hash_cache[cache_key]
+                    if expected_size is not None and actual_bytes != expected_size and key not in size_mismatch_public:
+                        size_mismatch_public.append(key)
+                    if actual_hash.lower() != expected_hash.lower():
+                        checksum_mismatch_public.append(key)
+                else:
+                    checksum_unavailable.append(key)
+
         return {
             "mode": "read-only",
             "private_object_count": len(private_inventory),
             "public_object_count": len(public_inventory),
             "database_ready_version_count": len(versions),
+            "size_mismatch_private": sorted(set(size_mismatch_private)),
+            "size_mismatch_public": sorted(set(size_mismatch_public)),
+            "checksum_mismatch_private": sorted(set(checksum_mismatch_private)),
+            "checksum_mismatch_public": sorted(set(checksum_mismatch_public)),
+            "checksum_unavailable": sorted(set(checksum_unavailable)),
             **report,
         }
     except HTTPException:
