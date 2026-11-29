@@ -490,7 +490,9 @@ def test_admin_rejects_tampered_session_token():
         data={"username": "portfolio-admin", "password": "test-password-strong"})
     assert login.status_code == 200
     token = login.json()["access_token"]
-    tampered = token[:-1] + ("a" if token[-1] != "a" else "b")
+    header, payload, signature = token.split(".")
+    signature = ("a" if signature[0] != "a" else "b") + signature[1:]
+    tampered = ".".join((header, payload, signature))
     response = admin_client.get("/api/v1/admin/projects",
         headers={"Authorization": f"Bearer {tampered}"})
     assert response.status_code == 401
