@@ -36,6 +36,7 @@ def upgrade():
     if op.get_bind().dialect.name == "postgresql":
         connection = op.get_bind()
         op.execute("REVOKE ALL ON public.admin_mfa_credentials, public.admin_mfa_recovery_codes FROM PUBLIC")
+        op.execute("REVOKE ALL ON SEQUENCE public.admin_mfa_credentials_id_seq, public.admin_mfa_recovery_codes_id_seq FROM PUBLIC")
         admin_role_exists = connection.execute(
             sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_admin')")
         ).scalar()
