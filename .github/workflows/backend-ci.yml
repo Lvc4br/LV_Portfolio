@@ -133,8 +133,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Create runtime role for migration grant verification
         run: |
-          PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test \\
-            -v ON_ERROR_STOP=1 -c "CREATE ROLE portfolio_admin"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d portfolio_test -v ON_ERROR_STOP=1 -c "CREATE ROLE portfolio_admin"
       - name: Apply PostgreSQL migrations
         run: alembic upgrade head
       - name: Verify private model-version grants
