@@ -413,10 +413,7 @@ async def upload_model_version(
         except ObjectStorageError:
             raise HTTPException(502, "Falha no armazenamento do modelo")
         if metadata.get("content_length") != total:
-            try:
-                await run_in_threadpool(storage.delete_object, version.storage_key)
-            except Exception:
-                pass
+            # The outer exception handler performs the single best-effort cleanup.
             raise HTTPException(502, "Tamanho do objeto armazenado não confere")
 
         version.file_url = public_url
