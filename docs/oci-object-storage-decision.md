@@ -19,10 +19,10 @@ A proteção deve impedir escrita e enumeração do bucket, não esconder assets
 1. Criar bucket dedicado, inicialmente privado.
 2. Criar política IAM de privilégio mínimo para Dynamic Group da VM, limitada ao bucket.
 3. Habilitar leitura pública sem listagem somente quando o domínio/ambiente de produção estiver pronto.
-4. Configurar CORS para origens HTTPS do portfólio, métodos GET/HEAD e cabeçalhos necessários.
+4. Verificar os cabeçalhos CORS fixos do endpoint OCI; se não atenderem à origem/headers exigidos, usar CDN/proxy com CORS configurável.
 5. Testar suporte a Range/206 Partial Content para arquivos grandes.
 6. Preferir domínio próprio/CDN quando disponível.
-7. Configurar namespace, bucket, região e endpoint base no ambiente privado. Não armazenar chaves OCI.
+7. Configurar namespace, bucket, região e endpoint base no ambiente privado. Não armazenar chaves OCI. A API nativa OCI Object Storage retorna cabeçalhos CORS fixos, não editáveis pelo cliente.
 
 ## Upload e validação
 
