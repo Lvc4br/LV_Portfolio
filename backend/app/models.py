@@ -47,3 +47,46 @@ class ContactMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     privacy_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     privacy_notice_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+
+
+class ModelAssetVersion(Base):
+    __tablename__ = "model_asset_versions"
+    __table_args__ = (
+        __import__("sqlalchemy").UniqueConstraint(
+            "model_asset_id", "version_number", name="uq_model_asset_version_number"
+        ),
+        __import__("sqlalchemy").UniqueConstraint(
+            "storage_key", name="uq_model_asset_version_storage_key"
+        ),
+        __import__("sqlalchemy").CheckConstraint(
+            "version_number > 0", name="ck_model_asset_versions_number_positive"
+        ),
+        __import__("sqlalchemy").CheckConstraint(
+            "size_bytes IS NULL OR size_bytes >= 0",
+            name="ck_model_asset_versions_size_nonnegative",
+        ),
+        __import__("sqlalchemy").CheckConstraint(
+            "format IN ('glb', 'gltf')", name="ck_model_asset_versions_format"
+        ),
+        __import__("sqlalchemy").CheckConstraint(
+            "processing_status IN ('pending', 'ready', 'failed', 'archived')",
+            name="ck_model_asset_versions_status",
+        ),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    model_asset_id: Mapped[int] = mapped_column(
+        Integer, __import__("sqlalchemy").ForeignKey("model_assets.id", ondelete="CASCADE"), index=True
+    )
+    version_number: Mapped[int] = mapped_column(Integer)
+    storage_key: Mapped[str] = mapped_column(String(500), unique=True)
+    file_url: Mapped[str] = mapped_column(String(1000))
+    thumbnail_url: Mapped[str] = mapped_column(String(1000), default="")
+    format: Mapped[str] = mapped_column(String(20))
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    checksum_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    processing_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
