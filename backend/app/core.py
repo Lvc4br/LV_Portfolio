@@ -22,6 +22,8 @@ class Settings(BaseSettings):
                 ("postgresql://", "postgresql+psycopg://")
             ):
                 raise ValueError("MIGRATION_DATABASE_URL must use PostgreSQL")
+            if self.migration_mode and not self.migration_database_url:
+                raise ValueError("MIGRATION_DATABASE_URL is required in migration mode")
             if self.migration_database_url and "-pooler." in self.migration_database_url:
                 raise ValueError("MIGRATION_DATABASE_URL must not use the Neon pooler")
             if not self.migration_mode:
