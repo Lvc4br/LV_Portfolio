@@ -58,6 +58,8 @@ class AdminSettings(BaseSettings):
                 raise ValueError("JWT_EXPIRE_MINUTES must be between 5 and 60 in production")
             if not self.admin_mfa_required:
                 raise ValueError("ADMIN_MFA_REQUIRED must be enabled in production")
+            if self.admin_mfa_encryption_key == self.jwt_secret:
+                raise ValueError("ADMIN_MFA_ENCRYPTION_KEY must be independent from JWT_SECRET")
             if not self.admin_mfa_encryption_key or not self.admin_mfa_recovery_pepper or len(self.admin_mfa_recovery_pepper) < 32:
                 raise ValueError("Administrator MFA encryption key and recovery pepper are required in production")
             try:
