@@ -2,6 +2,7 @@ import hashlib
 import os
 
 from pwdlib import PasswordHash
+import pytest
 
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("ADMIN_USERNAME", "portfolio-admin")
@@ -12,9 +13,17 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 from fastapi.testclient import TestClient
 from app.main import app as public_app
 from app.admin_main import app as admin_app
+from app.rate_limit import limiter
 
 client = TestClient(public_app)
 admin_client = TestClient(admin_app)
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits_between_tests():
+    # Each test is an isolated request scenario; preserve production limits while
+    # preventing unrelated test cases from exhausting the shared in-memory bucket.
+    limiter.reset()
 
 
 class FakeStorage:
