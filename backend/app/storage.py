@@ -11,6 +11,27 @@ from typing import Any, Protocol
 _OBJECT_KEY_RE = re.compile(r"^(models|projects|media)/[a-z0-9][a-z0-9._/-]{0,480}$")
 
 
+def reconcile_object_inventory(
+    *,
+    private_objects: set[str],
+    public_objects: set[str],
+    referenced_private: set[str],
+    referenced_public: set[str],
+) -> dict[str, list[str]]:
+    """Classify storage/DB drift without performing destructive operations.
+
+    Private references represent retained ready versions (including rollback
+    candidates); public references represent currently active published versions.
+    The caller must supply complete bucket inventories and database references.
+    """
+    return {
+        "orphan_private": sorted(private_objects - referenced_private),
+        "orphan_public": sorted(public_objects - referenced_public),
+        "missing_private": sorted(referenced_private - private_objects),
+        "missing_public": sorted(referenced_public - public_objects),
+    }
+
+
 class ObjectStorageError(RuntimeError):
     """Raised when an object-storage operation fails."""
 
