@@ -1,6 +1,6 @@
 from datetime import datetime
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import Any, Literal
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ProjectIn(BaseModel):
@@ -18,15 +18,34 @@ class ProjectOut(ProjectIn):
 
 
 class ModelAssetIn(BaseModel):
+    slug: str = Field(default="", max_length=180)
     name: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=10000)
+    category: str = Field(default="", max_length=100)
     file_url: str = Field(min_length=1, max_length=1000)
     thumbnail_url: str = Field(default="", max_length=1000)
-    format: str = Field(default="glb", max_length=20)
+    format: Literal["glb", "gltf"] = "glb"
+    tags: list[str] = Field(default_factory=list, max_length=30)
+    viewer_config: dict[str, Any] = Field(default_factory=dict)
+    size_bytes: int | None = Field(default=None, ge=0)
+    checksum_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
+    processing_status: Literal["pending", "ready", "failed", "archived"] = "ready"
     published: bool = False
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tags(cls, tags: list[str]) -> list[str]:
+        cleaned = [tag.strip() for tag in tags]
+        if any(not tag or len(tag) > 40 for tag in cleaned):
+            raise ValueError("Tags devem ter entre 1 e 40 caracteres")
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("Tags duplicadas não são permitidas")
+        return cleaned
 
 
 class ModelAssetOut(ModelAssetIn):
     id: int
+    created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
