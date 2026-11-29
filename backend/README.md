@@ -1,6 +1,6 @@
 # Backend LV Portfolio
 
-API FastAPI para conteúdo do portfólio, mensagens de contato e administração. Esta implementação está em desenvolvimento e não deve ser exposta em produção até concluir o checklist de segurança.
+Backend dividido em dois serviços FastAPI: API pública para a vitrine e API administrativa privada. O site público não contém login nem painel administrativo. A API administrativa não deve ser publicada no proxy público.
 
 ## Configurar localmente
 
@@ -66,7 +66,7 @@ A migração `0001_initial` foi aplicada e verificada. Ela criou `projects`, `mo
 
 ## Execução com Docker Compose
 
-O arquivo `compose.yaml` prepara a API e um Redis privado, sem publicar a porta do Redis. A API escuta somente em `127.0.0.1:8000`, apropriado para ficar atrás de um proxy reverso com TLS. O healthcheck usa `/ready`, que verifica a conectividade com o banco; `/health` é apenas liveness.
+O Compose inicia três serviços: `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
 
 1. Copie `.env.example` para `.env`.
 2. Configure os valores de produção abaixo, além de `REDIS_PASSWORD` (segredo aleatório forte).
@@ -87,9 +87,9 @@ Configure os valores como variáveis de ambiente ou em `backend/.env` no servido
 - `APP_ENV=production`
 - `DATABASE_URL` deve ser PostgreSQL com a role `portfolio_app` (preferencialmente pooled).
 - `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`.
-- `ADMIN_USERNAME` (nome próprio, não `admin`)
-- `ADMIN_PASSWORD_HASH` (hash Argon2)
-- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres)
+- `ADMIN_USERNAME` (identidade privada, não `admin`)
+- `ADMIN_PASSWORD_HASH` (hash Argon2, usado somente pelo serviço privado)
+- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres; usado somente pelo serviço privado)
 - `JWT_EXPIRE_MINUTES=20`
 - `CORS_ORIGINS` (origem HTTPS exata do site)
 - `REDIS_PASSWORD` (segredo aleatório forte e exclusivo)
@@ -112,9 +112,8 @@ alembic check
 - GET `/api/v1/projects` e `/api/v1/projects/{slug}`
 - GET `/api/v1/models` e `/api/v1/models/{id}`
 - POST `/api/v1/contact`
-- POST `/api/v1/admin/token`
-- CRUD administrativo de projetos e assets 3D
-- GET `/api/v1/admin/messages`; PATCH para status de mensagens
+- A API pública não registra nenhuma rota `/api/v1/admin/*`.
+- A API privada `app.admin_main:app`, disponível somente em `127.0.0.1:8001`, oferece login e CRUD administrativo de projetos, assets 3D e mensagens. Todas as operações administrativas exigem bearer token.
 
 ## Testes
 
@@ -128,7 +127,7 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 
 Quando a API estiver publicada, configure `VITE_API_BASE_URL` no ambiente de build do frontend com a URL pública HTTPS (sem barra final). O formulário envia JSON para `/api/v1/contact`. Enquanto a variável estiver vazia, o formulário mantém o provedor Getform atual como fallback, evitando interromper o contato antes do deploy.
 
-O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` e exige que `/ready` responda antes de concluir.
+O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` e exige que a API pública `/ready` responda antes de concluir. O Compose também inicia a API administrativa em serviço separado e vinculada apenas ao loopback do host.
 
 Pré-requisitos no servidor:
 - Ubuntu com Docker Engine, plugin Docker Compose e `curl`.
