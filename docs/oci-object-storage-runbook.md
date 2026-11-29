@@ -161,10 +161,10 @@ executar:
 
 ## Estado em 29/11/2026
 
-- Adapter OCI, fluxo de upload GLB, validação estrutural, buckets separados e promoção: implementados na branch `feat/backend-foundation`.
-- Backend CI do head `43edcad15199` aprovado, incluindo testes e integração PostgreSQL. O head atual `11030bda1e7d` contém a proteção para commit ambíguo no upload e o teste de regressão correspondente; sua execução Backend CI foi disparada e aguarda processamento.
-- VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
-- Migrations 0004–0009: presentes na branch e validadas em PostgreSQL efêmero pelo CI; não aplicadas no Neon principal.
+- Adapter OCI, fluxo de upload GLB, validação estrutural, buckets separados e promoção: integrados à `main` pelo PR #40 (`90628f69b60e72cc952db8859a04219d03be3e1d`).
+- Backend CI do commit integrado à `main`: concluído com sucesso, incluindo testes, migrations em banco efêmero, integração PostgreSQL 16, validação Compose e build Docker.
+- VM, buckets, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy do backend: não provisionados.
+- Migrations 0004–0009: versionadas e validadas em PostgreSQL efêmero pelo CI; a versão confirmada no Neon principal continua `0003_autoincrement_ids`. Não aplicar sem revisão e autorização explícita.
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
 
 
