@@ -27,7 +27,7 @@ O comando operacional é executado localmente no host administrativo, nunca por 
 3. Confirmar posse do autenticador e ativar a credencial:
    python -m app.provision_mfa --activate-code 123456
 
-A primeira etapa grava o segredo cifrado e os hashes de recuperação, mas deixa a credencial pendente/desativada. A segunda exige um TOTP válido, ativa a credencial e grava o passo usado na ativação para impedir que o mesmo código seja reutilizado imediatamente no login.
+A primeira etapa grava o segredo cifrado e os hashes de recuperação, mas deixa a credencial pendente/desativada. A segunda exige um TOTP válido, ativa a credencial, grava o passo usado na ativação para impedir que o mesmo código seja reutilizado imediatamente no login, revoga todas as sessões administrativas existentes e registra o evento admin.mfa.activate na mesma transação.
 
 O arquivo de bootstrap é criado com O_EXCL e permissão 0600; um caminho já existente nunca é sobrescrito ou removido. O arquivo contém segredo TOTP e códigos de recuperação em texto claro, portanto deve ser transferido por canal seguro e apagado de forma segura após a guarda apropriada.
 
@@ -62,6 +62,7 @@ Já há testes para:
 - Ausência da rota de login na API pública.
 - Provisionamento em duas fases, prova TOTP de ativação, permissões 0600 e preservação de arquivos de saída preexistentes.
 - Testes concorrentes de consumo TOTP e recovery code no job PostgreSQL.
+- Ativação MFA revoga sessões administrativas anteriores e gera evento de auditoria.
 - Inicialização de produção rejeita MFA desativada, chave Fernet inválida ou chave igual ao JWT secret.
 
 Ainda precisam ser demonstrados explicitamente no CI:
