@@ -6,7 +6,6 @@ The output file contains one-time enrollment material; protect and transfer it s
 import argparse
 import json
 import os
-import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,6 +52,7 @@ def main() -> int:
     }
 
     fd = None
+    created_output = False
     db = SessionLocal()
     try:
         existing = db.execute(
@@ -88,6 +88,7 @@ def main() -> int:
         if hasattr(os, "O_NOFOLLOW"):
             flags |= os.O_NOFOLLOW
         fd = os.open(str(output), flags, 0o600)
+        created_output = True
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             fd = None
             json.dump(payload, handle, ensure_ascii=False, indent=2)
@@ -99,10 +100,11 @@ def main() -> int:
         db.rollback()
         if fd is not None:
             os.close(fd)
-        try:
-            output.unlink()
-        except FileNotFoundError:
-            pass
+        if created_output:
+            try:
+                output.unlink()
+            except FileNotFoundError:
+                pass
         raise
     finally:
         db.close()
