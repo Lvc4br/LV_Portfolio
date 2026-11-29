@@ -39,6 +39,12 @@ def upgrade():
         admin_role_exists = connection.execute(
             sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_admin')")
         ).scalar()
+        public_role_exists = connection.execute(
+            sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_public')")
+        ).scalar()
+        if public_role_exists:
+            op.execute("REVOKE ALL ON public.admin_mfa_credentials, public.admin_mfa_recovery_codes FROM portfolio_public")
+            op.execute("REVOKE ALL ON SEQUENCE public.admin_mfa_credentials_id_seq, public.admin_mfa_recovery_codes_id_seq FROM portfolio_public")
         if admin_role_exists:
             op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_credentials TO portfolio_admin")
             op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq TO portfolio_admin")
