@@ -526,8 +526,11 @@ def activate_model_version(
     try:
         metadata = storage.publish_object(version.storage_key, version.storage_key)
         published = True
-        if metadata.get("content_length") != version.size_bytes:
-            raise HTTPException(502, "Tamanho do objeto publicado não confere")
+        if (
+            metadata.get("content_length") != version.size_bytes
+            or metadata.get("sha256") != version.checksum_sha256
+        ):
+            raise HTTPException(502, "Integridade do objeto publicado não confere")
 
         db.query(models.ModelAssetVersion).filter_by(
             model_asset_id=asset_id, is_active=True
