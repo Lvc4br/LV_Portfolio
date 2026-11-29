@@ -247,3 +247,15 @@ def test_model_versioning_requires_ready_upload_before_activation(monkeypatch):
     )
     assert [item["version_number"] for item in versions.json()] == [2, 1]
     assert [item["is_active"] for item in versions.json()] == [False, True]
+
+
+def test_model_with_versions_cannot_be_deleted_and_orphan_assets():
+    asset = create_asset("Protected Model")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    assert version.status_code == 200
+    response = admin_client.delete(
+        f"/api/v1/admin/models/{asset_id}",
+        headers=admin_headers(),
+    )
+    assert response.status_code == 409
