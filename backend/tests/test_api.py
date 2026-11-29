@@ -13,9 +13,11 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app as public_app
+from app.admin_main import app as admin_app
 
-client = TestClient(app)
+client = TestClient(public_app)
+admin_client = TestClient(admin_app)
 
 
 def test_health():
@@ -49,12 +51,17 @@ def test_contact_honeypot_returns_received():
     assert response.json()["status"] == "received"
 
 
+def test_public_api_does_not_expose_admin_routes():
+    assert client.post("/api/v1/admin/token", data={"username": "x", "password": "x"}).status_code == 404
+    assert client.get("/api/v1/admin/projects").status_code == 404
+
+
 def test_admin_requires_auth():
-    assert client.get("/api/v1/admin/projects").status_code == 401
+    assert admin_client.get("/api/v1/admin/projects").status_code == 401
 
 
 def test_admin_login_issues_bearer_token():
-    response = client.post(
+    response = admin_client.post(
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"},
     )
@@ -64,7 +71,7 @@ def test_admin_login_issues_bearer_token():
 
 
 def test_admin_login_rejects_wrong_password():
-    response = client.post(
+    response = admin_client.post(
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "wrong-password"},
     )
@@ -72,19 +79,19 @@ def test_admin_login_rejects_wrong_password():
 
 
 def test_admin_token_grants_access():
-    login = client.post(
+    login = admin_client.post(
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"},
     )
     token = login.json()["access_token"]
-    response = client.get(
+    response = admin_client.get(
         "/api/v1/admin/projects",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 200
 
+
 def test_admin_message_filters_and_pagination():
-    # create a real contact record (honeypot intentionally empty)
     created = client.post(
         "/api/v1/contact",
         json={
@@ -96,13 +103,13 @@ def test_admin_message_filters_and_pagination():
         },
     )
     assert created.status_code == 200
-    login = client.post(
+    login = admin_client.post(
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"},
     )
     token = login.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
-    response = client.get(
+    response = admin_client.get(
         "/api/v1/admin/messages?search=Pagination&limit=1&offset=0",
         headers=headers,
     )
@@ -114,15 +121,17 @@ def test_admin_message_filters_and_pagination():
 
 
 def test_admin_message_summary_requires_auth_and_counts():
-    assert client.get("/api/v1/admin/messages/summary").status_code == 401
-    login = client.post(
+    assert admin_client.get("/api/v1/admin/messages/summary").status_code == 401
+    login = admin_client.post(
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"},
     )
     token = login.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
-    response = client.get("/api/v1/admin/messages/summary", headers=headers)
+    response = admin_client.get("/api/v1/admin/messages/summary", headers=headers)
     assert response.status_code == 200
     summary = response.json()
     assert {"new", "read", "replied", "archived", "total"} <= summary.keys()
-    assert summary["total"] == sum(summary[key] for key in ("new", "read", "replied", "archived"))
+    assert summary["total"] == sum(
+        summary[key] for key in ("new", "read", "replied", "archived")
+    )
