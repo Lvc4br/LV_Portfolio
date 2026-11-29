@@ -1,34 +1,78 @@
 # Backend LV Portfolio
 
-MVP de API FastAPI para projetos, assets 3D, contato e administração.
+API FastAPI para conteúdo do portfólio, mensagens de contato e administração. Esta implementação está em desenvolvimento e não deve ser exposta em produção até concluir o checklist de segurança.
 
-## Configurar
-```bash
+## Configurar localmente
+
+```powershell
 cd backend
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env
-# Edite ADMIN_PASSWORD e JWT_SECRET antes de executar
+Copy-Item .env.example .env
+# Edite ADMIN_PASSWORD e JWT_SECRET com valores fortes e exclusivos.
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
+
 Swagger: http://localhost:8000/docs
 
-## Endpoints
-- GET /health
-- GET /api/v1/projects e /api/v1/projects/{slug}
-- GET /api/v1/models e /api/v1/models/{id}
-- POST /api/v1/contact
-- POST /api/v1/admin/token
-- CRUD administrativo de projetos e assets 3D
-- GET /api/v1/admin/messages; PATCH status de mensagens
+Sempre aplique as migrações antes de iniciar a API. A aplicação não cria nem altera tabelas automaticamente ao importar o módulo.
 
-## Observações de segurança / maturidade
-- Troque senhas e JWT_SECRET antes de qualquer implantação.
-- CORS restrito via variável CORS_ORIGINS.
-- API de contato possui honeypot básico; ainda precisa rate limit, captcha opcional, política de privacidade e revisão de retenção antes da exposição pública.
-- Upload de binários não está implementado: catálogo de modelos recebe URLs. Integre storage com validação, limites e scanning antes de habilitar upload.
-- Admin autentica com segredo de ambiente; esta é uma base inicial, não um sistema de autenticação de produção completo (sem MFA, rate limit de login, recuperação ou gestão de usuários).
-- Para produção: PostgreSQL, HTTPS, backups, monitoramento, migrações versionadas, rate limiting e revisão de segurança.
-- SQLite é o default local para desenvolvimento; configurar DATABASE_URL para PostgreSQL em produção.
+## Migrações
+
+Criar uma migração após alterar os modelos:
+
+```bash
+alembic revision --autogenerate -m "describe schema change"
+alembic upgrade head
+```
+
+Verificar se os modelos e o histórico estão sincronizados:
+
+```bash
+alembic check
+```
+
+Reverter uma migração (somente após avaliar o impacto):
+
+```bash
+alembic downgrade -1
+```
+
+## Endpoints atuais
+
+- GET `/health`
+- GET `/api/v1/projects` e `/api/v1/projects/{slug}`
+- GET `/api/v1/models` e `/api/v1/models/{id}`
+- POST `/api/v1/contact`
+- POST `/api/v1/admin/token`
+- CRUD administrativo de projetos e assets 3D
+- GET `/api/v1/admin/messages`; PATCH para status de mensagens
+
+## Banco de dados
+
+SQLite é apenas o padrão local. Para PostgreSQL, configure `DATABASE_URL` no ambiente com uma URL compatível com psycopg, por exemplo:
+
+```text
+postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE
+```
+
+Não coloque credenciais reais no repositório. Migrações são aplicadas explicitamente pelo comando `alembic upgrade head`.
+
+## Testes
+
+```bash
+pytest -q
+```
+
+O workflow Backend CI aplica as migrações, verifica divergências entre modelos e migrações e executa os testes.
+
+## Limitações de segurança e produção
+
+- Troque credenciais e JWT secret; os valores de exemplo não são segredos válidos.
+- CORS deve conter somente as origens reais do frontend.
+- Contato ainda precisa de rate limiting, anti-bot mais forte, política de privacidade, retenção e processo de exclusão.
+- Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
+- Admin usa uma credencial de ambiente única e JWT básico; ainda faltam gestão de usuários, armazenamento seguro de senha, MFA e proteção contra tentativas repetidas.
+- Antes de produção: PostgreSQL, TLS, backups com teste de restauração, monitoramento, rate limiting e revisão de segurança.
