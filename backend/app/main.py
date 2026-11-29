@@ -99,8 +99,30 @@ def delete_model(asset_id: int, db: Session = Depends(get_db)):
     db.delete(item); db.commit(); return {"status":"deleted"}
 
 @app.get("/api/v1/admin/messages", response_model=list[schemas.ContactOut], dependencies=[Depends(current_admin)])
-def admin_messages(db: Session = Depends(get_db)):
-    return db.query(models.ContactMessage).order_by(models.ContactMessage.id.desc()).all()
+def admin_messages(
+    status: str | None = None,
+    search: str | None = None,
+    limit: int = 25,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+):
+    # Bounded pagination and allow-listed status filter.
+    limit = min(max(limit, 1), 100)
+    offset = max(offset, 0)
+    query = db.query(models.ContactMessage)
+    if status:
+        if status not in {"new", "read", "replied", "archived"}:
+            raise HTTPException(422, "Status inválido")
+        query = query.filter(models.ContactMessage.status == status)
+    if search:
+        term = search.strip()[:120]
+        if term:
+            query = query.filter(
+                models.ContactMessage.name.ilike(f"%{term}%")
+                | models.ContactMessage.email.ilike(f"%{term}%")
+                | models.ContactMessage.subject.ilike(f"%{term}%")
+            )
+    return query.order_by(models.ContactMessage.created_at.desc(), models.ContactMessage.id.desc()).offset(offset).limit(limit).all()
 
 @app.patch("/api/v1/admin/messages/{message_id}/status", dependencies=[Depends(current_admin)])
 def set_message_status(message_id: int, status: str, db: Session = Depends(get_db)):
