@@ -20,6 +20,7 @@ admin_client = TestClient(admin_app)
 class FakeStorage:
     def __init__(self):
         self.objects = {}
+        self.public_objects = {}
 
     def upload_file(self, object_key, file_path, content_type):
         with open(file_path, "rb") as source:
@@ -28,8 +29,16 @@ class FakeStorage:
     def head_object(self, object_key):
         return {"content_length": len(self.objects[object_key]), "content_type": "model/gltf-binary"}
 
+    def publish_object(self, source_key, destination_key):
+        payload = self.objects[source_key]
+        self.public_objects[destination_key] = payload
+        return {"content_length": len(payload), "content_type": "model/gltf-binary"}
+
     def delete_object(self, object_key):
         self.objects.pop(object_key, None)
+
+    def delete_published_object(self, object_key):
+        self.public_objects.pop(object_key, None)
 
 
 def valid_glb():
@@ -175,12 +184,17 @@ def test_public_catalog_hides_model_until_upload_and_activation(monkeypatch):
     monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
     uploaded = upload_version(asset_id, version.json()["id"])
     assert uploaded.status_code == 200, uploaded.text
+    assert uploaded.json()["file_url"] == ""
+    assert fake_storage.public_objects == {}
+    assert version.json()["id"] is not None
 
     activated = admin_client.post(
         f"/api/v1/admin/models/{asset_id}/versions/{version.json()['id']}/activate",
         headers=admin_headers(),
     )
     assert activated.status_code == 200, activated.text
+    assert activated.json()["file_url"] == "https://assets.example.test/" + uploaded.json()["storage_key"]
+    assert fake_storage.public_objects[uploaded.json()["storage_key"]] == valid_glb()
     assert "catalog-model" in {item["slug"] for item in client.get("/api/v1/models").json()}
 
 
@@ -223,6 +237,7 @@ def test_model_versioning_requires_ready_upload_before_activation(monkeypatch):
     uploaded = upload_version(asset_id, first_data["id"])
     assert uploaded.status_code == 200, uploaded.text
     assert uploaded.json()["processing_status"] == "ready"
+    assert uploaded.json()["file_url"] == ""
     assert uploaded.json()["size_bytes"] == len(valid_glb())
     assert len(uploaded.json()["checksum_sha256"]) == 64
 
