@@ -5,6 +5,7 @@ on:
     branches: [main, feat/backend-foundation]
     paths:
       - "backend/**"
+      - "deploy/oci/nginx-api.conf.example"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
@@ -72,7 +73,13 @@ jobs:
           assert services["admin-api"]["ports"][0]["published"] == "8001"
           assert services["api"]["ports"][0]["host_ip"] == "127.0.0.1"
           assert services["admin-api"]["ports"][0]["host_ip"] == "127.0.0.1"
-          print("Compose trust boundaries verified.")
+          api_command = services["api"]["command"]
+          assert "--proxy-headers" in api_command
+          assert "--forwarded-allow-ips=172.30.0.1" in api_command
+          proxy_network = services["api"]["networks"]["proxy_ingress"]
+          assert proxy_network == {}
+          assert services["api"]["networks"]["backend_services"] == {}
+          print("Compose trust boundaries and trusted proxy configured.")
           PY
       - name: Build backend container image
         run: docker build --tag lv-portfolio-api:ci .
