@@ -26,19 +26,15 @@ def upgrade() -> None:
     op.add_column("model_assets", sa.Column("processing_status", sa.String(length=20), nullable=False, server_default="ready"))
     op.add_column("model_assets", sa.Column("created_at", sa.DateTime(timezone=True), nullable=True))
     op.execute("UPDATE model_assets SET slug = 'model-' || id WHERE slug IS NULL")
-    op.alter_column("model_assets", "slug", nullable=False)
-    op.create_unique_constraint("uq_model_assets_slug", "model_assets", ["slug"])
+    with op.batch_alter_table("model_assets") as batch_op:
+        batch_op.alter_column("slug", nullable=False)
+    op.create_index("uq_model_assets_slug", "model_assets", ["slug"], unique=True)
     op.create_index("ix_model_assets_processing_status", "model_assets", ["processing_status"])
-    op.alter_column("model_assets", "description", server_default=None)
-    op.alter_column("model_assets", "category", server_default=None)
-    op.alter_column("model_assets", "tags", server_default=None)
-    op.alter_column("model_assets", "viewer_config", server_default=None)
-    op.alter_column("model_assets", "processing_status", server_default=None)
 
 
 def downgrade() -> None:
     op.drop_index("ix_model_assets_processing_status", table_name="model_assets")
-    op.drop_constraint("uq_model_assets_slug", "model_assets", type_="unique")
+    op.drop_index("uq_model_assets_slug", table_name="model_assets")
     for column in ("created_at", "processing_status", "checksum_sha256", "size_bytes",
                    "viewer_config", "tags", "category", "description", "slug"):
         op.drop_column("model_assets", column)
