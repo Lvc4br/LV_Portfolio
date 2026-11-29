@@ -16,13 +16,13 @@ A proteção deve impedir escrita e enumeração do bucket, não esconder assets
 
 ## Requisitos de provisionamento
 
-1. Criar bucket dedicado, inicialmente privado.
-2. Criar política IAM de privilégio mínimo para Dynamic Group da VM, limitada ao bucket.
+1. Criar bucket privado de ingestão e bucket público de publicação, sempre distintos.
+2. Criar política IAM de privilégio mínimo para Dynamic Group da VM, limitada aos dois buckets necessários.
 3. Habilitar leitura pública sem listagem somente quando o domínio/ambiente de produção estiver pronto.
 4. Verificar os cabeçalhos CORS fixos do endpoint OCI; se não atenderem à origem/headers exigidos, usar CDN/proxy com CORS configurável.
 5. Testar suporte a Range/206 Partial Content para arquivos grandes.
 6. Preferir domínio próprio/CDN quando disponível.
-7. Configurar namespace, bucket, região e endpoint base no ambiente privado. Não armazenar chaves OCI. A API nativa OCI Object Storage retorna cabeçalhos CORS fixos, não editáveis pelo cliente.
+7. Configurar namespace, nomes dos dois buckets, região e endpoint público no ambiente privado. Não armazenar chaves OCI. A API nativa OCI Object Storage retorna cabeçalhos CORS fixos, não editáveis pelo cliente.
 
 ## Upload e validação
 
@@ -56,4 +56,4 @@ O endpoint administrativo multipart está integrado ao adapter: o servidor gera 
 
 ## Runbook de provisionamento
 
-O roteiro operacional está em [oci-object-storage-runbook.md](./oci-object-storage-runbook.md). Ele descreve bucket privado inicial, Dynamic Group restrito à VM, policy limitada ao bucket, habilitação posterior de leitura sem listagem, validação de CORS/Range e teste final com PlayDate.glb. Nenhuma etapa do roteiro foi executada na OCI.
+O código implementa upload somente no bucket privado de ingestão e promoção explícita ao bucket público na ativação, com conferência de tamanho e SHA-256. O roteiro operacional está em [oci-object-storage-runbook.md](./oci-object-storage-runbook.md). Ele descreve dois buckets distintos, Dynamic Group restrito à VM, policy IAM limitada a ambos, habilitação posterior de leitura sem listagem somente no bucket público, validação de CORS/Range e teste final com PlayDate.glb. Nenhuma etapa do roteiro foi executada na OCI.
