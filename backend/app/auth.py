@@ -6,14 +6,14 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
 
-from .core import settings
+from .core import admin_settings
 
 oauth2 = OAuth2PasswordBearer(tokenUrl="/api/v1/admin/token")
 password_hash = PasswordHash.recommended()
 
 
 def verify_admin(username: str, password: str) -> bool:
-    if not secrets.compare_digest(username, settings.admin_username) or not settings.admin_password_hash:
+    if not secrets.compare_digest(username, admin_settings.admin_username) or not admin_settings.admin_password_hash:
         return False
     try:
         return password_hash.verify(password, settings.admin_password_hash)
@@ -22,10 +22,10 @@ def verify_admin(username: str, password: str) -> bool:
 
 
 def create_token(username: str) -> str:
-    expiry = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
+    expiry = datetime.now(timezone.utc) + timedelta(minutes=admin_settings.jwt_expire_minutes)
     return jwt.encode(
         {"sub": username, "exp": expiry},
-        settings.jwt_secret,
+        admin_settings.jwt_secret,
         algorithm="HS256",
     )
 
