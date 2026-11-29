@@ -13,6 +13,8 @@ if config.config_file_name is not None:
 
 # Migrations must use a direct PostgreSQL connection, never the PgBouncer pooler.
 migration_url = settings.migration_database_url or settings.database_url
+if migration_url.startswith("postgresql://"):
+    migration_url = migration_url.replace("postgresql://", "postgresql+psycopg://", 1)
 config.set_main_option("sqlalchemy.url", migration_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
