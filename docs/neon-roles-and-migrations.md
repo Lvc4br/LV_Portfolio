@@ -17,7 +17,7 @@ Estado atualizado em 2026-11-28.
 | `portfolio_admin` | API privada | SELECT/INSERT/UPDATE/DELETE nas três tabelas de aplicação e USAGE nas sequences |
 | `portfolio_owner` | Migrações | Owner usado pelo serviço one-shot `migrate`; não usar em APIs |
 
-Nenhuma role de runtime tem acesso a `alembic_version`. Os privilégios default de tabelas/sequences concedidos automaticamente a roles de runtime foram removidos para evitar exposição automática de futuras tabelas.
+Nenhuma role de runtime tem acesso a `alembic_version`. A migration `0006_model_asset_version_grants` concede à role `portfolio_admin` somente SELECT/INSERT/UPDATE/DELETE na tabela `model_asset_versions` e USAGE/SELECT na sequence correspondente; `portfolio_public` não recebe acesso a essa tabela. A concessão é condicional à existência da role, permitindo testes locais sem criar identidades de produção. Os privilégios default de tabelas/sequences concedidos automaticamente a roles de runtime foram removidos para evitar exposição automática de futuras tabelas.
 
 A role antiga `portfolio_app` ainda existe com privilégios antigos. Não a use em novos serviços. Revogação final da role antiga deve ocorrer depois de confirmar que nenhum deploy/serviço legado depende dela.
 
@@ -27,7 +27,7 @@ A role antiga `portfolio_app` ainda existe com privilégios antigos. Não a use 
 - `0002_contact_consent` — adiciona `privacy_consent_at` e `privacy_notice_version`.
 - `0003_autoincrement_ids` — configura sequences/defaults de IDs em `projects`, `model_assets` e `contact_messages`.
 
-A versão confirmada em `alembic_version` é `0003_autoincrement_ids`. As tabelas estavam vazias antes da operação; nenhum registro foi alterado. A migration foi primeiro testada em branch temporária, inspecionada e depois aplicada à branch `main`; a branch temporária foi removida.
+A versão confirmada em `alembic_version` no Neon principal permanece `0003_autoincrement_ids`. As migrations `0004` a `0006` existem somente no branch até aprovação e janela de aplicação. As tabelas estavam vazias antes da operação; nenhum registro foi alterado. A migration foi primeiro testada em branch temporária, inspecionada e depois aplicada à branch `main`; a branch temporária foi removida.
 
 ## Variáveis de ambiente
 
