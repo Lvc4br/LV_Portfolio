@@ -259,3 +259,36 @@ def test_model_with_versions_cannot_be_deleted_and_orphan_assets():
         headers=admin_headers(),
     )
     assert response.status_code == 409
+
+
+
+def test_upload_rejects_files_over_configured_limit(monkeypatch):
+    asset = create_asset("Oversized Model")
+    version = create_version(asset.json()["id"])
+    admin_app.state.object_storage = FakeStorage()
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+    monkeypatch.setenv("MAX_MODEL_UPLOAD_BYTES", "32")
+    response = upload_version(asset.json()["id"], version.json()["id"])
+    assert response.status_code == 413
+    assert admin_app.state.object_storage.objects == {}
+
+
+def test_upload_rejects_external_glb_buffer_uri():
+    document = b'{"asset":{"version":"2.0"},"buffers":[{"uri":"https://evil.example/file.bin"}]}'
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 20 + len(document)
+    invalid = (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    asset = create_asset("External Resource Model")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
