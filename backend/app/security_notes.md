@@ -8,6 +8,7 @@
 - [ ] Operator access to Admin API only through an authenticated SSH tunnel; never open TCP 8001 in the cloud firewall.
 - [ ] Migration service: one-shot `migrate` container is the only service receiving `MIGRATION_DATABASE_URL` / `portfolio_owner`.
 - [ ] Public API uses `portfolio_public`: SELECT projects/model assets and INSERT contact messages only.
+- [ ] Verify all three integer primary keys have working sequence defaults; migration `0003_autoincrement_ids` repairs existing Neon tables without replacing existing IDs.
 - [ ] Private Admin API uses `portfolio_admin`: CRUD on application tables, but no access to `alembic_version`.
 - [ ] Retire the legacy broad `portfolio_app` role from application containers after dedicated roles are provisioned and verified.
 - [ ] Public API container receives neither admin password hash/JWT secret nor migration database credentials.
