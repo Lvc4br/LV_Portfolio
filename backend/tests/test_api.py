@@ -12,7 +12,6 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 from fastapi.testclient import TestClient
 from app.main import app as public_app
 from app.admin_main import app as admin_app
-from app.auth import create_token
 
 client = TestClient(public_app)
 admin_client = TestClient(admin_app)
@@ -60,8 +59,15 @@ def valid_glb():
     )
 
 
+_admin_token = None
+
 def admin_headers():
-    return {"Authorization": f"Bearer {create_token('portfolio-admin')}"}
+    global _admin_token
+    if _admin_token is None:
+        login = admin_client.post("/api/v1/admin/token", data={"username": "portfolio-admin", "password": "test-password-strong"})
+        assert login.status_code == 200, login.text
+        _admin_token = login.json()["access_token"]
+    return {"Authorization": f"Bearer {_admin_token}"}
 
 
 def create_asset(name="Test Model", published=True):
@@ -424,3 +430,25 @@ def test_upload_rejects_external_glb_buffer_uri():
     response = upload_version(asset.json()["id"], version.json()["id"], invalid)
     assert response.status_code == 422
     assert fake.objects == {}
+
+
+def test_admin_session_can_be_revoked_by_logout():
+    login = admin_client.post("/api/v1/admin/token", data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert admin_client.get("/api/v1/admin/projects", headers=headers).status_code == 200
+    assert admin_client.post("/api/v1/admin/logout", headers=headers).status_code == 200
+    assert admin_client.get("/api/v1/admin/projects", headers=headers).status_code == 401
+
+
+def test_admin_login_failure_is_audited_without_username():
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent
+    response = admin_client.post("/api/v1/admin/token", data={"username": "not-the-admin", "password": "wrong-password"})
+    assert response.status_code == 401
+    db = SessionLocal()
+    try:
+        event = db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="failure").order_by(AdminAuditEvent.id.desc()).first()
+        assert event is not None and event.admin_subject is None
+    finally:
+        db.close()
