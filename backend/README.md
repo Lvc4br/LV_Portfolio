@@ -10,7 +10,12 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-# Edite ADMIN_PASSWORD e JWT_SECRET com valores fortes e exclusivos.
+# Gere um hash Argon2 para a senha administrativa:
+python -c "from pwdlib import PasswordHash; print(PasswordHash.recommended().hash('sua-senha-forte'))"
+# Cole o resultado em ADMIN_PASSWORD_HASH no .env.
+# Gere um segredo JWT exclusivo:
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+# Cole o resultado em JWT_SECRET no .env.
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
@@ -70,7 +75,9 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 
 ## Limitações de segurança e produção
 
-- Troque credenciais e JWT secret; os valores de exemplo não são segredos válidos.
+- A senha administrativa deve ser armazenada somente como hash Argon2 em ADMIN_PASSWORD_HASH; nunca use senha em texto puro.
+- Em APP_ENV=production, a API rejeita username padrão, hash ausente, JWT secret fraco/padrão, CORS wildcard e duração de token fora do intervalo permitido.
+- Gere JWT_SECRET aleatório e exclusivo por ambiente; nunca reutilize o segredo de desenvolvimento.
 - CORS deve conter somente as origens reais do frontend.
 - Contato ainda precisa de rate limiting, anti-bot mais forte, política de privacidade, retenção e processo de exclusão.
 - Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
