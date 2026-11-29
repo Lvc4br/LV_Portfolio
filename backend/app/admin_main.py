@@ -30,6 +30,24 @@ def make_slug(value: str) -> str:
 
 logger = logging.getLogger(__name__)
 
+
+def _audit_mutation(db: Session, request: Request, event_type: str, entity_type: str, entity_id: int) -> None:
+    """Add a minimal audit record to the caller's transaction; never store user payloads."""
+    subject = getattr(request.state, "admin_subject", None)
+    session_id = getattr(request.state, "admin_session_id", None)
+    if not subject or not session_id:
+        raise HTTPException(401, "Sessão administrativa não identificada")
+    db.add(models.AdminAuditEvent(
+        event_type=event_type,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        admin_subject=subject,
+        session_id=session_id,
+        outcome="success",
+        created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+    ))
+
+
 app = FastAPI(
     title="LV Portfolio Private Admin API",
     version="1.0.0",
@@ -86,33 +104,37 @@ def admin_projects(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/admin/projects", response_model=schemas.ProjectOut, dependencies=[Depends(current_admin)])
-def create_project(payload: schemas.ProjectIn, db: Session = Depends(get_db)):
+def create_project(payload: schemas.ProjectIn, request: Request, db: Session = Depends(get_db)):
     if db.query(models.Project).filter_by(slug=payload.slug).first():
         raise HTTPException(409, "Slug já existe")
     item = models.Project(**payload.model_dump())
     db.add(item)
+    db.flush()
+    _audit_mutation(db, request, "project.create", "project", item.id)
     db.commit()
     db.refresh(item)
     return item
 
 
 @app.put("/api/v1/admin/projects/{project_id}", response_model=schemas.ProjectOut, dependencies=[Depends(current_admin)])
-def update_project(project_id: int, payload: schemas.ProjectIn, db: Session = Depends(get_db)):
+def update_project(project_id: int, payload: schemas.ProjectIn, request: Request, db: Session = Depends(get_db)):
     item = db.query(models.Project).filter_by(id=project_id).first()
     if not item:
         raise HTTPException(404, "Projeto não encontrado")
     for key, value in payload.model_dump().items():
         setattr(item, key, value)
+    _audit_mutation(db, request, "project.update", "project", item.id)
     db.commit()
     db.refresh(item)
     return item
 
 
 @app.delete("/api/v1/admin/projects/{project_id}", dependencies=[Depends(current_admin)])
-def delete_project(project_id: int, db: Session = Depends(get_db)):
+def delete_project(project_id: int, request: Request, db: Session = Depends(get_db)):
     item = db.query(models.Project).filter_by(id=project_id).first()
     if not item:
         raise HTTPException(404, "Projeto não encontrado")
+    _audit_mutation(db, request, "project.delete", "project", item.id)
     db.delete(item)
     db.commit()
     return {"status": "deleted"}
@@ -124,7 +146,7 @@ def admin_models(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/admin/models", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
-def create_model(payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
+def create_model(payload: schemas.ModelAssetIn, request: Request, db: Session = Depends(get_db)):
     data = payload.model_dump()
     data["slug"] = make_slug(data["slug"] or data["name"])
     if db.query(models.ModelAsset).filter_by(slug=data["slug"]).first():
@@ -133,6 +155,8 @@ def create_model(payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
     item = models.ModelAsset(**data)
     db.add(item)
     try:
+        db.flush()
+        _audit_mutation(db, request, "model.create", "model_asset", item.id)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -142,7 +166,7 @@ def create_model(payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
 
 
 @app.put("/api/v1/admin/models/{asset_id}", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
-def update_model(asset_id: int, payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
+def update_model(asset_id: int, payload: schemas.ModelAssetIn, request: Request, db: Session = Depends(get_db)):
     item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
@@ -157,6 +181,7 @@ def update_model(asset_id: int, payload: schemas.ModelAssetIn, db: Session = Dep
     for key, value in data.items():
         setattr(item, key, value)
     try:
+        _audit_mutation(db, request, "model.update", "model_asset", item.id)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -166,7 +191,7 @@ def update_model(asset_id: int, payload: schemas.ModelAssetIn, db: Session = Dep
 
 
 @app.delete("/api/v1/admin/models/{asset_id}", dependencies=[Depends(current_admin)])
-def delete_model(asset_id: int, db: Session = Depends(get_db)):
+def delete_model(asset_id: int, request: Request, db: Session = Depends(get_db)):
     item = db.query(models.ModelAsset).filter_by(id=asset_id).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
@@ -178,6 +203,7 @@ def delete_model(asset_id: int, db: Session = Depends(get_db)):
             409,
             "Modelo com arquivos associados não pode ser removido por este endpoint; arquive-o e use uma rotina de limpeza auditada",
         )
+    _audit_mutation(db, request, "model.delete", "model_asset", item.id)
     db.delete(item)
     db.commit()
     return {"status": "deleted"}
@@ -216,6 +242,7 @@ def admin_messages(
 def update_message_status(
     message_id: int,
     status: str,
+    request: Request,
     db: Session = Depends(get_db),
 ):
     if status not in {"new", "read", "replied", "archived"}:
@@ -224,6 +251,7 @@ def update_message_status(
     if not item:
         raise HTTPException(404, "Mensagem não encontrada")
     item.status = status
+    _audit_mutation(db, request, "contact.status.update", "contact_message", item.id)
     db.commit()
     return {"status": status}
 
@@ -369,6 +397,7 @@ def _public_object_url(object_key: str) -> str:
 def create_model_version(
     asset_id: int,
     payload: schemas.ModelAssetVersionCreate,
+    request: Request,
     db: Session = Depends(get_db),
 ):
     asset = (
@@ -394,6 +423,8 @@ def create_model_version(
     )
     db.add(item)
     try:
+        db.flush()
+        _audit_mutation(db, request, "model.version.create", "model_asset_version", item.id)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -481,6 +512,7 @@ async def upload_model_version(
         version.size_bytes = total
         version.checksum_sha256 = digest.hexdigest()
         version.processing_status = "ready"
+        _audit_mutation(db, request, "model.version.upload", "model_asset_version", version.id)
         db.commit()
         db.refresh(version)
         return version
@@ -560,6 +592,7 @@ def activate_model_version(
         asset.size_bytes = version.size_bytes
         asset.checksum_sha256 = version.checksum_sha256
         asset.processing_status = "ready"
+        _audit_mutation(db, request, "model.version.activate", "model_asset_version", version.id)
         # Once COMMIT begins, its outcome can be ambiguous if the connection drops.
         # Keep the public object rather than risk deleting bytes already referenced by DB.
         database_commit_started = True
