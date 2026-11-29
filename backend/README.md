@@ -62,7 +62,25 @@ PostgreSQL: 16
 
 A migração `0001_initial` foi aplicada e verificada. Ela criou `projects`, `model_assets`, `contact_messages` e `alembic_version`. A role `portfolio_app` foi testada com SELECT/INSERT e tem permissões de runtime; a role proprietária fica reservada às migrações.
 
-Configure os valores como variáveis de ambiente no host do backend, nunca em arquivos versionados:
+## Execução com Docker Compose
+
+O arquivo `compose.yaml` prepara a API e um Redis privado, sem publicar a porta do Redis. A API escuta somente em `127.0.0.1:8000`, apropriado para ficar atrás de um proxy reverso com TLS.
+
+1. Copie `.env.example` para `.env`.
+2. Configure os valores de produção abaixo, além de `REDIS_PASSWORD` (segredo aleatório forte).
+3. Execute:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f api
+```
+
+O container executa `alembic upgrade head` antes de iniciar o Uvicorn. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
+
+## Variáveis obrigatórias no host de produção
+
+Configure os valores como variáveis de ambiente ou em `backend/.env` no servidor, nunca em arquivos versionados:
 
 - `APP_ENV=production`
 - `DATABASE_URL` (role `portfolio_app`, pooled)
@@ -72,9 +90,10 @@ Configure os valores como variáveis de ambiente no host do backend, nunca em ar
 - `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres)
 - `JWT_EXPIRE_MINUTES=20`
 - `CORS_ORIGINS` (origem HTTPS exata do site)
-- `RATE_LIMIT_STORAGE_URI` (Redis compartilhado com TLS quando disponível)
+- `REDIS_PASSWORD` (segredo aleatório forte e exclusivo)
+- `RATE_LIMIT_STORAGE_URI` é configurada pelo Compose para o Redis privado
 
-Gere hash e segredo localmente ou em ambiente seguro. Nunca envie valores secretos por issue, commit, chat público ou variável `VITE_*`. O repositório não contém as credenciais do Neon. Faça o deploy somente depois de configurar todas as variáveis e Redis.
+Gere hash e segredos localmente ou em ambiente seguro. Nunca envie valores secretos por issue, commit, chat público ou variável `VITE_*`. O repositório não contém as credenciais do Neon. O Compose não configura TLS público: Nginx ou outro proxy reverso deve terminar HTTPS e encaminhar para `127.0.0.1:8000`.
 
 Comandos de release:
 
@@ -112,4 +131,4 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 - O honeypot é apenas uma camada anti-bot básica; ainda faltam proteção antiabuso adicional, política de privacidade, retenção e processo de exclusão.
 - Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
 - Admin ainda usa uma única identidade configurada por ambiente e JWT; faltam gestão de usuários, revogação/rotação de sessões e MFA.
-- Antes de produção: configurar Redis, TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
+- Antes de produção: configurar TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
