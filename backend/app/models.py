@@ -121,3 +121,29 @@ class AdminAuditEvent(Base):
     session_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("admin_sessions.id", ondelete="SET NULL"), nullable=True)
     outcome: Mapped[str] = mapped_column(String(20), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AdminMfaCredential(Base):
+    __tablename__ = "admin_mfa_credentials"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    admin_subject: Mapped[str] = mapped_column(String(160), unique=True, nullable=False)
+    encrypted_secret: Mapped[str] = mapped_column(Text, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_totp_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AdminMfaRecoveryCode(Base):
+    __tablename__ = "admin_mfa_recovery_codes"
+    __table_args__ = (
+        Index("ix_admin_mfa_recovery_credential", "credential_id"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    credential_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("admin_mfa_credentials.id", ondelete="CASCADE"), nullable=False
+    )
+    code_digest: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
