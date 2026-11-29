@@ -237,6 +237,80 @@ def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
     )
 
 
+
+def _validate_glb_file(path: str, total: int, header: bytes) -> None:
+    """Validate GLB v2 container structure and reject external resource URIs."""
+    if total < 20 or header[:4] != b"glTF":
+        raise HTTPException(422, "Arquivo não possui assinatura GLB válida")
+    version = int.from_bytes(header[4:8], "little")
+    declared_length = int.from_bytes(header[8:12], "little")
+    json_length = int.from_bytes(header[12:16], "little")
+    if version != 2 or declared_length != total:
+        raise HTTPException(422, "Cabeçalho GLB inválido")
+
+    try:
+        with open(path, "rb") as glb_file:
+            glb_file.seek(12)
+            chunk_header = glb_file.read(8)
+            if len(chunk_header) != 8:
+                raise ValueError("Missing JSON chunk header")
+            json_length = int.from_bytes(chunk_header[:4], "little")
+            if (
+                chunk_header[4:8] != b"JSON"
+                or json_length < 2
+                or json_length % 4 != 0
+                or json_length > min(total - 20, 8 * 1024 * 1024)
+            ):
+                raise ValueError("Invalid JSON chunk")
+            document = json.loads(glb_file.read(json_length).decode("utf-8"))
+            if not isinstance(document, dict) or not isinstance(document.get("asset"), dict):
+                raise ValueError("Invalid glTF root")
+            if document["asset"].get("version") != "2.0":
+                raise ValueError("Unsupported glTF asset version")
+
+            def contains_uri(value: Any) -> bool:
+                if isinstance(value, dict):
+                    return "uri" in value or any(contains_uri(item) for item in value.values())
+                if isinstance(value, list):
+                    return any(contains_uri(item) for item in value)
+                return False
+
+            if contains_uri(document):
+                raise ValueError("External resource URIs are not allowed")
+
+            offset = 20 + json_length
+            binary_length = None
+            while offset < total:
+                glb_file.seek(offset)
+                chunk = glb_file.read(8)
+                if len(chunk) != 8:
+                    raise ValueError("Incomplete GLB chunk header")
+                chunk_length = int.from_bytes(chunk[:4], "little")
+                chunk_type = chunk[4:8]
+                if chunk_length % 4 != 0 or offset + 8 + chunk_length > total:
+                    raise ValueError("Invalid GLB chunk length")
+                if chunk_type == b"BIN\\x00":
+                    if binary_length is not None:
+                        raise ValueError("Multiple GLB binary chunks")
+                    binary_length = chunk_length
+                offset += 8 + chunk_length
+            if offset != total:
+                raise ValueError("Invalid GLB chunk boundaries")
+
+            buffers = document.get("buffers", [])
+            if not isinstance(buffers, list):
+                raise ValueError("Invalid buffers collection")
+            if buffers:
+                if len(buffers) != 1 or binary_length is None:
+                    raise ValueError("GLB must contain one embedded buffer")
+                byte_length = buffers[0].get("byteLength") if isinstance(buffers[0], dict) else None
+                if not isinstance(byte_length, int) or byte_length < 0 or byte_length > binary_length:
+                    raise ValueError("Invalid embedded buffer length")
+            elif binary_length is not None:
+                raise ValueError("Unexpected GLB binary chunk")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
+        raise HTTPException(422, "Estrutura interna do GLB inválida")
+
 def _storage_for_request(request: Request):
     configured = getattr(request.app.state, "object_storage", None)
     if configured is not None:
@@ -358,45 +432,7 @@ async def upload_model_version(
                     header += chunk[: 20 - len(header)]
                 digest.update(chunk)
                 temp.write(chunk)
-        if total < 20 or header[:4] != b"glTF":
-            raise HTTPException(422, "Arquivo não possui assinatura GLB válida")
-        glb_version = int.from_bytes(header[4:8], "little")
-        declared_length = int.from_bytes(header[8:12], "little")
-        json_chunk_length = int.from_bytes(header[12:16], "little")
-        json_chunk_type = header[16:20]
-        if (
-            glb_version != 2
-            or declared_length != total
-            or json_chunk_type != b"JSON"
-            or json_chunk_length < 2
-            or json_chunk_length % 4 != 0
-            or json_chunk_length > min(total - 20, 8 * 1024 * 1024)
-        ):
-            raise HTTPException(422, "Cabeçalho ou chunk JSON GLB inválido")
-        try:
-            with open(temp_path, "rb") as glb_file:
-                glb_file.seek(20)
-                document = json.loads(glb_file.read(json_chunk_length).decode("utf-8"))
-            if not isinstance(document, dict) or document.get("asset", {}).get("version") != "2.0":
-                raise ValueError("GLB asset version invalid")
-            for collection in ("buffers", "images"):
-                entries = document.get(collection, [])
-                if not isinstance(entries, list) or any(
-                    isinstance(entry, dict) and "uri" in entry for entry in entries
-                ):
-                    raise ValueError("External GLB resources are not allowed")
-            remaining = total - 20 - json_chunk_length
-            if remaining:
-                if remaining < 8:
-                    raise ValueError("Incomplete GLB binary chunk")
-                with open(temp_path, "rb") as glb_file:
-                    glb_file.seek(20 + json_chunk_length)
-                    binary_header = glb_file.read(8)
-                binary_length = int.from_bytes(binary_header[:4], "little")
-                if binary_header[4:8] != b"BIN\x00" or binary_length != remaining - 8:
-                    raise ValueError("Invalid GLB binary chunk")
-        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
-            raise HTTPException(422, "Documento JSON interno do GLB inválido")
+        _validate_glb_file(temp_path, total, header)
 
         public_url = _public_object_url(version.storage_key)
         storage = _storage_for_request(request)
