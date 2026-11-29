@@ -74,7 +74,7 @@ docker compose -f compose.yaml ps
 docker compose -f compose.yaml logs --tail=100 migrate api admin-api
 ```
 
-O serviço `migrate` precisa terminar com sucesso antes das APIs iniciarem. Alembic usa `MIGRATION_DATABASE_URL` direta e não o pooler. Não execute migrations manualmente com URL de runtime.
+O serviço `migrate` precisa terminar com sucesso antes das APIs iniciarem. Ele recebe `MIGRATION_MODE=true`, que desativa apenas as validações de CORS/Redis específicas das APIs; exige `MIGRATION_DATABASE_URL` direta e não usa o pooler. O processo de migration não instancia configurações nem recebe secrets da API administrativa. Não execute migrations manualmente com URL de runtime.
 
 Health:
 - `GET /health`: liveness.
