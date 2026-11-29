@@ -220,6 +220,45 @@ def admin_models(db: Session = Depends(get_db)):
     return db.query(models.ModelAsset).order_by(models.ModelAsset.id.desc()).all()
 
 
+@app.get("/api/v1/admin/storage/reconciliation", dependencies=[Depends(current_admin)])
+def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)):
+    """Read-only inventory comparison. Never deletes or modifies stored objects."""
+    storage = _storage_for_request(request)
+    if not callable(getattr(storage, "list_bucket_objects", None)):
+        raise HTTPException(503, "Inventário de objetos não suportado pelo storage configurado")
+    try:
+        private_inventory = storage.list_bucket_objects(public=False)
+        public_inventory = storage.list_bucket_objects(public=True)
+        versions = db.query(models.ModelAssetVersion).filter(
+            models.ModelAssetVersion.processing_status == "ready"
+        ).all()
+        referenced_private = {version.storage_key for version in versions}
+        referenced_public = {
+            version.storage_key
+            for version in versions
+            if version.is_active and bool(version.file_url)
+        }
+        from .storage import reconcile_object_inventory
+        report = reconcile_object_inventory(
+            private_objects={item["name"] for item in private_inventory},
+            public_objects={item["name"] for item in public_inventory},
+            referenced_private=referenced_private,
+            referenced_public=referenced_public,
+        )
+        return {
+            "mode": "read-only",
+            "private_object_count": len(private_inventory),
+            "public_object_count": len(public_inventory),
+            "database_ready_version_count": len(versions),
+            **report,
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Storage reconciliation inventory failed")
+        raise HTTPException(502, "Não foi possível concluir o inventário do armazenamento")
+
+
 @app.post("/api/v1/admin/models", response_model=schemas.ModelAssetOut, dependencies=[Depends(current_admin)])
 def create_model(payload: schemas.ModelAssetIn, request: Request, db: Session = Depends(get_db)):
     data = payload.model_dump()
