@@ -35,7 +35,14 @@ class FakeClient:
 
     def head_object(self, **kwargs):
         self.head_calls.append(kwargs)
-        return FakeResponse()
+        response = FakeResponse()
+        if kwargs["bucket_name"] == "portfolio-public":
+            response.headers = {
+                "content-length": "11",
+                "etag": '"public123"',
+                "content-type": "model/gltf-binary",
+            }
+        return response
 
     def get_object(self, **kwargs):
         self.get_calls.append(kwargs)
@@ -95,7 +102,8 @@ def test_publish_streams_from_private_to_public_bucket():
     assert client.get_calls[0]["bucket_name"] == "portfolio-ingest"
     assert uploader.calls[0]["bucket_name"] == "portfolio-public"
     assert uploader.calls[0]["object_name"] == "models/playdate/9f1d/model.glb"
-    assert metadata["content_length"] == 18120364
+    assert metadata["content_length"] == 11
+    assert metadata["sha256"] == "9fce9c8d8a0b6f8e7c7d9a2d9f8b7e9c8c7f6e5d4c3b2a190817161514131211"
     assert client.head_calls[0]["bucket_name"] == "portfolio-public"
 
 
