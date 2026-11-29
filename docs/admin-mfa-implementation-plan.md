@@ -63,10 +63,10 @@ Já há testes para:
 - Provisionamento em duas fases, prova TOTP de ativação, permissões 0600 e preservação de arquivos de saída preexistentes.
 - Testes concorrentes de consumo TOTP e recovery code no job PostgreSQL.
 - Ativação MFA revoga sessões administrativas anteriores e gera evento de auditoria.
+- Falha simulada após flush de sessão/auditoria reverte também o passo TOTP consumido, sem deixar sessão parcial.
 - Inicialização de produção rejeita MFA desativada, chave Fernet inválida ou chave igual ao JWT secret.
 
-Ainda precisam ser demonstrados explicitamente no CI:
-- Falha forçada de commit/auditoria sem sessão parcial.
+Ainda precisa ser demonstrado no CI:
 - CI integral verde no commit final desta implementação.
 
 ## Segurança operacional e limites
