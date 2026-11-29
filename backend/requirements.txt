@@ -12,3 +12,4 @@ pwdlib[argon2]>=0.2.1
 slowapi>=0.1.9
 python-multipart>=0.0.20
 redis>=5.0
+oci>=2.150,<3
