@@ -49,6 +49,7 @@ jobs:
           ADMIN_USERNAME: ci-admin
           ADMIN_PASSWORD_HASH: $argon2id$ci-placeholder
           JWT_SECRET: ci-only-jwt-secret-not-for-production-123456
+          ADMIN_MFA_REQUIRED: "true"
           ADMIN_MFA_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
           ADMIN_MFA_RECOVERY_PEPPER: ci-only-recovery-pepper-not-secret
         run: |
@@ -66,10 +67,12 @@ jobs:
           assert "JWT_SECRET" not in api_env
           assert "ADMIN_MFA_ENCRYPTION_KEY" not in api_env
           assert "ADMIN_MFA_RECOVERY_PEPPER" not in api_env
+          assert "ADMIN_MFA_REQUIRED" not in api_env
           assert "MIGRATION_DATABASE_URL" not in api_env
           assert "MIGRATION_DATABASE_URL" not in admin_env
           assert "ADMIN_MFA_ENCRYPTION_KEY" in admin_env
           assert "ADMIN_MFA_RECOVERY_PEPPER" in admin_env
+          assert admin_env["ADMIN_MFA_REQUIRED"] == "true"
           assert api_env["DATABASE_URL"].startswith("postgresql://portfolio_public:")
           assert admin_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
           assert migrate_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
@@ -77,6 +80,7 @@ jobs:
           assert "JWT_SECRET" not in migrate_env
           assert "ADMIN_MFA_ENCRYPTION_KEY" not in migrate_env
           assert "ADMIN_MFA_RECOVERY_PEPPER" not in migrate_env
+          assert "ADMIN_MFA_REQUIRED" not in migrate_env
           assert "MIGRATION_DATABASE_URL" in migrate_env
           assert "RATE_LIMIT_STORAGE_URI" not in migrate_env
           assert services["api"]["ports"][0]["published"] == "8000"
