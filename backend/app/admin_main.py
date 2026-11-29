@@ -561,7 +561,7 @@ def activate_model_version(
     except Exception:
         logger.exception("Model version publication failed (asset_id=%s, version_id=%s)", asset_id, version_id)
         db.rollback()
-        if published:
+        if published and not database_commit_started:
             try:
                 storage.delete_published_object(version.storage_key)
             except Exception:
