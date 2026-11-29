@@ -76,7 +76,7 @@ A primeira etapa de sessões persistidas foi implementada na branch `feat/backen
 - A role `portfolio_admin` recebe privilégios mínimos para operar sessões e inserir/consultar eventos; a API pública não recebe grants dessas tabelas.
 - Testes adicionados para logout/revogação e auditoria de login inválido.
 
-**Limites ainda existentes:** não há MFA/TOTP, rotação/revogação global de sessões, política de retenção/particionamento de auditoria nem proteção contra adulteração por um administrador com privilégios de banco. O login continua single-admin por segredo de ambiente. A auditoria de mutações de projetos/modelos ainda não foi integrada. A migration precisa passar CI e revisão antes de qualquer aplicação operacional.
+**Limites ainda existentes após esta etapa:** não há multiusuário/perfis, política de retenção/particionamento de auditoria nem proteção contra adulteração por um administrador com privilégios de banco. O login continua single-admin por segredo de ambiente. A auditoria de mutações de projetos/modelos ainda não foi integrada. A migration precisa passar CI e revisão antes de qualquer aplicação operacional.
 
 
 ## Auditoria transacional de mutações — 2026-11-29
@@ -91,3 +91,20 @@ Implementação adicionada à branch `feat/backend-foundation`:
 - Teste automatizado verifica vínculo de ator/sessão e os eventos de projeto/modelo/versão.
 
 A migration 0008 ainda não foi aplicada no Neon principal. O CI precisa validar a revisão e o teste novo antes de considerar a etapa aprovada.
+
+
+
+## MFA/TOTP e recovery — 2026-11-29
+
+Implementação adicionada à branch `feat/backend-foundation`:
+
+- Migration `0009_admin_mfa_credentials` cria credencial TOTP criptografada e códigos de recuperação; permanece branch-only e não foi aplicada ao Neon principal.
+- O segredo TOTP é criptografado com Fernet usando `ADMIN_MFA_ENCRYPTION_KEY`; a chave fica somente no ambiente do serviço privado `admin-api`.
+- Códigos de recuperação são gerados uma única vez, persistidos como HMAC-SHA256 com pepper separado e consumidos atomicamente.
+- Provisionamento em duas fases por CLI local: criar material de enrollment em arquivo exclusivo com permissões restritivas; comprovar posse com TOTP antes de ativar.
+- Ativação registra auditoria e revoga todas as sessões administrativas existentes.
+- Login exige senha mais exatamente um segundo fator (TOTP ou recovery code) antes de criar sessão; TOTP usado não pode ser reutilizado, inclusive o código usado na ativação.
+- A configuração de produção exige MFA; não há rotas MFA na API pública.
+- Testes cobrem criptografia, provisionamento, ativação, replay, recovery e isolamento de permissões.
+
+A validação de TOTP replay e permissões PostgreSQL passou no Backend CI do commit `7a9ef3f`. A revisão posterior do validador GLB e os testes de comprimento/padding de buffers estão em nova execução de CI. Não considerar a migration ou o provisionamento operacionalmente aplicados até aprovação final e autorização explícita.
