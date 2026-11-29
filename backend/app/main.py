@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -88,6 +89,8 @@ def submit_contact(
         email=payload.email,
         subject=payload.subject,
         message=payload.message,
+        privacy_consent_at=datetime.now(timezone.utc),
+        privacy_notice_version=payload.privacy_notice_version,
     )
     db.add(message)
     db.commit()
