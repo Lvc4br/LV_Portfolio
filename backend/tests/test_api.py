@@ -54,21 +54,30 @@ class FakeStorage:
         self.public_objects.pop(object_key, None)
 
 
-def valid_glb():
-    binary = b"\x00\x00\x00\x00"
-    document = b'{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}'
+def make_glb(document, binary=None):
+    if isinstance(document, str):
+        document = document.encode("utf-8")
     document += b" " * ((4 - len(document) % 4) % 4)
-    total_length = 12 + 8 + len(document) + 8 + len(binary)
+    chunks = (
+        len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    if binary is not None:
+        chunks += len(binary).to_bytes(4, "little") + b"BIN\x00" + binary
+    total_length = 12 + len(chunks)
     return (
         b"glTF"
         + (2).to_bytes(4, "little")
         + total_length.to_bytes(4, "little")
-        + len(document).to_bytes(4, "little")
-        + b"JSON"
-        + document
-        + len(binary).to_bytes(4, "little")
-        + b"BIN\x00"
-        + binary
+        + chunks
+    )
+
+
+def valid_glb():
+    return make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
+        b"\x00\x00\x00\x00",
     )
 
 
@@ -402,6 +411,48 @@ def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
     assert versions[0]["processing_status"] == "pending"
     assert versions[0]["file_url"] == ""
 
+
+
+def test_upload_rejects_glb_buffer_with_excessive_binary_padding():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
+        b"\\x00" * 8,
+    )
+    asset = create_asset("Excessive GLB Padding")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_rejects_zero_length_glb_buffer():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":0}]}',
+        b"\\x00" * 4,
+    )
+    asset = create_asset("Zero Length GLB Buffer")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
+
+def test_upload_rejects_boolean_glb_buffer_length():
+    invalid = make_glb(
+        '{"asset":{"version":"2.0"},"buffers":[{"byteLength":true}]}',
+        b"\\x00" * 4,
+    )
+    asset = create_asset("Boolean GLB Buffer Length")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
 
 
 def test_upload_rejects_nested_external_glb_uri():
