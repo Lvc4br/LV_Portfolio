@@ -243,7 +243,7 @@ def _storage_for_request(request: Request):
         return OciObjectStorage.from_instance_principal(
             namespace=namespace, bucket=bucket, region=region
         )
-    except ObjectStorageError:
+    except Exception:
         raise HTTPException(503, "Não foi possível inicializar o armazenamento")
 
 
@@ -252,23 +252,6 @@ def _public_object_url(object_key: str) -> str:
     if not base.startswith("https://"):
         raise HTTPException(503, "URL pública do armazenamento não configurada")
     return f"{base}/{quote(object_key, safe='/')}"
-
-
-@app.get(
-    "/api/v1/admin/models/{asset_id}/versions",
-    response_model=list[schemas.ModelAssetVersionOut],
-    dependencies=[Depends(current_admin)],
-)
-def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
-    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
-    if not asset:
-        raise HTTPException(404, "Modelo não encontrado")
-    return (
-        db.query(models.ModelAssetVersion)
-        .filter_by(model_asset_id=asset_id)
-        .order_by(models.ModelAssetVersion.version_number.desc())
-        .all()
-    )
 
 
 @app.post(
@@ -343,6 +326,8 @@ async def upload_model_version(
     digest = hashlib.sha256()
     total = 0
     temp_path = None
+    storage = None
+    object_uploaded = False
     try:
         with tempfile.NamedTemporaryFile(prefix="portfolio-model-", suffix=".glb", delete=False) as temp:
             temp_path = temp.name
@@ -392,6 +377,7 @@ async def upload_model_version(
                 temp_path,
                 "model/gltf-binary",
             )
+            object_uploaded = True
             metadata = await run_in_threadpool(storage.head_object, version.storage_key)
         except ObjectStorageError:
             raise HTTPException(502, "Falha no armazenamento do modelo")
@@ -411,9 +397,19 @@ async def upload_model_version(
         return version
     except HTTPException:
         db.rollback()
+        if object_uploaded and storage is not None:
+            try:
+                await run_in_threadpool(storage.delete_object, version.storage_key)
+            except Exception:
+                pass
         raise
     except Exception:
         db.rollback()
+        if object_uploaded and storage is not None:
+            try:
+                await run_in_threadpool(storage.delete_object, version.storage_key)
+            except Exception:
+                pass
         raise HTTPException(500, "Não foi possível processar o upload")
     finally:
         await file.close()
