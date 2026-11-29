@@ -180,7 +180,8 @@ def test_public_catalog_hides_model_until_upload_and_activation(monkeypatch):
 
     version = create_version(asset_id)
     assert version.status_code == 200, version.text
-    admin_app.state.object_storage = FakeStorage()
+    fake_storage = FakeStorage()
+    admin_app.state.object_storage = fake_storage
     monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
     uploaded = upload_version(asset_id, version.json()["id"])
     assert uploaded.status_code == 200, uploaded.text
