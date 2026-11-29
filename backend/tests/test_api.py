@@ -273,6 +273,61 @@ def test_upload_rejects_files_over_configured_limit(monkeypatch):
     assert admin_app.state.object_storage.objects == {}
 
 
+
+
+def test_upload_rejects_storage_size_mismatch_and_cleans_up(monkeypatch):
+    class MismatchedStorage(FakeStorage):
+        def __init__(self):
+            super().__init__()
+            self.deleted = []
+
+        def head_object(self, object_key):
+            return {"content_length": len(self.objects[object_key]) + 1}
+
+        def delete_object(self, object_key):
+            self.deleted.append(object_key)
+            super().delete_object(object_key)
+
+    asset = create_asset("Mismatched Storage Model")
+    version = create_version(asset.json()["id"])
+    fake = MismatchedStorage()
+    admin_app.state.object_storage = fake
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    response = upload_version(asset.json()["id"], version.json()["id"])
+
+    assert response.status_code == 502
+    assert fake.objects == {}
+    assert len(fake.deleted) >= 1
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset.json()['id']}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "pending"
+    assert versions[0]["file_url"] == ""
+
+
+def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
+    class FailingStorage(FakeStorage):
+        def upload_file(self, object_key, file_path, content_type):
+            raise RuntimeError("simulated storage outage")
+
+    asset = create_asset("Storage Failure Model")
+    version = create_version(asset.json()["id"])
+    admin_app.state.object_storage = FailingStorage()
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    response = upload_version(asset.json()["id"], version.json()["id"])
+
+    assert response.status_code == 500
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset.json()['id']}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "pending"
+    assert versions[0]["file_url"] == ""
+
+
 def test_upload_rejects_external_glb_buffer_uri():
     document = b'{"asset":{"version":"2.0"},"buffers":[{"uri":"https://evil.example/file.bin"}]}'
     document += b" " * ((4 - len(document) % 4) % 4)
