@@ -88,12 +88,12 @@ API pública:
 
 API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
 - POST `/api/v1/admin/token`
-- CRUD de projetos e modelos em `/api/v1/admin/*`
+- CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
 - Consulta e atualização de status de mensagens.
 
 ## Armazenamento de modelos 3D
 
-O catálogo guarda metadados do modelo, slug, descrição, categoria, tags, configuração flexível JSON/JSONB do viewer, tamanho, checksum e estado de processamento. A migration `0004_model_asset_metadata` está no branch, mas ainda precisa passar pela CI e ser aplicada ao Neon. O catálogo ainda referencia `file_url`: upload e armazenamento dos binários GLB/GLTF não estão implementados. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado e nenhuma credencial de Object Storage está configurada.
+O catálogo guarda metadados do modelo, slug, descrição, categoria, tags, configuração flexível JSON/JSONB do viewer, tamanho, checksum e estado de processamento. As migrations `0004_model_asset_metadata` e `0005_model_asset_versions` estão no branch. A `0004` já passou pela CI, mas nenhuma das duas foi aplicada ao Neon principal. O catálogo mantém os metadados da versão ativa e o histórico imutável fica em `model_asset_versions`, com número sequencial, chave de armazenamento, URL, formato, tamanho, checksum, status e indicador de versão ativa. A API privada permite listar, criar e ativar versões; somente versões `ready` podem ser ativadas. A migration `0005_model_asset_versions` ainda precisa passar pela CI. Upload e armazenamento dos binários GLB/GLTF ainda não estão implementados. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado e nenhuma credencial de Object Storage está configurada.
 
 ## Testes
 
