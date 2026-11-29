@@ -18,6 +18,16 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 - Remoção de criação automática de tabelas durante a importação da aplicação.
 - CI aplica migrações, verifica consistência entre modelos e migrações e executa testes.
 
+## Segurança administrativa — implementado nesta etapa
+
+- Senha administrativa validada com hash Argon2 via pwdlib; não há mais comparação com senha em texto puro.
+- Autenticação falha de forma fechada quando hash não está configurado.
+- Configuração de produção valida username, hash, JWT secret, CORS sem wildcard e duração de token.
+- Testes adicionados para login válido, senha incorreta e acesso com bearer token.
+- Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
+
+Atenção: o rate limiting de login ainda não foi implementado. O backend continua não sendo apropriado para exposição pública até concluir essa proteção e validar o workflow.
+
 ## Próximas prioridades
 
 1. Executar e avaliar o workflow no GitHub; corrigir qualquer falha encontrada.
