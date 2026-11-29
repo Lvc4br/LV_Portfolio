@@ -1,6 +1,6 @@
 # Armazenamento de assets 3D — arquitetura e estado real
 
-Status em 29/11/2026: backend de catálogo, versionamento e upload GLB implementados na branch `feat/backend-foundation`. OCI e fluxo ponta a ponta ainda não foram provisionados/testados.
+Status em 29/11/2026: backend de catálogo, versionamento, ingestão privada e promoção explícita para bucket público implementados na branch `feat/backend-foundation`. OCI e fluxo ponta a ponta ainda não foram provisionados/testados.
 
 ## Decisões
 
@@ -51,8 +51,8 @@ O endpoint de upload:
 5. Valida o JSON glTF e `asset.version == "2.0"`.
 6. Rejeita propriedades `uri` em qualquer profundidade do JSON, incluindo extensions, para impedir dependências externas.
 7. Valida limites/alinhamento dos chunks, no máximo um BIN e o buffer embutido.
-8. Envia ao storage, confirma o tamanho via HEAD e só então marca a versão como `ready`.
-9. Em falha, tenta excluir o objeto enviado e mantém a versão fora de `ready`.
+8. Envia exclusivamente ao bucket privado de ingestão e confirma o tamanho via HEAD; somente então marca a versão como `ready` (ainda privada).
+9. Em falha, tenta excluir o objeto de ingestão e mantém a versão fora de `ready`.
 
 O validador é uma barreira estrutural e não substitui validação semântica completa da especificação glTF nem análise antimalware. Arquivos de origem ainda devem ser revisados antes da publicação.
 
@@ -68,18 +68,16 @@ O validador é uma barreira estrutural e não substitui validação semântica c
 
 ## Decisão de armazenamento para produção
 
-**Estado atual do código:** adapter aponta para um bucket OCI configurado por `OCI_STORAGE_BUCKET`. O upload grava nesse bucket e monta `file_url` a partir de `OCI_PUBLIC_BASE_URL`.
+**Estado atual do código:** o adapter OCI usa dois buckets distintos:
+- `OCI_INGEST_BUCKET`: privado, recebe uploads pendentes e versões prontas ainda não aprovadas.
+- `OCI_PUBLIC_BUCKET`: recebe somente versões aprovadas pela operação explícita de ativação.
+- `OCI_PUBLIC_BASE_URL`: URL HTTPS do bucket público ou CDN.
 
-**Risco conhecido:** se esse bucket for configurado como `ObjectReadWithoutList`, qualquer objeto nele poderá ser baixado anonimamente por quem souber sua chave, inclusive uma versão ainda pendente. UUID reduz descoberta, mas não fornece autorização.
+O endpoint de upload não gera URL pública nem copia o arquivo para o bucket público. A versão fica `ready`, com `file_url` vazio, após upload privado e HEAD. Na ativação, o backend transmite o objeto do bucket privado ao público, confere tamanho e SHA-256 do conteúdo transmitido e só então atualiza a versão ativa e o catálogo em uma transação. Se a publicação falhar ou a transação não confirmar, tenta excluir o objeto público recém-criado. A promoção usa uma chave UUID imutável e o bucket de destino precisa ser distinto do bucket de ingestão.
 
-**Arquitetura de produção recomendada antes de abrir a leitura pública:**
-- bucket privado de ingestão para uploads pendentes e arquivos em revisão;
-- bucket de publicação separado, com leitura pública sem listagem ou CDN;
-- operação de publicação explícita que copie/promova somente versão aprovada;
-- banco só marca a versão como publicável/ativa depois da confirmação do objeto no destino público;
-- rotina auditada para limpeza de objetos órfãos e versões antigas.
+**Limite operacional importante:** a compensação de falha é best-effort. Uma indisponibilidade prolongada da OCI durante a limpeza pode deixar um objeto público órfão; monitoramento e rotina auditada de reconciliação/limpeza continuam necessários. A versão privada original permanece no bucket de ingestão. Versões que já foram aprovadas anteriormente permanecem públicas mesmo depois de deixarem de ser a versão ativa; isso é intencional para preservar histórico/rollback, e exige política de retenção futura.
 
-Essa promoção entre buckets ainda não está implementada. Até existir, não habilitar leitura pública no bucket de ingestão. O fluxo atual só deve ser usado em teste com bucket privado ou com arquivos cuja divulgação já esteja autorizada.
+A política IAM da VM deve permitir ler/escrever/excluir objetos no bucket privado e escrever/excluir no bucket público, sem conceder listagem pública. Não habilitar leitura pública no bucket de ingestão. O bucket público pode usar `ObjectReadWithoutList` apenas depois da validação real de IAM, URL e conteúdo autorizado.
 
 ## CORS e entrega
 
@@ -106,7 +104,7 @@ CORS não é controle de acesso: não impede clientes fora do navegador de baixa
 
 - CI backend e integração PostgreSQL para a branch mais recente.
 - Teste real de Instance Principals, upload, HEAD e delete na OCI.
-- Implementar e testar promoção privada → pública antes de tornar assets acessíveis anonimamente.
+- Teste ponta a ponta da promoção privada → pública com OCI real, incluindo falha/limpeza e permissões IAM.
 - Upload de `PlayDate.glb`, verificação de SHA-256 e tamanho.
 - Teste HTTP Range/206 e carregamento pelo viewer Three.js.
 - Teste de rollback de versão e limpeza auditada.
