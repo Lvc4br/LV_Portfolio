@@ -113,7 +113,8 @@ def test_admin_message_summary_requires_auth_and_counts():
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"},
     )
-    headers = {"Authorization": f"Bearer {login.json()[\"access_token\"]}"}
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
     response = client.get("/api/v1/admin/messages/summary", headers=headers)
     assert response.status_code == 200
     summary = response.json()
