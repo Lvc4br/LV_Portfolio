@@ -4,15 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from app.storage import OciObjectStorage
+from app.storage import OciObjectStorage, ObjectStorageError
 
 
 class FakeUploadManager:
-    def __init__(self):
+    def __init__(self, client):
         self.calls = []
+        self.client = client
 
     def upload_file(self, **kwargs):
         self.calls.append(kwargs)
+        with open(kwargs["file_path"], "rb") as source:
+            self.client.objects[(kwargs["bucket_name"], kwargs["object_name"])] = source.read()
 
 
 class FakeResponse:
@@ -33,41 +36,43 @@ class FakeClient:
         self.head_calls = []
         self.delete_calls = []
         self.get_calls = []
+        self.objects = {("portfolio-ingest", "models/playdate/9f1d/model.glb"): b"private-glb"}
 
     def head_object(self, **kwargs):
         self.head_calls.append(kwargs)
-        response = FakeResponse()
-        if kwargs["bucket_name"] == "portfolio-public":
-            response.headers = {
-                "content-length": "11",
-                "etag": '"public123"',
-                "content-type": "model/gltf-binary",
-            }
-        return response
+        payload = self.objects.get((kwargs["bucket_name"], kwargs["object_name"]), b"")
+        return type("Response", (), {"headers": {
+            "content-length": str(len(payload)),
+            "etag": '"fake-etag"',
+            "content-type": "model/gltf-binary",
+        }})()
 
     def get_object(self, **kwargs):
         self.get_calls.append(kwargs)
-        return FakeObjectResponse()
+        payload = self.objects[(kwargs["bucket_name"], kwargs["object_name"])]
+        return FakeObjectResponse(payload)
 
     def delete_object(self, **kwargs):
         self.delete_calls.append(kwargs)
+        self.objects.pop((kwargs["bucket_name"], kwargs["object_name"]), None)
 
 
 def provider():
     client = FakeClient()
-    uploader = FakeUploadManager()
+    uploader = FakeUploadManager(client)
     return OciObjectStorage(client, uploader, "namespace", "portfolio-ingest", "portfolio-public"), client, uploader
 
 
 def test_upload_uses_private_ingest_bucket(tmp_path: Path):
     asset = tmp_path / "model.glb"
     asset.write_bytes(b"glTF")
-    storage, _, uploader = provider()
+    storage, client, uploader = provider()
     storage.upload_file("models/playdate/9f1d/model.glb", asset, "model/gltf-binary")
     assert len(uploader.calls) == 1
     assert uploader.calls[0]["object_name"] == "models/playdate/9f1d/model.glb"
     assert uploader.calls[0]["bucket_name"] == "portfolio-ingest"
     assert uploader.calls[0]["allow_multipart_uploads"] is True
+    assert client.objects[("portfolio-ingest", "models/playdate/9f1d/model.glb")] == b"glTF"
 
 
 @pytest.mark.parametrize("key", [
@@ -87,14 +92,14 @@ def test_head_object_reads_only_private_ingest_bucket():
     storage, client, _ = provider()
     metadata = storage.head_object("models/playdate/9f1d/model.glb")
     assert metadata == {
-        "content_length": 18120364,
-        "etag": '"abc123"',
+        "content_length": 11,
+        "etag": '"fake-etag"',
         "content_type": "model/gltf-binary",
     }
     assert client.head_calls[0]["bucket_name"] == "portfolio-ingest"
 
 
-def test_publish_streams_from_private_to_public_bucket():
+def test_publish_streams_from_private_to_public_bucket_and_verifies_readback():
     storage, client, uploader = provider()
     metadata = storage.publish_object(
         "models/playdate/9f1d/model.glb",
@@ -106,11 +111,31 @@ def test_publish_streams_from_private_to_public_bucket():
     assert metadata["content_length"] == 11
     assert metadata["sha256"] == hashlib.sha256(b"private-glb").hexdigest()
     assert client.head_calls[0]["bucket_name"] == "portfolio-public"
+    assert client.get_calls[1]["bucket_name"] == "portfolio-public"
+
+
+def test_publish_rejects_corrupted_public_readback_and_cleans_object():
+    storage, client, _ = provider()
+
+    class CorruptingUploadManager(FakeUploadManager):
+        def upload_file(self, **kwargs):
+            self.calls.append(kwargs)
+            self.client.objects[(kwargs["bucket_name"], kwargs["object_name"])] = b"corrupted!!"
+
+    storage.upload_manager = CorruptingUploadManager(client)
+    with pytest.raises(ObjectStorageError, match="Integridade"):
+        storage.publish_object(
+            "models/playdate/9f1d/model.glb",
+            "models/playdate/9f1d/model.glb",
+        )
+    assert ("portfolio-public", "models/playdate/9f1d/model.glb") not in client.objects
+    assert client.delete_calls[-1]["bucket_name"] == "portfolio-public"
 
 
 def test_delete_targets_private_and_public_buckets_separately():
     storage, client, _ = provider()
     storage.delete_object("models/playdate/9f1d/model.glb")
+    client.objects[("portfolio-public", "models/playdate/9f1d/model.glb")] = b"public"
     storage.delete_published_object("models/playdate/9f1d/model.glb")
     assert [call["bucket_name"] for call in client.delete_calls] == [
         "portfolio-ingest", "portfolio-public"
