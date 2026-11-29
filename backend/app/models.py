@@ -112,7 +112,7 @@ class AdminSession(Base):
 
 class AdminAuditEvent(Base):
     __tablename__ = "admin_audit_events"
-    __table_args__ = (Index("ix_admin_audit_events_created_at", "created_at"),)
+    __table_args__ = (Index("ix_admin_audit_events_created_at", "created_at"), Index("ix_admin_audit_events_entity", "entity_type", "entity_id"))
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     event_type: Mapped[str] = mapped_column(String(80), nullable=False)
     entity_type: Mapped[str | None] = mapped_column(String(40), nullable=True)
