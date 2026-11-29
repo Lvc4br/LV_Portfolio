@@ -133,6 +133,51 @@ class OciObjectStorage:
                 close()
         return digest.hexdigest(), total
 
+    def list_bucket_objects(self, *, public: bool = False, page_size: int = 1000) -> list[dict[str, Any]]:
+        """Return a complete paginated inventory; never mutates bucket contents."""
+        if not 1 <= page_size <= 1000:
+            raise ValueError("page_size deve estar entre 1 e 1000")
+        bucket = self.public_bucket if public else self.ingest_bucket
+        objects: list[dict[str, Any]] = []
+        cursor = None
+        seen_cursors: set[str] = set()
+        try:
+            while True:
+                kwargs = {
+                    "namespace_name": self.namespace,
+                    "bucket_name": bucket,
+                    "limit": page_size,
+                    "fields": "name,size,etag,md5,timeCreated",
+                }
+                if cursor:
+                    kwargs["start"] = cursor
+                response = self.client.list_objects(**kwargs)
+                data = response.data
+                for item in data.objects:
+                    name = getattr(item, "name", None)
+                    if not isinstance(name, str):
+                        raise ObjectStorageError("Inventário OCI retornou chave inválida")
+                    self._validate_key(name)
+                    objects.append({
+                        "name": name,
+                        "size": getattr(item, "size", None),
+                        "etag": getattr(item, "etag", None),
+                        "md5": getattr(item, "md5", None),
+                        "time_created": getattr(item, "time_created", None),
+                    })
+                next_cursor = getattr(data, "next_start_with", None)
+                if not next_cursor:
+                    break
+                if next_cursor in seen_cursors or next_cursor == cursor:
+                    raise ObjectStorageError("Paginação OCI retornou cursor repetido")
+                seen_cursors.add(next_cursor)
+                cursor = next_cursor
+            return objects
+        except ObjectStorageError:
+            raise
+        except Exception as exc:
+            raise ObjectStorageError("Falha ao inventariar objetos na OCI") from exc
+
     def head_object(self, object_key: str) -> dict[str, Any]:
         self._validate_key(object_key)
         try:
