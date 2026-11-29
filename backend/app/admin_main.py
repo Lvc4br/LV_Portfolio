@@ -379,7 +379,7 @@ async def upload_model_version(
                     glb_file.seek(20 + json_chunk_length)
                     binary_header = glb_file.read(8)
                 binary_length = int.from_bytes(binary_header[:4], "little")
-                if binary_header[4:8] != b"BIN\\x00" or binary_length != remaining - 8:
+                if binary_header[4:8] != b"BIN\x00" or binary_length != remaining - 8:
                     raise ValueError("Invalid GLB binary chunk")
         except (UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
             raise HTTPException(422, "Documento JSON interno do GLB inválido")
