@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "development-only-secret-change-before-deploy-000000"
     jwt_expire_minutes: int = 20
     cors_origins: str = "http://localhost:4173,http://localhost:5173"
+    rate_limit_storage_uri: str = "memory://"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -26,6 +27,8 @@ class Settings(BaseSettings):
                 raise ValueError("Wildcard CORS origins are forbidden in production")
             if self.jwt_expire_minutes < 5 or self.jwt_expire_minutes > 60:
                 raise ValueError("JWT_EXPIRE_MINUTES must be between 5 and 60 in production")
+            if not self.rate_limit_storage_uri.startswith(("redis://", "rediss://")):
+                raise ValueError("RATE_LIMIT_STORAGE_URI must use shared Redis in production")
         return self
 
 
