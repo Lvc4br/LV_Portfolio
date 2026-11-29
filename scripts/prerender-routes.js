@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { ptBRProjectContent } from "../src/data/ptBRProjectContent.js";
 
-const siteUrl = (process.env.VITE_SITE_URL || "https://lvc4br.github.io").replace(/\/+$/, "");
+const siteUrl = (process.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app").replace(/\/+$/, "");
 const basePath = (process.env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "");
 const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
@@ -30,11 +30,11 @@ const pageMetadata = {
   },
   "/": {
     title: "Luca Toniolo — 3D × Código",
-    description: "Portfólio de Luca Toniolo: projetos 3D, desenvolvimento front-end, design digital e experiências web com foco em clareza e execução criativa.",
+    description: "Portfólio de Luca Toniolo: desenvolvimento de sistemas, automação, inteligência artificial, projetos 3D e tecnologia criativa.",
   },
   "/work": {
     title: "Projetos selecionados — Luca Toniolo",
-    description: "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.",
+    description: "Conheça projetos selecionados de desenvolvimento de sistemas, automação, visualização 3D e tecnologia criativa de Luca Toniolo.",
   },
   "/work/3d": {
     title: "3D e visualização — Luca Toniolo",
@@ -42,7 +42,7 @@ const pageMetadata = {
   },
   "/work/code": {
     title: "Desenvolvimento e UX — Luca Toniolo",
-    description: "Projetos de desenvolvimento front-end, exercícios de programação, protótipos interativos e UX de Luca Toniolo.",
+    description: "Projetos de software, APIs, automação, exercícios de programação e protótipos interativos de Luca Toniolo.",
   },
 };
 
