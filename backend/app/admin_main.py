@@ -611,7 +611,7 @@ async def upload_model_version(
     except Exception:
         logger.exception("Model version upload failed (asset_id=%s, version_id=%s)", asset_id, version_id)
         db.rollback()
-        if object_uploaded and storage is not None:
+        if object_uploaded and storage is not None and not database_commit_started:
             try:
                 await run_in_threadpool(storage.delete_object, version.storage_key)
             except Exception:
