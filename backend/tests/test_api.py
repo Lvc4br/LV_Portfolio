@@ -105,3 +105,17 @@ def test_admin_message_filters_and_pagination():
     if response.json():
         assert response.json()[0]["subject"] == "Pagination check"
         assert "created_at" in response.json()[0]
+
+
+def test_admin_message_summary_requires_auth_and_counts():
+    assert client.get("/api/v1/admin/messages/summary").status_code == 401
+    login = client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    headers = {"Authorization": f"Bearer {login.json()[\"access_token\"]}"}
+    response = client.get("/api/v1/admin/messages/summary", headers=headers)
+    assert response.status_code == 200
+    summary = response.json()
+    assert {"new", "read", "replied", "archived", "total"} <= summary.keys()
+    assert summary["total"] == sum(summary[key] for key in ("new", "read", "replied", "archived"))
