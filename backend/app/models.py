@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import BigInteger, Boolean, DateTime, Integer, JSON, String, Text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects import postgresql
 from .db import Base
@@ -53,13 +53,13 @@ class ContactMessage(Base):
 class ModelAssetVersion(Base):
     __tablename__ = "model_asset_versions"
     __table_args__ = (
-        __import__("sqlalchemy").UniqueConstraint(
+        UniqueConstraint(
             "model_asset_id", "version_number", name="uq_model_asset_version_number"
         ),
         __import__("sqlalchemy").UniqueConstraint(
             "storage_key", name="uq_model_asset_version_storage_key"
         ),
-        __import__("sqlalchemy").CheckConstraint(
+        CheckConstraint(
             "version_number > 0", name="ck_model_asset_versions_number_positive"
         ),
         __import__("sqlalchemy").CheckConstraint(
@@ -76,7 +76,7 @@ class ModelAssetVersion(Base):
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     model_asset_id: Mapped[int] = mapped_column(
-        Integer, __import__("sqlalchemy").ForeignKey("model_assets.id", ondelete="CASCADE"), index=True
+        Integer, ForeignKey("model_assets.id", ondelete="CASCADE"), index=True
     )
     version_number: Mapped[int] = mapped_column(Integer)
     storage_key: Mapped[str] = mapped_column(String(500), unique=True)
