@@ -30,6 +30,8 @@ export default function Contact() {
           subject: "Contato pelo portfólio",
           message: String(formData.get("message") || "").trim(),
           honeypot: "",
+          privacy_consent: formData.get("privacy_consent") === "yes",
+          privacy_notice_version: "2026-11-28",
         };
         response = await fetch(`${apiBaseUrl}/api/v1/contact`, {
           method: "POST",
@@ -104,6 +106,8 @@ export default function Contact() {
               {message.length} / {MAX_CHARS}
             </span>
           </label>
+
+          <input type="hidden" name="privacy_notice_version" value="2026-11-28" />
 
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
