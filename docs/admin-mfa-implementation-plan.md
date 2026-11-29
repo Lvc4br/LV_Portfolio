@@ -1,6 +1,6 @@
 # MFA administrativa — implementação e critérios
 
-**Status:** implementação funcional em validação no CI; ainda não provisionada nem ativada em produção.  
+**Status:** implementação funcional validada no Backend CI (SQLite + PostgreSQL 16 + Docker build) no commit `cd1e369`; ainda não provisionada nem ativada em produção.  
 **Escopo:** somente a API administrativa privada. A vitrine pública continua sem login, sessão ou painel administrativo.
 
 ## O que já foi implementado
@@ -77,8 +77,7 @@ Já há testes para:
 - Falha simulada após flush de sessão/auditoria reverte também o passo TOTP consumido, sem deixar sessão parcial.
 - Inicialização de produção rejeita MFA desativada, chave Fernet inválida ou chave igual ao JWT secret.
 
-Ainda precisa ser demonstrado no CI:
-- CI integral verde no commit final desta implementação.
+Backend CI integral passou no commit `cd1e369`: migrations, `alembic check`, testes SQLite, Docker Compose, build da imagem e job PostgreSQL 16 (migrations, grants, consistência e testes de API/concor­rência).
 
 ## Segurança operacional e limites
 
@@ -86,4 +85,4 @@ Ainda precisa ser demonstrado no CI:
 - Nenhuma credencial MFA real foi provisionada.
 - Nenhum secret real foi criado, enviado ou registrado no GitHub.
 - OCI, DNS, TLS, deploy e merge do PR #40 permanecem fora desta etapa e dependem de autorização explícita.
-- A MFA só deve ser considerada pronta após CI verde, revisão de concorrência/rollback e provisionamento controlado no ambiente privado.
+- A implementação está validada em CI. A ativação operacional em produção continua pendente de revisão final, aplicação autorizada da migration 0009 e provisionamento controlado no ambiente privado.
