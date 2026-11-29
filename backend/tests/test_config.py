@@ -114,6 +114,7 @@ def test_public_api_imports_in_production_without_admin_secrets():
         "ADMIN_MFA_ENCRYPTION_KEY",
         "ADMIN_MFA_RECOVERY_PEPPER",
         "MIGRATION_MODE",
+        "MIGRATION_DATABASE_URL",
     ):
         env.pop(key, None)
     env.update({
@@ -164,3 +165,31 @@ def test_migration_settings_load_without_redis_or_admin_secrets():
 def test_migration_mode_requires_direct_migration_database_url():
     with pytest.raises(ValidationError, match="MIGRATION_DATABASE_URL is required"):
         Settings(**production_settings(migration_mode=True, migration_database_url=None))
+
+
+def test_private_admin_api_fails_startup_without_production_mfa():
+    env = os.environ.copy()
+    for key in (
+        "ADMIN_MFA_REQUIRED",
+        "ADMIN_MFA_ENCRYPTION_KEY",
+        "ADMIN_MFA_RECOVERY_PEPPER",
+    ):
+        env.pop(key, None)
+    env.update({
+        "APP_ENV": "production",
+        "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
+        "CORS_ORIGINS": "https://portfolio.example.test",
+        "RATE_LIMIT_STORAGE_URI": "redis://localhost:6379/0",
+        "ADMIN_USERNAME": "portfolio-admin",
+        "ADMIN_PASSWORD_HASH": "non-empty-test-hash",
+        "JWT_SECRET": "test-only-production-jwt-secret-123456",
+    })
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.admin_main import app; assert app.title"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "ADMIN_MFA_REQUIRED" in result.stderr
