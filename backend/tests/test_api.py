@@ -76,3 +76,32 @@ def test_admin_token_grants_access():
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 200
+
+def test_admin_message_filters_and_pagination():
+    # create a real contact record (honeypot intentionally empty)
+    created = client.post(
+        "/api/v1/contact",
+        json={
+            "name": "Test Inbox",
+            "email": "inbox@example.com",
+            "subject": "Pagination check",
+            "message": "This is a valid test message for the inbox.",
+            "honeypot": "",
+        },
+    )
+    assert created.status_code == 200
+    login = client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    response = client.get(
+        "/api/v1/admin/messages?search=Pagination&limit=1&offset=0",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert len(response.json()) <= 1
+    if response.json():
+        assert response.json()[0]["subject"] == "Pagination check"
+        assert "created_at" in response.json()[0]
