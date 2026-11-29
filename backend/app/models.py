@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from sqlalchemy import BigInteger, Boolean, DateTime, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.dialects import postgresql
 from .db import Base
 
 
@@ -26,8 +27,8 @@ class ModelAsset(Base):
     file_url: Mapped[str] = mapped_column(String(1000))
     thumbnail_url: Mapped[str] = mapped_column(String(1000), default="")
     format: Mapped[str] = mapped_column(String(20), default="glb")
-    tags: Mapped[list] = mapped_column(JSON, default=list)
-    viewer_config: Mapped[dict] = mapped_column(JSON, default=dict)
+    tags: Mapped[list] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=list)
+    viewer_config: Mapped[dict] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=dict)
     size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     checksum_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     processing_status: Mapped[str] = mapped_column(String(20), default="ready", index=True)
