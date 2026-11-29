@@ -22,6 +22,13 @@ admin_client = TestClient(admin_app)
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
+    assert admin_client.get("/health").json() == {"status": "ok"}
+
+
+def test_admin_readiness_checks_database():
+    response = admin_client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
 
 
 def test_readiness_checks_database():
