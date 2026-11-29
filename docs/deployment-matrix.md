@@ -7,7 +7,7 @@ Aplicação estática React + Vite com rotas pré-renderizadas. Após o build, `
 - **GitHub:** repositório público para código, histórico e automações (visibilidade escolhida pelo autor).
 - **Vercel:** hospedagem pública oficial do frontend, em [https://luca-toniolo.vercel.app](https://luca-toniolo.vercel.app).
 - **Neon:** PostgreSQL provisionado para o backend, projeto `restless-pond-53230465`, database `portfolio`, branch `main`; migrations até `0003_autoincrement_ids` e roles dedicadas `portfolio_public`, `portfolio_admin` e `portfolio_owner` já configuradas.
-- **GitHub Pages:** fluxo alternativo legado. Não é o endereço oficial; publicação em repositório privado depende do plano e das configurações.
+- **GitHub Pages:** fluxo alternativo legado. Não é o endereço oficial; disponibilidade depende do plano e das configurações do Pages.
 - **Oracle Cloud Infrastructure (OCI):** destino planejado para o backend, mas VM, DNS, TLS, firewall e deploy ainda não foram provisionados/verificados. Não afirmar que a API está em produção.
 
 ## 1. Vercel — publicação atual
