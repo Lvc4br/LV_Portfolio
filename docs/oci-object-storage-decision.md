@@ -48,7 +48,12 @@ O endpoint administrativo multipart está integrado ao adapter: o servidor gera 
 ## Estado atual
 
 - Neon guarda metadados e histórico de versões.
-- Adapter OCI implementado com testes simulados.
+- Adapter OCI implementado com testes simulados, incluindo cobertura de upload multipart, HEAD, exclusão, chaves inválidas, falha de upload e divergência de tamanho.
 - Bucket, Dynamic Group, IAM policy, domínio/CDN e CORS pendentes.
-- Endpoint multipart, validação GLB e publicação integrada pendentes.
+- Endpoint multipart, validação GLB e ativação de versões implementados na branch; validação ponta a ponta com OCI real pendente.
 - Migrations 0004 e 0005 no branch, ainda não aplicadas ao Neon principal.
+
+
+## Runbook de provisionamento
+
+O roteiro operacional está em [oci-object-storage-runbook.md](./oci-object-storage-runbook.md). Ele descreve bucket privado inicial, Dynamic Group restrito à VM, policy limitada ao bucket, habilitação posterior de leitura sem listagem, validação de CORS/Range e teste final com PlayDate.glb. Nenhuma etapa do roteiro foi executada na OCI.
