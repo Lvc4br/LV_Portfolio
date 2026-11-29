@@ -204,6 +204,41 @@ def test_public_catalog_hides_model_until_upload_and_activation(monkeypatch):
     assert "catalog-model" in {item["slug"] for item in client.get("/api/v1/models").json()}
 
 
+def test_activation_rejects_checksum_mismatch_and_cleans_public_object(monkeypatch):
+    class CorruptPromotionStorage(FakeStorage):
+        def publish_object(self, source_key, destination_key):
+            metadata = super().publish_object(source_key, destination_key)
+            metadata["sha256"] = "0" * 64
+            return metadata
+
+    asset = create_asset("Checksum Guard")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    storage = CorruptPromotionStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    uploaded = upload_version(asset_id, version.json()["id"])
+    assert uploaded.status_code == 200, uploaded.text
+    assert storage.objects
+    assert storage.public_objects == {}
+
+    activation = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{version.json()['id']}/activate",
+        headers=admin_headers(),
+    )
+    assert activation.status_code == 502
+    assert storage.public_objects == {}
+
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+    )
+    assert versions.status_code == 200
+    assert versions.json()[0]["is_active"] is False
+    assert versions.json()[0]["file_url"] == ""
+
+
 def test_upload_rejects_invalid_glb_before_storage():
     asset = create_asset("Invalid Upload")
     version = create_version(asset.json()["id"])
