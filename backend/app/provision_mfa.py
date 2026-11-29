@@ -16,7 +16,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from .core import admin_settings
+from .admin_core import admin_settings
 from .db import SessionLocal
 from . import models
 from .mfa import (
