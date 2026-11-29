@@ -133,18 +133,20 @@ class OciObjectStorage:
                 bucket_name=self.ingest_bucket,
                 object_name=source_key,
             )
-            with tempfile.NamedTemporaryFile(prefix="portfolio-publish-", delete=False) as temp:
-                temp_path = temp.name
-                while True:
-                    chunk = response.data.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    source_digest.update(chunk)
-                    source_total += len(chunk)
-                    temp.write(chunk)
-            close = getattr(response.data, "close", None)
-            if callable(close):
-                close()
+            try:
+                with tempfile.NamedTemporaryFile(prefix="portfolio-publish-", delete=False) as temp:
+                    temp_path = temp.name
+                    while True:
+                        chunk = response.data.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        source_digest.update(chunk)
+                        source_total += len(chunk)
+                        temp.write(chunk)
+            finally:
+                close = getattr(response.data, "close", None)
+                if callable(close):
+                    close()
 
             upload_started = True
             self.upload_manager.upload_file(
