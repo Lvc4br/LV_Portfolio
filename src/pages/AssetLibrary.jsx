@@ -10,7 +10,7 @@ export default function AssetLibrary() {
   const [assets, setAssets] = useState([]), [selectedId, setSelectedId] = useState("cube-test-001");
   const [query, setQuery] = useState(""), [category, setCategory] = useState("all");
   const [busy, setBusy] = useState(true), [message, setMessage] = useState("Carregando catálogo…"), [modelUrl, setModelUrl] = useState(null);
-  const fileRef = useRef(null), jsonRef = useRef(null), objectUrl = useRef(null);
+  const fileRef = useRef(null), jsonRef = useRef(null), objectUrl = useRef(null), initialSelectedId = useRef(selectedId);
 
   function resolveModel(asset) {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -33,7 +33,7 @@ export default function AssetLibrary() {
     listAssets().then((records) => {
       if (!live) return;
       setAssets(records);
-      const chosen = records.find((item) => item.id === selectedId) || records[0] || null;
+      const chosen = records.find((item) => item.id === initialSelectedId.current) || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
       setMessage(records.length + " asset(s) na biblioteca local.");
     }).catch((error) => { if (live) setMessage(error.message || "Não foi possível abrir a biblioteca."); })
