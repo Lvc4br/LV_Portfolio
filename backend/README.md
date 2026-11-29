@@ -64,7 +64,7 @@ Branch: `main`
 Região: São Paulo  
 PostgreSQL: 16
 
-A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. A migração `0002_contact_consent` adiciona os campos opcionais de evidência de consentimento aos registros existentes e será aplicada pelo próximo deploy/migration run. A role legada `portfolio_app` ainda possui permissões amplas e não deve ser usada pelos containers após a criação e validação das roles dedicadas `portfolio_public` e `portfolio_admin`. A role proprietária fica reservada às migrações.
+A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. As migrações `0002_contact_consent` e `0003_autoincrement_ids` adicionam evidência de consentimento e corrigem a geração automática dos IDs quando ausente no schema existente; ambas serão aplicadas pelo próximo deploy/migration run. A role legada `portfolio_app` ainda possui permissões amplas e não deve ser usada pelos containers após a criação e validação das roles dedicadas `portfolio_public` e `portfolio_admin`. A role proprietária fica reservada às migrações.
 
 ## Execução com Docker Compose
 
