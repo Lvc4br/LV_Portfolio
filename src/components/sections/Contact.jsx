@@ -20,7 +20,7 @@ export default function Contact() {
 
     try {
       const formData = new FormData(form);
-      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\\/+$/, "");
+      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
       let response;
 
       if (apiBaseUrl) {
