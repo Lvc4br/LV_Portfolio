@@ -18,14 +18,25 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_production_security(self):
         if self.app_env.lower() in {"production", "prod"}:
+            if not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+                raise ValueError("DATABASE_URL must use PostgreSQL in production")
+            if not self.migration_database_url or not self.migration_database_url.startswith(
+                ("postgresql://", "postgresql+psycopg://")
+            ):
+                raise ValueError("MIGRATION_DATABASE_URL must be a direct PostgreSQL URL in production")
+            if "-pooler." in self.migration_database_url:
+                raise ValueError("MIGRATION_DATABASE_URL must not use the Neon pooler")
             if self.admin_username == "admin" or len(self.admin_username.strip()) < 3:
                 raise ValueError("ADMIN_USERNAME must be changed before production")
             if not self.admin_password_hash.strip():
                 raise ValueError("ADMIN_PASSWORD_HASH is required in production")
             if len(self.jwt_secret) < 32 or self.jwt_secret.startswith("development-only"):
                 raise ValueError("JWT_SECRET must be a unique secret of at least 32 characters")
-            if "*" in [origin.strip() for origin in self.cors_origins.split(",")]:
-                raise ValueError("Wildcard CORS origins are forbidden in production")
+            origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+            if not origins or "*" in origins or any(origin.startswith("http://localhost") for origin in origins):
+                raise ValueError("CORS_ORIGINS must contain explicit public HTTPS origins")
+            if any(not origin.startswith("https://") for origin in origins):
+                raise ValueError("CORS_ORIGINS must use HTTPS in production")
             if self.jwt_expire_minutes < 5 or self.jwt_expire_minutes > 60:
                 raise ValueError("JWT_EXPIRE_MINUTES must be between 5 and 60 in production")
             if not self.rate_limit_storage_uri.startswith(("redis://", "rediss://")):
