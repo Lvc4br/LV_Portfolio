@@ -1,76 +1,76 @@
-# Plano de implementação — MFA administrativa
+# MFA administrativa — implementação e critérios
 
-**Status:** desenho aprovado para implementação na branch `feat/backend-foundation`; ainda não habilitado em produção.  
-**Escopo:** somente a API administrativa privada. A vitrine pública continuará sem login, sessão ou painel administrativo.
+**Status:** implementação funcional em validação no CI; ainda não provisionada nem ativada em produção.  
+**Escopo:** somente a API administrativa privada. A vitrine pública continua sem login, sessão ou painel administrativo.
 
-## Objetivo e invariantes
+## O que já foi implementado
 
-- Exigir senha **e** segundo fator antes de criar qualquer `AdminSession` ou emitir JWT.
-- Não manter endpoint HTTP de bootstrap, fallback password-only, bypass de emergência ou MFA opcional quando a credencial estiver ativa.
-- Não expor MFA, QR code, segredo TOTP ou códigos de recuperação no frontend público, logs, telemetria ou respostas de erro.
-- Preservar o acesso administrativo somente pelo serviço privado/túnel SSH.
-- Não habilitar a funcionalidade no Neon principal ou em OCI como parte desta implementação.
+- Dependências explícitas pyotp e cryptography.
+- Migration 0009_admin_mfa_credentials, com segredo cifrado, estado de ativação, último passo TOTP consumido e hashes de códigos de recuperação.
+- Modelos SQLAlchemy alinhados com a migration.
+- Primitivas TOTP com janela limitada de ±1 passo, cifragem Fernet e HMAC com pepper independente para códigos de recuperação.
+- Login privado aceita senha + TOTP ou senha + código de recuperação; exatamente um segundo fator.
+- Senha correta sem segundo fator não cria sessão quando a credencial MFA está ativa.
+- Em produção, ADMIN_MFA_REQUIRED é obrigatório e a inicialização falha se estiver desativado ou sem chave Fernet/pepper.
+- Consumo atômico do passo TOTP e do código de recuperação para rejeitar reutilização concorrente.
+- Falhas de autenticação são auditadas sem registrar username, senha, código, segredo, URI ou token.
+- O serviço público não recebe as variáveis secretas MFA; migration e API pública também não as recebem.
+- CI inclui verificação de grants nas tabelas MFA.
 
-## Fluxo de provisionamento
+## Provisionamento em duas fases
 
-A primeira inscrição será feita por comando operacional local, executado em ambiente confiável com acesso à base administrativa. Não haverá endpoint público ou rota de autoinscrição.
+O comando operacional é executado localmente no host administrativo, nunca por endpoint HTTP:
 
-1. O operador executa um comando de provisionamento autenticado no host administrativo.
-2. O comando gera segredo TOTP aleatório, cifra o segredo com Fernet e a chave exclusiva `ADMIN_MFA_ENCRYPTION_KEY`.
-3. A chave de cifragem é independente de `JWT_SECRET`, armazenada somente no secret manager/ambiente privado e nunca no banco.
-4. O comando grava a credencial e os hashes dos códigos de recuperação numa transação.
-5. O URI otpauth e os códigos de recuperação são entregues uma única vez em arquivo local com permissões restritas. O arquivo não é versionado nem enviado ao navegador.
-6. O operador confirma a configuração no autenticador. O login já exige o TOTP provisionado; não existe fase de login apenas com senha após o provisionamento.
+1. Gerar material de inscrição em arquivo novo com permissão 0600:
+   python -m app.provision_mfa --output /caminho-protegido/admin-mfa-bootstrap.json
+2. Importar o URI TOTP no autenticador e guardar os códigos de recuperação offline.
+3. Confirmar posse do autenticador e ativar a credencial:
+   python -m app.provision_mfa --activate-code 123456
 
-O provisionamento deve falhar de forma segura se já existir credencial ativa. Rotação/reinscrição exigirá procedimento operacional explícito, autenticação do operador e revogação de todas as sessões existentes.
+A primeira etapa grava o segredo cifrado e os hashes de recuperação, mas deixa a credencial pendente/desativada. A segunda exige um TOTP válido, ativa a credencial e grava o passo usado na ativação para impedir que o mesmo código seja reutilizado imediatamente no login.
 
-## Login
+O arquivo de bootstrap é criado com O_EXCL e permissão 0600; um caminho já existente nunca é sobrescrito ou removido. O arquivo contém segredo TOTP e códigos de recuperação em texto claro, portanto deve ser transferido por canal seguro e apagado de forma segura após a guarda apropriada.
 
-- O formulário OAuth2 recebe `username`, `password` e `totp_code`.
-- Senha incorreta, código ausente/incorreto, credencial ausente ou falha de decifragem não emitem JWT nem criam sessão.
-- O código TOTP é validado com janela pequena e documentada (passo atual ±1).
-- O passo TOTP aceito é persistido de forma atômica para impedir reutilização do mesmo código em requisições concorrentes.
-- Código de recuperação pode substituir o TOTP uma única vez. O hash é consumido atomicamente; o valor original nunca é persistido.
-- Mensagens de erro externas são genéricas para não revelar se usuário, senha ou MFA estavam corretos.
-- Toda tentativa relevante é auditada sem registrar senha, código, segredo, URI, token ou código de recuperação.
-- Rate limit continua ativo e testes devem comprovar que falhas MFA não geram sessão.
+O provisionamento falha se já existir uma credencial para o administrador. Reinscrição e recuperação administrativa exigem procedimento operacional separado, auditado e com revogação de sessões; não existe endpoint de autoinscrição ou fallback password-only.
 
-## Persistência proposta (migration 0009)
+## Fluxo de login
 
-- `admin_mfa_credentials`: identidade administrativa, segredo cifrado, instante de ativação, último passo TOTP consumido e metadados mínimos.
-- `admin_mfa_recovery_codes`: hash do código, identidade/credencial associada, instante de consumo e índice único do hash.
-- Restrições e índices impedem múltiplas credenciais ativas para a mesma identidade e duplicação de códigos.
-- A role de runtime administrativa recebe apenas os privilégios estritamente necessários; a role pública não recebe nenhum privilégio nessas tabelas.
-- A chave de cifragem nunca é gravada em migration, tabela ou arquivo versionado.
+- Campos: username, password e exatamente um entre totp_code ou recovery_code.
+- A credencial MFA ativa exige segundo fator independentemente da configuração permissiva de desenvolvimento.
+- ADMIN_MFA_REQUIRED=true em produção também bloqueia login se ainda não houver credencial ativa.
+- TOTP aceita o passo atual ±1, com comparação temporal e atualização condicional no banco.
+- Código de recuperação é normalizado para ASCII, transformado em HMAC-SHA256 com pepper independente e consumido por UPDATE ... WHERE consumed_at IS NULL.
+- A sessão e o evento de login bem-sucedido só são persistidos após o fator ser validado/consumido.
+- Respostas externas de falha são genéricas; limite de tentativas permanece ativo.
 
-## Testes de aceitação obrigatórios
+## Persistência e privilégios
 
-1. Login com senha correta sem TOTP: 401 e nenhuma sessão.
-2. Login com TOTP inválido/expirado: 401 e nenhuma sessão.
-3. Login com TOTP válido: uma sessão persistida e JWT emitido.
-4. Reutilização do mesmo passo TOTP: rejeitada.
-5. Código de recuperação válido: aceito uma única vez.
-6. Duas requisições concorrentes com o mesmo código de recuperação: no máximo uma aceita.
-7. Segredo cifrado não aparece em texto claro no banco.
-8. Chave ausente/incorreta em produção: serviço administrativo falha fechado, sem login password-only.
-9. Falha de auditoria/transação: não emitir token nem manter sessão parcial.
-10. A API pública não recebe variáveis, rotas ou dependências MFA.
+- admin_mfa_credentials: identidade administrativa, segredo cifrado, enabled, instante de ativação e último passo TOTP consumido.
+- admin_mfa_recovery_codes: digest HMAC único, credencial associada e instante de consumo.
+- A role portfolio_admin recebe SELECT/INSERT/UPDATE e uso das sequences necessárias.
+- O privilégio PUBLIC é revogado nas duas tabelas; a role pública não recebe privilégios.
+- ADMIN_MFA_ENCRYPTION_KEY e ADMIN_MFA_RECOVERY_PEPPER são exclusivos do container admin-api; não são passados à API pública nem ao container de migrations.
+- A chave Fernet não pode ser igual ou derivada de JWT_SECRET; ambas são secrets independentes.
 
-## Sequência de entrega
+## Critérios de teste
 
-1. Adicionar dependências TOTP/criptografia e validação de configuração.
-2. Criar migration 0009 e modelos/índices.
-3. Criar comando operacional de provisionamento com saída local restrita.
-4. Alterar login para exigir TOTP ou recovery code antes de `create_token`.
-5. Implementar consumo atômico de passo/código e auditoria de falhas.
-6. Criar testes unitários, de API, concorrência e integração PostgreSQL.
-7. Atualizar `.env.example`, Compose, CI e documentação de recuperação/rotação.
-8. Exigir CI verde antes de considerar MFA concluída.
+Já há testes para:
+- Cifragem e decifragem do segredo, inclusive rejeição de chave incorreta.
+- TOTP atual, código inválido e janela estreita de relógio.
+- Hash de recuperação com pepper independente e normalização ASCII.
+- Login sem segundo fator, TOTP inválido, TOTP válido, replay, recovery code de uso único e rejeição quando dois fatores são enviados.
+- Ausência da rota de login na API pública.
 
-## Fora do escopo desta etapa
+Ainda precisam ser demonstrados explicitamente no CI:
+- Concorrência real em PostgreSQL para duas requisições usando o mesmo passo TOTP/código de recuperação.
+- Falha de commit/auditoria sem sessão parcial.
+- Verificação do arquivo de bootstrap e do fluxo de ativação em testes de CLI.
+- CI integral verde no commit final desta implementação.
 
-- Implementação de painel administrativo ou login no site público.
-- Provisionamento OCI, publicação de buckets, DNS, TLS ou deploy.
-- Aplicação de migrations no Neon principal.
-- Merge do PR #40.
+## Segurança operacional e limites
 
+- Nenhuma migration 0009 foi aplicada no Neon principal.
+- Nenhuma credencial MFA real foi provisionada.
+- Nenhum secret real foi criado, enviado ou registrado no GitHub.
+- OCI, DNS, TLS, deploy e merge do PR #40 permanecem fora desta etapa e dependem de autorização explícita.
+- A MFA só deve ser considerada pronta após CI verde, revisão de concorrência/rollback e provisionamento controlado no ambiente privado.
