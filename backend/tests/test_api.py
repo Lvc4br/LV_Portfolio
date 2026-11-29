@@ -36,6 +36,22 @@ def test_public_project_list():
     assert isinstance(response.json(), list)
 
 
+def test_contact_requires_privacy_consent_and_known_notice_version():
+    payload = {
+        "name": "Visitante",
+        "email": "visitante@example.com",
+        "subject": "Contato",
+        "message": "Mensagem de contato válida.",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    missing_consent = {**payload, "privacy_consent": False}
+    assert client.post("/api/v1/contact", json=missing_consent).status_code == 422
+    unknown_notice = {**payload, "privacy_notice_version": "unknown"}
+    assert client.post("/api/v1/contact", json=unknown_notice).status_code == 422
+
+
 def test_contact_honeypot_returns_received():
     response = client.post(
         "/api/v1/contact",
