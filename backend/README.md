@@ -45,6 +45,45 @@ Reverter uma migração (somente após avaliar o impacto):
 alembic downgrade -1
 ```
 
+### URLs separadas para aplicação e migrações
+
+- `DATABASE_URL`: conexão de runtime da API. Use a role restrita `portfolio_app`; para tráfego web, prefira a URL pooled do Neon.
+- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. Alembic usa esta URL quando definida; caso contrário, mantém compatibilidade com `DATABASE_URL` nos ambientes locais e no CI.
+
+Não dê permissões de proprietário à role usada pela API. Não execute Alembic com a URL pooled do PgBouncer.
+
+## Neon provisionado
+
+Projeto: `lv-portfolio-db`  
+Database: `portfolio`  
+Branch: `main`  
+Região: São Paulo  
+PostgreSQL: 16
+
+A migração `0001_initial` foi aplicada e verificada. Ela criou `projects`, `model_assets`, `contact_messages` e `alembic_version`. A role `portfolio_app` foi testada com SELECT/INSERT e tem permissões de runtime; a role proprietária fica reservada às migrações.
+
+Configure os valores como variáveis de ambiente no host do backend, nunca em arquivos versionados:
+
+- `APP_ENV=production`
+- `DATABASE_URL` (role `portfolio_app`, pooled)
+- `MIGRATION_DATABASE_URL` (role `portfolio_owner`, direct)
+- `ADMIN_USERNAME` (nome próprio, não `admin`)
+- `ADMIN_PASSWORD_HASH` (hash Argon2)
+- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres)
+- `JWT_EXPIRE_MINUTES=20`
+- `CORS_ORIGINS` (origem HTTPS exata do site)
+- `RATE_LIMIT_STORAGE_URI` (Redis compartilhado com TLS quando disponível)
+
+Gere hash e segredo localmente ou em ambiente seguro. Nunca envie valores secretos por issue, commit, chat público ou variável `VITE_*`. O repositório não contém as credenciais do Neon. Faça o deploy somente depois de configurar todas as variáveis e Redis.
+
+Comandos de release:
+
+```bash
+cd backend
+alembic upgrade head
+alembic check
+```
+
 ## Endpoints atuais
 
 - GET `/health`
@@ -55,23 +94,13 @@ alembic downgrade -1
 - CRUD administrativo de projetos e assets 3D
 - GET `/api/v1/admin/messages`; PATCH para status de mensagens
 
-## Banco de dados
-
-SQLite é apenas o padrão local. Para PostgreSQL, configure `DATABASE_URL` no ambiente com uma URL compatível com psycopg, por exemplo:
-
-```text
-postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE
-```
-
-Não coloque credenciais reais no repositório. Migrações são aplicadas explicitamente pelo comando `alembic upgrade head`.
-
 ## Testes
 
 ```bash
 pytest -q
 ```
 
-O workflow Backend CI aplica as migrações, verifica divergências entre modelos e migrações e executa os testes.
+O workflow Backend CI aplica as migrações, verifica divergências entre modelos e migrações e executa os testes em SQLite e PostgreSQL 16 com Redis 7.
 
 ## Limitações de segurança e produção
 
@@ -83,4 +112,4 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 - O honeypot é apenas uma camada anti-bot básica; ainda faltam proteção antiabuso adicional, política de privacidade, retenção e processo de exclusão.
 - Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
 - Admin ainda usa uma única identidade configurada por ambiente e JWT; faltam gestão de usuários, revogação/rotação de sessões e MFA.
-- Antes de produção: configurar PostgreSQL, Redis, TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
+- Antes de produção: configurar Redis, TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
