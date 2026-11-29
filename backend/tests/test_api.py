@@ -183,6 +183,55 @@ def test_admin_message_summary_requires_auth_and_counts():
     assert {"new", "read", "replied", "archived", "total"} <= response.json().keys()
 
 
+def test_storage_reconciliation_detects_corrupted_public_copy(monkeypatch):
+    class IntegrityStorage(FakeStorage):
+        def list_bucket_objects(self, *, public=False, page_size=1000):
+            bucket = self.public_objects if public else self.objects
+            return [{"name": key, "size": len(value)} for key, value in bucket.items()]
+
+        def sha256_object(self, object_key, *, public=False):
+            bucket = self.public_objects if public else self.objects
+            payload = bucket[object_key]
+            return hashlib.sha256(payload).hexdigest(), len(payload)
+
+    storage = IntegrityStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    asset = create_asset("Integrity Diagnostic Model")
+    assert asset.status_code == 200, asset.text
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    assert version.status_code == 200, version.text
+    version_id = version.json()["id"]
+    uploaded = upload_version(asset_id, version_id)
+    assert uploaded.status_code == 200, uploaded.text
+    activated = admin_client.post(
+        f"/api/v1/admin/models/{asset_id}/versions/{version_id}/activate",
+        headers=admin_headers(),
+    )
+    assert activated.status_code == 200, activated.text
+
+    object_key = uploaded.json()["storage_key"]
+    original = storage.public_objects[object_key]
+    storage.public_objects[object_key] = b"x" * len(original)
+
+    response = admin_client.get(
+        "/api/v1/admin/storage/reconciliation",
+        headers=admin_headers(),
+    )
+
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["checksum_mismatch_private"] == []
+    assert report["checksum_mismatch_public"] == [object_key]
+    assert report["size_mismatch_private"] == []
+    assert report["size_mismatch_public"] == []
+    assert report["missing_private"] == []
+    assert report["missing_public"] == []
+    assert storage.objects[object_key] == original
+
+
 def test_storage_reconciliation_endpoint_is_private_and_read_only():
     class InventoryStorage(FakeStorage):
         def __init__(self):
