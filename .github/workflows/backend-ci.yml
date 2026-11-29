@@ -17,6 +17,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./test.db
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: test-password
+      JWT_SECRET: test-only-secret-not-for-production
     defaults:
       run:
         working-directory: backend
@@ -26,4 +31,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: pytest -q
+      - name: Apply database migrations
+        run: alembic upgrade head
+      - name: Check migration/model consistency
+        run: alembic check
+      - name: Run backend tests
+        run: pytest -q
