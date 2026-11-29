@@ -69,7 +69,7 @@ A migração `0001_initial` foi aplicada e verificada no ambiente Neon provision
 O Compose inicia três serviços: `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
 
 1. Copie `.env.example` para `.env`.
-2. Configure os valores de produção abaixo, além de `REDIS_PASSWORD` (segredo aleatório forte).
+2. Configure `DATABASE_URL` com a role runtime restrita `portfolio_app`, `MIGRATION_DATABASE_URL` com a role proprietária direta `portfolio_owner`, os segredos administrativos e `REDIS_PASSWORD`.
 3. Execute:
 
 ```bash
@@ -78,7 +78,7 @@ docker compose ps
 docker compose logs -f api
 ```
 
-O container executa `alembic upgrade head` antes de iniciar o Uvicorn. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
+O serviço one-shot `migrate` executa `alembic upgrade head` com a credencial `portfolio_owner` e precisa terminar com sucesso antes dos serviços de API iniciarem. Essa credencial não é passada aos containers `api` ou `admin-api`. A API pública recebe somente `DATABASE_URL` da role `portfolio_app`, CORS e Redis; o serviço administrativo recebe a mesma role runtime e, adicionalmente, os segredos de autenticação. Nenhum dos serviços de API recebe `MIGRATION_DATABASE_URL`. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
 
 ## Variáveis obrigatórias no host de produção
 
@@ -86,10 +86,10 @@ Configure os valores como variáveis de ambiente ou em `backend/.env` no servido
 
 - `APP_ENV=production`
 - `DATABASE_URL` deve ser PostgreSQL com a role `portfolio_app` (preferencialmente pooled).
-- `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`.
-- `ADMIN_USERNAME` (identidade privada, não `admin`)
-- `ADMIN_PASSWORD_HASH` (hash Argon2, usado somente pelo serviço privado)
-- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres; usado somente pelo serviço privado)
+- `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`; é consumida somente pelo serviço temporário `migrate`.
+- `ADMIN_USERNAME` (identidade privada, não `admin`; entregue somente ao serviço privado)
+- `ADMIN_PASSWORD_HASH` (hash Argon2; entregue somente ao serviço privado)
+- `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres; entregue somente ao serviço privado)
 - `JWT_EXPIRE_MINUTES=20`
 - `CORS_ORIGINS` (origem HTTPS exata do site)
 - `REDIS_PASSWORD` (segredo aleatório forte e exclusivo)
@@ -127,7 +127,7 @@ O workflow Backend CI aplica as migrações, verifica divergências entre modelo
 
 Quando a API estiver publicada, configure `VITE_API_BASE_URL` no ambiente de build do frontend com a URL pública HTTPS (sem barra final). O formulário envia JSON para `/api/v1/contact`. Enquanto a variável estiver vazia, o formulário mantém o provedor Getform atual como fallback, evitando interromper o contato antes do deploy.
 
-O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` e exige que a API pública `/ready` responda antes de concluir. O Compose também inicia a API administrativa em serviço separado e vinculada apenas ao loopback do host.
+O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` (migração one-shot + APIs + Redis) e exige que as duas APIs respondam antes de concluir. O serviço `migrate` é o único que recebe `MIGRATION_DATABASE_URL`; a API pública não recebe segredos administrativos nem a credencial proprietária do banco.
 
 Pré-requisitos no servidor:
 - Ubuntu com Docker Engine, plugin Docker Compose e `curl`.
