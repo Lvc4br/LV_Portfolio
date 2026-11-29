@@ -64,6 +64,27 @@ describe("ThreeJSViewer", () => {
     expect(scene.destroy).toHaveBeenCalledOnce();
   });
 
+  it("destroys the previous scene when the requested GLB changes", async () => {
+    const firstScene = createSceneResult();
+    const secondScene = createSceneResult();
+    createThreeScene
+      .mockResolvedValueOnce(firstScene)
+      .mockResolvedValueOnce(secondScene);
+
+    const { rerender, unmount } = render(<ThreeJSViewer modelUrl="/models/first.glb" />);
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+
+    rerender(<ThreeJSViewer modelUrl="/models/second.glb" />);
+
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(firstScene.destroy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(secondScene.stats).toBeDefined());
+
+    unmount();
+    expect(secondScene.destroy).toHaveBeenCalledOnce();
+  });
+
   it("destroys a scene that finishes initializing after the viewer unmounts", async () => {
     let resolveScene;
     createThreeScene.mockReturnValueOnce(new Promise((resolve) => { resolveScene = resolve; }));
