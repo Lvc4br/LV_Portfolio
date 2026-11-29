@@ -18,7 +18,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from .db import get_db
 from . import models, schemas
-from .auth import current_admin, create_token, verify_admin
+from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
 from .rate_limit import limiter
 
 
@@ -58,10 +58,26 @@ def readiness(db: Session = Depends(get_db)):
 
 @app.post("/api/v1/admin/token")
 @limiter.limit("5/minute")
-def login(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends()):
+def login(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
     if not verify_admin(form.username, form.password):
+        db.add(models.AdminAuditEvent(event_type="admin.login", admin_subject=None, session_id=None, outcome="failure", created_at=now))
+        db.commit()
         raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
-    return {"access_token": create_token(form.username), "token_type": "bearer"}
+    return {"access_token": create_token(form.username, db), "token_type": "bearer"}
+
+
+@app.post("/api/v1/admin/logout")
+def logout(token: str = Depends(oauth2), subject: str = Depends(current_admin), db: Session = Depends(get_db)):
+    payload = token_payload(token)
+    digest = hashlib.sha256(payload["jti"].encode("utf-8")).hexdigest()
+    session = db.query(models.AdminSession).filter_by(jti_digest=digest, admin_subject=subject, revoked_at=None).first()
+    if session:
+        now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        session.revoked_at = now
+        db.add(models.AdminAuditEvent(event_type="admin.logout", admin_subject=subject, session_id=session.id, outcome="success", created_at=now))
+        db.commit()
+    return {"status": "logged_out"}
 
 
 @app.get("/api/v1/admin/projects", response_model=list[schemas.ProjectOut], dependencies=[Depends(current_admin)])
