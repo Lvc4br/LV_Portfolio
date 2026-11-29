@@ -22,9 +22,12 @@
 - [ ] TLS termination and exact HTTPS allowed origins.
 - [ ] Rate-limit contact and login routes with shared Redis.
 - [ ] Consider CAPTCHA/anti-bot verification for public contact.
-- [ ] Add admin MFA, session revocation/rotation, and a stronger credential lifecycle before long-term operation.
+- [x] Implement TOTP MFA + one-time recovery codes for the private Admin API; production requires MFA and fails closed without a valid encrypted credential.
+- [x] Revoke all existing administrator sessions when MFA is activated; TOTP steps and recovery codes are consumed atomically.
+- [ ] Provision MFA in the private production environment only after migration 0009 is reviewed/applied with explicit authorization; implement a separately audited MFA rotation/recovery procedure.
 - [ ] Add file upload validation, file size caps, MIME/extension checks, scanning and isolated storage before enabling upload.
 - [ ] Maintain Alembic migrations, encrypted backups, and tested restore procedures.
+- [ ] Keep ADMIN_MFA_ENCRYPTION_KEY and ADMIN_MFA_RECOVERY_PEPPER in the private admin-api environment only; never pass them to the public API or migration container.
 - [ ] Maintain the privacy notice, retention process, and request/deletion workflow for contact messages.
 - [ ] Review dependency updates and automated security checks.
 - [ ] Keep debug docs disabled for the private Admin API and do not expose debug endpoints in production.
