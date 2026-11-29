@@ -1,3 +1,4 @@
+from cryptography.fernet import Fernet
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -59,6 +60,10 @@ class AdminSettings(BaseSettings):
                 raise ValueError("ADMIN_MFA_REQUIRED must be enabled in production")
             if not self.admin_mfa_encryption_key or not self.admin_mfa_recovery_pepper or len(self.admin_mfa_recovery_pepper) < 32:
                 raise ValueError("Administrator MFA encryption key and recovery pepper are required in production")
+            try:
+                Fernet(self.admin_mfa_encryption_key.encode("ascii"))
+            except (ValueError, UnicodeEncodeError):
+                raise ValueError("ADMIN_MFA_ENCRYPTION_KEY must be a valid Fernet key")
         return self
 
 
