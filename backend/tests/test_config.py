@@ -159,3 +159,8 @@ def test_migration_settings_load_without_redis_or_admin_secrets():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_migration_mode_requires_direct_migration_database_url():
+    with pytest.raises(ValidationError, match="MIGRATION_DATABASE_URL is required"):
+        Settings(**production_settings(migration_mode=True, migration_database_url=None))
