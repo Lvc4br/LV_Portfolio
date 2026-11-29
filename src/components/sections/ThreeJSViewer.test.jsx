@@ -55,38 +55,47 @@ describe("ThreeJSViewer", () => {
   it("locks page scrolling only while the viewer is fullscreen", async () => {
     let fullscreenElement = null;
     const originalFullscreenDescriptor = Object.getOwnPropertyDescriptor(document, "fullscreenElement");
+    const originalExitFullscreen = document.exitFullscreen;
     Object.defineProperty(document, "fullscreenElement", {
       configurable: true,
       get: () => fullscreenElement,
     });
 
-    const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument());
+    let unmount;
+    try {
+      ({ unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument());
 
-    const layout = screen.getByRole("region", { name: /cena 3d interativa/i }).parentElement;
-    layout.requestFullscreen = vi.fn(async () => {
-      fullscreenElement = layout;
-      document.dispatchEvent(new Event("fullscreenchange"));
-    });
-    document.exitFullscreen = vi.fn(async () => {
-      fullscreenElement = null;
-      document.dispatchEvent(new Event("fullscreenchange"));
-    });
+      const layout = screen.getByRole("region", { name: /cena 3d interativa/i }).parentElement;
+      layout.requestFullscreen = vi.fn(async () => {
+        fullscreenElement = layout;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+      document.exitFullscreen = vi.fn(async () => {
+        fullscreenElement = null;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
 
-    fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
-    await waitFor(() => expect(document.body).toHaveClass("is-3d-fullscreen"));
-    expect(layout.requestFullscreen).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByRole("button", { name: "Tela cheia" }));
+      await waitFor(() => expect(document.body).toHaveClass("is-3d-fullscreen"));
+      expect(layout.requestFullscreen).toHaveBeenCalledOnce();
 
-    fireEvent.click(screen.getByRole("button", { name: "Sair da tela cheia" }));
-    await waitFor(() => expect(document.body).not.toHaveClass("is-3d-fullscreen"));
-
-    unmount();
-    if (originalFullscreenDescriptor) {
-      Object.defineProperty(document, "fullscreenElement", originalFullscreenDescriptor);
-    } else {
-      delete document.fullscreenElement;
+      fireEvent.click(screen.getByRole("button", { name: "Sair da tela cheia" }));
+      await waitFor(() => expect(document.body).not.toHaveClass("is-3d-fullscreen"));
+    } finally {
+      unmount?.();
+      if (originalFullscreenDescriptor) {
+        Object.defineProperty(document, "fullscreenElement", originalFullscreenDescriptor);
+      } else {
+        delete document.fullscreenElement;
+      }
+      if (originalExitFullscreen) {
+        document.exitFullscreen = originalExitFullscreen;
+      } else {
+        delete document.exitFullscreen;
+      }
+      document.body.classList.remove("is-3d-fullscreen");
     }
-    delete document.exitFullscreen;
   });
 
   it("destroys the initialized scene when the viewer unmounts", async () => {
