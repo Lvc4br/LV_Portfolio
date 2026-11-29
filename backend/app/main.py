@@ -1,4 +1,6 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Request
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -6,8 +8,11 @@ from .core import settings
 from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin
+from .rate_limit import limiter
 
 app = FastAPI(title="LV Portfolio API", version="1.0.0", description="API do portfólio pessoal.")
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET","POST","PUT","PATCH","DELETE"], allow_headers=["Authorization","Content-Type"])
 
@@ -36,14 +41,16 @@ def get_model(asset_id: int, db: Session = Depends(get_db)):
     return item
 
 @app.post("/api/v1/contact")
-def submit_contact(payload: schemas.ContactIn, db: Session = Depends(get_db)):
+@limiter.limit("3/hour")
+def submit_contact(request: Request, payload: schemas.ContactIn, db: Session = Depends(get_db)):
     if payload.honeypot: return {"status": "received"}
     message = models.ContactMessage(name=payload.name, email=payload.email, subject=payload.subject, message=payload.message)
     db.add(message); db.commit()
     return {"status": "received"}
 
 @app.post("/api/v1/admin/token")
-def login(form: OAuth2PasswordRequestForm = Depends()):
+@limiter.limit("5/minute")
+def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
     if not verify_admin(form.username, form.password):
         raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
     return {"access_token": create_token(form.username), "token_type": "bearer"}
