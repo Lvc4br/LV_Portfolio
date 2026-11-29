@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi import FastAPI, Depends, HTTPException, Request, Response
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,7 +42,7 @@ def get_model(asset_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/v1/contact")
 @limiter.limit("3/hour")
-def submit_contact(request: Request, payload: schemas.ContactIn, db: Session = Depends(get_db)):
+def submit_contact(request: Request, response: Response, payload: schemas.ContactIn, db: Session = Depends(get_db)):
     if payload.honeypot: return {"status": "received"}
     message = models.ContactMessage(name=payload.name, email=payload.email, subject=payload.subject, message=payload.message)
     db.add(message); db.commit()
@@ -50,7 +50,7 @@ def submit_contact(request: Request, payload: schemas.ContactIn, db: Session = D
 
 @app.post("/api/v1/admin/token")
 @limiter.limit("5/minute")
-def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
+def login(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends()):
     if not verify_admin(form.username, form.password):
         raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
     return {"access_token": create_token(form.username), "token_type": "bearer"}
