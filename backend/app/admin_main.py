@@ -233,10 +233,11 @@ def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)
             models.ModelAssetVersion.processing_status == "ready"
         ).all()
         referenced_private = {version.storage_key for version in versions}
+        # Retain public copies for every ready version, including rollback candidates.
         referenced_public = {
             version.storage_key
             for version in versions
-            if version.is_active and bool(version.file_url)
+            if bool(version.file_url)
         }
         from .storage import reconcile_object_inventory
         report = reconcile_object_inventory(
