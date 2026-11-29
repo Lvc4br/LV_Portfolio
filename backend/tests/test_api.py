@@ -431,6 +431,38 @@ def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
 
 
 
+def test_upload_preserves_object_when_post_commit_refresh_fails(monkeypatch):
+    from sqlalchemy.orm import Session as OrmSession
+    from app import models
+
+    asset = create_asset("Ambiguous Upload Commit")
+    asset_id = asset.json()["id"]
+    version = create_version(asset_id)
+    storage = FakeStorage()
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://assets.example.test")
+
+    original_refresh = OrmSession.refresh
+
+    def fail_version_refresh(self, instance, *args, **kwargs):
+        if isinstance(instance, models.ModelAssetVersion):
+            raise RuntimeError("simulated connection loss after commit")
+        return original_refresh(self, instance, *args, **kwargs)
+
+    monkeypatch.setattr(OrmSession, "refresh", fail_version_refresh)
+    response = upload_version(asset_id, version.json()["id"])
+
+    assert response.status_code == 500
+    assert len(storage.objects) == 1
+    versions = admin_client.get(
+        f"/api/v1/admin/models/{asset_id}/versions",
+        headers=admin_headers(),
+    ).json()
+    assert versions[0]["processing_status"] == "ready"
+    assert versions[0]["storage_key"] in storage.objects
+
+
+
 def test_upload_rejects_glb_buffer_with_excessive_binary_padding():
     invalid = make_glb(
         '{"asset":{"version":"2.0"},"buffers":[{"byteLength":4}]}',
