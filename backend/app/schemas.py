@@ -70,3 +70,23 @@ class ContactOut(BaseModel):
     privacy_consent_at: datetime | None
     privacy_notice_version: str | None
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class ModelAssetVersionIn(BaseModel):
+    storage_key: str = Field(min_length=1, max_length=500)
+    file_url: str = Field(min_length=1, max_length=1000)
+    thumbnail_url: str = Field(default="", max_length=1000)
+    format: Literal["glb", "gltf"] = "glb"
+    size_bytes: int | None = Field(default=None, ge=0)
+    checksum_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
+    processing_status: Literal["pending", "ready", "failed", "archived"] = "pending"
+
+
+class ModelAssetVersionOut(ModelAssetVersionIn):
+    id: int
+    model_asset_id: int
+    version_number: int
+    is_active: bool
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
