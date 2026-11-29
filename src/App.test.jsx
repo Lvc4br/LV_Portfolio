@@ -242,11 +242,11 @@ describe("route metadata", () => {
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://lvc4br.github.io/work/3d/atem-mini-pro"
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
     );
     expect(document.querySelector('meta[property="og:url"]')).toHaveAttribute(
       "content",
-      "https://lvc4br.github.io/work/3d/atem-mini-pro"
+      "https://luca-toniolo.vercel.app/work/3d/atem-mini-pro"
     );
   });
 
