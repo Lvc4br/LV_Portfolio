@@ -317,11 +317,16 @@ async def upload_model_version(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    version = db.query(models.ModelAssetVersion).filter_by(
-        id=version_id, model_asset_id=asset_id
-    ).first()
+    version = (
+        db.query(models.ModelAssetVersion)
+        .filter_by(id=version_id, model_asset_id=asset_id)
+        .with_for_update()
+        .first()
+    )
     if not version:
         raise HTTPException(404, "Versão não encontrada")
+    # Keep the row locked until the object is verified and the DB commit finishes.
+    # This prevents concurrent requests from overwriting the same immutable object key.
     if version.processing_status == "ready" or version.is_active:
         raise HTTPException(409, "Versões prontas são imutáveis; crie uma nova versão")
     if version.format != "glb":
