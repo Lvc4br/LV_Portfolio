@@ -158,9 +158,7 @@ def test_admin_cannot_supply_external_file_url_or_ready_status():
             "processing_status": "ready",
         },
     )
-    assert response.status_code == 200, response.text
-    assert response.json()["file_url"] == ""
-    assert response.json()["processing_status"] == "pending"
+    assert response.status_code == 422
 
 
 def test_public_catalog_hides_model_until_upload_and_activation(monkeypatch):
