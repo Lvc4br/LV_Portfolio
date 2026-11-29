@@ -78,9 +78,9 @@ describe("home hero", () => {
     render(<Hero />);
 
     expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
-    expect(screen.getByText("3D e visualização")).toBeInTheDocument();
-    expect(screen.getByText("Front-end e UX")).toBeInTheDocument();
-    expect(screen.getByText("Automação e programação")).toBeInTheDocument();
+    expect(screen.getByText("3D e Technical Art")).toBeInTheDocument();
+    expect(screen.getByText("Desenvolvimento de sistemas")).toBeInTheDocument();
+    expect(screen.getByText("IA e automação")).toBeInTheDocument();
   });
 
   it("provides clear paths to work, currículo and LinkedIn", () => {
