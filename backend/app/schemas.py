@@ -18,6 +18,7 @@ class ProjectOut(ProjectIn):
 
 
 class ModelAssetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     slug: str = Field(default="", max_length=180)
     name: str = Field(min_length=1, max_length=240)
     description: str = Field(default="", max_length=10000)
@@ -82,6 +83,7 @@ class ContactOut(BaseModel):
 
 
 class ModelAssetVersionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     format: Literal["glb"] = "glb"
 
 
