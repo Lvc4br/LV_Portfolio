@@ -62,7 +62,7 @@ Branch: `main`
 Região: São Paulo  
 PostgreSQL: 16
 
-A migração `0001_initial` foi aplicada e verificada. Ela criou `projects`, `model_assets`, `contact_messages` e `alembic_version`. A role `portfolio_app` foi testada com SELECT/INSERT e tem permissões de runtime; a role proprietária fica reservada às migrações.
+A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. A migração `0002_contact_consent` adiciona os campos opcionais de evidência de consentimento aos registros existentes e será aplicada pelo próximo deploy/migration run. A role `portfolio_app` foi testada com SELECT/INSERT e tem permissões de runtime; a role proprietária fica reservada às migrações.
 
 ## Execução com Docker Compose
 
@@ -149,7 +149,7 @@ Execução: Actions → Deploy Backend to Oracle Cloud → Run workflow. Se o ar
 - Gere JWT_SECRET aleatório e exclusivo por ambiente; nunca reutilize o segredo de desenvolvimento.
 - CORS deve conter somente as origens reais do frontend.
 - Login administrativo é limitado a 5 tentativas por minuto por IP; contato é limitado a 3 envios por hora por IP. Em desenvolvimento usa armazenamento em memória; em produção exige Redis compartilhado via RATE_LIMIT_STORAGE_URI.
-- O honeypot é apenas uma camada anti-bot básica; ainda faltam proteção antiabuso adicional, política de privacidade, retenção e processo de exclusão.
+- O honeypot é apenas uma camada anti-bot básica. O formulário exige confirmação do aviso de privacidade e registra timestamp UTC e versão do aviso; isso comprova o registro técnico da confirmação, não substitui revisão jurídica nem outras obrigações de transparência, retenção e atendimento aos direitos dos titulares.
 - Upload de binários não está implementado: os registros de modelos recebem URLs. Não habilite upload sem validação de conteúdo, limites, nomes gerados e storage isolado.
 - Admin ainda usa uma única identidade configurada por ambiente e JWT; faltam gestão de usuários, revogação/rotação de sessões e MFA.
 - Antes de produção: configurar TLS, backups com teste de restauração, monitoramento, anti-bot, privacidade e revisão de segurança.
