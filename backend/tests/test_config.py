@@ -89,3 +89,12 @@ def test_admin_settings_reject_disabled_mfa_in_production():
 def test_admin_settings_reject_invalid_fernet_key():
     with pytest.raises(ValidationError, match="valid Fernet key"):
         AdminSettings(**production_admin_settings(admin_mfa_encryption_key="not-a-fernet-key"))
+
+
+def test_migration_mode_does_not_require_api_cors_or_redis():
+    settings = Settings(**production_settings(
+        migration_mode=True,
+        cors_origins="",
+        rate_limit_storage_uri="memory://",
+    ))
+    assert settings.migration_mode is True
