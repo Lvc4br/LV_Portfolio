@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core import Settings
+from app.core import AdminSettings, Settings
 
 
 def production_settings(**overrides):
@@ -9,11 +9,20 @@ def production_settings(**overrides):
         "app_env": "production",
         "database_url": "postgresql://portfolio_app:secret@db.example/portfolio",
         "migration_database_url": "postgresql://portfolio_owner:secret@db.example/portfolio",
+        "cors_origins": "https://luca-toniolo.vercel.app",
+        "rate_limit_storage_uri": "rediss://:secret@redis.example:6379/0",
+    }
+    values.update(overrides)
+    return values
+
+
+def production_admin_settings(**overrides):
+    values = {
+        "app_env": "production",
         "admin_username": "portfolio-admin",
         "admin_password_hash": "$argon2id$example-hash",
         "jwt_secret": "unique-production-jwt-secret-value-123456",
-        "cors_origins": "https://luca-toniolo.vercel.app",
-        "rate_limit_storage_uri": "rediss://:secret@redis.example:6379/0",
+        "jwt_expire_minutes": 20,
     }
     values.update(overrides)
     return values
@@ -22,6 +31,11 @@ def production_settings(**overrides):
 def test_production_settings_accept_direct_database_urls():
     settings = Settings(**production_settings())
     assert settings.app_env == "production"
+
+
+def test_production_settings_allow_runtime_without_migration_secret():
+    settings = Settings(**production_settings(migration_database_url=None))
+    assert settings.migration_database_url is None
 
 
 def test_production_settings_reject_neon_pooler_for_migrations():
@@ -39,3 +53,18 @@ def test_production_settings_reject_sqlite_database():
 def test_production_settings_reject_localhost_cors():
     with pytest.raises(ValidationError, match="explicit public HTTPS origins"):
         Settings(**production_settings(cors_origins="http://localhost:5173"))
+
+
+def test_admin_settings_validate_credentials_separately():
+    admin = AdminSettings(**production_admin_settings())
+    assert admin.admin_username == "portfolio-admin"
+
+
+def test_admin_settings_reject_default_username():
+    with pytest.raises(ValidationError, match="ADMIN_USERNAME"):
+        AdminSettings(**production_admin_settings(admin_username="admin"))
+
+
+def test_admin_settings_reject_missing_password_hash():
+    with pytest.raises(ValidationError, match="ADMIN_PASSWORD_HASH"):
+        AdminSettings(**production_admin_settings(admin_password_hash=""))
