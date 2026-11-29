@@ -122,7 +122,13 @@ def test_publish_rejects_corrupted_public_readback_and_cleans_object():
             self.calls.append(kwargs)
             self.client.objects[(kwargs["bucket_name"], kwargs["object_name"])] = b"corrupted!!"
 
-    storage.upload_manager = CorruptingUploadManager(client)
+    storage = OciObjectStorage(
+        client,
+        CorruptingUploadManager(client),
+        storage.namespace,
+        storage.ingest_bucket,
+        storage.public_bucket,
+    )
     with pytest.raises(ObjectStorageError, match="Integridade"):
         storage.publish_object(
             "models/playdate/9f1d/model.glb",
