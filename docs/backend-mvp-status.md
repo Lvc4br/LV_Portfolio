@@ -1,6 +1,6 @@
 # Backend MVP — status de implementação
 
-Status: fundação em branch de trabalho; ainda não integrada ao frontend nem implantada.
+Status: fundação em branch de trabalho (`feat/backend-foundation`, PR #40); CI completo validado no commit `ec7432e8fe6fa55f1d47b20da0b9fc7ef3e8033b`. Ainda não integrada ao frontend nem implantada.
 
 ## Implementado
 
@@ -46,15 +46,13 @@ Backend CI integral validado no commit `cd1e369`: migrations, `alembic check`, t
 
 ## Próximas prioridades
 
-1. Concluir CI backend SQLite e PostgreSQL, corrigindo falhas antes de marcar MFA como pronta.
+1. Concluir revisão de segurança e privacidade da API, incluindo retenção e exclusão auditada de mensagens.
 2. Adicionar procedimento auditado de rotação/recuperação MFA e gestão de identidade administrativa.
-3. Testar Redis compartilhado e ampliar proteção antiabuso do contato.
-4. Validar transações, erros e respostas da API; expandir cobertura de testes.
-5. Definir política de privacidade, retenção e exclusão das mensagens.
-6. Revisar migrations 0004–0009 e somente então decidir aplicação no Neon principal, com autorização explícita.
-7. Integrar o frontend mantendo fallback até validação.
-8. Definir storage seguro para mídia, sem upload público irrestrito.
-9. Provisionar OCI, HTTPS, backups, monitoramento e procedimento de recuperação após aprovação.
+3. Validar rate limiting Redis e limites do proxy em ambiente real controlado.
+4. Fazer revisão de compatibilidade e plano de rollback das migrations 0004–0009; qualquer aplicação no Neon principal exige autorização explícita.
+5. Integrar o frontend somente depois de API e armazenamento publicados e validados, mantendo Getform como fallback até lá.
+6. Executar teste ponta a ponta com OCI real e carregamento de GLB no Three.js; upload simulado em CI não valida IAM, CORS ou infraestrutura real.
+7. Provisionar OCI, HTTPS, backups, monitoramento e recuperação somente após aprovação explícita.
 
 ## Fora do escopo imediato
 
