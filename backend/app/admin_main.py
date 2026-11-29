@@ -313,6 +313,7 @@ async def upload_model_version(
     asset_id: int,
     version_id: int,
     request: Request,
+    response: Response,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
