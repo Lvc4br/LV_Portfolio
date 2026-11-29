@@ -8,9 +8,9 @@ import unicodedata
 import uuid
 from typing import Any
 from urllib.parse import quote
-from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File
+from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
 from starlette.concurrency import run_in_threadpool
-from sqlalchemy import func, text
+from sqlalchemy import func, text, update
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -20,6 +20,8 @@ from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
 from .rate_limit import limiter
+from .core import admin_settings
+from .mfa import decrypt_totp_secret, verify_totp, recovery_code_digest
 
 
 def make_slug(value: str) -> str:
@@ -76,12 +78,85 @@ def readiness(db: Session = Depends(get_db)):
 
 @app.post("/api/v1/admin/token")
 @limiter.limit("5/minute")
-def login(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(
+    request: Request,
+    response: Response,
+    form: OAuth2PasswordRequestForm = Depends(),
+    totp_code: str | None = Form(default=None),
+    recovery_code: str | None = Form(default=None),
+    db: Session = Depends(get_db),
+):
     now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
-    if not verify_admin(form.username, form.password):
-        db.add(models.AdminAuditEvent(event_type="admin.login", admin_subject=None, session_id=None, outcome="failure", created_at=now))
+
+    def reject_login():
+        db.rollback()
+        db.add(models.AdminAuditEvent(
+            event_type="admin.login",
+            admin_subject=None,
+            session_id=None,
+            outcome="failure",
+            created_at=now,
+        ))
         db.commit()
         raise HTTPException(401, "Credenciais inválidas", headers={"WWW-Authenticate": "Bearer"})
+
+    if not verify_admin(form.username, form.password):
+        reject_login()
+
+    credential = db.query(models.AdminMfaCredential).filter_by(
+        admin_subject=form.username
+    ).first()
+    mfa_enabled = bool(credential and credential.enabled)
+    if admin_settings.admin_mfa_required and not mfa_enabled:
+        reject_login()
+    if mfa_enabled:
+        # Exactly one second factor is accepted. A password alone never creates a session.
+        if bool(totp_code) == bool(recovery_code):
+            reject_login()
+        if totp_code:
+            try:
+                secret = decrypt_totp_secret(
+                    credential.encrypted_secret,
+                    admin_settings.admin_mfa_encryption_key,
+                )
+            except RuntimeError:
+                logger.exception("Administrator MFA credential could not be decrypted")
+                reject_login()
+            accepted_step = verify_totp(secret, totp_code, now=int(now.timestamp()))
+            if accepted_step is None:
+                reject_login()
+            consumed = db.execute(
+                update(models.AdminMfaCredential)
+                .where(
+                    models.AdminMfaCredential.id == credential.id,
+                    models.AdminMfaCredential.enabled.is_(True),
+                    (models.AdminMfaCredential.last_totp_step.is_(None))
+                    | (models.AdminMfaCredential.last_totp_step < accepted_step),
+                )
+                .values(last_totp_step=accepted_step, updated_at=now)
+            )
+            if consumed.rowcount != 1:
+                reject_login()
+        else:
+            digest = recovery_code_digest(
+                recovery_code or "",
+                admin_settings.admin_mfa_recovery_pepper,
+            )
+            consumed = db.execute(
+                update(models.AdminMfaRecoveryCode)
+                .where(
+                    models.AdminMfaRecoveryCode.credential_id == credential.id,
+                    models.AdminMfaRecoveryCode.code_digest == digest,
+                    models.AdminMfaRecoveryCode.consumed_at.is_(None),
+                )
+                .values(consumed_at=now)
+            )
+            if consumed.rowcount != 1:
+                reject_login()
+    elif totp_code or recovery_code:
+        reject_login()
+
+    # create_token persists the session and successful audit in this transaction.
     return {"access_token": create_token(form.username, db), "token_type": "bearer"}
 
 
