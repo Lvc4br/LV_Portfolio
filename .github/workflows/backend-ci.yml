@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "deploy/oci/nginx-api.conf.example"
       - ".github/workflows/backend-ci.yml"
 
 permissions:
@@ -69,6 +70,7 @@ jobs:
           assert "ADMIN_PASSWORD_HASH" not in migrate_env
           assert "JWT_SECRET" not in migrate_env
           assert "MIGRATION_DATABASE_URL" in migrate_env
+          assert "RATE_LIMIT_STORAGE_URI" not in migrate_env
           assert services["api"]["ports"][0]["published"] == "8000"
           assert services["admin-api"]["ports"][0]["published"] == "8001"
           assert services["api"]["ports"][0]["host_ip"] == "127.0.0.1"
@@ -79,6 +81,12 @@ jobs:
           proxy_network = services["api"]["networks"]["proxy_ingress"]
           assert proxy_network == {}
           assert services["api"]["networks"]["backend_services"] == {}
+          networks = json.load(open("/tmp/compose.json", encoding="utf-8"))["networks"]
+          assert networks["proxy_ingress"]["ipam"]["config"][0]["gateway"] == "172.30.0.1"
+          with open("../deploy/oci/nginx-api.conf.example", encoding="utf-8") as handle:
+              nginx = handle.read()
+          assert "proxy_set_header X-Forwarded-For $remote_addr;" in nginx
+          assert "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;" not in nginx
           print("Compose trust boundaries and trusted proxy configured.")
           PY
       - name: Build backend container image
