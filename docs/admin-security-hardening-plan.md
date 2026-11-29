@@ -9,7 +9,7 @@
 
 ## Gaps
 - JWTs are not individually revocable until expiration.
-- No persistent admin action audit trail.
+- Login/logout and successful administrative mutations have a persistent audit trail (migration 0008 is branch-only).
 - No MFA.
 - No session inventory, session revocation or rotation.
 - Authentication currently uses one configured administrator credential; there is no multi-user role model.
@@ -77,3 +77,17 @@ A primeira etapa de sessões persistidas foi implementada na branch `feat/backen
 - Testes adicionados para logout/revogação e auditoria de login inválido.
 
 **Limites ainda existentes:** não há MFA/TOTP, rotação/revogação global de sessões, política de retenção/particionamento de auditoria nem proteção contra adulteração por um administrador com privilégios de banco. O login continua single-admin por segredo de ambiente. A auditoria de mutações de projetos/modelos ainda não foi integrada. A migration precisa passar CI e revisão antes de qualquer aplicação operacional.
+
+
+## Auditoria transacional de mutações — 2026-11-29
+
+Implementação adicionada à branch `feat/backend-foundation`:
+
+- Migration `0008_admin_audit_entity` adiciona `entity_type` e `entity_id` opcionais e índice de consulta à tabela de auditoria.
+- A dependência de autenticação disponibiliza o sujeito e o ID da sessão autenticada em `request.state`; nenhum token ou digest é exposto.
+- Helper `_audit_mutation` adiciona o evento à mesma sessão SQLAlchemy da mutação. O `commit()` confirma ambos; rollback da transação descarta ambos.
+- Eventos cobrem criação/edição/exclusão de projetos e modelos, criação/upload/ativação de versão e alteração de status de mensagem.
+- Registros guardam apenas tipo/ID da entidade, ator, sessão, resultado e timestamp. Não guardam payload, email, corpo de mensagem, nome de arquivo, URL assinada ou conteúdo GLB.
+- Teste automatizado verifica vínculo de ator/sessão e os eventos de projeto/modelo/versão.
+
+A migration 0008 ainda não foi aplicada no Neon principal. O CI precisa validar a revisão e o teste novo antes de considerar a etapa aprovada.
