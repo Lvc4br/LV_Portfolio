@@ -120,7 +120,7 @@ Pública:
 ## Estado real em 29/11/2026
 
 - Adapter OCI, fluxo multipart GLB e testes com armazenamento simulado implementados na branch `feat/backend-foundation`.
-- CI Backend e integração PostgreSQL aprovadas no commit `d9dc4a15`; alterações adicionais de hardening e documentação estão em validação.
+- CI Backend e integração PostgreSQL aprovadas no commit `6259295b`; após novas alterações de serialização de upload e testes, a CI precisa ser executada novamente.
 - Nenhum bucket, Dynamic Group, IAM policy, CORS, CDN ou VM foi provisionado.
 - Migrations 0004/0005 ainda não foram aplicadas ao Neon principal.
 - Falta o teste ponta a ponta com OCI real e o carregamento do PlayDate.glb na vitrine Three.js.
