@@ -183,6 +183,41 @@ def test_admin_message_summary_requires_auth_and_counts():
     assert {"new", "read", "replied", "archived", "total"} <= response.json().keys()
 
 
+def test_storage_reconciliation_endpoint_is_private_and_read_only():
+    class InventoryStorage(FakeStorage):
+        def __init__(self):
+            super().__init__()
+            self.inventory_calls = []
+
+        def list_bucket_objects(self, *, public=False, page_size=1000):
+            self.inventory_calls.append(public)
+            if public:
+                return [{"name": "models/active.glb", "size": 10}]
+            return [{"name": "models/active.glb", "size": 10},
+                    {"name": "models/orphan.glb", "size": 20}]
+
+    assert admin_client.get("/api/v1/admin/storage/reconciliation").status_code == 401
+    storage = InventoryStorage()
+    admin_app.state.object_storage = storage
+
+    response = admin_client.get(
+        "/api/v1/admin/storage/reconciliation",
+        headers=admin_headers(),
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["mode"] == "read-only"
+    assert response.json()["private_object_count"] == 2
+    assert response.json()["public_object_count"] == 1
+    assert response.json()["orphan_private"] == [
+        "models/active.glb", "models/orphan.glb"
+    ]
+    assert response.json()["orphan_public"] == ["models/active.glb"]
+    assert storage.inventory_calls == [False, True]
+    assert storage.objects == {}
+    assert storage.public_objects == {}
+
+
 def test_admin_creates_model_without_client_controlled_file_metadata():
     response = create_asset("PlayDate Console")
     assert response.status_code == 200, response.text
