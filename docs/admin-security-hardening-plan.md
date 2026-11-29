@@ -62,3 +62,18 @@ TOTP enrollment must be a two-step process: generate a secret, require a valid f
 - No credential or token in frontend code, logs or Git.
 - Apply schema migration only in a controlled, reviewed step; main Neon migration is not authorized yet.
 - Use short session lifetime, secure storage and explicit recovery.
+
+
+## Implementação iniciada — 2026-11-29
+
+A primeira etapa de sessões persistidas foi implementada na branch `feat/backend-foundation`:
+
+- Migration `0007_admin_sessions_and_audit` cria `admin_sessions` e `admin_audit_events`; ainda não aplicada no Neon principal.
+- JWT administrativo agora inclui `sub`, `jti`, `iat` e `exp`; somente o SHA-256 do `jti` é persistido.
+- Toda requisição administrativa consulta a sessão no banco e rejeita sessões ausentes, expiradas ou revogadas.
+- `POST /api/v1/admin/logout` revoga a sessão atual.
+- Login bem-sucedido e falho e logout geram eventos sem senha, token, nome de usuário submetido ou IP bruto.
+- A role `portfolio_admin` recebe privilégios mínimos para operar sessões e inserir/consultar eventos; a API pública não recebe grants dessas tabelas.
+- Testes adicionados para logout/revogação e auditoria de login inválido.
+
+**Limites ainda existentes:** não há MFA/TOTP, rotação/revogação global de sessões, política de retenção/particionamento de auditoria nem proteção contra adulteração por um administrador com privilégios de banco. O login continua single-admin por segredo de ambiente. A auditoria de mutações de projetos/modelos ainda não foi integrada. A migration precisa passar CI e revisão antes de qualquer aplicação operacional.
