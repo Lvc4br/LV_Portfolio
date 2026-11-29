@@ -6,7 +6,7 @@ services:
     restart: "no"
     environment:
       APP_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with the restricted portfolio_app role}
+      DATABASE_URL: ${ADMIN_DATABASE_URL:?Configure ADMIN_DATABASE_URL with portfolio_admin}
       MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Configure direct MIGRATION_DATABASE_URL with portfolio_owner}
       CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
       RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
@@ -19,7 +19,7 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with portfolio_app}
+      DATABASE_URL: ${PUBLIC_DATABASE_URL:?Configure PUBLIC_DATABASE_URL with portfolio_public}
       CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
       RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
     depends_on:
@@ -47,7 +47,7 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL with portfolio_app}
+      DATABASE_URL: ${ADMIN_DATABASE_URL:?Configure ADMIN_DATABASE_URL with portfolio_admin}
       CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
       RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
       ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME}
