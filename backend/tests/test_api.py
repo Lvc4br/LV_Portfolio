@@ -752,7 +752,7 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
     from cryptography.fernet import Fernet
     from app.core import admin_settings
     from app.db import SessionLocal
-    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+    from app.models import AdminAuditEvent, AdminMfaCredential, AdminMfaRecoveryCode
     from app.provision_mfa import _activate, _provision
 
     monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
@@ -789,6 +789,8 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
         assert credential.enabled_at is not None
         assert credential.last_totp_step is not None
         assert admin_client.get("/api/v1/admin/projects", headers=old_session_headers).status_code == 401
+        activation_event = db.query(AdminAuditEvent).filter_by(event_type="admin.mfa.activate", admin_subject="portfolio-admin", outcome="success").order_by(AdminAuditEvent.id.desc()).first()
+        assert activation_event is not None
     finally:
         db.rollback()
         credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
