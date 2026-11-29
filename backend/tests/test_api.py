@@ -33,13 +33,16 @@ class FakeStorage:
 
 
 def valid_glb():
+    document = b'{"asset":{"version":"2.0"}}'
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 20 + len(document)
     return (
         b"glTF"
         + (2).to_bytes(4, "little")
-        + (20).to_bytes(4, "little")
-        + (4).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
         + b"JSON"
-        + b"{}  "
+        + document
     )
 
 
