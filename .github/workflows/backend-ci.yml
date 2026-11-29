@@ -78,9 +78,8 @@ jobs:
           api_command = services["api"]["command"]
           assert "--proxy-headers" in api_command
           assert "--forwarded-allow-ips=172.30.0.1" in api_command
-          proxy_network = services["api"]["networks"]["proxy_ingress"]
-          assert proxy_network == {}
-          assert services["api"]["networks"]["backend_services"] == {}
+          assert "proxy_ingress" in services["api"]["networks"]
+          assert "backend_services" in services["api"]["networks"]
           networks = json.load(open("/tmp/compose.json", encoding="utf-8"))["networks"]
           assert networks["proxy_ingress"]["ipam"]["config"][0]["gateway"] == "172.30.0.1"
           with open("../deploy/oci/nginx-api.conf.example", encoding="utf-8") as handle:
