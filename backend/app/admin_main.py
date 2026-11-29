@@ -412,7 +412,7 @@ def _validate_glb_file(path: str, total: int, header: bytes) -> None:
                 chunk_type = chunk[4:8]
                 if chunk_length % 4 != 0 or offset + 8 + chunk_length > total:
                     raise ValueError("Invalid GLB chunk length")
-                if chunk_type == b"BIN\\x00":
+                if chunk_type == b"BIN\x00":
                     if binary_length is not None:
                         raise ValueError("Multiple GLB binary chunks")
                     binary_length = chunk_length
