@@ -38,6 +38,9 @@ class AdminSettings(BaseSettings):
     admin_password_hash: str = ""
     jwt_secret: str = "development-only-secret-change-before-deploy-000000"
     jwt_expire_minutes: int = 20
+    admin_mfa_required: bool = False
+    admin_mfa_encryption_key: str = ""
+    admin_mfa_recovery_pepper: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -52,6 +55,10 @@ class AdminSettings(BaseSettings):
                 raise ValueError("JWT_SECRET must be a unique secret of at least 32 characters")
             if self.jwt_expire_minutes < 5 or self.jwt_expire_minutes > 60:
                 raise ValueError("JWT_EXPIRE_MINUTES must be between 5 and 60 in production")
+            if not self.admin_mfa_required:
+                raise ValueError("ADMIN_MFA_REQUIRED must be enabled in production")
+            if not self.admin_mfa_encryption_key or not self.admin_mfa_recovery_pepper or len(self.admin_mfa_recovery_pepper) < 32:
+                raise ValueError("Administrator MFA encryption key and recovery pepper are required in production")
         return self
 
 
