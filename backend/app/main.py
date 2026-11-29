@@ -139,5 +139,5 @@ def admin_message_summary(db: Session = Depends(get_db)):
     summary = {status: count for status, count in counts}
     for status in {"new", "read", "replied", "archived"}:
         summary.setdefault(status, 0)
-    summary["total"] = sum(summary.values())
+    summary["total"] = db.query(models.ContactMessage).count()
     return summary
