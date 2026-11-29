@@ -79,7 +79,7 @@ describe("ThreeJSViewer", () => {
 
     await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(firstScene.destroy).toHaveBeenCalledOnce());
-    await waitFor(() => expect(secondScene.stats).toBeDefined());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Wireframe" })).toBeInTheDocument());
 
     unmount();
     expect(secondScene.destroy).toHaveBeenCalledOnce();
