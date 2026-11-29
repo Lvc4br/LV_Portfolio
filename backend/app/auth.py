@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException
@@ -12,7 +13,7 @@ password_hash = PasswordHash.recommended()
 
 
 def verify_admin(username: str, password: str) -> bool:
-    if username != settings.admin_username or not settings.admin_password_hash:
+    if not secrets.compare_digest(username, settings.admin_username) or not settings.admin_password_hash:
         return False
     try:
         return password_hash.verify(password, settings.admin_password_hash)
