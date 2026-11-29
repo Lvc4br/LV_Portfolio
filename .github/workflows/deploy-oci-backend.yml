@@ -97,7 +97,7 @@ jobs:
               if curl --fail --silent http://127.0.0.1:8000/ready >/dev/null; then
                 public_ready=1
               fi
-              if curl --fail --silent http://127.0.0.1:8001/health >/dev/null; then
+              if curl --fail --silent http://127.0.0.1:8001/ready >/dev/null; then
                 admin_ready=1
               fi
               if [ "$public_ready" -eq 1 ] && [ "$admin_ready" -eq 1 ]; then
