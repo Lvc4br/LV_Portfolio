@@ -11,3 +11,4 @@ pytest>=8
 pwdlib[argon2]>=0.2.1
 slowapi[redis]>=0.1.9
 python-multipart>=0.0.20
+redis>=5.0
