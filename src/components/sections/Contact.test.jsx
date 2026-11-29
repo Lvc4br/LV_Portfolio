@@ -1,18 +1,65 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Contact from "./Contact.jsx";
+import tracker from "../../lib/analytics.js";
 
 vi.mock("../../lib/analytics.js", () => ({
   default: { track: vi.fn() },
 }));
 
-describe("Contact privacy acknowledgement", () => {
-  it("requires visitors to acknowledge the privacy notice before submitting", () => {
-    render(<Contact />);
+describe("Contact form", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
+    vi.stubGlobal("fetch", vi.fn());
+    vi.mocked(tracker.track).mockClear();
+  });
 
-    const consent = screen.getByRole("checkbox", { name: /estou ciente/i });
-    expect(consent).toBeRequired();
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  function fillAndSubmit() {
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Visitante" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "visitante@example.com" } });
+    fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "Gostaria de conversar sobre um projeto." } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
+    fireEvent.click(screen.getByRole("button", { name: /enviar mensagem/i }));
+  }
+
+  it("requires privacy acknowledgement and preserves privacy and resume links", () => {
+    render(<Contact />);
+    expect(screen.getByRole("checkbox", { name: /estou ciente/i })).toBeRequired();
     expect(screen.getByRole("link", { name: /aviso de privacidade/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}privacidade`);
     expect(screen.getByRole("link", { name: /currículo/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}curriculo`);
+  });
+
+  it("sends JSON to the portfolio API and reports success", async () => {
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) });
+    render(<Contact />);
+    fillAndSubmit();
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    const [url, options] = fetch.mock.calls[0];
+    expect(url).toBe("https://api.example.test/api/v1/contact");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(options.body)).toMatchObject({
+      name: "Visitante",
+      email: "visitante@example.com",
+      subject: "Contato pelo portfólio",
+      message: "Gostaria de conversar sobre um projeto.",
+      honeypot: "",
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
+    expect(tracker.track).toHaveBeenCalledWith("contact_submit");
+  });
+
+  it("does not send when the API URL is not configured", async () => {
+    vi.stubEnv("VITE_API_BASE_URL", "");
+    render(<Contact />);
+    fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/API do portfólio for publicada/i);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
