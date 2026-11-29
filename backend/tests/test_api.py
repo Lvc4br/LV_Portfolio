@@ -494,3 +494,44 @@ def test_admin_rejects_tampered_session_token():
     response = admin_client.get("/api/v1/admin/projects",
         headers={"Authorization": f"Bearer {tampered}"})
     assert response.status_code == 401
+
+
+def test_admin_mutations_write_transactional_audit_events():
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent
+
+    project = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": "audit-project", "title": "Audit Project"},
+    )
+    assert project.status_code == 200, project.text
+    project_id = project.json()["id"]
+
+    updated = admin_client.put(
+        f"/api/v1/admin/projects/{project_id}",
+        headers=admin_headers(),
+        json={"slug": "audit-project", "title": "Updated Audit Project"},
+    )
+    assert updated.status_code == 200, updated.text
+
+    asset = create_asset("Audit Model")
+    assert asset.status_code == 200, asset.text
+    version = create_version(asset.json()["id"])
+    assert version.status_code == 200, version.text
+
+    db = SessionLocal()
+    try:
+        events = db.query(AdminAuditEvent).filter(
+            AdminAuditEvent.entity_id.in_([project_id, asset.json()["id"], version.json()["id"]])
+        ).all()
+        pairs = {(event.event_type, event.entity_type, event.entity_id) for event in events}
+        assert ("project.create", "project", project_id) in pairs
+        assert ("project.update", "project", project_id) in pairs
+        assert ("model.create", "model_asset", asset.json()["id"]) in pairs
+        assert ("model.version.create", "model_asset_version", version.json()["id"]) in pairs
+        assert all(event.admin_subject == "portfolio-admin" for event in events)
+        assert all(event.session_id is not None for event in events)
+        assert all(event.outcome == "success" for event in events)
+    finally:
+        db.close()
