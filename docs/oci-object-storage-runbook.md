@@ -161,8 +161,32 @@ executar:
 
 ## Estado em 29/11/2026
 
-- Código do adapter OCI e fluxo de upload GLB: implementados na branch `feat/backend-foundation`.
-- CI anterior aprovada; as alterações recentes de dois buckets e promoção ainda precisam de nova execução de CI.
+- Adapter OCI, fluxo de upload GLB, validação estrutural, buckets separados e promoção: implementados na branch `feat/backend-foundation`.
+- CI frontend para o head `820d8f541902` aprovado; Backend CI ainda estava em execução na última consulta, com testes e PostgreSQL aprovados e build Docker pendente.
 - VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
-- Migrations 0004/0005: presentes no branch, não aplicadas no Neon principal.
+- Migrations 0004–0009: presentes na branch e validadas em PostgreSQL efêmero pelo CI; não aplicadas no Neon principal.
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
+
+
+## 12. Acesso administrativo exclusivamente por túnel SSH
+
+A configuração atual do Compose mantém `admin-api` em `127.0.0.1:8001` no host e somente na rede interna `backend_services`. Não adicionar essa porta ao proxy público, balanceador, firewall de entrada ou DNS público.
+
+Após a VM existir e o backend estar implantado, o acesso operacional deve ser feito a partir da máquina autorizada do operador:
+
+```bash
+ssh -N -L 8001:127.0.0.1:8001 <USUARIO_SSH>@<HOST_OU_IP_DA_VM>
+```
+
+Com o túnel ativo, o cliente administrativo local pode acessar `http://127.0.0.1:8001`. O tráfego SSH deve usar chave individual, autenticação forte e regras de firewall restritas; não habilitar login SSH por senha nem acesso SSH irrestrito à internet.
+
+Verificações obrigatórias antes de considerar o acesso pronto:
+
+1. Confirmar no host que a porta 8001 está vinculada somente a `127.0.0.1` (`ss -lntp`).
+2. Confirmar que o proxy Nginx não possui `location` ou upstream para `admin-api:8001`.
+3. Confirmar que a porta 8001 não está liberada em regras de firewall/security list.
+4. Confirmar acesso administrativo apenas com túnel SSH e login com senha + TOTP/recovery.
+5. Confirmar que a API pública não oferece rotas administrativas e que `/docs`, `/redoc` e `/openapi.json` não estão publicados no serviço admin.
+6. Fechar o túnel ao terminar a sessão e registrar operações administrativas no log de auditoria.
+
+Não abrir a porta 8001 para facilitar testes. Não usar encaminhamento reverso ou proxy público como alternativa ao túnel SSH.
