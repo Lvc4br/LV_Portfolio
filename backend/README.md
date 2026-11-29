@@ -50,8 +50,9 @@ alembic downgrade -1
 
 ### URLs separadas para aplicação e migrações
 
-- `DATABASE_URL`: conexão de runtime da API. Use a role restrita `portfolio_app`; para tráfego web, prefira a URL pooled do Neon.
-- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. O serviço `migrate` usa esta URL; em desenvolvimento local e CI ela pode ser omitida para usar `DATABASE_URL`.
+- `PUBLIC_DATABASE_URL`: conexão pooled da role `portfolio_public`, com SELECT em projetos/modelos e INSERT somente em mensagens de contato.
+- `ADMIN_DATABASE_URL`: conexão pooled da role `portfolio_admin`, com CRUD nas tabelas da aplicação, sem acesso à `alembic_version`.
+- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. Somente o serviço `migrate` recebe esta URL; ela nunca é passada aos serviços de API.
 
 Não dê permissões de proprietário à role usada pela API. Não execute Alembic com a URL pooled do PgBouncer.
 
@@ -63,14 +64,14 @@ Branch: `main`
 Região: São Paulo  
 PostgreSQL: 16
 
-A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. A migração `0002_contact_consent` adiciona os campos opcionais de evidência de consentimento aos registros existentes e será aplicada pelo próximo deploy/migration run. A role `portfolio_app` foi testada com SELECT/INSERT e tem permissões de runtime; a role proprietária fica reservada às migrações.
+A migração `0001_initial` foi aplicada e verificada no ambiente Neon provisionado. A migração `0002_contact_consent` adiciona os campos opcionais de evidência de consentimento aos registros existentes e será aplicada pelo próximo deploy/migration run. A role legada `portfolio_app` ainda possui permissões amplas e não deve ser usada pelos containers após a criação e validação das roles dedicadas `portfolio_public` e `portfolio_admin`. A role proprietária fica reservada às migrações.
 
 ## Execução com Docker Compose
 
 O Compose inicia quatro serviços: `migrate` (one-shot Alembic), `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
 
 1. Copie `.env.example` para `.env`.
-2. Configure `DATABASE_URL` com a role runtime restrita `portfolio_app`, `MIGRATION_DATABASE_URL` com a role proprietária direta `portfolio_owner`, os segredos administrativos e `REDIS_PASSWORD`.
+2. Configure `PUBLIC_DATABASE_URL` com a role `portfolio_public`, `ADMIN_DATABASE_URL` com a role `portfolio_admin`, `MIGRATION_DATABASE_URL` com a role proprietária direta `portfolio_owner`, os segredos administrativos e `REDIS_PASSWORD`.
 3. Execute:
 
 ```bash
@@ -79,14 +80,15 @@ docker compose ps
 docker compose logs -f api
 ```
 
-O serviço one-shot `migrate` executa `alembic upgrade head` com a credencial `portfolio_owner` e precisa terminar com sucesso antes dos serviços de API iniciarem. Essa credencial não é passada aos containers `api` ou `admin-api`. A API pública recebe somente `DATABASE_URL` da role `portfolio_app`, CORS e Redis; o serviço administrativo recebe a mesma role runtime e, adicionalmente, os segredos de autenticação. Nenhum dos serviços de API recebe `MIGRATION_DATABASE_URL`. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
+O serviço one-shot `migrate` executa `alembic upgrade head` com a credencial `portfolio_owner` e precisa terminar com sucesso antes dos serviços de API iniciarem. Essa credencial não é passada aos containers `api` ou `admin-api`. A API pública recebe somente `PUBLIC_DATABASE_URL` da role `portfolio_public`, CORS e Redis; o serviço administrativo recebe `ADMIN_DATABASE_URL` da role `portfolio_admin` e os segredos de autenticação. Nenhum dos serviços de API recebe `MIGRATION_DATABASE_URL`. Redis fica em rede interna do Compose e exige senha; seus dados ficam no volume `redis-data`.
 
 ## Variáveis obrigatórias no host de produção
 
 Configure os valores como variáveis de ambiente ou em `backend/.env` no servidor, nunca em arquivos versionados:
 
 - `APP_ENV=production`
-- `DATABASE_URL` deve ser PostgreSQL com a role `portfolio_app` (preferencialmente pooled).
+- `PUBLIC_DATABASE_URL` deve usar a role `portfolio_public` (preferencialmente pooled), com privilégios mínimos para leitura pública e inserção de mensagens.
+- `ADMIN_DATABASE_URL` deve usar a role `portfolio_admin` (preferencialmente pooled), com CRUD nas tabelas da aplicação, sem privilégios em `alembic_version`.
 - `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`; é consumida somente pelo serviço temporário `migrate`.
 - `ADMIN_USERNAME` (identidade privada, não `admin`; entregue somente ao serviço privado)
 - `ADMIN_PASSWORD_HASH` (hash Argon2; entregue somente ao serviço privado)
