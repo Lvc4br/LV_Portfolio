@@ -91,6 +91,10 @@ API privada (somente túnel SSH; Bearer obrigatório nas operações administrat
 - CRUD de projetos e modelos em `/api/v1/admin/*`
 - Consulta e atualização de status de mensagens.
 
+## Armazenamento de modelos 3D
+
+O catálogo atual guarda metadados e URLs; os binários GLB/GLTF ainda não são enviados nem armazenados pelo backend. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado e nenhuma credencial de Object Storage está configurada.
+
 ## Testes
 
 ```bash
