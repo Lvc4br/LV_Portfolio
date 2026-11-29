@@ -1184,3 +1184,40 @@
   .threejs-viewer__controls { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .threejs-viewer__controls .button { width: 100%; }
 }
+
+/* Immersive viewer: constrain the document while the model owns the viewport. */
+body.is-3d-fullscreen { overflow: hidden; }
+.threejs-viewer__layout:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: clamp(12px, 2vw, 28px);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  align-items: stretch;
+}
+.threejs-viewer__layout:fullscreen .threejs-viewer__stage {
+  min-height: 0;
+  height: 100%;
+}
+.threejs-viewer__layout:fullscreen .threejs-viewer__controls {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  align-self: stretch;
+}
+@media (max-width: 760px) {
+  .threejs-viewer__layout:fullscreen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .threejs-viewer__layout:fullscreen .threejs-viewer__stage {
+    min-height: 0;
+  }
+  .threejs-viewer__layout:fullscreen .threejs-viewer__controls {
+    max-height: 34vh;
+  }
+}
