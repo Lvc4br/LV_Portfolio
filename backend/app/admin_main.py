@@ -300,6 +300,7 @@ def create_model_version(
     response_model=schemas.ModelAssetVersionOut,
     dependencies=[Depends(current_admin)],
 )
+@limiter.limit("10/hour")
 async def upload_model_version(
     asset_id: int,
     version_id: int,
@@ -364,7 +365,23 @@ async def upload_model_version(
                 document = json.loads(glb_file.read(json_chunk_length).decode("utf-8"))
             if not isinstance(document, dict) or document.get("asset", {}).get("version") != "2.0":
                 raise ValueError("GLB asset version invalid")
-        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError, ValueError):
+            for collection in ("buffers", "images"):
+                entries = document.get(collection, [])
+                if not isinstance(entries, list) or any(
+                    isinstance(entry, dict) and "uri" in entry for entry in entries
+                ):
+                    raise ValueError("External GLB resources are not allowed")
+            remaining = total - 20 - json_chunk_length
+            if remaining:
+                if remaining < 8:
+                    raise ValueError("Incomplete GLB binary chunk")
+                with open(temp_path, "rb") as glb_file:
+                    glb_file.seek(20 + json_chunk_length)
+                    binary_header = glb_file.read(8)
+                binary_length = int.from_bytes(binary_header[:4], "little")
+                if binary_header[4:8] != b"BIN\\x00" or binary_length != remaining - 8:
+                    raise ValueError("Invalid GLB binary chunk")
+        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
             raise HTTPException(422, "Documento JSON interno do GLB inválido")
 
         public_url = _public_object_url(version.storage_key)
