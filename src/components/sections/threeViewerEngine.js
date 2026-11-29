@@ -1,3 +1,5 @@
+import { disposeSceneResources } from "./threeSceneResources.js";
+
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
   let mixer = null, animationClock = null, animationFrame = null;
@@ -6,16 +8,6 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
   const animationActions = [];
   const animations = [];
 
-  const disposeTree = (object) => {
-    object?.traverse?.((node) => {
-      node.geometry?.dispose?.();
-      const mats = Array.isArray(node.material) ? node.material : [node.material];
-      mats.filter(Boolean).forEach((material) => {
-        for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
-        material.dispose?.();
-      });
-    });
-  };
   const stopAnimations = () => {
     if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     animationFrame = null;
@@ -27,7 +19,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     observer?.disconnect();
     if (controls && controlChangeHandler) controls.removeEventListener("change", controlChangeHandler);
     controls?.dispose?.();
-    disposeTree(root);
+    disposeSceneResources(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
     if (contextLostHandler) renderer?.domElement?.removeEventListener("webglcontextlost", contextLostHandler);
     renderer?.dispose?.();
