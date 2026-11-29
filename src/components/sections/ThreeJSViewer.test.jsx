@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
@@ -50,6 +50,33 @@ describe("ThreeJSViewer", () => {
     expect(screen.getByRole("button", { name: "Grade" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reenquadrar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
+  });
+
+  it("destroys the initialized scene when the viewer unmounts", async () => {
+    const scene = createSceneResult();
+    createThreeScene.mockResolvedValueOnce(scene);
+
+    const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+
+    unmount();
+
+    expect(scene.destroy).toHaveBeenCalledOnce();
+  });
+
+  it("destroys a scene that finishes initializing after the viewer unmounts", async () => {
+    let resolveScene;
+    createThreeScene.mockReturnValueOnce(new Promise((resolve) => { resolveScene = resolve; }));
+
+    const { unmount } = render(<ThreeJSViewer modelUrl="/models/slow.glb" />);
+    unmount();
+
+    const lateScene = createSceneResult();
+    await act(async () => {
+      resolveScene(lateScene);
+    });
+
+    expect(lateScene.destroy).toHaveBeenCalledOnce();
   });
 
   it("shows a recoverable error when the 3D engine cannot initialize", async () => {
