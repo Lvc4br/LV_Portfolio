@@ -34,19 +34,29 @@ def upgrade():
     )
     op.create_index("ix_admin_mfa_recovery_credential", "admin_mfa_recovery_codes", ["credential_id"])
     if op.get_bind().dialect.name == "postgresql":
+        connection = op.get_bind()
         op.execute("REVOKE ALL ON public.admin_mfa_credentials, public.admin_mfa_recovery_codes FROM PUBLIC")
-        op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_credentials TO portfolio_admin")
-        op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq TO portfolio_admin")
-        op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes TO portfolio_admin")
-        op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq TO portfolio_admin")
+        admin_role_exists = connection.execute(
+            sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_admin')")
+        ).scalar()
+        if admin_role_exists:
+            op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_credentials TO portfolio_admin")
+            op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq TO portfolio_admin")
+            op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes TO portfolio_admin")
+            op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq TO portfolio_admin")
 
 
 def downgrade():
     if op.get_bind().dialect.name == "postgresql":
-        op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes FROM portfolio_admin")
-        op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq FROM portfolio_admin")
-        op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_credentials FROM portfolio_admin")
-        op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq FROM portfolio_admin")
+        connection = op.get_bind()
+        admin_role_exists = connection.execute(
+            sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_admin')")
+        ).scalar()
+        if admin_role_exists:
+            op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes FROM portfolio_admin")
+            op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq FROM portfolio_admin")
+            op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_credentials FROM portfolio_admin")
+            op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq FROM portfolio_admin")
     op.drop_index("ix_admin_mfa_recovery_credential", table_name="admin_mfa_recovery_codes")
     op.drop_table("admin_mfa_recovery_codes")
     op.drop_table("admin_mfa_credentials")
