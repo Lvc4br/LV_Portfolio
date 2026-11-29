@@ -60,11 +60,12 @@ Já há testes para:
 - Hash de recuperação com pepper independente e normalização ASCII.
 - Login sem segundo fator, TOTP inválido, TOTP válido, replay, recovery code de uso único e rejeição quando dois fatores são enviados.
 - Ausência da rota de login na API pública.
+- Provisionamento em duas fases, prova TOTP de ativação, permissões 0600 e preservação de arquivos de saída preexistentes.
+- Testes concorrentes de consumo TOTP e recovery code no job PostgreSQL.
+- Inicialização de produção rejeita MFA desativada, chave Fernet inválida ou chave igual ao JWT secret.
 
 Ainda precisam ser demonstrados explicitamente no CI:
-- Concorrência real em PostgreSQL para duas requisições usando o mesmo passo TOTP/código de recuperação.
-- Falha de commit/auditoria sem sessão parcial.
-- Verificação do arquivo de bootstrap e do fluxo de ativação em testes de CLI.
+- Falha forçada de commit/auditoria sem sessão parcial.
 - CI integral verde no commit final desta implementação.
 
 ## Segurança operacional e limites
