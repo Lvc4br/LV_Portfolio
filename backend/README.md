@@ -8,7 +8,7 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 - `admin-api`: serviço administrativo separado, publicado somente em `127.0.0.1:8001`; acesso operacional via túnel SSH.
 - `migrate`: serviço one-shot que executa Alembic antes das APIs e é o único consumidor de `MIGRATION_DATABASE_URL`.
 - `redis`: rate limiting em rede interna, sem porta publicada.
-- Nginx termina TLS e encaminha somente para `127.0.0.1:8000`.
+- Nginx termina TLS e encaminha somente para `127.0.0.1:8000`. A rede `proxy_ingress` usa gateway fixo `172.30.0.1`; o Uvicorn da API pública só confia nesse proxy para interpretar `X-Forwarded-For`. O Nginx sobrescreve esse cabeçalho com `$remote_addr`, impedindo que o visitante injete um IP arbitrário.
 
 Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
@@ -120,6 +120,7 @@ Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso adm
 - Não publicar a API administrativa nem guardar login/token no frontend.
 - Redis é privado e protegido por senha.
 - Em produção, CORS deve conter somente origens HTTPS explícitas.
+- A rede Docker `proxy_ingress` reserva `172.30.0.1` como gateway confiável do proxy; se a sub-rede for alterada no Compose, atualizar também `--forwarded-allow-ips` e validar o caminho Nginx → Docker.
 - Rate limit: login administrativo 5/min e contato 3/h por IP.
 - O consentimento registra timestamp UTC e versão do aviso; isso não substitui revisão jurídica e governança LGPD.
 - Upload de arquivos ainda não está implementado; modelos são referenciados por URL.
