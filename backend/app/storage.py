@@ -1,6 +1,7 @@
 """OCI Object Storage adapter with private ingest and public publication buckets."""
 from __future__ import annotations
 
+import hashlib
 import re
 import tempfile
 from dataclasses import dataclass
@@ -102,6 +103,8 @@ class OciObjectStorage:
         self._validate_key(destination_key)
         temp_path = None
         upload_started = False
+        digest = hashlib.sha256()
+        total = 0
         try:
             response = self.client.get_object(
                 namespace_name=self.namespace,
@@ -114,6 +117,8 @@ class OciObjectStorage:
                     chunk = response.data.read(1024 * 1024)
                     if not chunk:
                         break
+                    digest.update(chunk)
+                    total += len(chunk)
                     temp.write(chunk)
             upload_started = True
             self.upload_manager.upload_file(
@@ -126,8 +131,9 @@ class OciObjectStorage:
                 allow_multipart_uploads=True,
             )
             metadata = self._head_in_bucket(self.public_bucket, destination_key)
-            if metadata["content_length"] <= 0:
-                raise ObjectStorageError("Objeto publicado vazio")
+            if metadata["content_length"] != total:
+                raise ObjectStorageError("Tamanho do objeto publicado não confere")
+            metadata["sha256"] = digest.hexdigest()
             return metadata
         except ObjectStorageError:
             if upload_started:
