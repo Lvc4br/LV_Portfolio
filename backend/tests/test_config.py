@@ -194,3 +194,17 @@ def test_private_admin_api_fails_startup_without_production_mfa():
     )
     assert result.returncode != 0
     assert "ADMIN_MFA_REQUIRED" in result.stderr
+
+
+def test_admin_settings_reject_recovery_pepper_reused_from_jwt_secret():
+    values = production_admin_settings()
+    values["admin_mfa_recovery_pepper"] = values["jwt_secret"]
+    with pytest.raises(ValidationError, match="RECOVERY_PEPPER must be independent"):
+        AdminSettings(**values)
+
+
+def test_admin_settings_reject_recovery_pepper_reused_from_encryption_key():
+    values = production_admin_settings()
+    values["admin_mfa_recovery_pepper"] = values["admin_mfa_encryption_key"]
+    with pytest.raises(ValidationError, match="RECOVERY_PEPPER must be independent"):
+        AdminSettings(**values)
