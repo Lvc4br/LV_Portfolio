@@ -86,7 +86,7 @@ O workflow `.github/workflows/deploy-github-pages.yml` permanece no repositório
 - `VITE_BASE_PATH=/LV_Portfolio/`;
 - `VITE_SITE_URL=https://lvc4br.github.io`.
 
-Esse fluxo não é a publicação oficial. Em repositório privado, a disponibilidade e as permissões do Pages dependem do plano e da configuração. Verifique Settings → Pages e o status da execução antes de depender dele.
+Esse fluxo não é a publicação oficial. A disponibilidade e as permissões do Pages dependem do plano e da configuração do repositório. Verifique Settings → Pages e o status da execução antes de depender dele.
 
 ## Variáveis de build
 
