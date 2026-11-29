@@ -1,6 +1,12 @@
+import hashlib
+import os
 import re
+import tempfile
 import unicodedata
-from fastapi import FastAPI, Depends, HTTPException, Request, Response
+import uuid
+from urllib.parse import quote
+from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from slowapi import _rate_limit_exceeded_handler
@@ -102,6 +108,7 @@ def create_model(payload: schemas.ModelAssetIn, db: Session = Depends(get_db)):
     data["slug"] = make_slug(data["slug"] or data["name"])
     if db.query(models.ModelAsset).filter_by(slug=data["slug"]).first():
         raise HTTPException(409, "Slug de modelo já existe")
+    data.update({"file_url": "", "processing_status": "pending", "size_bytes": None, "checksum_sha256": None})
     item = models.ModelAsset(**data)
     db.add(item)
     try:
@@ -221,6 +228,48 @@ def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
     )
 
 
+def _storage_for_request(request: Request):
+    configured = getattr(request.app.state, "object_storage", None)
+    if configured is not None:
+        return configured
+    namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
+    bucket = os.getenv("OCI_STORAGE_BUCKET", "").strip()
+    region = os.getenv("OCI_REGION", "").strip()
+    if not all((namespace, bucket, region)):
+        raise HTTPException(503, "Armazenamento OCI ainda não configurado")
+    from .storage import OciObjectStorage, ObjectStorageError
+    try:
+        return OciObjectStorage.from_instance_principal(
+            namespace=namespace, bucket=bucket, region=region
+        )
+    except ObjectStorageError:
+        raise HTTPException(503, "Não foi possível inicializar o armazenamento")
+
+
+def _public_object_url(object_key: str) -> str:
+    base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base.startswith("https://"):
+        raise HTTPException(503, "URL pública do armazenamento não configurada")
+    return f"{base}/{quote(object_key, safe='/')}"
+
+
+@app.get(
+    "/api/v1/admin/models/{asset_id}/versions",
+    response_model=list[schemas.ModelAssetVersionOut],
+    dependencies=[Depends(current_admin)],
+)
+def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
+    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    return (
+        db.query(models.ModelAssetVersion)
+        .filter_by(model_asset_id=asset_id)
+        .order_by(models.ModelAssetVersion.version_number.desc())
+        .all()
+    )
+
+
 @app.post(
     "/api/v1/admin/models/{asset_id}/versions",
     response_model=schemas.ModelAssetVersionOut,
@@ -228,10 +277,15 @@ def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
 )
 def create_model_version(
     asset_id: int,
-    payload: schemas.ModelAssetVersionIn,
+    payload: schemas.ModelAssetVersionCreate,
     db: Session = Depends(get_db),
 ):
-    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    asset = (
+        db.query(models.ModelAsset)
+        .filter_by(id=asset_id)
+        .with_for_update()
+        .first()
+    )
     if not asset:
         raise HTTPException(404, "Modelo não encontrado")
     latest = db.query(func.max(models.ModelAssetVersion.version_number)).filter_by(
@@ -240,16 +294,109 @@ def create_model_version(
     item = models.ModelAssetVersion(
         model_asset_id=asset_id,
         version_number=latest + 1,
-        **payload.model_dump(),
+        storage_key=f"models/{asset.slug}/{uuid.uuid4().hex}.glb",
+        file_url="",
+        thumbnail_url=asset.thumbnail_url or "",
+        format=payload.format,
+        processing_status="pending",
+        is_active=False,
     )
     db.add(item)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(409, "Storage key já está em uso ou versão duplicada")
+        raise HTTPException(409, "Conflito ao criar versão; tente novamente")
     db.refresh(item)
     return item
+
+
+@app.put(
+    "/api/v1/admin/models/{asset_id}/versions/{version_id}/upload",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+async def upload_model_version(
+    asset_id: int,
+    version_id: int,
+    request: Request,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    version = db.query(models.ModelAssetVersion).filter_by(
+        id=version_id, model_asset_id=asset_id
+    ).first()
+    if not version:
+        raise HTTPException(404, "Versão não encontrada")
+    if version.processing_status == "ready" or version.is_active:
+        raise HTTPException(409, "Versões prontas são imutáveis; crie uma nova versão")
+    if version.format != "glb":
+        raise HTTPException(422, "Somente GLB é aceito neste fluxo inicial")
+
+    max_bytes = int(os.getenv("MAX_MODEL_UPLOAD_BYTES", str(100 * 1024 * 1024)))
+    if max_bytes < 12:
+        raise HTTPException(500, "Limite de upload inválido")
+    digest = hashlib.sha256()
+    total = 0
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="portfolio-model-", suffix=".glb", delete=False) as temp:
+            temp_path = temp.name
+            header = b""
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise HTTPException(413, "Modelo excede o limite de upload")
+                if len(header) < 12:
+                    header += chunk[: 12 - len(header)]
+                digest.update(chunk)
+                temp.write(chunk)
+        if total < 12 or header[:4] != b"glTF":
+            raise HTTPException(422, "Arquivo não possui assinatura GLB válida")
+        glb_version = int.from_bytes(header[4:8], "little")
+        declared_length = int.from_bytes(header[8:12], "little")
+        if glb_version != 2 or declared_length != total:
+            raise HTTPException(422, "Cabeçalho GLB inválido ou arquivo truncado")
+
+        storage = _storage_for_request(request)
+        from .storage import ObjectStorageError
+        try:
+            await run_in_threadpool(
+                storage.upload_file,
+                version.storage_key,
+                temp_path,
+                "model/gltf-binary",
+            )
+            metadata = await run_in_threadpool(storage.head_object, version.storage_key)
+        except ObjectStorageError:
+            raise HTTPException(502, "Falha no armazenamento do modelo")
+        if metadata.get("content_length") != total:
+            try:
+                await run_in_threadpool(storage.delete_object, version.storage_key)
+            except Exception:
+                pass
+            raise HTTPException(502, "Tamanho do objeto armazenado não confere")
+
+        version.file_url = _public_object_url(version.storage_key)
+        version.size_bytes = total
+        version.checksum_sha256 = digest.hexdigest()
+        version.processing_status = "ready"
+        db.commit()
+        db.refresh(version)
+        return version
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "Não foi possível processar o upload")
+    finally:
+        await file.close()
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
 
 
 @app.post(
