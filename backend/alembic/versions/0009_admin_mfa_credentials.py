@@ -34,8 +34,9 @@ def upgrade():
     )
     op.create_index("ix_admin_mfa_recovery_credential", "admin_mfa_recovery_codes", ["credential_id"])
     if op.get_bind().dialect.name == "postgresql":
+        op.execute("REVOKE ALL ON public.admin_mfa_credentials, public.admin_mfa_recovery_codes FROM PUBLIC")
         op.execute("""
-        DO $$ DECLARE seq text; BEGIN
+        DO $ DECLARE seq text; BEGIN
           IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='portfolio_admin') THEN
             GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_credentials TO portfolio_admin;
             seq := pg_get_serial_sequence('public.admin_mfa_credentials','id');
