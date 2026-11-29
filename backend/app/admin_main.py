@@ -20,7 +20,7 @@ from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
 from .rate_limit import limiter
-from .core import admin_settings
+from .admin_core import admin_settings
 from .mfa import decrypt_totp_secret, verify_totp, recovery_code_digest
 
 
