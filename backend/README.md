@@ -10,6 +10,7 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
+# Configure DATABASE_URL com portfolio_app e MIGRATION_DATABASE_URL com portfolio_owner.
 # Gere um hash Argon2 para a senha administrativa:
 python -c "from pwdlib import PasswordHash; print(PasswordHash.recommended().hash('sua-senha-forte'))"
 # Cole o resultado em ADMIN_PASSWORD_HASH no .env.
@@ -50,7 +51,7 @@ alembic downgrade -1
 ### URLs separadas para aplicação e migrações
 
 - `DATABASE_URL`: conexão de runtime da API. Use a role restrita `portfolio_app`; para tráfego web, prefira a URL pooled do Neon.
-- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. Alembic usa esta URL quando definida; caso contrário, mantém compatibilidade com `DATABASE_URL` nos ambientes locais e no CI.
+- `MIGRATION_DATABASE_URL`: conexão direta (sem `-pooler`) com a role proprietária `portfolio_owner`. O serviço `migrate` usa esta URL; em desenvolvimento local e CI ela pode ser omitida para usar `DATABASE_URL`.
 
 Não dê permissões de proprietário à role usada pela API. Não execute Alembic com a URL pooled do PgBouncer.
 
@@ -66,7 +67,7 @@ A migração `0001_initial` foi aplicada e verificada no ambiente Neon provision
 
 ## Execução com Docker Compose
 
-O Compose inicia três serviços: `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
+O Compose inicia quatro serviços: `migrate` (one-shot Alembic), `api` pública (127.0.0.1:8000), `admin-api` privada (127.0.0.1:8001) e Redis em rede interna, sem porta pública. O serviço administrativo é um processo FastAPI separado, não é encaminhado pelo Nginx público e não possui CORS, Swagger ou OpenAPI habilitados. Acesso operacional deve ocorrer por túnel SSH, por exemplo `ssh -L 8001:127.0.0.1:8001 usuario@servidor`; depois, o operador acessa `http://127.0.0.1:8001` localmente. Não crie registro DNS público nem regra de firewall para a porta 8001. O healthcheck público `/ready` verifica o banco; `/health` é apenas liveness.
 
 1. Copie `.env.example` para `.env`.
 2. Configure `DATABASE_URL` com a role runtime restrita `portfolio_app`, `MIGRATION_DATABASE_URL` com a role proprietária direta `portfolio_owner`, os segredos administrativos e `REDIS_PASSWORD`.
@@ -97,7 +98,7 @@ Configure os valores como variáveis de ambiente ou em `backend/.env` no servido
 
 Gere hash e segredos localmente ou em ambiente seguro. Nunca envie valores secretos por issue, commit, chat público ou variável `VITE_*`. O repositório não contém as credenciais do Neon. O Compose não configura TLS público: Nginx ou outro proxy reverso deve terminar HTTPS e encaminhar para `127.0.0.1:8000`.
 
-Comandos de release:
+Comandos de release (executar em ambiente controlado com a credencial de migração):
 
 ```bash
 cd backend
