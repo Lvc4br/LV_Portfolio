@@ -772,7 +772,10 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
         credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
         assert credential.enabled is False
         assert credential.enabled_at is None
-        assert len(db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()) == 10
+        assert credential.encrypted_secret != material["totp_secret"]
+        stored_recovery_digests = {item.code_digest for item in db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()}
+        assert len(stored_recovery_digests) == 10
+        assert not stored_recovery_digests.intersection(material["recovery_codes"])
 
         # A pre-existing password-only session must be revoked at MFA activation.
         pre_mfa_login = admin_client.post(
