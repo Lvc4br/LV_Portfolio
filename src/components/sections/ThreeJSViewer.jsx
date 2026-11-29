@@ -7,7 +7,7 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [animations, setAnimations] = useState([]), [selectedAnimation, setSelectedAnimation] = useState("0"), [animationPlaying, setAnimationPlaying] = useState(false);
-  const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(true), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
+  const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(false), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
 
   useEffect(() => {
     if (!active || !stage.current) return undefined;
@@ -77,18 +77,13 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     e.controls.update(); setZoom(Number(e.controls.getDistance().toFixed(1))); e.render();
   }
 
-  async function deactivate() {
-    try { if (document.fullscreenElement === layout.current) await document.exitFullscreen(); } catch { /* browser may already have exited */ }
-    setFullscreen(false); setActive(false); setStatus("loading"); setMessage("Carregando modelo interativo…");
-  }
-
   return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
       {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste para girar, use a roda ou pinça para aproximar e afaste para explorar.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label="Cena 3D interativa" data-renderer="three.js" aria-busy={status === "loading"}>
           {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
-          {status === "ready" && <span className="threejs-viewer__hint">ORBITAR · ZOOM · PAN</span>}
+          {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
           <span className="eyebrow">CONTROLES DO MODELO</span><strong>{modelUrl ? "Modelo 3D" : "Demonstração"}</strong>
