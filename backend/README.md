@@ -87,8 +87,6 @@ Configure os valores como variáveis de ambiente ou em `backend/.env` no servido
 - `APP_ENV=production`
 - `DATABASE_URL` deve ser PostgreSQL com a role `portfolio_app` (preferencialmente pooled).
 - `MIGRATION_DATABASE_URL` deve ser PostgreSQL direto, sem `-pooler`, com a role `portfolio_owner`.
-- `DATABASE_URL` (role `portfolio_app`, pooled)
-- `MIGRATION_DATABASE_URL` (role `portfolio_owner`, direct)
 - `ADMIN_USERNAME` (nome próprio, não `admin`)
 - `ADMIN_PASSWORD_HASH` (hash Argon2)
 - `JWT_SECRET` (segredo aleatório exclusivo, no mínimo 32 caracteres)
@@ -109,7 +107,8 @@ alembic check
 
 ## Endpoints atuais
 
-- GET `/health`
+- GET `/health` (liveness)
+- GET `/ready` (readiness com verificação do banco)
 - GET `/api/v1/projects` e `/api/v1/projects/{slug}`
 - GET `/api/v1/models` e `/api/v1/models/{id}`
 - POST `/api/v1/contact`
@@ -124,6 +123,23 @@ pytest -q
 ```
 
 O workflow Backend CI aplica as migrações, verifica divergências entre modelos e migrações e executa os testes em SQLite e PostgreSQL 16 com Redis 7.
+
+## Deploy automatizado na Oracle Cloud
+
+O workflow `.github/workflows/deploy-oci-backend.yml` é manual e usa o environment `production`. Ele publica somente o diretório `backend/` em `/opt/luca-portfolio-backend`, nunca sincroniza o arquivo `.env`, executa `docker compose up -d --build` e exige que `/ready` responda antes de concluir.
+
+Pré-requisitos no servidor:
+- Ubuntu com Docker Engine, plugin Docker Compose e `curl`.
+- Usuário SSH dedicado, sem login root, com acesso ao Docker e escrita em `/opt/luca-portfolio-backend`.
+- Arquivo `/opt/luca-portfolio-backend/.env` criado manualmente e protegido (`chmod 600`), com todas as variáveis de produção descritas acima.
+- Nginx configurado para encaminhar o hostname público da API para `127.0.0.1:8000`, com TLS válido. O modelo está em `deploy/oci/nginx-api.conf.example`; substitua o hostname de exemplo e configure TLS antes de expor o serviço.
+- Firewall OCI permitindo 22 somente a partir de IPs administrativos, e 80/443 conforme DNS/TLS; não abra 8000 nem 6379 publicamente.
+
+Secrets necessários no GitHub Actions (Settings → Secrets and variables → Actions):
+- `OCI_SSH_HOST`, `OCI_SSH_USER`, `OCI_SSH_PRIVATE_KEY`, `OCI_KNOWN_HOSTS` — os mesmos secrets SSH usados pelo deploy do frontend.
+- Proteja o environment `production` com revisores obrigatórios e restrição à branch aprovada antes de habilitar deploy.
+
+Execução: Actions → Deploy Backend to Oracle Cloud → Run workflow. Se o arquivo `.env`, Docker ou Compose não estiver pronto no servidor, o workflow interrompe antes de copiar e iniciar o serviço. Ele não provisiona VM, DNS, TLS nem secrets.
 
 ## Limitações de segurança e produção
 
