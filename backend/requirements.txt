@@ -13,3 +13,5 @@ slowapi>=0.1.9
 python-multipart>=0.0.20
 redis>=5.0
 oci>=2.150,<3
+pyotp>=2.9,<3
+cryptography>=43,<47
