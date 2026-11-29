@@ -886,3 +886,70 @@ def test_admin_mfa_decryption_failure_fails_closed_without_session(monkeypatch):
             db.close()
     finally:
         _remove_test_admin_mfa()
+
+
+def test_admin_mfa_factor_and_session_roll_back_if_login_audit_fails(monkeypatch):
+    import hashlib
+    import pyotp
+    import secrets
+    from datetime import datetime, timedelta, timezone
+    from fastapi.testclient import TestClient
+    from app import admin_main
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent, AdminMfaCredential, AdminSession
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+        assert credential.last_totp_step is None
+        sessions_before = db.query(AdminSession).count()
+        success_audits_before = db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="success").count()
+    finally:
+        db.close()
+
+    def fail_after_session_and_audit(username, db):
+        now = datetime.now(timezone.utc)
+        expires = now + timedelta(minutes=20)
+        jti = secrets.token_urlsafe(32)
+        session = AdminSession(
+            jti_digest=hashlib.sha256(jti.encode("utf-8")).hexdigest(),
+            admin_subject=username,
+            created_at=now,
+            expires_at=expires,
+            last_seen_at=now,
+            revoked_at=None,
+        )
+        db.add(session)
+        db.flush()
+        db.add(AdminAuditEvent(
+            event_type="admin.login",
+            admin_subject=username,
+            session_id=session.id,
+            outcome="success",
+            created_at=now,
+        ))
+        raise RuntimeError("simulated login audit transaction failure")
+
+    monkeypatch.setattr(admin_main, "create_token", fail_after_session_and_audit)
+    try:
+        with TestClient(admin_app, raise_server_exceptions=False) as failing_client:
+            response = failing_client.post(
+                "/api/v1/admin/token",
+                data={
+                    "username": "portfolio-admin",
+                    "password": "test-password-strong",
+                    "totp_code": pyotp.TOTP(secret).now(),
+                },
+            )
+        assert response.status_code == 500
+        db = SessionLocal()
+        try:
+            credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+            assert credential.last_totp_step is None
+            assert db.query(AdminSession).count() == sessions_before
+            assert db.query(AdminAuditEvent).filter_by(event_type="admin.login", outcome="success").count() == success_audits_before
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()
