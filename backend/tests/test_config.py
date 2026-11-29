@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+
 import pytest
 from pydantic import ValidationError
 from cryptography.fernet import Fernet
@@ -98,3 +102,59 @@ def test_migration_mode_does_not_require_api_cors_or_redis():
         rate_limit_storage_uri="memory://",
     ))
     assert settings.migration_mode is True
+
+
+def test_public_api_imports_in_production_without_admin_secrets():
+    env = os.environ.copy()
+    for key in (
+        "ADMIN_USERNAME",
+        "ADMIN_PASSWORD_HASH",
+        "JWT_SECRET",
+        "ADMIN_MFA_REQUIRED",
+        "ADMIN_MFA_ENCRYPTION_KEY",
+        "ADMIN_MFA_RECOVERY_PEPPER",
+    ):
+        env.pop(key, None)
+    env.update({
+        "APP_ENV": "production",
+        "DATABASE_URL": "postgresql://public:placeholder@localhost/portfolio",
+        "CORS_ORIGINS": "https://portfolio.example.test",
+        "RATE_LIMIT_STORAGE_URI": "redis://localhost:6379/0",
+    })
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.main import app; assert app.title"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_migration_settings_load_without_redis_or_admin_secrets():
+    env = os.environ.copy()
+    for key in (
+        "ADMIN_USERNAME",
+        "ADMIN_PASSWORD_HASH",
+        "JWT_SECRET",
+        "ADMIN_MFA_REQUIRED",
+        "ADMIN_MFA_ENCRYPTION_KEY",
+        "ADMIN_MFA_RECOVERY_PEPPER",
+    ):
+        env.pop(key, None)
+    env.update({
+        "APP_ENV": "production",
+        "MIGRATION_MODE": "true",
+        "DATABASE_URL": "postgresql://admin:placeholder@localhost/portfolio",
+        "MIGRATION_DATABASE_URL": "postgresql://owner:placeholder@localhost/portfolio",
+        "CORS_ORIGINS": "",
+        "RATE_LIMIT_STORAGE_URI": "memory://",
+    })
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.core import settings; assert settings.migration_mode"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
