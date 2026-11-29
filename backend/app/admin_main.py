@@ -427,7 +427,12 @@ def _validate_glb_file(path: str, total: int, header: bytes) -> None:
                 if len(buffers) != 1 or binary_length is None:
                     raise ValueError("GLB must contain one embedded buffer")
                 byte_length = buffers[0].get("byteLength") if isinstance(buffers[0], dict) else None
-                if not isinstance(byte_length, int) or byte_length < 0 or byte_length > binary_length:
+                if (
+                    type(byte_length) is not int
+                    or byte_length <= 0
+                    or byte_length > binary_length
+                    or binary_length - byte_length > 3
+                ):
                     raise ValueError("Invalid embedded buffer length")
             elif binary_length is not None:
                 raise ValueError("Unexpected GLB binary chunk")
