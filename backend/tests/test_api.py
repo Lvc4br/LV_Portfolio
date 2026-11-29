@@ -774,12 +774,21 @@ def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch
         assert credential.enabled_at is None
         assert len(db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()) == 10
 
+        # A pre-existing password-only session must be revoked at MFA activation.
+        pre_mfa_login = admin_client.post(
+            "/api/v1/admin/token",
+            data={"username": "portfolio-admin", "password": "test-password-strong"},
+        )
+        assert pre_mfa_login.status_code == 200, pre_mfa_login.text
+        old_session_headers = {"Authorization": f"Bearer {pre_mfa_login.json()['access_token']}"}
+
         code = pyotp.TOTP(material["totp_secret"]).now()
         assert _activate(db, code) == 0
         db.refresh(credential)
         assert credential.enabled is True
         assert credential.enabled_at is not None
         assert credential.last_totp_step is not None
+        assert admin_client.get("/api/v1/admin/projects", headers=old_session_headers).status_code == 401
     finally:
         db.rollback()
         credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
