@@ -553,6 +553,7 @@ async def upload_model_version(
     temp_path = None
     storage = None
     object_uploaded = False
+    database_commit_started = False
     try:
         with tempfile.NamedTemporaryFile(prefix="portfolio-model-", suffix=".glb", delete=False) as temp:
             temp_path = temp.name
@@ -593,12 +594,15 @@ async def upload_model_version(
         version.checksum_sha256 = digest.hexdigest()
         version.processing_status = "ready"
         _audit_mutation(db, request, "model.version.upload", "model_asset_version", version.id)
+        # A dropped connection during/after COMMIT has an ambiguous outcome. Do not
+        # delete the uploaded bytes once the database may have committed their reference.
+        database_commit_started = True
         db.commit()
         db.refresh(version)
         return version
     except HTTPException:
         db.rollback()
-        if object_uploaded and storage is not None:
+        if object_uploaded and storage is not None and not database_commit_started:
             try:
                 await run_in_threadpool(storage.delete_object, version.storage_key)
             except Exception:
