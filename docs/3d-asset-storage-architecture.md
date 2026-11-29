@@ -1,6 +1,6 @@
 # Armazenamento de assets 3D — decisão de arquitetura
 
-Status: proposta técnica para orientar a implementação; nenhum bucket ou recurso OCI foi criado.
+Status: arquitetura parcialmente implementada. Backend e fluxo de upload GLB existem; bucket e recursos OCI ainda não foram provisionados.
 
 ## Objetivo
 
@@ -34,11 +34,11 @@ Para a vitrine, avaliar duas opções antes da produção:
 1. Bucket com leitura pública de objetos, sem listagem, com domínio/CDN à frente.
 2. Bucket privado com URLs de leitura temporárias emitidas pelo backend.
 
-Preferência inicial: bucket privado e URLs temporárias enquanto o catálogo e o fluxo de publicação amadurecem. Para modelos públicos de portfólio, URLs assinadas de leitura com validade adequada podem ser retornadas pela API; se a renovação/streaming ficar inconveniente, migrar para bucket de leitura pública sem listagem e CDN, mantendo escrita sempre privada.
+Decisão atual: bucket dedicado com leitura pública de objetos sem listagem para assets que o portfólio publicou, escrita privada somente pelo backend administrativo via Instance Principals. Não usar PAR para leitura normal do catálogo. Essa configuração ainda precisa ser provisionada e validada na OCI.
 
 ### Upload
 
-Fluxo administrativo futuro:
+Fluxo administrativo implementado (GLB inicial):
 1. Admin autentica na API privada via túnel SSH.
 2. Solicita uma sessão de upload para um asset e uma versão.
 3. Backend valida extensão, MIME, tamanho máximo configurado, slug e permissões; cria registro `pending`.
@@ -108,10 +108,19 @@ Pública:
 - Testes de autorização, tamanho, MIME, checksum, estado e falhas de upload.
 - Nenhum segredo ou binário de produção versionado no Git.
 
-## Dependências antes da implementação integrada
+## Dependências antes da validação de produção
 
 - Provisionar VM OCI e confirmar região/compartimento.
 - Decidir bucket e política de leitura (temporária privada ou leitura pública sem listagem/CDN).
 - Criar usuário/grupo/policy OCI de privilégio mínimo.
 - Guardar configuração/credenciais OCI no `.env` privado do serviço administrativo.
 - Definir limite inicial de upload após medir os modelos reais.
+
+
+## Estado real em 29/11/2026
+
+- Adapter OCI, fluxo multipart GLB e testes com armazenamento simulado implementados na branch `feat/backend-foundation`.
+- CI Backend e integração PostgreSQL aprovadas no commit `d9dc4a15`; alterações adicionais de hardening e documentação estão em validação.
+- Nenhum bucket, Dynamic Group, IAM policy, CORS, CDN ou VM foi provisionado.
+- Migrations 0004/0005 ainda não foram aplicadas ao Neon principal.
+- Falta o teste ponta a ponta com OCI real e o carregamento do PlayDate.glb na vitrine Three.js.
