@@ -689,3 +689,58 @@ def test_public_api_has_no_mfa_or_admin_login_route():
         "/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong", "totp_code": "123456"},
     ).status_code == 404
+
+
+@pytest.mark.skipif(
+    not os.environ.get("DATABASE_URL", "").startswith("postgresql"),
+    reason="Concurrent MFA consumption is verified by the PostgreSQL integration job",
+)
+def test_admin_mfa_recovery_code_is_consumed_once_under_concurrent_requests(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from fastapi.testclient import TestClient
+
+    _, codes = _install_test_admin_mfa(monkeypatch)
+    payload = {
+        "username": "portfolio-admin",
+        "password": "test-password-strong",
+        "recovery_code": codes[0],
+    }
+
+    def attempt_login():
+        with TestClient(admin_app) as concurrent_client:
+            return concurrent_client.post("/api/v1/admin/token", data=payload).status_code
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(lambda _: attempt_login(), range(2)))
+        assert sorted(statuses) == [200, 401]
+    finally:
+        _remove_test_admin_mfa()
+
+
+@pytest.mark.skipif(
+    not os.environ.get("DATABASE_URL", "").startswith("postgresql"),
+    reason="Concurrent MFA consumption is verified by the PostgreSQL integration job",
+)
+def test_admin_totp_step_is_consumed_once_under_concurrent_requests(monkeypatch):
+    import pyotp
+    from concurrent.futures import ThreadPoolExecutor
+    from fastapi.testclient import TestClient
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    payload = {
+        "username": "portfolio-admin",
+        "password": "test-password-strong",
+        "totp_code": pyotp.TOTP(secret).now(),
+    }
+
+    def attempt_login():
+        with TestClient(admin_app) as concurrent_client:
+            return concurrent_client.post("/api/v1/admin/token", data=payload).status_code
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            statuses = list(executor.map(lambda _: attempt_login(), range(2)))
+        assert sorted(statuses) == [200, 401]
+    finally:
+        _remove_test_admin_mfa()
