@@ -70,8 +70,8 @@ export default function Contact() {
           <div>
             <h2 className="section-title">Vamos construir algo claro, útil e memorável.</h2>
             <p className="section-copy">
-              Estou aberto a estágios, oportunidades júnior em front-end e colaborações de design à programação
-              em que pensamento visual e clareza de produto sejam importantes.
+              Estou aberto a oportunidades de estágio e posições júnior em desenvolvimento de sistemas,
+              automação, IA aplicada e 3D/Technical Art, além de colaborações que conectem software e criação visual.
             </p>
           </div>
         </div>
