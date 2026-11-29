@@ -14,10 +14,45 @@
 - No session inventory, session revocation or rotation.
 - Authentication currently uses one configured administrator credential; there is no multi-user role model.
 
+## Security design decisions
+
+### Persistent sessions
+A session is a server-side record, not merely a JWT:
+- `id`: opaque UUID primary key.
+- `token_digest`: SHA-256 digest of a cryptographically random JWT `jti`; never store the bearer token or raw `jti`.
+- `admin_subject`: configured administrator identifier.
+- `created_at`, `expires_at`, `last_seen_at`, `revoked_at`.
+- Optional bounded metadata: a truncated user-agent and a keyed hash of the client IP. Do not store full IP addresses by default.
+
+JWT claims must include `sub`, `jti`, `iat`, and `exp`. Every protected admin request must verify the signature, subject, expiry, digest match, and that the corresponding session is neither revoked nor expired. A valid signature alone is insufficient.
+
+Logout revokes the current session. Session revocation must be idempotent. Credential rotation must revoke every active session for the administrator. Do not silently extend expiry on activity; sliding sessions require a separately reviewed policy.
+
+### Audit trail
+Use append-only records with:
+- event name from a fixed allowlist;
+- actor subject and session ID (nullable for failed login);
+- resource type and resource ID (nullable);
+- UTC timestamp;
+- request correlation ID;
+- bounded, allowlisted metadata only.
+
+Never record passwords, password hashes, JWTs, session digests, contact message bodies, email addresses, uploaded file contents, signed URLs, or environment values. Failed-login events should not persist the submitted username verbatim; use a fixed event and coarse outcome. Audit writes for privileged mutations must be committed in the same database transaction as the mutation where practical. Audit storage failure must fail closed for security-sensitive state changes rather than silently claim they were audited.
+
+### MFA
+TOTP enrollment must be a two-step process: generate a secret, require a valid first code, then activate MFA. Encrypt the TOTP secret at rest using a separately managed application key; do not store it in plaintext or in source control. Recovery codes must be high-entropy, shown once, stored only as salted password hashes, and consumed atomically. Require MFA at login before issuing an admin session. No bypass query parameter or permanent recovery token.
+
+### Migration and rollout
+1. Add session and audit tables in a new Alembic revision after `0006_model_asset_version_grants`.
+2. Grant only the private runtime role the required table privileges; public role receives none. Migration owner remains separate.
+3. Deploy schema in a reviewed maintenance step, then deploy code. Do not run migrations automatically on application startup.
+4. Keep existing JWTs invalidated at cutover (short expiry alone is not a sufficient revocation guarantee).
+5. Verify logout, revocation, expiry, audit atomicity, MFA recovery, and public-route isolation before enabling the private admin UI.
+
 ## Proposed implementation sequence (not yet implemented)
 1. Introduce persistent admin sessions with unique session IDs, expiry, revoked-at and last-seen timestamps. Store only a digest of the session identifier; never persist bearer tokens.
 2. Add session verification to the admin auth dependency and token endpoint; revoke sessions on logout and on credential rotation.
-3. Add an audit record for successful and failed login, session revocation, project/model changes, upload, activation and message status changes. Do not log credentials, bearer tokens, message bodies, file contents or sensitive payloads.
+3. Add an audit record for successful and failed login, session revocation, project/model changes, upload, activation and message status changes.
 4. Require TOTP MFA for the sole administrator, with recovery codes stored as salted hashes. Provide offline recovery procedure.
 5. Add tests for expired/revoked session denial, session rotation, audit coverage and MFA enrollment/recovery.
 6. Add admin UI only after the API/session design is tested. Access it via a private deployment/tunnel; never expose an admin login in the portfolio.
