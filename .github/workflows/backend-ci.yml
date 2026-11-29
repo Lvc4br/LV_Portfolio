@@ -48,6 +48,27 @@ jobs:
         run: |
           cp .env.example .env
           docker compose -f compose.yaml config --quiet
+          docker compose -f compose.yaml config --format json > /tmp/compose.json
+          python - <<'PY'
+          import json
+          with open("/tmp/compose.json", encoding="utf-8") as handle:
+              services = json.load(handle)["services"]
+          api_env = services["api"]["environment"]
+          admin_env = services["admin-api"]["environment"]
+          migrate_env = services["migrate"]["environment"]
+          assert "ADMIN_PASSWORD_HASH" not in api_env
+          assert "JWT_SECRET" not in api_env
+          assert "MIGRATION_DATABASE_URL" not in api_env
+          assert "MIGRATION_DATABASE_URL" not in admin_env
+          assert "ADMIN_PASSWORD_HASH" not in migrate_env
+          assert "JWT_SECRET" not in migrate_env
+          assert "MIGRATION_DATABASE_URL" in migrate_env
+          assert services["api"]["ports"][0]["published"] == "8000"
+          assert services["admin-api"]["ports"][0]["published"] == "8001"
+          assert services["api"]["ports"][0]["host_ip"] == "127.0.0.1"
+          assert services["admin-api"]["ports"][0]["host_ip"] == "127.0.0.1"
+          print("Compose trust boundaries verified.")
+          PY
       - name: Build backend container image
         run: docker build --tag lv-portfolio-api:ci .
 
