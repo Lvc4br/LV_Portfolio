@@ -130,3 +130,14 @@ def set_message_status(message_id: int, status: str, db: Session = Depends(get_d
     item=db.query(models.ContactMessage).filter_by(id=message_id).first()
     if not item: raise HTTPException(404, "Mensagem não encontrada")
     item.status=status; db.commit(); return {"status":status}
+
+
+@app.get("/api/v1/admin/messages/summary", dependencies=[Depends(current_admin)])
+def admin_message_summary(db: Session = Depends(get_db)):
+    from sqlalchemy import func
+    counts = db.query(models.ContactMessage.status, func.count(models.ContactMessage.id)).group_by(models.ContactMessage.status).all()
+    summary = {status: count for status, count in counts}
+    for status in {"new", "read", "replied", "archived"}:
+        summary.setdefault(status, 0)
+    summary["total"] = sum(summary.values())
+    return summary
