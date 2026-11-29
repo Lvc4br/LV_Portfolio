@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects import postgresql
 from .db import Base
@@ -56,13 +56,19 @@ class ModelAssetVersion(Base):
         UniqueConstraint(
             "model_asset_id", "version_number", name="uq_model_asset_version_number"
         ),
-        __import__("sqlalchemy").UniqueConstraint(
-            "storage_key", name="uq_model_asset_version_storage_key"
+        UniqueConstraint("storage_key", name="uq_model_asset_version_storage_key"),
+        Index("ix_model_asset_versions_asset_id", "model_asset_id"),
+        Index(
+            "uq_model_asset_versions_one_active",
+            "model_asset_id",
+            unique=True,
+            postgresql_where=text("is_active = true"),
+            sqlite_where=text("is_active = 1"),
         ),
         CheckConstraint(
             "version_number > 0", name="ck_model_asset_versions_number_positive"
         ),
-        __import__("sqlalchemy").CheckConstraint(
+        CheckConstraint(
             "size_bytes IS NULL OR size_bytes >= 0",
             name="ck_model_asset_versions_size_nonnegative",
         ),
