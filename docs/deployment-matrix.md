@@ -22,7 +22,7 @@ Não divulgue URLs temporárias de deployment como substitutas do domínio ofici
 
 ## 2. Oracle Cloud — migração futura
 
-OCI ainda não está configurada. As instruções abaixo são planejamento.
+OCI ainda não está configurada: não há VM provisionada nem domínio/DNS vinculados. As instruções abaixo são planejamento. O workflow atual `Deploy to Oracle Cloud` publica somente o frontend estático; a API FastAPI ainda não foi implantada nem integrada ao frontend. Não execute o workflow de produção até provisionar e proteger a VM.
 
 ### Preparar a VM
 
@@ -74,6 +74,10 @@ O workflow **Deploy to Oracle Cloud** é manual. Cadastre em Settings → Secret
 | `VITE_SITE_URL` | origem HTTPS pública |
 
 O usuário SSH precisa de escrita no diretório de destino. Não use root. Depois de configurar os secrets, execute Actions → Deploy to Oracle Cloud → Run workflow. OCI não é publicada automaticamente a cada push.
+
+### Backend FastAPI — etapa futura
+
+O backend usa Docker Compose com API em `127.0.0.1:8000` e Redis em rede privada. Antes de publicar, será necessário provisionar uma VM, instalar Docker Engine e o plugin Compose, configurar um proxy reverso com TLS e criar `backend/.env` no servidor. O `.env` deve conter as URLs Neon de runtime/migração, identidade administrativa, hash Argon2, segredo JWT e senha Redis; nunca deve ser versionado ou enviado ao frontend. A rota `/ready` verifica conectividade com o banco; `/health` verifica somente liveness. O backend não deve ser considerado implantado até executar smoke tests externos com HTTPS.
 
 ## 3. GitHub Pages — fluxo alternativo legado
 
