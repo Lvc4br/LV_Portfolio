@@ -22,14 +22,10 @@ class ModelAssetIn(BaseModel):
     name: str = Field(min_length=1, max_length=240)
     description: str = Field(default="", max_length=10000)
     category: str = Field(default="", max_length=100)
-    file_url: str = Field(min_length=1, max_length=1000)
     thumbnail_url: str = Field(default="", max_length=1000)
-    format: Literal["glb", "gltf"] = "glb"
+    format: Literal["glb"] = "glb"
     tags: list[str] = Field(default_factory=list, max_length=30)
     viewer_config: dict[str, Any] = Field(default_factory=dict)
-    size_bytes: int | None = Field(default=None, ge=0)
-    checksum_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
-    processing_status: Literal["pending", "ready", "failed", "archived"] = "ready"
     published: bool = False
 
     @field_validator("tags")
@@ -43,8 +39,21 @@ class ModelAssetIn(BaseModel):
         return cleaned
 
 
-class ModelAssetOut(ModelAssetIn):
+class ModelAssetOut(BaseModel):
     id: int
+    slug: str
+    name: str
+    description: str
+    category: str
+    file_url: str
+    thumbnail_url: str
+    format: str
+    tags: list[str]
+    viewer_config: dict[str, Any]
+    size_bytes: int | None
+    checksum_sha256: str | None
+    processing_status: str
+    published: bool
     created_at: datetime | None = None
     model_config = ConfigDict(from_attributes=True)
 
@@ -72,21 +81,21 @@ class ContactOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-
-class ModelAssetVersionIn(BaseModel):
-    storage_key: str = Field(min_length=1, max_length=500)
-    file_url: str = Field(min_length=1, max_length=1000)
-    thumbnail_url: str = Field(default="", max_length=1000)
-    format: Literal["glb", "gltf"] = "glb"
-    size_bytes: int | None = Field(default=None, ge=0)
-    checksum_sha256: str | None = Field(default=None, pattern=r"^[a-fA-F0-9]{64}$")
-    processing_status: Literal["pending", "ready", "failed", "archived"] = "pending"
+class ModelAssetVersionCreate(BaseModel):
+    format: Literal["glb"] = "glb"
 
 
-class ModelAssetVersionOut(ModelAssetVersionIn):
+class ModelAssetVersionOut(BaseModel):
     id: int
     model_asset_id: int
     version_number: int
+    storage_key: str
+    file_url: str
+    thumbnail_url: str
+    format: str
+    size_bytes: int | None
+    checksum_sha256: str | None
+    processing_status: str
     is_active: bool
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
