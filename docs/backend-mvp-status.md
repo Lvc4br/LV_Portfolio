@@ -9,7 +9,7 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 - Endpoints públicos para projetos/modelos publicados.
 - Endpoint de contato com validação de payload e honeypot básico.
 - Token JWT para administração.
-- CRUD administrativo de projetos e assets; consulta e atualização de status de mensagens.\n- Inbox administrativa de mensagens com busca (nome/email/assunto), filtro por status e paginação limitada; inclui timestamp.
+- CRUD administrativo de projetos e assets; consulta e atualização de status de mensagens.\n- Inbox administrativa de mensagens com busca (nome/email/assunto), filtro por status e paginação limitada; inclui timestamp.\n- Endpoint autenticado de resumo por status e total geral.
 - CORS configurável por ambiente.
 - SQLite local e URL PostgreSQL configurável.
 - Dockerfile e Docker Compose.
