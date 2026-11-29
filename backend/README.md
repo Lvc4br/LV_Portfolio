@@ -93,7 +93,20 @@ API privada (somente túnel SSH; Bearer obrigatório nas operações administrat
 
 ## Armazenamento de modelos 3D
 
-O catálogo guarda metadados do modelo, slug, descrição, categoria, tags, configuração flexível JSON/JSONB do viewer, tamanho, checksum e estado de processamento. As migrations `0004_model_asset_metadata` e `0005_model_asset_versions` estão no branch. As migrations `0004` e `0005` passaram pela CI (SQLite e PostgreSQL), mas nenhuma foi aplicada ao Neon principal. O catálogo mantém os metadados da versão ativa e o histórico imutável fica em `model_asset_versions`, com número sequencial, chave de armazenamento, URL, formato, tamanho, checksum, status e indicador de versão ativa. A API privada permite listar, criar e ativar versões; somente versões `ready` podem ser ativadas. A criação de versão ainda aceita metadados de arquivo fornecidos pelo admin e será substituída pelo fluxo de upload validado antes da produção. A migration `0005_model_asset_versions` passou pela CI e pelos testes de integração PostgreSQL. O adapter OCI Object Storage com autenticação por Instance Principals e UploadManager está implementado com testes simulados. Ainda não há endpoint de upload integrado, validação do binário nem bucket provisionado; portanto o fluxo de upload não está funcional. A arquitetura planejada separa Neon (metadados e versões) de OCI Object Storage (arquivos). Consulte [a decisão de arquitetura e o fluxo proposto](../docs/3d-asset-storage-architecture.md). Nenhum bucket OCI foi provisionado nem IAM policy configurada. Consulte também `docs/oci-object-storage-decision.md` para a decisão de leitura pública sem listagem e escrita privada.
+Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004_model_asset_metadata` e `0005_model_asset_versions` estão no branch e passaram pela CI SQLite/PostgreSQL, mas ainda não foram aplicadas ao Neon principal.
+
+O adapter OCI usa Instance Principals e UploadManager. O fluxo de upload administrativo está implementado:
+1. Criar metadados em `POST /api/v1/admin/models` (estado inicial `pending`).
+2. Criar versão em `POST /api/v1/admin/models/{asset_id}/versions`.
+3. Enviar multipart em `PUT /api/v1/admin/models/{asset_id}/versions/{version_id}/upload`.
+4. O backend valida cabeçalho GLB 2.0, chunk JSON e referências externas, aplica `MAX_MODEL_UPLOAD_BYTES`, calcula SHA-256, envia o arquivo e confirma tamanho via HEAD.
+5. Ativar separadamente em `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`. Apenas versões `ready` podem ser ativadas.
+
+O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de processamento. GLB é o único formato aceito neste primeiro fluxo. Os testes automatizados usam armazenamento simulado; ainda falta teste ponta a ponta com OCI real e carregamento do GLB pelo Three.js.
+
+Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_STORAGE_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. A URL pública deve apontar para bucket dedicado com leitura sem listagem. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
+
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004/0005 foi aplicada ao Neon principal.
 
 ## Testes
 
@@ -127,7 +140,7 @@ Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso adm
 - A rede Docker `proxy_ingress` reserva `172.30.0.1` como gateway confiável do proxy; se a sub-rede for alterada no Compose, atualizar também `--forwarded-allow-ips` e validar o caminho Nginx → Docker.
 - Rate limit: login administrativo 5/min e contato 3/h por IP.
 - O consentimento registra timestamp UTC e versão do aviso; isso não substitui revisão jurídica e governança LGPD.
-- Upload de arquivos ainda não está implementado; modelos são referenciados por URL.
+- Upload GLB implementado e coberto por testes simulados; validação OCI real, IAM e CORS ainda pendentes.
 - Admin ainda usa uma identidade configurada por ambiente; gestão de usuários, MFA e revogação de sessões são melhorias futuras.
 - Antes de produção: configurar backup e testar restauração, monitoramento, rotação de segredos e smoke tests.
 
@@ -150,4 +163,4 @@ Configuração privada no serviço `admin-api`:
 - `OCI_PUBLIC_BASE_URL` (URL HTTPS base do bucket publicado)
 - `MAX_MODEL_UPLOAD_BYTES` (padrão 100 MiB)
 
-A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. A URL pública deve apontar somente para o bucket dedicado configurado para leitura de objetos sem listagem. O endpoint de upload ainda precisa de teste ponta a ponta com bucket real e limite de corpo equivalente no Nginx (`client_max_body_size`).
+A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. A URL pública deve apontar somente para o bucket dedicado configurado para leitura de objetos sem listagem. O endpoint de upload é acessível somente pela API administrativa via túnel SSH. O limite de bytes é aplicado pelo backend; a API pública/Nginx não expõe essa rota.
