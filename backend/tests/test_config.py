@@ -183,6 +183,7 @@ def test_private_admin_api_fails_startup_without_production_mfa():
         "ADMIN_USERNAME": "portfolio-admin",
         "ADMIN_PASSWORD_HASH": "non-empty-test-hash",
         "JWT_SECRET": "test-only-production-jwt-secret-123456",
+        "ADMIN_MFA_REQUIRED": "false",
     })
     result = subprocess.run(
         [sys.executable, "-c", "from app.admin_main import app; assert app.title"],
