@@ -198,7 +198,7 @@ O upload grava primeiro no bucket privado, valida o tamanho e só então marca a
 
 A troca de versão não deve ser tratada como exclusão automática da versão anterior. Versões inativas podem continuar armazenadas no bucket público, e objetos também podem ficar órfãos quando uma limpeza compensatória falha. Até existir um processo automatizado e testado de reconciliação, manter retenção conservadora.
 
-Procedimento operacional de reconciliação (manual, com backup e aprovação):
+A função `reconcile_object_inventory` em `backend/app/storage.py` fornece classificação determinística e não destrutiva (`orphan_private`, `orphan_public`, `missing_private`, `missing_public`) a partir de inventários completos. Ela não consulta OCI nem o banco e ainda não é um endpoint/CLI operacional; a coleta paginada e autenticada dos inventários deve ser implementada separadamente antes do uso operacional.\n\nProcedimento operacional de reconciliação (manual, com backup e aprovação):
 
 1. Obter inventário de versões no banco, incluindo `storage_key`, `is_active`, `processing_status`, tamanho e SHA-256.
 2. Obter inventário de objetos nos buckets privado e público por meio de credencial operacional restrita; não habilitar listagem pública.
