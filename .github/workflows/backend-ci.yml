@@ -39,6 +39,8 @@ jobs:
       - name: Validate Docker Compose configuration
         env:
           DATABASE_URL: postgresql://portfolio_app:ci-placeholder@localhost:5432/portfolio
+          PUBLIC_DATABASE_URL: postgresql://portfolio_public:ci-placeholder@localhost:5432/portfolio
+          ADMIN_DATABASE_URL: postgresql://portfolio_admin:ci-placeholder@localhost:5432/portfolio
           MIGRATION_DATABASE_URL: postgresql://portfolio_owner:ci-placeholder@localhost:5432/portfolio
           CORS_ORIGINS: https://portfolio.example.test
           REDIS_PASSWORD: ci-only-placeholder-not-a-secret
@@ -60,6 +62,9 @@ jobs:
           assert "JWT_SECRET" not in api_env
           assert "MIGRATION_DATABASE_URL" not in api_env
           assert "MIGRATION_DATABASE_URL" not in admin_env
+          assert api_env["DATABASE_URL"].startswith("postgresql://portfolio_public:")
+          assert admin_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
+          assert migrate_env["DATABASE_URL"].startswith("postgresql://portfolio_admin:")
           assert "ADMIN_PASSWORD_HASH" not in migrate_env
           assert "JWT_SECRET" not in migrate_env
           assert "MIGRATION_DATABASE_URL" in migrate_env
