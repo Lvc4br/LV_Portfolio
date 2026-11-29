@@ -14,5 +14,5 @@ COPY alembic ./alembic
 
 EXPOSE 8000
 
-# Apply versioned schema changes before serving traffic.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Database migrations run in a dedicated one-shot Compose service.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
