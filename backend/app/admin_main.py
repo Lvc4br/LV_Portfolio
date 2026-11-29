@@ -523,6 +523,7 @@ def activate_model_version(
     storage = _storage_for_request(request)
     public_url = _public_object_url(version.storage_key)
     published = False
+    database_commit_started = False
     try:
         metadata = storage.publish_object(version.storage_key, version.storage_key)
         published = True
@@ -543,12 +544,15 @@ def activate_model_version(
         asset.size_bytes = version.size_bytes
         asset.checksum_sha256 = version.checksum_sha256
         asset.processing_status = "ready"
+        # Once COMMIT begins, its outcome can be ambiguous if the connection drops.
+        # Keep the public object rather than risk deleting bytes already referenced by DB.
+        database_commit_started = True
         db.commit()
         db.refresh(version)
         return version
     except HTTPException:
         db.rollback()
-        if published:
+        if published and not database_commit_started:
             try:
                 storage.delete_published_object(version.storage_key)
             except Exception:
