@@ -1,4 +1,4 @@
-"""Ensure generated primary keys on existing portfolio tables.
+"""Ensure generated primary keys on existing PostgreSQL portfolio tables.
 
 Revision ID: 0003_autoincrement_ids
 Revises: 0002_contact_consent
@@ -13,6 +13,11 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # SQLite already autoincrements INTEGER PRIMARY KEY. The repair is only
+    # needed for the existing PostgreSQL Neon schema.
+    if op.get_bind().dialect.name != "postgresql":
+        return
+
     # Some existing Neon tables were created without serial/identity defaults.
     # Preserve existing IDs and add a sequence only when the column has none.
     for table in ("projects", "model_assets", "contact_messages"):
