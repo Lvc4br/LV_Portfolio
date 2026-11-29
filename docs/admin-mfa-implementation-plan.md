@@ -15,6 +15,8 @@
 - Consumo atômico do passo TOTP e do código de recuperação para rejeitar reutilização concorrente.
 - Falhas de autenticação são auditadas sem registrar username, senha, código, segredo, URI ou token.
 - O serviço público não recebe as variáveis secretas MFA; migration e API pública também não as recebem.
+- As configurações administrativas são instanciadas somente em app.admin_core, importado pela API privada e pelo CLI; a API pública importa apenas app.core.Settings.
+- O container migrate usa MIGRATION_MODE=true, exige a URL direta de portfolio_owner e não recebe ADMIN_DATABASE_URL, secrets MFA, Redis ou configuração de CORS de API.
 - CI inclui verificação de grants nas tabelas MFA.
 
 ## Provisionamento em duas fases
