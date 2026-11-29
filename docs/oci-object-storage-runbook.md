@@ -96,23 +96,20 @@ O conteúdo publicado no portfólio é público por definição. Não suba rascu
 
 ## 8. CORS e entrega de arquivos
 
-Configurar CORS apenas se o endpoint/hostname do Object Storage exigir CORS para a origem web. A configuração final deve:
+**Atenção: o OCI Object Storage padrão retorna cabeçalhos CORS fixos; eles não são editáveis pelo cliente.** Portanto, não planeje uma allowlist de origens diretamente no bucket. Antes de integrar o viewer, consulte os cabeçalhos reais do endpoint/namespace/região escolhido.
 
-- Permitir somente as origens HTTPS efetivamente usadas pelo portfólio (produção e preview apenas se necessário).
-- Permitir GET e HEAD para leitura do viewer.
-- Não permitir PUT/POST/DELETE a partir do navegador.
-- Expor, se retornados e necessários ao viewer/diagnóstico, `Accept-Ranges`, `Content-Length`, `Content-Range` e `ETag`.
-- Não usar `*` como origem quando houver domínio conhecido.
-
-A interface e os nomes de campos CORS podem variar conforme o serviço/endpoint OCI habilitado na tenancy. Verifique o suporte de CORS no endpoint escolhido antes de declarar a configuração concluída. Não confundir CORS com controle de acesso: CORS não impede clientes fora do navegador de baixar objetos públicos.
+A documentação/FAQ da Oracle informa que a API nativa do Object Storage, a API compatível com Amazon S3 e a API Swift retornam cabeçalhos CORS fixos. Se a política de segurança exigir restringir origens, use um CDN ou proxy controlado na frente dos objetos e configure a allowlist nesse componente. Não confunda CORS com controle de acesso: CORS não impede clientes fora do navegador de baixar objetos públicos.
 
 Validar com uma requisição real:
 
 - GET do GLB retorna 200.
-- Uma requisição com `Range: bytes=0-1023` retorna 206 e `Content-Range` coerente, se o endpoint/CDN escolhido suportar range.
+- Uma requisição com `Range: bytes=0-1023` retorna 206 e `Content-Range` coerente.
 - HEAD retorna o tamanho esperado.
+- Os cabeçalhos CORS efetivamente retornados permitem o carregamento pela origem web escolhida.
 - O navegador consegue carregar o GLB via Three.js sem erro de CORS.
 - O endpoint não expõe listagem do bucket.
+
+Se os cabeçalhos nativos não atenderem à integração, não tente contornar alterando metadados do bucket: coloque um CDN/proxy compatível com CORS na frente e teste novamente.
 
 ## 9. Variáveis privadas do serviço admin-api
 
