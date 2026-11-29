@@ -164,3 +164,115 @@ def test_admin_message_summary_requires_auth_and_counts():
     assert summary["total"] == sum(
         summary[key] for key in ("new", "read", "replied", "archived")
     )
+
+
+def _admin_headers():
+    login = admin_client.post(
+        "/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"},
+    )
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_admin_creates_model_with_flexible_viewer_metadata():
+    headers = _admin_headers()
+    response = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            "name": "PlayDate Console",
+            "description": "Modelo 3D de console portátil.",
+            "category": "produto",
+            "file_url": "https://assets.example.test/playdate.glb",
+            "thumbnail_url": "https://assets.example.test/playdate.webp",
+            "format": "glb",
+            "tags": ["produto", "console", "blender"],
+            "viewer_config": {
+                "auto_rotate": False,
+                "environment": "studio",
+                "camera": {"position": [2, 1, 3]},
+            },
+            "size_bytes": 18120364,
+            "checksum_sha256": "a" * 64,
+            "processing_status": "ready",
+            "published": True,
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["slug"] == "playdate-console"
+    assert data["tags"] == ["produto", "console", "blender"]
+    assert data["viewer_config"]["environment"] == "studio"
+    assert data["size_bytes"] == 18120364
+
+
+def test_public_model_catalog_hides_unpublished_and_unready_assets():
+    headers = _admin_headers()
+    base = {
+        "name": "Visible Test Model",
+        "file_url": "https://assets.example.test/visible.glb",
+        "format": "glb",
+        "processing_status": "ready",
+        "published": True,
+    }
+    visible = admin_client.post("/api/v1/admin/models", headers=headers, json=base)
+    assert visible.status_code == 200, visible.text
+    pending = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            **base,
+            "name": "Pending Test Model",
+            "processing_status": "pending",
+            "published": True,
+        },
+    )
+    assert pending.status_code == 200, pending.text
+    public_models = client.get("/api/v1/models")
+    assert public_models.status_code == 200
+    slugs = {item["slug"] for item in public_models.json()}
+    assert "visible-test-model" in slugs
+    assert "pending-test-model" not in slugs
+
+
+def test_model_slug_lookup_returns_only_published_ready_asset():
+    headers = _admin_headers()
+    created = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            "name": "Slug Lookup Model",
+            "file_url": "https://assets.example.test/slug.glb",
+            "published": True,
+        },
+    )
+    assert created.status_code == 200
+    slug = created.json()["slug"]
+    found = client.get(f"/api/v1/models/slug/{slug}")
+    assert found.status_code == 200
+    assert found.json()["slug"] == slug
+
+
+def test_model_metadata_validation_rejects_invalid_format_and_checksum():
+    headers = _admin_headers()
+    invalid_format = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            "name": "Invalid Model",
+            "file_url": "https://assets.example.test/model.zip",
+            "format": "zip",
+        },
+    )
+    assert invalid_format.status_code == 422
+    invalid_checksum = admin_client.post(
+        "/api/v1/admin/models",
+        headers=headers,
+        json={
+            "name": "Invalid Checksum",
+            "file_url": "https://assets.example.test/model.glb",
+            "checksum_sha256": "not-a-checksum",
+        },
+    )
+    assert invalid_checksum.status_code == 422
