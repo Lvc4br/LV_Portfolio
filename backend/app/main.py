@@ -1,11 +1,11 @@
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
-from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from fastapi.middleware.cors import CORSMiddleware
 from .core import settings
 from .db import get_db
 from . import models, schemas
@@ -60,7 +60,10 @@ def get_project(slug: str, db: Session = Depends(get_db)):
 def list_models(db: Session = Depends(get_db)):
     return (
         db.query(models.ModelAsset)
-        .filter(models.ModelAsset.published.is_(True))
+        .filter(
+            models.ModelAsset.published.is_(True),
+            models.ModelAsset.processing_status == "ready",
+        )
         .order_by(models.ModelAsset.id.desc())
         .all()
     )
@@ -68,7 +71,19 @@ def list_models(db: Session = Depends(get_db)):
 
 @app.get("/api/v1/models/{asset_id}", response_model=schemas.ModelAssetOut)
 def get_model(asset_id: int, db: Session = Depends(get_db)):
-    item = db.query(models.ModelAsset).filter_by(id=asset_id, published=True).first()
+    item = db.query(models.ModelAsset).filter_by(
+        id=asset_id, published=True, processing_status="ready"
+    ).first()
+    if not item:
+        raise HTTPException(404, "Modelo não encontrado")
+    return item
+
+
+@app.get("/api/v1/models/slug/{slug}", response_model=schemas.ModelAssetOut)
+def get_model_by_slug(slug: str, db: Session = Depends(get_db)):
+    item = db.query(models.ModelAsset).filter_by(
+        slug=slug, published=True, processing_status="ready"
+    ).first()
     if not item:
         raise HTTPException(404, "Modelo não encontrado")
     return item
