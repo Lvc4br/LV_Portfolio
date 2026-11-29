@@ -42,6 +42,11 @@ describe("project detail case study", () => {
     const viewer = screen.getByRole("region", { name: /cena 3d interativa/i });
     expect(viewer).toBeInTheDocument();
     expect(viewer).toHaveAttribute("data-model-url", "/models/inbox/gameboy.glb");
+
+    const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
+    const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
+    expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("changes the selected image with accessible gallery controls", async () => {
