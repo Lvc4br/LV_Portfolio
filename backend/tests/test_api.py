@@ -853,3 +853,36 @@ def test_production_mfa_requirement_fails_closed_without_provisioned_credential(
         assert db.query(AdminSession).count() == before
     finally:
         db.close()
+
+
+def test_admin_mfa_decryption_failure_fails_closed_without_session(monkeypatch):
+    import pyotp
+    from cryptography.fernet import Fernet
+    from app.core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminSession
+
+    secret, _ = _install_test_admin_mfa(monkeypatch)
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    db = SessionLocal()
+    try:
+        before = db.query(AdminSession).count()
+    finally:
+        db.close()
+    try:
+        response = admin_client.post(
+            "/api/v1/admin/token",
+            data={
+                "username": "portfolio-admin",
+                "password": "test-password-strong",
+                "totp_code": pyotp.TOTP(secret).now(),
+            },
+        )
+        assert response.status_code == 401
+        db = SessionLocal()
+        try:
+            assert db.query(AdminSession).count() == before
+        finally:
+            db.close()
+    finally:
+        _remove_test_admin_mfa()
