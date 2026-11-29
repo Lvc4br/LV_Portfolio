@@ -1,7 +1,8 @@
-"""OCI Object Storage adapter for immutable portfolio assets."""
+"""OCI Object Storage adapter with private ingest and public publication buckets."""
 from __future__ import annotations
 
 import re
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -16,7 +17,9 @@ class ObjectStorageError(RuntimeError):
 class ObjectStorageProvider(Protocol):
     def upload_file(self, object_key: str, file_path: str | Path, content_type: str) -> None: ...
     def head_object(self, object_key: str) -> dict[str, Any]: ...
+    def publish_object(self, source_key: str, destination_key: str) -> dict[str, Any]: ...
     def delete_object(self, object_key: str) -> None: ...
+    def delete_published_object(self, object_key: str) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -26,21 +29,26 @@ class OciObjectStorage:
     client: Any
     upload_manager: Any
     namespace: str
-    bucket: str
+    ingest_bucket: str
+    public_bucket: str
 
     @classmethod
-    def from_instance_principal(cls, *, namespace: str, bucket: str, region: str):
+    def from_instance_principal(
+        cls, *, namespace: str, ingest_bucket: str, public_bucket: str, region: str
+    ):
         try:
             import oci
             from oci.object_storage import UploadManager
         except ImportError as exc:  # pragma: no cover
             raise ObjectStorageError("OCI SDK não está instalado") from exc
 
+        if not ingest_bucket or not public_bucket or ingest_bucket == public_bucket:
+            raise ObjectStorageError("Buckets de ingestão e publicação devem ser distintos")
         signer = oci.auth.signers.InstancePrincipalsSecurityTokenSigner()
         client = oci.object_storage.ObjectStorageClient(
             config={"region": region}, signer=signer
         )
-        return cls(client, UploadManager(client), namespace, bucket)
+        return cls(client, UploadManager(client), namespace, ingest_bucket, public_bucket)
 
     @staticmethod
     def _validate_key(object_key: str) -> None:
@@ -59,7 +67,7 @@ class OciObjectStorage:
         try:
             self.upload_manager.upload_file(
                 namespace_name=self.namespace,
-                bucket_name=self.bucket,
+                bucket_name=self.ingest_bucket,
                 object_name=object_key,
                 file_path=str(path),
                 content_type=content_type,
@@ -69,28 +77,76 @@ class OciObjectStorage:
         except Exception as exc:
             raise ObjectStorageError("Falha ao enviar objeto para OCI") from exc
 
+    def _head_in_bucket(self, bucket: str, object_key: str) -> dict[str, Any]:
+        response = self.client.head_object(
+            namespace_name=self.namespace,
+            bucket_name=bucket,
+            object_name=object_key,
+        )
+        return {
+            "content_length": int(response.headers.get("content-length", "0")),
+            "etag": response.headers.get("etag"),
+            "content_type": response.headers.get("content-type"),
+        }
+
     def head_object(self, object_key: str) -> dict[str, Any]:
         self._validate_key(object_key)
         try:
-            response = self.client.head_object(
-                namespace_name=self.namespace,
-                bucket_name=self.bucket,
-                object_name=object_key,
-            )
-            return {
-                "content_length": int(response.headers.get("content-length", "0")),
-                "etag": response.headers.get("etag"),
-                "content_type": response.headers.get("content-type"),
-            }
+            return self._head_in_bucket(self.ingest_bucket, object_key)
         except Exception as exc:
-            raise ObjectStorageError("Falha ao consultar objeto na OCI") from exc
+            raise ObjectStorageError("Falha ao consultar objeto de ingestão na OCI") from exc
+
+    def publish_object(self, source_key: str, destination_key: str) -> dict[str, Any]:
+        """Promote a reviewed object by streaming it into the public bucket."""
+        self._validate_key(source_key)
+        self._validate_key(destination_key)
+        temp_path = None
+        try:
+            response = self.client.get_object(
+                namespace_name=self.namespace,
+                bucket_name=self.ingest_bucket,
+                object_name=source_key,
+            )
+            with tempfile.NamedTemporaryFile(prefix="portfolio-publish-", delete=False) as temp:
+                temp_path = temp.name
+                while True:
+                    chunk = response.data.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    temp.write(chunk)
+            self.upload_manager.upload_file(
+                namespace_name=self.namespace,
+                bucket_name=self.public_bucket,
+                object_name=destination_key,
+                file_path=temp_path,
+                content_type="model/gltf-binary",
+                parallel_process_count=2,
+                allow_multipart_uploads=True,
+            )
+            metadata = self._head_in_bucket(self.public_bucket, destination_key)
+            if metadata["content_length"] <= 0:
+                raise ObjectStorageError("Objeto publicado vazio")
+            return metadata
+        except ObjectStorageError:
+            raise
+        except Exception as exc:
+            raise ObjectStorageError("Falha ao publicar objeto na OCI") from exc
+        finally:
+            if temp_path:
+                Path(temp_path).unlink(missing_ok=True)
 
     def delete_object(self, object_key: str) -> None:
+        self._delete_from_bucket(self.ingest_bucket, object_key)
+
+    def delete_published_object(self, object_key: str) -> None:
+        self._delete_from_bucket(self.public_bucket, object_key)
+
+    def _delete_from_bucket(self, bucket: str, object_key: str) -> None:
         self._validate_key(object_key)
         try:
             self.client.delete_object(
                 namespace_name=self.namespace,
-                bucket_name=self.bucket,
+                bucket_name=bucket,
                 object_name=object_key,
             )
         except Exception as exc:
