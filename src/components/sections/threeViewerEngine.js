@@ -3,6 +3,7 @@ import { disposeSceneResources } from "./threeSceneResources.js";
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
   let mixer = null, animationClock = null, animationFrame = null;
+  let pmrem = null, environmentTarget = null, environmentScene = null, floor = null;
   let controlChangeHandler = null, contextLostHandler = null;
   const lights = [];
   const animationActions = [];
@@ -22,22 +23,30 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     disposeSceneResources(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
     if (contextLostHandler) renderer?.domElement?.removeEventListener("webglcontextlost", contextLostHandler);
+    environmentTarget?.dispose?.();
+    environmentScene?.dispose?.();
+    pmrem?.dispose?.();
+    floor?.geometry?.dispose?.();
+    floor?.material?.dispose?.();
     renderer?.dispose?.();
     renderer?.forceContextLoss?.();
     renderer?.domElement?.remove?.();
   };
   try {
     THREE = await import("three");
-    const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+    const [{ OrbitControls }, { RoomEnvironment }] = await Promise.all([
+      import("three/addons/controls/OrbitControls.js"),
+      import("three/addons/environments/RoomEnvironment.js"),
+    ]);
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe8edf2);
+    scene.background = new THREE.Color(0x111821);
     camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x718090, 1.9);
-    const key = new THREE.DirectionalLight(0xffffff, 2.8); key.position.set(4, 7, 5);
-    const fill = new THREE.DirectionalLight(0xc8d9ef, 1.2); fill.position.set(-5, 2, -4);
+    const hemi = new THREE.HemisphereLight(0xe6eef8, 0x293746, 2.1);
+    const key = new THREE.DirectionalLight(0xffffff, 3.1); key.position.set(4, 7, 5);
+    const fill = new THREE.DirectionalLight(0x9db9d8, 1.45); fill.position.set(-5, 2, -4);
     lights.push(hemi, key, fill); scene.add(...lights);
-    grid = new THREE.GridHelper(12, 24, 0x99a7b5, 0xcbd3dc);
-    grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+    grid = new THREE.GridHelper(4, 20, 0x64778b, 0x344353);
+    grid.material.transparent = true; grid.material.opacity = 0.2; grid.visible = false; scene.add(grid);
 
     if (modelUrl) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -79,21 +88,54 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x111821, 1);
+    pmrem = new THREE.PMREMGenerator(renderer);
+    environmentScene = new RoomEnvironment();
+    environmentTarget = pmrem.fromScene(environmentScene, 0.04);
+    scene.environment = environmentTarget.texture;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.25;
     renderer.domElement.className = "threejs-viewer__canvas";
     contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
     renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
     container.appendChild(renderer.domElement);
     scene.add(root);
+    root.traverse((node) => {
+      if (!node.isMesh) return;
+      node.castShadow = true;
+      node.receiveShadow = true;
+      if (node.material) {
+        (Array.isArray(node.material) ? node.material : [node.material]).forEach((material) => {
+          if ("envMapIntensity" in material) material.envMapIntensity = 1.15;
+          material.needsUpdate = true;
+        });
+      }
+    });
 
     const bounds = new THREE.Box3().setFromObject(root);
     grid.position.y = bounds.min.y - Math.max(0.03,(bounds.max.y-bounds.min.y)*0.015);
+    const floorSize = Math.max(size.length() * 8, 18);
+    floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(floorSize, floorSize),
+      new THREE.MeshStandardMaterial({ color: 0x111821, roughness: 0.82, metalness: 0.08 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = grid.position.y - 0.008;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 0.1;
+    key.shadow.camera.far = Math.max(size.length() * 12, 30);
+    key.shadow.bias = -0.00015;
+    key.shadow.normalBias = 0.025;
     const sphere = bounds.getBoundingSphere(new THREE.Sphere()), radius = Math.max(sphere.radius,0.5);
     const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov/2)) * 1.15;
     camera.position.set(distance*0.72,distance*0.52,distance);
     camera.near = Math.max(radius/100,0.001); camera.far = radius*100; camera.updateProjectionMatrix();
-    controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.screenSpacePanning = true;
+    controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.dampingFactor = 0.06; controls.screenSpacePanning = true;
     controls.minDistance = Math.max(radius*1.05,camera.near*10); controls.maxDistance = Math.max(controls.minDistance*2,radius*12);
     controls.target.copy(bounds.getCenter(new THREE.Vector3())); controls.update(); controls.saveState();
 
@@ -107,7 +149,14 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       (Array.isArray(node.material)?node.material:[node.material]).filter(Boolean).forEach(m=>stats.materials.add(m));
     });
     const dimensions = bounds.getSize(new THREE.Vector3());
-    const render = () => { if (raf !== null) cancelAnimationFrame(raf); raf = requestAnimationFrame(()=>{raf=null;renderer.render(scene,camera);}); };
+    const render = () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    };
     const playAnimation = (index) => {
       if (!mixer || !animationActions[index]) return false;
       stopAnimations();
@@ -127,7 +176,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     observer = new ResizeObserver(resize); observer.observe(container); render();
     let destroyed = false;
     return {
-      THREE,scene,camera,renderer,controls,root,grid,lights,render,animations,playAnimation,stopAnimations,
+      THREE,scene,camera,renderer,controls,root,grid,floor,lights,render,animations,playAnimation,stopAnimations,
       stats:{meshes:stats.meshes,vertices:stats.vertices,triangles:stats.triangles,materials:stats.materials.size,dimensions:[dimensions.x,dimensions.y,dimensions.z].map(n=>n.toFixed(2)).join(" × ")},
       destroy(){if(destroyed)return;destroyed=true;cleanup();}
     };
