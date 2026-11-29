@@ -18,7 +18,7 @@ const groups = [
 const programmingProjects = [
   {
     name: "Portfólio Pessoal — React + Vite",
-    detail: "Rotas, catálogo orientado a dados, 16 testes automatizados (Vitest + Testing Library) e CI no GitHub Actions (lint, testes e build).",
+    detail: "Rotas, catálogo orientado a dados, testes automatizados (Vitest + Testing Library) e CI no GitHub Actions (lint, testes e build).",
     href: "https://github.com/Lvc4br/LV_Portfolio",
     link: "Código-fonte",
   },
