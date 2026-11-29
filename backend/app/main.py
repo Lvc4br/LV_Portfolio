@@ -3,11 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from .core import settings
-from .db import Base, engine, get_db
+from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin
 
-Base.metadata.create_all(bind=engine)
 app = FastAPI(title="LV Portfolio API", version="1.0.0", description="API do portfólio pessoal.")
 origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET","POST","PUT","PATCH","DELETE"], allow_headers=["Authorization","Content-Type"])
