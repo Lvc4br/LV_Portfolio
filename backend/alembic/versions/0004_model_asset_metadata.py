@@ -26,15 +26,17 @@ def upgrade() -> None:
     op.add_column("model_assets", sa.Column("processing_status", sa.String(length=20), nullable=False, server_default="ready"))
     op.add_column("model_assets", sa.Column("created_at", sa.DateTime(timezone=True), nullable=True))
     op.execute("UPDATE model_assets SET slug = 'model-' || id WHERE slug IS NULL")
+    op.execute("UPDATE model_assets SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL")
     with op.batch_alter_table("model_assets") as batch_op:
         batch_op.alter_column("slug", nullable=False)
-    op.create_index("uq_model_assets_slug", "model_assets", ["slug"], unique=True)
+        batch_op.alter_column("created_at", nullable=False)
+    op.create_index("ix_model_assets_slug", "model_assets", ["slug"], unique=True)
     op.create_index("ix_model_assets_processing_status", "model_assets", ["processing_status"])
 
 
 def downgrade() -> None:
     op.drop_index("ix_model_assets_processing_status", table_name="model_assets")
-    op.drop_index("uq_model_assets_slug", table_name="model_assets")
+    op.drop_index("ix_model_assets_slug", table_name="model_assets")
     for column in ("created_at", "processing_status", "checksum_sha256", "size_bytes",
                    "viewer_config", "tags", "category", "description", "slug"):
         op.drop_column("model_assets", column)
