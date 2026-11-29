@@ -133,6 +133,15 @@ class OciObjectStorage:
                 close()
         return digest.hexdigest(), total
 
+    def sha256_object(self, object_key: str, *, public: bool = False) -> tuple[str, int]:
+        """Hash the actual stored bytes in the selected bucket, without mutation."""
+        self._validate_key(object_key)
+        bucket = self.public_bucket if public else self.ingest_bucket
+        try:
+            return self._sha256_in_bucket(bucket, object_key)
+        except Exception as exc:
+            raise ObjectStorageError("Falha ao verificar integridade do objeto OCI") from exc
+
     def list_bucket_objects(self, *, public: bool = False, page_size: int = 1000) -> list[dict[str, Any]]:
         """Return a complete paginated inventory; never mutates bucket contents."""
         if not 1 <= page_size <= 1000:
