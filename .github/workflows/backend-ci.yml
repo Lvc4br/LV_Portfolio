@@ -36,6 +36,14 @@ jobs:
         run: alembic check
       - name: Run backend tests
         run: pytest -q
+      - name: Validate Docker Compose configuration
+        env:
+          REDIS_PASSWORD: ci-only-placeholder-not-a-secret
+        run: |
+          cp .env.example .env
+          docker compose -f compose.yaml config --quiet
+      - name: Build backend container image
+        run: docker build --tag lv-portfolio-api:ci .
 
   postgres-integration:
     runs-on: ubuntu-latest
