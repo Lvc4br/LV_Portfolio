@@ -328,6 +328,27 @@ def test_upload_storage_failure_does_not_mark_version_ready(monkeypatch):
     assert versions[0]["file_url"] == ""
 
 
+
+def test_upload_rejects_nested_external_glb_uri():
+    document = b'{"asset":{"version":"2.0"},"extensions":{"EXT_example":{"uri":"https://evil.example/resource.bin"}}}'
+    document += b" " * ((4 - len(document) % 4) % 4)
+    total_length = 20 + len(document)
+    invalid = (
+        b"glTF"
+        + (2).to_bytes(4, "little")
+        + total_length.to_bytes(4, "little")
+        + len(document).to_bytes(4, "little")
+        + b"JSON"
+        + document
+    )
+    asset = create_asset("Nested External Resource Model")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    response = upload_version(asset.json()["id"], version.json()["id"], invalid)
+    assert response.status_code == 422
+    assert fake.objects == {}
+
 def test_upload_rejects_external_glb_buffer_uri():
     document = b'{"asset":{"version":"2.0"},"buffers":[{"uri":"https://evil.example/file.bin"}]}'
     document += b" " * ((4 - len(document) % 4) % 4)
