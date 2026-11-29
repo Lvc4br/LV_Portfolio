@@ -92,6 +92,7 @@ export default function Contact() {
             <textarea
               required
               name="message"
+              aria-label="Mensagem"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               minLength={10}
