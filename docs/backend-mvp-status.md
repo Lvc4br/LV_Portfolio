@@ -24,15 +24,17 @@ Status: fundação em branch de trabalho; ainda não integrada ao frontend nem i
 - Autenticação falha de forma fechada quando hash não está configurado.
 - Configuração de produção valida username, hash, JWT secret, CORS sem wildcard e duração de token.
 - Testes adicionados para login válido, senha incorreta e acesso com bearer token.
+- Rate limiting aplicado ao login (5/min por IP) e ao formulário de contato (3/h por IP).
+- Armazenamento em memória apenas para desenvolvimento; configuração de produção exige URI Redis compartilhada.
 - Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
 
-Atenção: o rate limiting de login ainda não foi implementado. O backend continua não sendo apropriado para exposição pública até concluir essa proteção e validar o workflow.
+Atenção: ainda falta confirmar CI verde após estas alterações e executar teste integrado com Redis. O backend continua não sendo apropriado para exposição pública.
 
 ## Próximas prioridades
 
 1. Executar e avaliar o workflow no GitHub; corrigir qualquer falha encontrada.
-2. Melhorar autenticação administrativa: hash de senha, credenciais não padrão obrigatórias em produção, rate limit de login, gestão de sessão/usuários e MFA conforme necessidade.
-3. Rate limit e proteção antiabuso no endpoint de contato.
+2. Melhorar autenticação administrativa: gestão de usuários, revogação/rotação de sessões e MFA conforme necessidade.
+3. Testar Redis compartilhado e ampliar proteção antiabuso do contato.
 4. Validar transações, erros e respostas da API; expandir cobertura de testes.
 5. Definir política de privacidade, retenção e exclusão das mensagens.
 6. Conectar PostgreSQL/Neon por configuração segura e testar migrações nesse banco.
