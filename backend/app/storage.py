@@ -101,6 +101,7 @@ class OciObjectStorage:
         self._validate_key(source_key)
         self._validate_key(destination_key)
         temp_path = None
+        upload_started = False
         try:
             response = self.client.get_object(
                 namespace_name=self.namespace,
@@ -114,6 +115,7 @@ class OciObjectStorage:
                     if not chunk:
                         break
                     temp.write(chunk)
+            upload_started = True
             self.upload_manager.upload_file(
                 namespace_name=self.namespace,
                 bucket_name=self.public_bucket,
@@ -128,8 +130,18 @@ class OciObjectStorage:
                 raise ObjectStorageError("Objeto publicado vazio")
             return metadata
         except ObjectStorageError:
+            if upload_started:
+                try:
+                    self._delete_from_bucket(self.public_bucket, destination_key)
+                except Exception:
+                    pass
             raise
         except Exception as exc:
+            if upload_started:
+                try:
+                    self._delete_from_bucket(self.public_bucket, destination_key)
+                except Exception:
+                    pass
             raise ObjectStorageError("Falha ao publicar objeto na OCI") from exc
         finally:
             if temp_path:
