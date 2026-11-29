@@ -113,11 +113,12 @@ def test_public_api_imports_in_production_without_admin_secrets():
         "ADMIN_MFA_REQUIRED",
         "ADMIN_MFA_ENCRYPTION_KEY",
         "ADMIN_MFA_RECOVERY_PEPPER",
+        "MIGRATION_MODE",
     ):
         env.pop(key, None)
     env.update({
         "APP_ENV": "production",
-        "DATABASE_URL": "postgresql://public:placeholder@localhost/portfolio",
+        "DATABASE_URL": "postgresql+psycopg://public:placeholder@localhost/portfolio",
         "CORS_ORIGINS": "https://portfolio.example.test",
         "RATE_LIMIT_STORAGE_URI": "redis://localhost:6379/0",
     })
@@ -145,8 +146,8 @@ def test_migration_settings_load_without_redis_or_admin_secrets():
     env.update({
         "APP_ENV": "production",
         "MIGRATION_MODE": "true",
-        "DATABASE_URL": "postgresql://admin:placeholder@localhost/portfolio",
-        "MIGRATION_DATABASE_URL": "postgresql://owner:placeholder@localhost/portfolio",
+        "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
+        "MIGRATION_DATABASE_URL": "postgresql+psycopg://owner:placeholder@localhost/portfolio",
         "CORS_ORIGINS": "",
         "RATE_LIMIT_STORAGE_URI": "memory://",
     })
