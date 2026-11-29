@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "sqlite:///./portfolio.db"
     migration_database_url: str | None = None
+    migration_mode: bool = False
     cors_origins: str = "http://localhost:4173,http://localhost:5173"
     rate_limit_storage_uri: str = "memory://"
 
@@ -23,13 +24,14 @@ class Settings(BaseSettings):
                 raise ValueError("MIGRATION_DATABASE_URL must use PostgreSQL")
             if self.migration_database_url and "-pooler." in self.migration_database_url:
                 raise ValueError("MIGRATION_DATABASE_URL must not use the Neon pooler")
-            origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
-            if not origins or "*" in origins or any(origin.startswith("http://localhost") for origin in origins):
-                raise ValueError("CORS_ORIGINS must contain explicit public HTTPS origins")
-            if any(not origin.startswith("https://") for origin in origins):
-                raise ValueError("CORS_ORIGINS must use HTTPS in production")
-            if not self.rate_limit_storage_uri.startswith(("redis://", "rediss://")):
-                raise ValueError("RATE_LIMIT_STORAGE_URI must use shared Redis in production")
+            if not self.migration_mode:
+                origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+                if not origins or "*" in origins or any(origin.startswith("http://localhost") for origin in origins):
+                    raise ValueError("CORS_ORIGINS must contain explicit public HTTPS origins")
+                if any(not origin.startswith("https://") for origin in origins):
+                    raise ValueError("CORS_ORIGINS must use HTTPS in production")
+                if not self.rate_limit_storage_uri.startswith(("redis://", "rediss://")):
+                    raise ValueError("RATE_LIMIT_STORAGE_URI must use shared Redis in production")
         return self
 
 
@@ -70,4 +72,3 @@ class AdminSettings(BaseSettings):
 
 
 settings = Settings()
-admin_settings = AdminSettings()
