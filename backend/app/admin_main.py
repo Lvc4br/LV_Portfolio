@@ -1,7 +1,7 @@
 import re
 import unicodedata
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -201,3 +201,92 @@ def admin_message_summary(db: Session = Depends(get_db)):
         summary.setdefault(status, 0)
     summary["total"] = sum(summary.values())
     return summary
+
+
+
+@app.get(
+    "/api/v1/admin/models/{asset_id}/versions",
+    response_model=list[schemas.ModelAssetVersionOut],
+    dependencies=[Depends(current_admin)],
+)
+def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
+    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    return (
+        db.query(models.ModelAssetVersion)
+        .filter_by(model_asset_id=asset_id)
+        .order_by(models.ModelAssetVersion.version_number.desc())
+        .all()
+    )
+
+
+@app.post(
+    "/api/v1/admin/models/{asset_id}/versions",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+def create_model_version(
+    asset_id: int,
+    payload: schemas.ModelAssetVersionIn,
+    db: Session = Depends(get_db),
+):
+    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    latest = db.query(func.max(models.ModelAssetVersion.version_number)).filter_by(
+        model_asset_id=asset_id
+    ).scalar() or 0
+    item = models.ModelAssetVersion(
+        model_asset_id=asset_id,
+        version_number=latest + 1,
+        **payload.model_dump(),
+    )
+    db.add(item)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Storage key já está em uso ou versão duplicada")
+    db.refresh(item)
+    return item
+
+
+@app.post(
+    "/api/v1/admin/models/{asset_id}/versions/{version_id}/activate",
+    response_model=schemas.ModelAssetVersionOut,
+    dependencies=[Depends(current_admin)],
+)
+def activate_model_version(
+    asset_id: int,
+    version_id: int,
+    db: Session = Depends(get_db),
+):
+    asset = db.query(models.ModelAsset).filter_by(id=asset_id).first()
+    if not asset:
+        raise HTTPException(404, "Modelo não encontrado")
+    version = db.query(models.ModelAssetVersion).filter_by(
+        id=version_id, model_asset_id=asset_id
+    ).first()
+    if not version:
+        raise HTTPException(404, "Versão não encontrada")
+    if version.processing_status != "ready":
+        raise HTTPException(409, "Somente versões processadas e prontas podem ser ativadas")
+
+    db.query(models.ModelAssetVersion).filter_by(
+        model_asset_id=asset_id, is_active=True
+    ).update({"is_active": False}, synchronize_session=False)
+    version.is_active = True
+    asset.file_url = version.file_url
+    asset.thumbnail_url = version.thumbnail_url
+    asset.format = version.format
+    asset.size_bytes = version.size_bytes
+    asset.checksum_sha256 = version.checksum_sha256
+    asset.processing_status = "ready"
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Não foi possível ativar esta versão")
+    db.refresh(version)
+    return version
