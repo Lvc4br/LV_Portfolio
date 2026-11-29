@@ -1,14 +1,64 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+const { createThreeScene } = vi.hoisted(() => ({
+  createThreeScene: vi.fn(),
+}));
+
+vi.mock("./threeViewerEngine.js", () => ({ createThreeScene }));
+
+function createSceneResult() {
+  return {
+    root: { traverse: vi.fn() },
+    controls: {
+      minDistance: 1.5,
+      maxDistance: 18,
+      getDistance: () => 5,
+      reset: vi.fn(),
+      update: vi.fn(),
+    },
+    camera: { position: { clone: () => ({ sub: () => ({ normalize: () => ({}) }) }) } },
+    THREE: { MathUtils: { clamp: (value, min, max) => Math.min(max, Math.max(min, value)) } },
+    grid: { visible: true },
+    lights: [{ intensity: 1.9 }, { intensity: 2.8 }, { intensity: 1.2 }],
+    stats: { meshes: 2, vertices: 120, triangles: 40, materials: 1, dimensions: "2 × 1 × 1" },
+    animations: [],
+    render: vi.fn(),
+    destroy: vi.fn(),
+  };
+}
+
 describe("ThreeJSViewer", () => {
-  it("shows the interactive 3D showcase even when no model asset is supplied", () => {
-    render(<ThreeJSViewer />);
-    expect(screen.getByText(/um estudo 3d que você pode explorar de verdade/i)).toBeInTheDocument();
+  beforeEach(() => {
+    createThreeScene.mockReset();
+    createThreeScene.mockResolvedValue(createSceneResult());
+  });
+
+  it("loads the requested GLB and exposes the interactive viewer controls", async () => {
+    render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ativar visualização 3d/i })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+    expect(createThreeScene).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      "/models/demo.glb",
+      expect.any(Function),
+    );
+    expect(screen.getByRole("button", { name: "Wireframe" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Grade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reenquadrar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
+  });
+
+  it("shows a recoverable error when the 3D engine cannot initialize", async () => {
+    createThreeScene.mockRejectedValueOnce(new Error("WebGL indisponível."));
+
+    render(<ThreeJSViewer modelUrl="/models/broken.glb" />);
+
+    expect(await screen.findByText(/Falha ao iniciar 3D: WebGL indisponível/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
   });
 
   it("disposes geometries, materials, and shared textures when a scene is released", () => {
@@ -27,7 +77,9 @@ describe("ThreeJSViewer", () => {
         });
       },
     };
+
     disposeSceneResources(scene);
+
     expect(geometryDispose).toHaveBeenCalledOnce();
     expect(texture.dispose).toHaveBeenCalledOnce();
     expect(firstMaterialDispose).toHaveBeenCalledOnce();
