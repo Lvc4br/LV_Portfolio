@@ -88,7 +88,7 @@ API pública:
 
 API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
 - POST `/api/v1/admin/token`
-- CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
+- CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions`, `PUT /api/v1/admin/models/{id}/versions/{version_id}/upload` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
 - Consulta e atualização de status de mensagens.
 
 ## Armazenamento de modelos 3D
