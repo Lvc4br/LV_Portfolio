@@ -27,8 +27,20 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips=172.30.0.1
     ports:
       - "127.0.0.1:8000:8000"
+    networks:
+      - proxy_ingress
+      - backend_services
     healthcheck:
       test:
         - CMD
@@ -68,6 +80,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:8001:8001"
+    networks:
+      - backend_services
     healthcheck:
       test:
         - CMD
@@ -90,6 +104,8 @@ services:
       - 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
     volumes:
       - redis-data:/data
+    networks:
+      - backend_services
     healthcheck:
       test:
         - CMD-SHELL
@@ -100,3 +116,11 @@ services:
 
 volumes:
   redis-data:
+
+networks:
+  proxy_ingress:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+  backend_services:
