@@ -18,9 +18,9 @@ Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e dupli
 - Database: `portfolio`
 - Branch: `main` (`br-still-queen-b6c41rus`)
 - Região: São Paulo; PostgreSQL 16
-- Alembic aplicado no Neon: `0003_autoincrement_ids`; migration `0004_model_asset_metadata` adicionada ao código e pendente de aplicação no Neon
+- Alembic aplicado no Neon principal: `0003_autoincrement_ids`; migrations `0004` a `0009` existem somente nesta branch e ainda não foram aplicadas ao Neon
 
-Migrations aplicadas: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`.
+Migrations aplicadas no Neon principal: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. Migrations `0004_model_asset_metadata` a `0009_admin_mfa_credentials` são exclusivas do branch até revisão e autorização de aplicação.
 
 Roles:
 - `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
@@ -57,7 +57,7 @@ Configure em `/opt/luca-portfolio-backend/.env` no servidor, com permissão `060
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app` (ajustar somente para a origem pública real do frontend).
 - `REDIS_PASSWORD`: segredo aleatório forte e exclusivo.
 
-O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas e Redis. A credencial proprietária só é passada ao serviço `migrate`, que não precisa de Redis.
+O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas, secrets MFA e Redis. Os secrets MFA não são passados à API pública nem ao serviço `migrate`. A credencial proprietária só é passada ao serviço `migrate`, que não precisa de Redis.
 
 Gerar segredos localmente em ambiente confiável. Nunca compartilhar credenciais em issues, commits, logs ou chat público. Se alguma credencial for exposta, rotacione-a no Neon/servidor.
 
@@ -141,7 +141,7 @@ Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso adm
 - Rate limit: login administrativo 5/min e contato 3/h por IP.
 - O consentimento registra timestamp UTC e versão do aviso; isso não substitui revisão jurídica e governança LGPD.
 - Upload GLB implementado e coberto por testes simulados; validação OCI real, IAM e CORS ainda pendentes.
-- Admin ainda usa uma identidade configurada por ambiente; gestão de usuários, MFA e revogação de sessões são melhorias futuras.
+- Admin ainda usa uma identidade configurada por ambiente; gestão multiusuário e procedimento de rotação/recuperação de MFA continuam pendentes. MFA TOTP + recovery codes está implementada na branch; produção exige `ADMIN_MFA_REQUIRED=true`, provisionamento local em duas fases e revogação de sessões antigas na ativação. Ainda não provisionada no Neon/OCI.
 - Antes de produção: configurar backup e testar restauração, monitoramento, rotação de segredos e smoke tests.
 
 
