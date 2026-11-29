@@ -1,6 +1,6 @@
 # Backend MVP — status de implementação
 
-Status: fundação em branch de trabalho (`feat/backend-foundation`, PR #40); CI completo validado no commit `ec7432e8fe6fa55f1d47b20da0b9fc7ef3e8033b`. Ainda não integrada ao frontend nem implantada.
+Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72cc952db8859a04219d03be3e1d`). Backend CI da `main` concluído com sucesso em 29/11/2026, incluindo testes, migrations, consistência Alembic, Compose, build Docker e integração PostgreSQL 16 com grants e testes da API. O backend ainda não foi implantado e não está conectado ao frontend.
 
 ## Implementado
 
@@ -31,7 +31,7 @@ Status: fundação em branch de trabalho (`feat/backend-foundation`, PR #40); CI
 - Armazenamento em memória apenas para desenvolvimento; configuração de produção exige URI Redis compartilhada.
 - Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
 
-Backend CI integral validado no commit `cd1e369`: migrations, `alembic check`, testes SQLite, Compose, build Docker e integração PostgreSQL 16 com grants e testes API. O backend continua não implantado e não deve ser exposto publicamente antes da revisão operacional/segurança.
+Backend CI integral validado também no commit integrado à `main` (`90628f69b60e72cc952db8859a04219d03be3e1d`): migrations, `alembic check`, testes SQLite, Compose, build Docker e integração PostgreSQL 16 com grants e testes API. O backend continua não implantado e não deve ser exposto publicamente antes da revisão operacional/segurança.
 
 ## Segurança administrativa — MFA implementada e validada em CI
 
@@ -44,7 +44,7 @@ Backend CI integral validado no commit `cd1e369`: migrations, `alembic check`, t
 - Segredos MFA não são enviados à API pública nem ao serviço de migrations.
 - Backend CI passou no commit `cd1e369`, incluindo testes de replay, concorrência PostgreSQL, rollback transacional e provisionamento em duas fases; MFA ainda não provisionada no Neon/OCI.
 
-## Próximas prioridades
+## Próximas prioridades (estado após integração na main)
 
 1. Concluir revisão de segurança e privacidade da API, incluindo retenção e exclusão auditada de mensagens.
 2. Adicionar procedimento auditado de rotação/recuperação MFA e gestão de identidade administrativa.
