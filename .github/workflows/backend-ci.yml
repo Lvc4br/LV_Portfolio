@@ -90,6 +90,7 @@ jobs:
           assert "MIGRATION_DATABASE_URL" in migrate_env
           assert migrate_env["MIGRATION_MODE"] == "true"
           assert "ADMIN_USERNAME" not in migrate_env
+          assert "ADMIN_DATABASE_URL" not in migrate_env
           assert "RATE_LIMIT_STORAGE_URI" not in migrate_env
           assert services["api"]["ports"][0]["published"] == "8000"
           assert services["admin-api"]["ports"][0]["published"] == "8001"
