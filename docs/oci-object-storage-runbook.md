@@ -1,0 +1,163 @@
+# Runbook de provisionamento — OCI Object Storage
+
+Status: **preparado; nenhuma alteração foi aplicada na OCI**.
+
+Este roteiro provisiona somente o armazenamento dos modelos 3D. Ele não cria VM, não altera DNS/TLS, não aplica migrations no Neon e não executa deploy. Preencha os identificadores reais no console OCI antes de executar qualquer etapa.
+
+## 1. Decisões e limites
+
+- Região: a mesma região da VM que executará o backend (confirmar no tenancy).
+- Bucket dedicado: `lv-portfolio-assets-prod` (nome sugerido; confirmar disponibilidade).
+- Acesso inicial: `NoPublicAccess` durante a preparação.
+- Acesso final de leitura: `ObjectReadWithoutList`, somente quando o conteúdo publicado puder ser público.
+- Escrita: somente pela identidade de instância OCI da VM do backend.
+- Listagem: nunca pública.
+- Autenticação do backend: Instance Principals; não criar nem armazenar API keys OCI.
+- Prefixos usados pelo backend: `models/`, `projects/` e `media/`. O fluxo atual de upload aceita GLB em `models/`.
+
+## 2. Pré-requisitos
+
+Antes de começar, confirmar:
+
+- [ ] Compartimento OCI de produção e região escolhidos.
+- [ ] VM de backend criada e com Instance Principals habilitado (ainda não existe neste projeto).
+- [ ] OCID exato da VM disponível para a regra do Dynamic Group.
+- [ ] Nome/namespace do Object Storage confirmados.
+- [ ] Domínio final de assets definido (preferir domínio próprio/CDN; não inventar hostname).
+- [ ] Política de backup, retenção e custo aprovada.
+
+Não cole OCIDs sensíveis, tokens ou credenciais em commits, issues ou frontend. OCIDs não são senhas, mas mantenha a configuração operacional no ambiente privado.
+
+## 3. Criar o bucket privado
+
+No OCI Console:
+
+1. Abra **Storage → Object Storage & Archive Storage → Buckets**.
+2. Selecione o compartimento de produção.
+3. Crie um bucket dedicado, por exemplo `lv-portfolio-assets-prod`.
+4. Use o storage tier Standard inicialmente.
+5. Defina **Emit Object Events** como desabilitado, salvo necessidade futura documentada.
+6. Defina **Public Access** como **No Public Access**.
+7. Não habilite Auto-Tiering ou replicação sem estimativa de custo e requisito explícito.
+8. Registre namespace, região e nome exato do bucket no inventário privado de infraestrutura.
+
+Não use um bucket que contenha arquivos pessoais ou de outros projetos.
+
+## 4. Dynamic Group de privilégio mínimo
+
+Depois que a VM existir:
+
+1. Em **Identity & Security → Domains → Dynamic Groups**, crie um grupo dedicado, por exemplo `lv-portfolio-backend-prod`.
+2. Use uma regra que corresponda somente ao OCID da VM de backend. Não use regra ampla para todo o compartimento quando uma instância específica for suficiente.
+3. Revise a regra e confirme que nenhuma outra VM entra no grupo.
+
+Exemplo conceitual da regra (substituir pelo OCID real da instância):
+
+```text
+instance.id = '<INSTANCE_OCID>'
+```
+
+## 5. Política IAM
+
+Crie uma policy no compartimento apropriado, associada ao Dynamic Group acima. A permissão deve ficar restrita ao bucket pelo filtro `target.bucket.name`.
+
+Exemplo de policy (substituir o nome real do Dynamic Group, compartimento e bucket):
+
+```text
+Allow dynamic-group lv-portfolio-backend-prod to manage objects in compartment <COMPARTMENT_NAME> where target.bucket.name = 'lv-portfolio-assets-prod'
+```
+
+Essa permissão permite ao UploadManager executar as operações de objeto e multipart necessárias, além de excluir um objeto recém-enviado quando a confirmação falhar. Não conceda `manage buckets`, `manage all-resources` ou acesso a outros buckets. Antes de produção, valide a policy com a ferramenta IAM Policy Simulator/diagnóstico disponível na tenancy e confirme que o Instance Principal consegue fazer upload, HEAD e delete apenas nesse bucket.
+
+## 6. Teste de identidade antes de abrir leitura pública
+
+Na VM, com Instance Principals configurado:
+
+1. Execute um teste controlado com um objeto temporário no prefixo `models/`.
+2. Confirme upload e HEAD.
+3. Confirme exclusão do objeto de teste.
+4. Tente listar o bucket e confirme que o backend não precisa dessa permissão.
+5. Tente escrever em outro bucket e confirme negação.
+6. Remova o objeto de teste.
+
+Não use o PlayDate.glb como primeiro teste de permissão; use um arquivo GLB pequeno e não publicado.
+
+## 7. Habilitar leitura pública sem listagem
+
+Somente quando o hostname de assets e a política de publicação estiverem definidos:
+
+1. Altere o bucket para **ObjectReadWithoutList**.
+2. Confirme que um objeto conhecido pode ser obtido por HTTPS sem autenticação.
+3. Confirme que a listagem do bucket continua negada.
+4. Confirme que PUT/DELETE anônimos continuam negados.
+5. Não habilite leitura pública em buckets que armazenem uploads pendentes ou arquivos privados. Se necessário, separar ingestão privada e publicação pública em buckets distintos; o fluxo atual pressupõe um bucket dedicado aos assets publicados.
+
+O conteúdo publicado no portfólio é público por definição. Não suba rascunhos, dados pessoais ou material licenciado sem autorização.
+
+## 8. CORS e entrega de arquivos
+
+Configurar CORS apenas se o endpoint/hostname do Object Storage exigir CORS para a origem web. A configuração final deve:
+
+- Permitir somente as origens HTTPS efetivamente usadas pelo portfólio (produção e preview apenas se necessário).
+- Permitir GET e HEAD para leitura do viewer.
+- Não permitir PUT/POST/DELETE a partir do navegador.
+- Expor, se retornados e necessários ao viewer/diagnóstico, `Accept-Ranges`, `Content-Length`, `Content-Range` e `ETag`.
+- Não usar `*` como origem quando houver domínio conhecido.
+
+A interface e os nomes de campos CORS podem variar conforme o serviço/endpoint OCI habilitado na tenancy. Verifique o suporte de CORS no endpoint escolhido antes de declarar a configuração concluída. Não confundir CORS com controle de acesso: CORS não impede clientes fora do navegador de baixar objetos públicos.
+
+Validar com uma requisição real:
+
+- GET do GLB retorna 200.
+- Uma requisição com `Range: bytes=0-1023` retorna 206 e `Content-Range` coerente, se o endpoint/CDN escolhido suportar range.
+- HEAD retorna o tamanho esperado.
+- O navegador consegue carregar o GLB via Three.js sem erro de CORS.
+- O endpoint não expõe listagem do bucket.
+
+## 9. Variáveis privadas do serviço admin-api
+
+Configurar somente em `/opt/luca-portfolio-backend/.env`, com permissão `0600`, depois que bucket e hostname forem confirmados:
+
+```dotenv
+OCI_REGION=<OCI_REGION>
+OCI_STORAGE_NAMESPACE=<OBJECT_STORAGE_NAMESPACE>
+OCI_STORAGE_BUCKET=lv-portfolio-assets-prod
+OCI_PUBLIC_BASE_URL=https://<ASSET_HOSTNAME>
+MAX_MODEL_UPLOAD_BYTES=104857600
+```
+
+O hostname deve apontar para o endpoint público de objetos ou CDN escolhido, sem barra final. Não adicionar essas variáveis ao frontend nem a workflows públicos. A API administrativa usa Instance Principals; não configurar `OCI_CONFIG_FILE`, private key ou API key.
+
+## 10. Teste de aceite com PlayDate.glb
+
+Depois de:
+- migrations 0004/0005 aprovadas e aplicadas em janela autorizada;
+- VM, Instance Principal, bucket, IAM, CORS e hostname validados;
+- backend implantado e admin acessível somente por túnel SSH;
+
+executar:
+
+1. Criar o registro de modelo PlayDate e uma versão GLB pela API administrativa.
+2. Fazer upload do arquivo final `PlayDate.glb`.
+3. Confirmar status `ready`, tamanho e SHA-256 retornados pelo backend.
+4. Ativar a versão.
+5. Confirmar GET/HEAD público, Range/206 e ausência de listagem.
+6. Carregar o modelo na página Three.js e validar materiais, texturas embutidas, escala, câmera e controles.
+7. Confirmar que uma nova versão não substitui o objeto anterior e que rollback para versão anterior funciona.
+8. Registrar os resultados e custos estimados.
+
+## 11. Rollback e resposta a falhas
+
+- Se o acesso público estiver incorreto, voltar o bucket para `NoPublicAccess` até corrigir a configuração.
+- Se o upload falhar, manter a versão fora de `ready`; não ativar manualmente.
+- Se um objeto ficar órfão após falha de limpeza, registrar a object key e removê-lo por rotina administrativa auditada após confirmar que não está ativo.
+- Se a policy estiver ampla, revogá-la e recriá-la com filtro do bucket e Dynamic Group restrito à VM.
+- Não apagar objetos ativos como procedimento de rollback. Primeiro ativar uma versão anterior ou retirar o modelo da vitrine.
+
+## Estado em 29/11/2026
+
+- Código do adapter OCI e fluxo de upload GLB: implementados na branch `feat/backend-foundation`.
+- CI backend e frontend: aprovadas no commit verificado antes da atualização deste runbook; as alterações recentes de serialização de upload e testes ainda precisam de nova execução de CI.
+- VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
+- Migrations 0004/0005: presentes no branch, não aplicadas no Neon principal.
+- Teste real com OCI e carregamento do PlayDate.glb: pendentes.
