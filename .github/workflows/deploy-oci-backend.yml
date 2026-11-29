@@ -80,7 +80,7 @@ jobs:
             -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
 
-      - name: Build, restart and verify API
+      - name: Build, restart and verify public and private APIs
         env:
           OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
@@ -91,14 +91,22 @@ jobs:
             cd /opt/luca-portfolio-backend
             docker compose -f compose.yaml config --quiet
             docker compose -f compose.yaml up -d --build
+            public_ready=0
+            admin_ready=0
             for attempt in $(seq 1 30); do
               if curl --fail --silent http://127.0.0.1:8000/ready >/dev/null; then
-                echo "Backend readiness check passed."
+                public_ready=1
+              fi
+              if curl --fail --silent http://127.0.0.1:8001/health >/dev/null; then
+                admin_ready=1
+              fi
+              if [ "$public_ready" -eq 1 ] && [ "$admin_ready" -eq 1 ]; then
+                echo "Public API and private admin service are healthy."
                 exit 0
               fi
               sleep 5
             done
             docker compose -f compose.yaml ps
-            docker compose -f compose.yaml logs --tail=100 api
+            docker compose -f compose.yaml logs --tail=100 api admin-api
             exit 1
           '
