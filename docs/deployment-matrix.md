@@ -4,7 +4,7 @@ Aplicação estática React + Vite com rotas pré-renderizadas. Após o build, `
 
 ## Arquitetura atual
 
-- **GitHub:** repositório privado para código, histórico e automações.
+- **GitHub:** repositório público para código, histórico e automações (visibilidade escolhida pelo autor).
 - **Vercel:** hospedagem pública oficial do frontend, em [https://luca-toniolo.vercel.app](https://luca-toniolo.vercel.app).
 - **Neon:** PostgreSQL provisionado para o backend, projeto `restless-pond-53230465`, database `portfolio`, branch `main`; migrations até `0003_autoincrement_ids` e roles dedicadas `portfolio_public`, `portfolio_admin` e `portfolio_owner` já configuradas.
 - **GitHub Pages:** fluxo alternativo legado. Não é o endereço oficial; publicação em repositório privado depende do plano e das configurações.
@@ -13,7 +13,7 @@ Aplicação estática React + Vite com rotas pré-renderizadas. Após o build, `
 ## 1. Vercel — publicação atual
 
 O Vercel é o endereço público oficial. Fluxo recomendado:
-1. Desenvolver no repositório privado.
+1. Desenvolver em branches de trabalho no repositório público; manter segredos e arquivos de ambiente fora do Git.
 2. Executar lint, testes e build localmente ou via CI.
 3. Validar Preview quando disponível.
 4. Integrar alterações à branch principal.
