@@ -29,10 +29,12 @@ class FakeResponse:
 class FakeObjectResponse:
     def __init__(self, payload=b"private-glb"):
         self.data = BytesIO(payload)
-        self.closed = False
+
+    @property
+    def closed(self):
+        return self.data.closed
 
     def close(self):
-        self.closed = True
         self.data.close()
 
 
