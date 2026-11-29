@@ -744,3 +744,69 @@ def test_admin_totp_step_is_consumed_once_under_concurrent_requests(monkeypatch)
         assert sorted(statuses) == [200, 401]
     finally:
         _remove_test_admin_mfa()
+
+
+def test_admin_mfa_provisioning_is_pending_until_authenticator_proof(monkeypatch, tmp_path):
+    import json
+    import pyotp
+    from cryptography.fernet import Fernet
+    from app.core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential, AdminMfaRecoveryCode
+    from app.provision_mfa import _activate, _provision
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", "test-provision-pepper-" + __import__("secrets").token_hex(20))
+    db = SessionLocal()
+    output = tmp_path / "admin-mfa-bootstrap.json"
+    try:
+        existing = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if existing:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=existing.id).delete()
+            db.delete(existing)
+            db.commit()
+
+        assert _provision(db, output) == 0
+        assert output.stat().st_mode & 0o777 == 0o600
+        material = json.loads(output.read_text(encoding="utf-8"))
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+        assert credential.enabled is False
+        assert credential.enabled_at is None
+        assert len(db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()) == 10
+
+        code = pyotp.TOTP(material["totp_secret"]).now()
+        assert _activate(db, code) == 0
+        db.refresh(credential)
+        assert credential.enabled is True
+        assert credential.enabled_at is not None
+        assert credential.last_totp_step is not None
+    finally:
+        db.rollback()
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first()
+        if credential:
+            db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).delete()
+            db.delete(credential)
+            db.commit()
+        db.close()
+
+
+def test_admin_mfa_provisioning_never_deletes_existing_output(monkeypatch, tmp_path):
+    from cryptography.fernet import Fernet
+    from app.core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminMfaCredential
+    from app.provision_mfa import _provision
+
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setattr(admin_settings, "admin_mfa_recovery_pepper", "test-provision-pepper-" + __import__("secrets").token_hex(20))
+    output = tmp_path / "existing.json"
+    output.write_text("keep-existing-content", encoding="utf-8")
+    db = SessionLocal()
+    try:
+        with pytest.raises(FileExistsError):
+            _provision(db, output)
+        assert output.read_text(encoding="utf-8") == "keep-existing-content"
+        assert db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").first() is None
+    finally:
+        db.rollback()
+        db.close()
