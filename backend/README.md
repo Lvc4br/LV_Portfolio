@@ -109,7 +109,7 @@ O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de
 
 Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
-Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004/0005/0006 foi aplicada ao Neon principal.
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004–0009 foi aplicada ao Neon principal. A migration 0009 concede à role portfolio_admin somente SELECT/INSERT/UPDATE nas tabelas MFA e sequences necessárias, e revoga acesso de PUBLIC/portfolio_public.
 
 ## Testes
 
