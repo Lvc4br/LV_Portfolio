@@ -1,3 +1,4 @@
+import hashlib
 import os
 
 from pwdlib import PasswordHash
@@ -32,7 +33,11 @@ class FakeStorage:
     def publish_object(self, source_key, destination_key):
         payload = self.objects[source_key]
         self.public_objects[destination_key] = payload
-        return {"content_length": len(payload), "content_type": "model/gltf-binary"}
+        return {
+            "content_length": len(payload),
+            "content_type": "model/gltf-binary",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        }
 
     def delete_object(self, object_key):
         self.objects.pop(object_key, None)
