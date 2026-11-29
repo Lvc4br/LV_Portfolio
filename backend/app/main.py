@@ -3,6 +3,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from .core import settings
 from .db import get_db
@@ -19,6 +21,15 @@ app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/ready")
+def readiness(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ready"}
 
 @app.get("/api/v1/projects", response_model=list[schemas.ProjectOut])
 def list_projects(db: Session = Depends(get_db)):
