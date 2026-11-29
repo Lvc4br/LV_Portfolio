@@ -153,14 +153,15 @@ O cadastro de um modelo cria apenas metadados em estado `pending`. O cliente nã
 2. Criar versão pendente: `POST /api/v1/admin/models/{asset_id}/versions` com `{"format":"glb"}`.
 3. Enviar o arquivo: `PUT /api/v1/admin/models/{asset_id}/versions/{version_id}/upload`, multipart com campo `file`.
 4. O servidor verifica assinatura e cabeçalho GLB 2.0, documento JSON interno, limite de tamanho, calcula SHA-256, envia para OCI e confere o tamanho via HEAD.
-5. Somente depois disso a versão passa para `ready`; ativação é uma operação separada.
-6. Ativar: `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`.
+5. A versão passa para `ready` somente no bucket privado, sem URL pública.
+6. Ativar: `POST /api/v1/admin/models/{asset_id}/versions/{version_id}/activate`; o backend promove para o bucket público, verifica tamanho e SHA-256 e só então publica a URL no catálogo.
 
 Configuração privada no serviço `admin-api`:
 - `OCI_REGION`
 - `OCI_STORAGE_NAMESPACE`
-- `OCI_STORAGE_BUCKET`
-- `OCI_PUBLIC_BASE_URL` (URL HTTPS base do bucket publicado)
+- `OCI_INGEST_BUCKET` (privado, sem leitura anônima)
+- `OCI_PUBLIC_BUCKET` (distinto, recebe apenas versões ativadas)
+- `OCI_PUBLIC_BASE_URL` (URL HTTPS do bucket público ou CDN)
 - `MAX_MODEL_UPLOAD_BYTES` (padrão 100 MiB)
 
-A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. A URL pública deve apontar somente para o bucket dedicado configurado para leitura de objetos sem listagem. O endpoint de upload é acessível somente pela API administrativa via túnel SSH. O limite de bytes é aplicado pelo backend; a API pública/Nginx não expõe essa rota.
+A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. Nunca habilite leitura pública no bucket de ingestão. O endpoint de upload é acessível somente pela API administrativa via túnel SSH. O limite de bytes é aplicado pelo backend; a API pública/Nginx não expõe essa rota.
