@@ -72,3 +72,15 @@ def test_admin_settings_reject_default_username():
 def test_admin_settings_reject_missing_password_hash():
     with pytest.raises(ValidationError, match="ADMIN_PASSWORD_HASH"):
         AdminSettings(**production_admin_settings(admin_password_hash=""))
+
+
+def test_admin_settings_require_independent_mfa_encryption_key():
+    values = production_admin_settings()
+    values["admin_mfa_encryption_key"] = values["jwt_secret"]
+    with pytest.raises(ValidationError, match="independent from JWT_SECRET"):
+        AdminSettings(**values)
+
+
+def test_admin_settings_reject_disabled_mfa_in_production():
+    with pytest.raises(ValidationError, match="ADMIN_MFA_REQUIRED"):
+        AdminSettings(**production_admin_settings(admin_mfa_required=False))
