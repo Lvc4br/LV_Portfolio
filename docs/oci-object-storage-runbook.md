@@ -162,7 +162,7 @@ executar:
 ## Estado em 29/11/2026
 
 - Adapter OCI, fluxo de upload GLB, validação estrutural, buckets separados e promoção: implementados na branch `feat/backend-foundation`.
-- CI frontend para o head `820d8f541902` aprovado; Backend CI ainda estava em execução na última consulta, com testes e PostgreSQL aprovados e build Docker pendente.
+- CI frontend do head `43edcad15199` aprovado; Backend CI do mesmo head está em execução, com verificação de consistência de migrations concluída e build Docker em andamento no job de testes; integração PostgreSQL ainda está instalando dependências.
 - VM, bucket, Dynamic Group, policy IAM, CORS, hostname/CDN e deploy: não provisionados.
 - Migrations 0004–0009: presentes na branch e validadas em PostgreSQL efêmero pelo CI; não aplicadas no Neon principal.
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
@@ -190,3 +190,25 @@ Verificações obrigatórias antes de considerar o acesso pronto:
 6. Fechar o túnel ao terminar a sessão e registrar operações administrativas no log de auditoria.
 
 Não abrir a porta 8001 para facilitar testes. Não usar encaminhamento reverso ou proxy público como alternativa ao túnel SSH.
+
+
+## 13. Reconciliação de objetos e versões não ativas
+
+O fluxo de ativação publica uma cópia no bucket público e valida tamanho/SHA-256 antes de atualizar a versão ativa no banco. A promoção tenta remover o objeto público se a validação falhar. Se a transação do banco já começou, o serviço preserva o objeto em caso de resultado ambíguo do commit para evitar apagar bytes que talvez já estejam referenciados.
+
+A troca de versão não deve ser tratada como exclusão automática da versão anterior. Versões inativas podem continuar armazenadas no bucket público, e objetos também podem ficar órfãos quando uma limpeza compensatória falha. Até existir um processo automatizado e testado de reconciliação, manter retenção conservadora.
+
+Procedimento operacional de reconciliação (manual, com backup e aprovação):
+
+1. Obter inventário de versões no banco, incluindo `storage_key`, `is_active`, `processing_status`, tamanho e SHA-256.
+2. Obter inventário de objetos nos buckets privado e público por meio de credencial operacional restrita; não habilitar listagem pública.
+3. Comparar as chaves e classificar cada objeto como ativo, versão inativa retida, upload pendente, objeto sem registro ou objeto com metadados divergentes.
+4. Nunca excluir uma chave referenciada por qualquer versão ativa.
+5. Não excluir automaticamente versões inativas: confirmar política de retenção, janela de rollback, referências externas e backup antes da decisão.
+6. Para objetos sem registro, aguardar uma janela de segurança, confirmar ausência de operação em andamento e registrar a evidência antes de remover.
+7. Para objeto público divergente, retirar o modelo da vitrine ou bloquear leitura pública antes de qualquer correção destrutiva.
+8. Registrar operador, horário, bucket, object key, motivo, hash e resultado de cada ação.
+
+Critérios para automatizar futuramente: dry-run obrigatório, paginação, limite de objetos por execução, lock/lease contra publicação simultânea, allowlist de prefixos, exclusão idempotente, trilha de auditoria e teste de restauração. Não implementar um coletor de lixo que apague objetos somente por ausência momentânea no banco.
+
+**Limite atual:** a reconciliação é procedimento documentado, não uma rotina automática implementada. Não executar exclusão em produção antes de política de retenção e backup aprovados.
