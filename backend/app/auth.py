@@ -1,7 +1,7 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
@@ -48,7 +48,7 @@ def create_token(username: str, db: Session) -> str:
     return jwt.encode({"sub": username, "jti": jti, "iat": int(now.timestamp()), "exp": expires},
         admin_settings.jwt_secret, algorithm="HS256")
 
-def current_admin(token: str = Depends(oauth2), db: Session = Depends(get_db)):
+def current_admin(request: Request, token: str = Depends(oauth2), db: Session = Depends(get_db)):
     payload = token_payload(token)
     digest = hashlib.sha256(payload["jti"].encode()).hexdigest()
     session = db.query(models.AdminSession).filter_by(jti_digest=digest,
@@ -62,5 +62,7 @@ def current_admin(token: str = Depends(oauth2), db: Session = Depends(get_db)):
     if expiry <= now:
         raise _unauthorized()
     session.last_seen_at = now
+    request.state.admin_subject = session.admin_subject
+    request.state.admin_session_id = session.id
     db.commit()
     return payload["sub"]
