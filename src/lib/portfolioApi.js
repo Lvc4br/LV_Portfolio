@@ -45,8 +45,26 @@ export function normalizePublishedModel(model, baseUrl) {
   };
 }
 
+function validateApiBaseUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("VITE_API_BASE_URL deve ser uma URL absoluta válida.");
+  }
+  const isLocalDevelopment = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol !== "https:" && !isLocalDevelopment) {
+    throw new Error("A API pública deve usar HTTPS fora do desenvolvimento local.");
+  }
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("VITE_API_BASE_URL deve conter somente a origem da API, sem credenciais, caminho ou parâmetros.");
+  }
+  return url.origin;
+}
+
 export async function fetchPublishedModels(baseUrl = getApiBaseUrl()) {
   if (!baseUrl) return [];
+  baseUrl = validateApiBaseUrl(baseUrl);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
