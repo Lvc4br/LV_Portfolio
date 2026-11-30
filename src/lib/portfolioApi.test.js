@@ -42,6 +42,9 @@ describe("public portfolio model API", () => {
     expect(normalizePublishedModel({ ...validModel, processing_status: "pending" }, "https://api.example.com")).toBeNull();
     expect(normalizePublishedModel({ ...validModel, format: "gltf" }, "https://api.example.com")).toBeNull();
     expect(normalizePublishedModel({ ...validModel, file_url: "javascript:alert(1)" }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedModel({ ...validModel, file_url: "http://cdn.example.com/model.glb" }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedModel({ ...validModel, file_url: "http://localhost:9000/model.glb" }, "http://localhost:8000")).not.toBeNull();
+    expect(normalizePublishedModel({ ...validModel, file_url: "https://user:pass@cdn.example.com/model.glb" }, "https://api.example.com")).toBeNull();
   });
 
   it("does not make network requests when the API base URL is not configured", async () => {
