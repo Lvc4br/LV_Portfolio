@@ -57,6 +57,11 @@ variable "instance_name" {
 variable "instance_shape" {
   type    = string
   default = "VM.Standard.A1.Flex"
+
+  validation {
+    condition     = endswith(var.instance_shape, ".Flex")
+    error_message = "This configuration currently supports OCI Flex shapes only because shape_config is required."
+  }
 }
 
 variable "instance_ocpus" {
