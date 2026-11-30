@@ -1,5 +1,6 @@
 import catalogSeed from "../../assets/catalog.json";
 import cubeModelUrl from "../../assets/cubo.glb?url";
+import { fetchPublishedModels } from "./portfolioApi.js";
 
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
@@ -85,13 +86,28 @@ async function seedCatalog(database) {
 }
 
 export async function listAssets() {
+  const loadRemote = async () => {
+    try {
+      return await fetchPublishedModels();
+    } catch (error) {
+      console.warn("Catálogo público indisponível; usando os assets locais.", error);
+      return [];
+    }
+  };
+
   const database = await openDatabase();
   if (!database) {
-    return getSeedAssets();
+    const remote = await loadRemote();
+    return [...remote, ...getSeedAssets()];
   }
   try {
-    const records = await seedCatalog(database);
-    return records.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+    const [records, remote] = await Promise.all([seedCatalog(database), loadRemote()]);
+    const local = records.filter((asset) => asset.source !== "backend");
+    return [...remote, ...local].sort((a, b) => {
+      if (a.source === "backend" && b.source !== "backend") return -1;
+      if (b.source === "backend" && a.source !== "backend") return 1;
+      return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+    });
   } finally {
     database.close();
   }
