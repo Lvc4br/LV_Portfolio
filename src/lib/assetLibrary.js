@@ -95,19 +95,37 @@ export async function listAssets() {
     }
   };
 
-  const database = await openDatabase();
-  if (!database) {
-    const remote = await loadRemote();
-    return [...remote, ...getSeedAssets()];
-  }
+  const remotePromise = loadRemote();
+  let database;
   try {
-    const [records, remote] = await Promise.all([seedCatalog(database), loadRemote()]);
-    const local = records.filter((asset) => asset.source !== "backend");
+    database = await openDatabase();
+  } catch (error) {
+    console.warn("IndexedDB indisponível; exibindo catálogo remoto e modelos de demonstração.", error);
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
+  }
+
+  if (!database) {
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
+  }
+
+  try {
+    const [records, remote] = await Promise.all([seedCatalog(database), remotePromise]);
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    const local = records.filter((asset) => asset.source !== "backend" && (!asset.slug || !remoteSlugs.has(asset.slug)));
     return [...remote, ...local].sort((a, b) => {
       if (a.source === "backend" && b.source !== "backend") return -1;
       if (b.source === "backend" && a.source !== "backend") return 1;
       return (b.updatedAt || "").localeCompare(a.updatedAt || "");
     });
+  } catch (error) {
+    console.warn("Não foi possível ler o IndexedDB; exibindo catálogo remoto e modelos de demonstração.", error);
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
   } finally {
     database.close();
   }
