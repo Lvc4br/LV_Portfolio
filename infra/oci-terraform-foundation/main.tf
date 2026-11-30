@@ -52,7 +52,6 @@ resource "oci_core_security_list" "public" {
     protocol    = "6"
     source      = var.ssh_ingress_cidr
     source_type = "CIDR_BLOCK"
-
     tcp_options {
       min = 22
       max = 22
@@ -63,7 +62,6 @@ resource "oci_core_security_list" "public" {
     protocol    = "6"
     source      = "0.0.0.0/0"
     source_type = "CIDR_BLOCK"
-
     tcp_options {
       min = 80
       max = 80
@@ -74,7 +72,6 @@ resource "oci_core_security_list" "public" {
     protocol    = "6"
     source      = "0.0.0.0/0"
     source_type = "CIDR_BLOCK"
-
     tcp_options {
       min = 443
       max = 443
@@ -124,5 +121,6 @@ resource "oci_core_instance" "portfolio" {
 
   metadata = {
     ssh_authorized_keys = var.ssh_public_key
+    user_data           = base64encode(file("${path.module}/cloud-init.yaml"))
   }
 }
