@@ -49,6 +49,7 @@ jobs:
           path: .terraform.lock.hcl
           if-no-files-found: error
           retention-days: 7
+          include-hidden-files: true
 
       - name: Initialize providers without backend
         run: terraform init -backend=false -input=false -lockfile=readonly
