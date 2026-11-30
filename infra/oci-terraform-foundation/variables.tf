@@ -32,6 +32,11 @@ variable "image_ocid" {
 
 variable "ssh_public_key" {
   type = string
+
+  validation {
+    condition     = startswith(trimspace(var.ssh_public_key), "ssh-")
+    error_message = "ssh_public_key must contain an OpenSSH public key, never a private key."
+  }
 }
 
 variable "ssh_ingress_cidr" {
@@ -57,14 +62,29 @@ variable "instance_shape" {
 variable "instance_ocpus" {
   type    = number
   default = 1
+
+  validation {
+    condition     = var.instance_ocpus >= 1
+    error_message = "instance_ocpus must be at least 1."
+  }
 }
 
 variable "instance_memory_gbs" {
   type    = number
   default = 6
+
+  validation {
+    condition     = var.instance_memory_gbs >= 1
+    error_message = "instance_memory_gbs must be at least 1 GB."
+  }
 }
 
 variable "boot_volume_size_gbs" {
   type    = number
   default = 50
+
+  validation {
+    condition     = var.boot_volume_size_gbs >= 50
+    error_message = "boot_volume_size_gbs must be at least 50 GB."
+  }
 }
