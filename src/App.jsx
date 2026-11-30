@@ -21,9 +21,9 @@ const InteractiveLab = lazy(() => import("./pages/InteractiveLab.jsx"));
 import { getProjectById } from "./data/projects.js";
 import "./styles/journey.css";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
+import { buildCanonicalUrl } from "./lib/seo.js";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
-const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function ScrollToTop() {
   const { pathname, state } = useLocation();
@@ -97,7 +97,7 @@ function RouteMetadata() {
       }
     }
 
-    const canonical = `${SITE_URL}${BASE_PATH}${path === "/" ? "/" : path}`;
+    const canonical = buildCanonicalUrl(SITE_URL, path);
     const updates = [
       ["title", null, title],
       ["name", "description", description],
