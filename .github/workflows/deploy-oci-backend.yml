@@ -72,15 +72,15 @@ jobs:
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
-          rsync -az --checksum \
-            --exclude='.env' \
-            --exclude='.venv/' \
-            --exclude='__pycache__/' \
-            --exclude='.pytest_cache/' \
-            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+          rsync -az --checksum \\
+            --exclude='.env' \\
+            --exclude='.venv/' \\
+            --exclude='__pycache__/' \\
+            --exclude='.pytest_cache/' \\
+            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \\
             backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
 
-      - name: Build, restart and verify public and private APIs
+      - name: Build, verify schema and restart APIs
         env:
           OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
@@ -91,10 +91,11 @@ jobs:
             cd /opt/luca-portfolio-backend
             docker compose -f compose.yaml config --quiet
             docker compose -f compose.yaml build migrate api admin-api
-            # Never apply production schema changes as a side effect of a normal deploy.
-            # Stop here unless the database is already at every Alembic head.
-            docker compose -f compose.yaml run --rm migrate alembic current --check-heads
-            docker compose -f compose.yaml up -d --build
+            # Migration execution is isolated behind the explicit migrations profile.
+            # This command only reads the schema state and fails if any head is missing.
+            docker compose -f compose.yaml --profile migrations run --rm migrate alembic current --check-heads
+            # Explicitly target runtime services; the migration service is never started here.
+            docker compose -f compose.yaml up -d --build api admin-api redis
             public_ready=0
             admin_ready=0
             for attempt in $(seq 1 30); do
