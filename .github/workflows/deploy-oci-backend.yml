@@ -72,12 +72,12 @@ jobs:
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
-          rsync -az --checksum \\
-            --exclude='.env' \\
-            --exclude='.venv/' \\
-            --exclude='__pycache__/' \\
-            --exclude='.pytest_cache/' \\
-            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \\
+          rsync -az --checksum \
+            --exclude='.env' \
+            --exclude='.venv/' \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
 
       - name: Build, verify schema and restart APIs
