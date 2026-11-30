@@ -61,6 +61,8 @@ export default function Navbar() {
         <NavLink className="nav__brand" to="/" end onClick={() => { closeMenu(); window.scrollTo(0, 0); }} aria-label="LT. — Início">LT<span>.</span></NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu} >Projetos</NavLink>
+          <NavLink to="/academic" onClick={closeMenu}>Jornada</NavLink>
+          <NavLink to="/lab" onClick={closeMenu}>Lab</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
           <NavLink to="/work/code" onClick={closeMenu} >Código</NavLink>
           <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""} >Sobre</NavLink>
