@@ -22,9 +22,9 @@ export default function AssetLibrary() {
   async function refresh(preferred) {
     try {
       const records = await listAssets(); setAssets(records);
-      const chosen = records.find((item) => item.id === (preferred || selectedId)) || records[0] || null;
+      const chosen = records.find((item) => item.id === (preferred || selectedId)) || records.find((item) => item.source === "backend") || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
-      setMessage(records.length + " asset(s) na biblioteca local.");
+      setMessage(records.length + " asset(s) disponíveis no catálogo remoto e local.");
     } catch (error) { setMessage(error.message || "Não foi possível abrir a biblioteca."); }
     finally { setBusy(false); }
   }
@@ -33,7 +33,7 @@ export default function AssetLibrary() {
     listAssets().then((records) => {
       if (!live) return;
       setAssets(records);
-      const chosen = records.find((item) => item.id === initialSelectedId.current) || records[0] || null;
+      const chosen = records.find((item) => item.id === initialSelectedId.current) || records.find((item) => item.source === "backend") || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
       setMessage(records.length + " asset(s) na biblioteca local.");
     }).catch((error) => { if (live) setMessage(error.message || "Não foi possível abrir a biblioteca."); })
