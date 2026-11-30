@@ -17,10 +17,10 @@ jobs:
     steps:
       - name: Validate deployment configuration
         env:
-          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
-          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
-          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
-          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+          OCI_SSH_HOST: \${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: \${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_PRIVATE_KEY: \${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          OCI_KNOWN_HOSTS: \${{ secrets.OCI_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           test -n "$OCI_SSH_HOST"
@@ -31,7 +31,7 @@ jobs:
       - name: Checkout reviewed source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: \${{ github.sha }}
           persist-credentials: false
 
       - name: Validate backend files
@@ -43,20 +43,20 @@ jobs:
 
       - name: Configure SSH
         env:
-          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
-          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
+          OCI_SSH_PRIVATE_KEY: \${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          OCI_KNOWN_HOSTS: \${{ secrets.OCI_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
-          printf '%s\\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Verify server prerequisites
         env:
-          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
-          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_HOST: \${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: \${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
           ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes "$OCI_SSH_USER@$OCI_SSH_HOST" '
@@ -68,22 +68,22 @@ jobs:
 
       - name: Upload backend source (never upload .env)
         env:
-          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
-          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_HOST: \${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: \${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
-          rsync -az --checksum \\
-            --exclude='.env' \\
-            --exclude='.venv/' \\
-            --exclude='__pycache__/' \\
-            --exclude='.pytest_cache/' \\
-            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \\
+          rsync -az --checksum \
+            --exclude='.env' \
+            --exclude='.venv/' \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
 
       - name: Build, restart and verify public and private APIs
         env:
-          OCI_SSH_HOST: ${{ secrets.OCI_SSH_HOST }}
-          OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
+          OCI_SSH_HOST: \${{ secrets.OCI_SSH_HOST }}
+          OCI_SSH_USER: \${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
           ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes "$OCI_SSH_USER@$OCI_SSH_HOST" '
