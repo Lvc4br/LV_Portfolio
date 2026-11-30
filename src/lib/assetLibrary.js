@@ -1,5 +1,6 @@
 import catalogSeed from "../../assets/catalog.json";
 import cubeModelUrl from "../../assets/cubo.glb?url";
+import { fetchPublishedModels } from "./portfolioApi.js";
 
 const DB_NAME = "atelier-silver-assets";
 const DB_VERSION = 2;
@@ -85,13 +86,46 @@ async function seedCatalog(database) {
 }
 
 export async function listAssets() {
-  const database = await openDatabase();
-  if (!database) {
-    return getSeedAssets();
-  }
+  const loadRemote = async () => {
+    try {
+      return await fetchPublishedModels();
+    } catch (error) {
+      console.warn("Catálogo público indisponível; usando os assets locais.", error);
+      return [];
+    }
+  };
+
+  const remotePromise = loadRemote();
+  let database;
   try {
-    const records = await seedCatalog(database);
-    return records.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+    database = await openDatabase();
+  } catch (error) {
+    console.warn("IndexedDB indisponível; exibindo catálogo remoto e modelos de demonstração.", error);
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
+  }
+
+  if (!database) {
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
+  }
+
+  try {
+    const [records, remote] = await Promise.all([seedCatalog(database), remotePromise]);
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    const local = records.filter((asset) => asset.source !== "backend" && (!asset.slug || !remoteSlugs.has(asset.slug)));
+    return [...remote, ...local].sort((a, b) => {
+      if (a.source === "backend" && b.source !== "backend") return -1;
+      if (b.source === "backend" && a.source !== "backend") return 1;
+      return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+    });
+  } catch (error) {
+    console.warn("Não foi possível ler o IndexedDB; exibindo catálogo remoto e modelos de demonstração.", error);
+    const remote = await remotePromise;
+    const remoteSlugs = new Set(remote.map((asset) => asset.slug).filter(Boolean));
+    return [...remote, ...getSeedAssets().filter((asset) => !asset.slug || !remoteSlugs.has(asset.slug))];
   } finally {
     database.close();
   }

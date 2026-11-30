@@ -22,9 +22,9 @@ export default function AssetLibrary() {
   async function refresh(preferred) {
     try {
       const records = await listAssets(); setAssets(records);
-      const chosen = records.find((item) => item.id === (preferred || selectedId)) || records[0] || null;
+      const chosen = records.find((item) => item.id === (preferred || selectedId)) || records.find((item) => item.source === "backend") || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
-      setMessage(records.length + " asset(s) na biblioteca local.");
+      setMessage(records.length + " asset(s) disponíveis no catálogo remoto e local.");
     } catch (error) { setMessage(error.message || "Não foi possível abrir a biblioteca."); }
     finally { setBusy(false); }
   }
@@ -33,9 +33,9 @@ export default function AssetLibrary() {
     listAssets().then((records) => {
       if (!live) return;
       setAssets(records);
-      const chosen = records.find((item) => item.id === initialSelectedId.current) || records[0] || null;
+      const chosen = records.find((item) => item.source === "backend") || records.find((item) => item.id === initialSelectedId.current) || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
-      setMessage(records.length + " asset(s) na biblioteca local.");
+      setMessage(records.length + " asset(s) disponíveis no catálogo remoto e local.");
     }).catch((error) => { if (live) setMessage(error.message || "Não foi possível abrir a biblioteca."); })
       .finally(() => { if (live) setBusy(false); });
     return () => { live = false; if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); };
@@ -82,14 +82,14 @@ export default function AssetLibrary() {
         <label className="asset-library__search"><span>BUSCAR ASSETS</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, tag ou formato…" /></label>
         <label className="asset-library__category"><span>CATEGORIA</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">Todas</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <div className="asset-library__items">{filtered.length ? filtered.map((asset) => <button key={asset.id} className="asset-library__item" aria-pressed={selected?.id === asset.id} onClick={() => { setSelectedId(asset.id); resolveModel(asset); }}><span className="asset-library__item-thumb">3D</span><span className="asset-library__item-copy"><strong>{asset.name}</strong><small>{asset.category || "Sem categoria"} · {String(asset.format).toUpperCase()}</small></span><span className="asset-library__item-arrow">↗</span></button>) : <p className="asset-library__empty">Nenhum modelo encontrado.</p>}</div>
-        <p className="asset-library__storage-note">ARMAZENAMENTO LOCAL<br />IndexedDB · Este navegador</p>
+        <p className="asset-library__storage-note">CATÁLOGO HÍBRIDO<br />API pública + IndexedDB local</p>
       </aside>
       <section className="asset-library__viewer-panel"><div className="asset-library__viewer-header"><div><span className="eyebrow">02 / VIEWPORT</span><h2>{selected?.name || "Selecione um modelo"}</h2></div>{selected && <span className="asset-library__format">{String(selected.format).toUpperCase()} {selected.metadata?.size ? "· " + sizeLabel(selected.metadata.size) : "· PROCEDURAL"}</span>}</div>
         {selected ? <ThreeJSViewer key={selected.id} modelUrl={modelUrl} compact /> : <div className="asset-library__empty asset-library__empty--preview">Selecione um asset ou importe um modelo GLB.</div>}
-        {selected && <div className="asset-library__asset-footer"><div><span className="eyebrow">ASSET / {selected.version || "1.0.0"}</span><strong>{selected.name}</strong><small>{selected.metadata?.fileName || "Geometria procedural de demonstração"}</small></div><div className="asset-library__asset-actions">{(selected.fileBlob instanceof Blob || selected.file) && selected.id !== "cube-test-001" && <button className="button button--secondary" onClick={download}>Baixar GLB</button>}<button className="button button--secondary" onClick={copyJSON}>Copiar JSON</button>{selected.id !== "cube-test-001" && <button className="button" onClick={remove}>Excluir</button>}</div></div>}
+        {selected && <div className="asset-library__asset-footer"><div><span className="eyebrow">ASSET / {selected.version || "1.0.0"}</span><strong>{selected.name}</strong><small>{selected.metadata?.fileName || "Geometria procedural de demonstração"}</small></div><div className="asset-library__asset-actions">{(selected.fileBlob instanceof Blob || selected.file) && selected.id !== "cube-test-001" && <button className="button button--secondary" onClick={download}>Baixar GLB</button>}<button className="button button--secondary" onClick={copyJSON}>Copiar JSON</button>{selected.id !== "cube-test-001" && selected.source !== "backend" && <button className="button" onClick={remove}>Excluir</button>}</div></div>}
         {selected && <details className="asset-library__document-details"><summary>Documento e metadados <span>JSON / INSPEÇÃO</span></summary><pre>{toJSON(selected)}</pre></details>}
       </section>
     </div>
-    <footer className="asset-library__footnote"><strong>Sobre a biblioteca</strong><p>Modelos e documentos importados ficam no IndexedDB deste navegador. Exportar JSON preserva metadados, mas não incorpora os arquivos binários. A sincronização entre dispositivos ainda não está habilitada.</p></footer>
+    <footer className="asset-library__footnote"><strong>Sobre a biblioteca</strong><p>Modelos publicados podem ser carregados pela API pública quando VITE_API_BASE_URL estiver configurada. Arquivos importados nesta sessão continuam armazenados localmente no IndexedDB deste navegador; exportar JSON preserva metadados, mas não incorpora os arquivos binários. O envio e a sincronização de uploads ainda dependem do backend administrativo e do armazenamento OCI.</p></footer>
   </div></main>;
 }
