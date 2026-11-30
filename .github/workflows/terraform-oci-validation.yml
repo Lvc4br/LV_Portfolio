@@ -46,7 +46,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: terraform-provider-lockfile
-          path: .terraform.lock.hcl
+          path: infra/oci-terraform-foundation/.terraform.lock.hcl
           if-no-files-found: error
           retention-days: 7
           include-hidden-files: true
