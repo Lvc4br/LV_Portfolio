@@ -43,19 +43,28 @@ resource "oci_core_security_list" "public" {
     protocol = "6"
     source = var.ssh_ingress_cidr
     source_type = "CIDR_BLOCK"
-    tcp_options { min = 22; max = 22 }
+    tcp_options {
+      min = 22
+      max = 22
+    }
   }
   ingress_security_rules {
     protocol = "6"
     source = "0.0.0.0/0"
     source_type = "CIDR_BLOCK"
-    tcp_options { min = 80; max = 80 }
+    tcp_options {
+      min = 80
+      max = 80
+    }
   }
   ingress_security_rules {
     protocol = "6"
     source = "0.0.0.0/0"
     source_type = "CIDR_BLOCK"
-    tcp_options { min = 443; max = 443 }
+    tcp_options {
+      min = 443
+      max = 443
+    }
   }
   egress_security_rules {
     protocol = "all"
