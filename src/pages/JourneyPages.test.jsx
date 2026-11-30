@@ -31,7 +31,7 @@ describe("portfolio journey pages", () => {
   it("updates the visual playground and restores its default values", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><InteractiveLab /></MemoryRouter>);
-    const radius = screen.getByLabelText(/raio/i);
+    const radius = screen.getAllByRole("slider")[0];
     fireEvent.change(radius, { target: { value: "60" } });
     expect(screen.getByRole("img", { name: /raio 60px/i })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /restaurar parâmetros/i }));
