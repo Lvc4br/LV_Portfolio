@@ -46,7 +46,7 @@ def downgrade():
     if op.get_bind().dialect.name == "postgresql":
         # Optional runtime roles may not exist in local development databases.
         op.execute("""
-        DO $ DECLARE seq text; BEGIN
+        DO $$ DECLARE seq text; BEGIN
           IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='portfolio_admin') THEN
             REVOKE SELECT, INSERT ON public.admin_audit_events FROM portfolio_admin;
             seq := pg_get_serial_sequence('public.admin_audit_events','id');
@@ -55,7 +55,7 @@ def downgrade():
             seq := pg_get_serial_sequence('public.admin_sessions','id');
             IF seq IS NOT NULL THEN EXECUTE format('REVOKE USAGE, SELECT ON SEQUENCE %s FROM portfolio_admin',seq); END IF;
           END IF;
-        END $;
+        END $$;
         """)
     op.drop_index("ix_admin_audit_events_created_at", table_name="admin_audit_events")
     op.drop_table("admin_audit_events")
