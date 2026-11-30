@@ -40,7 +40,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Initialize providers without backend
-        run: terraform init -backend=false -input=false
+        run: terraform init -backend=false -input=false -lockfile=readonly
 
       - name: Validate configuration
         run: terraform validate -no-color

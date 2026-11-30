@@ -32,7 +32,7 @@ terraform plan -out=tfplan
 terraform show tfplan
 ```
 
-Commit the generated `.terraform.lock.hcl` after reviewing it so provider versions and checksums are reproducible. Never commit `.terraform/`, `terraform.tfvars`, `tfplan`, or state files.
+The committed `.terraform.lock.hcl` pins the OCI provider version and verified checksums for Linux AMD64, macOS ARM64, and Windows AMD64. CI initializes with `-lockfile=readonly`, so provider changes require an intentional lockfile update. Never commit `.terraform/`, `terraform.tfvars`, `tfplan`, or state files.
 
 Review the full plan and estimated charges in the OCI Console before applying. Do not run `terraform apply` until the account, region, resource sizes, network exposure, and cost implications have been independently checked and explicitly approved.
 
