@@ -29,8 +29,8 @@ variable "ssh_ingress_cidr" {
   type = string
   description = "Your public IPv4 address in CIDR form (e.g. 203.0.113.10/32); never use 0.0.0.0/0 for SSH."
   validation {
-    condition     = can(cidrhost(var.ssh_ingress_cidr, 0)) && endswith(var.ssh_ingress_cidr, "/32")
-    error_message = "ssh_ingress_cidr must be a valid /32 address."
+    condition     = can(cidrnetmask(var.ssh_ingress_cidr)) && endswith(var.ssh_ingress_cidr, "/32")
+    error_message = "ssh_ingress_cidr must be a valid IPv4 /32 address."
   }
 }
 variable "instance_name" {
