@@ -69,12 +69,19 @@ Gerar segredos localmente em ambiente confiável. Nunca compartilhar credenciais
 ```bash
 cd /opt/luca-portfolio-backend
 docker compose -f compose.yaml config --quiet
-docker compose -f compose.yaml up -d --build
+
+# Execute somente após confirmar backup, alvo e autorização para alterar o schema.
+docker compose -f compose.yaml --profile migrations run --rm migrate
+
+# Inicie explicitamente os serviços de runtime; o perfil de migrations não é iniciado por padrão.
+docker compose -f compose.yaml up -d --build api admin-api redis
 docker compose -f compose.yaml ps
-docker compose -f compose.yaml logs --tail=100 migrate api admin-api
+docker compose -f compose.yaml logs --tail=100 api admin-api
 ```
 
-O serviço `migrate` precisa terminar com sucesso antes das APIs iniciarem. Ele recebe `MIGRATION_MODE=true`, que desativa apenas as validações de CORS/Redis específicas das APIs; exige `MIGRATION_DATABASE_URL` direta e não usa o pooler. O processo de migration não instancia configurações nem recebe secrets da API administrativa. Não execute migrations manualmente com URL de runtime.
+O serviço `migrate` pertence ao perfil opcional `migrations` e **não** é iniciado por `docker compose up` sem esse perfil. O comando explícito acima executa `alembic upgrade head`; portanto, altera o schema do banco configurado. Antes de executá-lo em qualquer ambiente persistente, confirme o banco/branch, backup recuperável, plano de rollback e autorização. Em produção, não execute migrations como parte de um deploy comum: siga o runbook Neon e obtenha aprovação explícita para as versões e o alvo.
+
+O serviço de migration recebe `MIGRATION_MODE=true`, que desativa apenas as validações de CORS/Redis específicas das APIs; exige `MIGRATION_DATABASE_URL` direta e não usa o pooler. O processo de migration não instancia configurações nem recebe secrets da API administrativa. Nunca execute migrations com uma URL de runtime.
 
 Health:
 - `GET /health`: liveness.
