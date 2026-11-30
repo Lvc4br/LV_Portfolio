@@ -1,0 +1,34 @@
+import { Link } from "react-router-dom";
+
+export default function Experience() {
+  return (
+    <>
+      <section className="section journey-hero">
+        <div className="container">
+          <p className="eyebrow">Trajetória profissional</p>
+          <h1 className="section-title">Experiência<br />em construção.</h1>
+          <p className="section-copy">Minha trajetória profissional e o aprendizado no encontro entre tecnologia, processos e desenvolvimento.</p>
+        </div>
+      </section>
+      <section className="section journey-section">
+        <div className="container">
+          <article className="experience-entry">
+            <div className="experience-entry__date">
+              <span className="eyebrow">Desde 16 nov. 2026</span>
+              <span className="experience-entry__line" />
+              <span className="journey-status">Em andamento</span>
+            </div>
+            <div>
+              <p className="eyebrow">Experiência profissional · 01</p>
+              <h2>EGT Engenharia</h2>
+              <p className="section-copy">Jovem Aprendiz · Desenvolvimento de Sistemas. Início em 16/11/2026.</p>
+              <div className="journey-note"><strong>Descrição responsável</strong><p>As atividades, ferramentas e entregas serão detalhadas à medida que forem confirmadas e puderem ser divulgadas. Não são publicados documentos, dados ou informações internas da empresa.</p></div>
+            </div>
+          </article>
+          <p className="journey-footnote">A experiência será atualizada com responsabilidades reais, aprendizados e resultados verificáveis.</p>
+          <Link className="button" to="/curriculo">Ver currículo ↗</Link>
+        </div>
+      </section>
+    </>
+  );
+}
