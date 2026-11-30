@@ -197,3 +197,8 @@ jobs:
         run: alembic check
       - name: Run API tests against PostgreSQL
         run: pytest -q
+      - name: Verify PostgreSQL migrations can downgrade and reapply
+        run: |
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
