@@ -19,7 +19,7 @@ const TCC = lazy(() => import("./pages/TCC.jsx"));
 const Experience = lazy(() => import("./pages/Experience.jsx"));
 const InteractiveLab = lazy(() => import("./pages/InteractiveLab.jsx"));
 import { getProjectById } from "./data/projects.js";
-import "../src/styles/journey.css";
+import "./styles/journey.css";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
