@@ -14,7 +14,12 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const Resume = lazy(() => import("./pages/Resume.jsx"));
 const Privacy = lazy(() => import("./pages/Privacy.jsx"));
+const Academic = lazy(() => import("./pages/Academic.jsx"));
+const TCC = lazy(() => import("./pages/TCC.jsx"));
+const Experience = lazy(() => import("./pages/Experience.jsx"));
+const InteractiveLab = lazy(() => import("./pages/InteractiveLab.jsx"));
 import { getProjectById } from "./data/projects.js";
+import "./styles/journey.css";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
@@ -47,6 +52,18 @@ function RouteMetadata() {
     } else if (path === "/privacidade") {
       title = "Aviso de privacidade — Luca Toniolo";
       description = "Informações sobre os dados tratados pelo portfólio de Luca Toniolo, formulário de contato e métricas de navegação.";
+    } else if (path === "/academic") {
+      title = "Formação e projetos acadêmicos — Luca Toniolo";
+      description = "Projetos e experiências do curso Técnico em Desenvolvimento de Sistemas na ETEC de Itaquera.";
+    } else if (path === "/academic/tcc") {
+      title = "TCC — Luca Toniolo";
+      description = "Acompanhamento transparente da etapa preparatória do Trabalho de Conclusão de Curso.";
+    } else if (path === "/experience") {
+      title = "Experiência profissional — Luca Toniolo";
+      description = "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.";
+    } else if (path === "/lab") {
+      title = "Laboratório interativo — Luca Toniolo";
+      description = "Experimentos interativos de forma, luz e parâmetros visuais no navegador.";
     } else if (path === "/curriculo") {
       title = "Currículo — Luca Toniolo";
       description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
@@ -150,6 +167,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/curriculo" element={<Resume />} />
+          <Route path="/academic" element={<Academic />} />
+          <Route path="/academic/tcc" element={<TCC />} />
+          <Route path="/experience" element={<Experience />} />
+          <Route path="/lab" element={<InteractiveLab />} />
           <Route path="/privacidade" element={<Privacy />} />
           <Route path="/work" element={<Work />} />
           <Route path="/work/3d" element={<Gallery3D />} />

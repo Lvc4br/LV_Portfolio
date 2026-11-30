@@ -25,6 +25,9 @@ export default function Footer() {
             GitHub ↗
           </a>
           <a href={`${basePath}curriculo`}>Currículo ↗</a>
+          <a href={`${basePath}academic`}>Formação ↗</a>
+          <a href={`${basePath}experience`}>Experiência ↗</a>
+          <a href={`${basePath}lab`}>Laboratório ↗</a>
           <a href={`${basePath}privacidade`}>Privacidade</a>
           <a href="#contact" onClick={goToContact}>
             Contato ↗
