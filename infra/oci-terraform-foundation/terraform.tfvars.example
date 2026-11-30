@@ -1,0 +1,12 @@
+region = "sa-saopaulo-1"
+tenancy_ocid = "ocid1.tenancy.oc1..replace"
+user_ocid = "ocid1.user.oc1..replace"
+fingerprint = "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+private_key_path = "~/.oci/oci_api_key.pem"
+compartment_ocid = "ocid1.compartment.oc1..replace"
+availability_domain = "replace-with-AD"
+image_ocid = "replace-with-compatible-ubuntu-arm-image-ocid"
+ssh_public_key = "ssh-ed25519 replace-with-public-key"
+ssh_ingress_cidr = "203.0.113.10/32"
+instance_ocpus = 1
+instance_memory_gbs = 6

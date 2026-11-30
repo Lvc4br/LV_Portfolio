@@ -1,0 +1,3 @@
+# This file is an optional bootstrap outline; provisioning is deliberately not automated yet.
+# Apply after reviewing instance access, package choices, and capacity/cost.
+# Use OCI Console/SSH to bootstrap Docker; do not embed secrets here.
