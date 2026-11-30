@@ -48,9 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\\n' "$OCI_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\\n' "$OCI_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Verify server prerequisites
@@ -72,12 +72,12 @@ jobs:
           OCI_SSH_USER: ${{ secrets.OCI_SSH_USER }}
         run: |
           set -euo pipefail
-          rsync -az --checksum \
-            --exclude='.env' \
-            --exclude='.venv/' \
-            --exclude='__pycache__/' \
-            --exclude='.pytest_cache/' \
-            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+          rsync -az --checksum \\
+            --exclude='.env' \\
+            --exclude='.venv/' \\
+            --exclude='__pycache__/' \\
+            --exclude='.pytest_cache/' \\
+            -e "ssh -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes" \\
             backend/ "$OCI_SSH_USER@$OCI_SSH_HOST:/opt/luca-portfolio-backend/"
 
       - name: Build, restart and verify public and private APIs
@@ -90,6 +90,10 @@ jobs:
             set -eu
             cd /opt/luca-portfolio-backend
             docker compose -f compose.yaml config --quiet
+            docker compose -f compose.yaml build migrate api admin-api
+            # Never apply production schema changes as a side effect of a normal deploy.
+            # Stop here unless the database is already at every Alembic head.
+            docker compose -f compose.yaml run --rm migrate alembic current --check-heads
             docker compose -f compose.yaml up -d --build
             public_ready=0
             admin_ready=0
