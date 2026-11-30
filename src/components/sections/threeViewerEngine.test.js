@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { normalizeModelRoot } from "./threeViewerEngine.js";
+
+describe("normalizeModelRoot", () => {
+  it("centers off-origin models after applying the normalization scale", () => {
+    const root = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 6), new THREE.MeshBasicMaterial());
+    mesh.position.set(10, 3, -5);
+    root.add(mesh);
+
+    const bounds = normalizeModelRoot(THREE, root);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+
+    expect(center.x).toBeCloseTo(0, 6);
+    expect(center.y).toBeCloseTo(0, 6);
+    expect(center.z).toBeCloseTo(0, 6);
+    expect(Math.max(size.x, size.y, size.z)).toBeCloseTo(2, 6);
+  });
+
+  it("rejects a model without valid geometry bounds", () => {
+    expect(() => normalizeModelRoot(THREE, new THREE.Group())).toThrow("Modelo sem geometria válida.");
+  });
+});

@@ -1,5 +1,25 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+export function normalizeModelRoot(THREE, root) {
+  const initialBounds = new THREE.Box3().setFromObject(root);
+  const initialSize = initialBounds.getSize(new THREE.Vector3());
+  if (![initialSize.x, initialSize.y, initialSize.z].every(Number.isFinite) || initialSize.length() <= 0) {
+    throw new Error("Modelo sem geometria válida.");
+  }
+
+  const largestDimension = Math.max(initialSize.x, initialSize.y, initialSize.z);
+  root.scale.multiplyScalar(2 / largestDimension);
+  root.updateMatrixWorld(true);
+
+  // Center after scaling: Object3D.position is not scaled by its own scale.
+  // Centering before scaling leaves off-origin Blender exports displaced.
+  const scaledBounds = new THREE.Box3().setFromObject(root);
+  root.position.sub(scaledBounds.getCenter(new THREE.Vector3()));
+  root.updateMatrixWorld(true);
+
+  return new THREE.Box3().setFromObject(root);
+}
+
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
   let mixer = null, animationClock = null, animationFrame = null;
@@ -76,13 +96,8 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       root.add(new THREE.Mesh(geometry, materials));
       root.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), new THREE.LineBasicMaterial({ color: 0x263342 })));
     }
-    const initial = new THREE.Box3().setFromObject(root);
-    const size = initial.getSize(new THREE.Vector3());
-    if (![size.x,size.y,size.z].every(Number.isFinite) || size.length() <= 0) throw new Error("Modelo sem geometria válida.");
-    root.position.sub(initial.getCenter(new THREE.Vector3()));
-    const largest = Math.max(size.x,size.y,size.z);
-    if (largest > 0) root.scale.multiplyScalar(2/largest);
-    root.updateMatrixWorld(true);
+    const bounds = normalizeModelRoot(THREE, root);
+    const size = bounds.getSize(new THREE.Vector3());
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -114,9 +129,8 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       }
     });
 
-    const bounds = new THREE.Box3().setFromObject(root);
     grid.position.y = bounds.min.y - Math.max(0.03,(bounds.max.y-bounds.min.y)*0.015);
-    const floorSize = Math.max(size.length() * 8, 18);
+    const floorSize = Math.max(bounds.getSize(new THREE.Vector3()).length() * 8, 18);
     floor = new THREE.Mesh(
       new THREE.PlaneGeometry(floorSize, floorSize),
       new THREE.MeshStandardMaterial({ color: 0x111821, roughness: 0.82, metalness: 0.08 })
