@@ -35,7 +35,7 @@ export default function AssetLibrary() {
       setAssets(records);
       const chosen = records.find((item) => item.id === initialSelectedId.current) || records.find((item) => item.source === "backend") || records[0] || null;
       setSelectedId(chosen?.id || ""); resolveModel(chosen);
-      setMessage(records.length + " asset(s) na biblioteca local.");
+      setMessage(records.length + " asset(s) disponíveis no catálogo remoto e local.");
     }).catch((error) => { if (live) setMessage(error.message || "Não foi possível abrir a biblioteca."); })
       .finally(() => { if (live) setBusy(false); });
     return () => { live = false; if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); };
