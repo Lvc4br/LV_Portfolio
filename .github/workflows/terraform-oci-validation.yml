@@ -39,18 +39,6 @@ jobs:
       - name: Format check
         run: terraform fmt -check -recursive
 
-      - name: Generate reproducible provider lockfile
-        run: terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 -platform=windows_amd64
-
-      - name: Preserve generated provider lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: terraform-provider-lockfile
-          path: infra/oci-terraform-foundation/.terraform.lock.hcl
-          if-no-files-found: error
-          retention-days: 7
-          include-hidden-files: true
-
       - name: Initialize providers without backend
         run: terraform init -backend=false -input=false -lockfile=readonly
 
