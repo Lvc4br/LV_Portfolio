@@ -59,14 +59,22 @@ jobs:
         run: |
           cp .env.example .env
           docker compose -f compose.yaml config --quiet
-          docker compose -f compose.yaml config --format json > /tmp/compose.json
+          docker compose -f compose.yaml config --format json > /tmp/compose-runtime.json
+          docker compose -f compose.yaml --profile migrations config --format json > /tmp/compose-all.json
           python - <<'PY'
           import json
-          with open("/tmp/compose.json", encoding="utf-8") as handle:
-              services = json.load(handle)["services"]
+          with open("/tmp/compose-runtime.json", encoding="utf-8") as handle:
+              runtime = json.load(handle)
+          with open("/tmp/compose-all.json", encoding="utf-8") as handle:
+              all_services = json.load(handle)
+          services = runtime["services"]
+          migration_services = all_services["services"]
+          assert set(services) == {"api", "admin-api", "redis"}
+          assert "migrate" in migration_services
+          assert migration_services["migrate"]["profiles"] == ["migrations"]
           api_env = services["api"]["environment"]
           admin_env = services["admin-api"]["environment"]
-          migrate_env = services["migrate"]["environment"]
+          migrate_env = migration_services["migrate"]["environment"]
           assert "ADMIN_PASSWORD_HASH" not in api_env
           assert "JWT_SECRET" not in api_env
           assert "ADMIN_MFA_ENCRYPTION_KEY" not in api_env
@@ -101,7 +109,7 @@ jobs:
           assert "--forwarded-allow-ips=172.30.0.1" in api_command
           assert "proxy_ingress" in services["api"]["networks"]
           assert "backend_services" in services["api"]["networks"]
-          networks = json.load(open("/tmp/compose.json", encoding="utf-8"))["networks"]
+          networks = runtime["networks"]
           assert networks["proxy_ingress"]["ipam"]["config"][0]["gateway"] == "172.30.0.1"
           with open("../deploy/oci/nginx-api.conf.example", encoding="utf-8") as handle:
               nginx = handle.read()
