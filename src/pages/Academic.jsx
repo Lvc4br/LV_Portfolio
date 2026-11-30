@@ -31,6 +31,13 @@ export default function Academic() {
             <div className="tag-row"><span>ETEC</span><span>Planejamento</span></div>
             <Link className="button button--solid" to="/academic/tcc">Acompanhar TCC ↗</Link>
           </article>
+          <article className="journey-card">
+            <span className="eyebrow">03 / Trajetória profissional</span>
+            <p className="journey-status">Em andamento</p>
+            <h2>Experiência na EGT</h2>
+            <p>Registro da experiência como Jovem Aprendiz em Desenvolvimento de Sistemas, atualizado conforme atividades e aprendizados confirmados.</p>
+            <Link className="button" to="/experience">Ver experiência ↗</Link>
+          </article>
         </div>
       </section>
       <section className="section journey-section journey-section--compact">
