@@ -51,6 +51,7 @@ describe("public portfolio model API", () => {
     await expect(fetchPublishedModels("http://api.example.com")).rejects.toThrow(/HTTPS/);
     await expect(fetchPublishedModels("https://api.example.com/private")).rejects.toThrow(/somente a origem/);
     await expect(fetchPublishedModels("https://user:pass@api.example.com")).rejects.toThrow(/somente a origem/);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
     await expect(fetchPublishedModels("http://localhost:8000")).resolves.toEqual([]);
   });
 
