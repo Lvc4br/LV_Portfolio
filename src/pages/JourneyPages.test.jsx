@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -32,8 +32,7 @@ describe("portfolio journey pages", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><InteractiveLab /></MemoryRouter>);
     const radius = screen.getByLabelText(/raio/i);
-    await user.clear(radius);
-    await user.type(radius, "60");
+    fireEvent.change(radius, { target: { value: "60" } });
     expect(screen.getByRole("img", { name: /raio 60px/i })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /restaurar parâmetros/i }));
     expect(screen.getByRole("img", { name: /raio 42px/i })).toBeInTheDocument();
