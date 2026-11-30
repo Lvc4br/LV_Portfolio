@@ -1,5 +1,11 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+export function wrapModelRoot(THREE, source) {
+  const wrapper = new THREE.Group();
+  wrapper.add(source);
+  return wrapper;
+}
+
 export function normalizeModelRoot(THREE, root) {
   const initialBounds = new THREE.Box3().setFromObject(root);
   const initialSize = initialBounds.getSize(new THREE.Vector3());
@@ -77,7 +83,9 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       // Preserve the original Blender transforms: the crank uses non-uniform
       // scale intentionally. Forcing it to [1, 1, 1] stretches the arm and distorts its tip.
       const gltf = await new Promise((resolve, reject) => loader.parse(sourceBuffer, "", resolve, reject));
-      root = gltf.scene;
+      // Normalize a clean wrapper so non-identity transforms on the exported
+      // glTF scene remain intact; only the wrapper receives centering/scale.
+      root = wrapModelRoot(THREE, gltf.scene);
       // Blender exports can preserve hidden state on objects. The portfolio viewer
       // is a product-inspection view, so restore visibility throughout the GLB scene.
       root.traverse((node) => { node.visible = true; });
