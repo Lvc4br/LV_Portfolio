@@ -25,7 +25,7 @@ GitHub Pages permanece como fluxo alternativo legado, não como endereço oficia
 
 ## Arquitetura
 
-A aplicação publicada segue sendo uma SPA React/Vite, com conteúdo local. Uma fundação FastAPI está sendo preparada em uma branch de desenvolvimento (PR #40); ainda não está integrada ao frontend nem implantada.
+A aplicação publicada segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI já está integrada à `main`, mas ainda não foi implantada nem conectada ao frontend.
 
 ```mermaid
 flowchart TD
