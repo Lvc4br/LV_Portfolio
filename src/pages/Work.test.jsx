@@ -30,7 +30,7 @@ describe("work index", () => {
     expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Em andamento" }));
-    expect(screen.getByText("06 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText("07 PROJETOS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Estudos e planejados" }));
