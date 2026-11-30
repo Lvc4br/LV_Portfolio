@@ -2,6 +2,12 @@ terraform.tfstate
 terraform.tfstate.*
 *.tfstate
 *.tfstate.*
+terraform.tfstate.backup
+*.tfstate.backup
+tfplan
+*.tfplan
+crash.log
+crash.*.log
 .terraform/
 terraform.tfvars
 *.pem
