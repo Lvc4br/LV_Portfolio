@@ -47,6 +47,13 @@ describe("public portfolio model API", () => {
     expect(normalizePublishedModel({ ...validModel, file_url: "https://user:pass@cdn.example.com/model.glb" }, "https://api.example.com")).toBeNull();
   });
 
+  it("requires a secure API origin outside localhost and rejects base paths", async () => {
+    await expect(fetchPublishedModels("http://api.example.com")).rejects.toThrow(/HTTPS/);
+    await expect(fetchPublishedModels("https://api.example.com/private")).rejects.toThrow(/somente a origem/);
+    await expect(fetchPublishedModels("https://user:pass@api.example.com")).rejects.toThrow(/somente a origem/);
+    await expect(fetchPublishedModels("http://localhost:8000")).resolves.toEqual([]);
+  });
+
   it("does not make network requests when the API base URL is not configured", async () => {
     const request = vi.fn();
     vi.stubGlobal("fetch", request);
