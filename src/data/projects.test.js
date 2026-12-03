@@ -37,6 +37,21 @@ describe("project catalogue integrity", () => {
     });
   });
 
+  it("links active software projects to their verified source repositories", () => {
+    const expectedRepositories = {
+      "nexo-analytics": "https://github.com/Lvc4br/nexo-analytics",
+      "java-lab": "https://github.com/Lvc4br/Java-Lab",
+      sfi: "https://github.com/Lvc4br/SFI",
+    };
+
+    Object.entries(expectedRepositories).forEach(([id, url]) => {
+      const project = projects.find((item) => item.id === id);
+      expect(project?.repositoryUrl).toBe(url);
+      expect(project?.repositoryLabel).toBeTruthy();
+    });
+    expect(projects.find(({ id }) => id === "java-lab")?.status).toBe("In progress");
+  });
+
   it("links the Universal CI/CD study to its source and documents an approval-gated excerpt", () => {
     const project = projects.find(({ id }) => id === "universal-cicd");
 
