@@ -13,14 +13,13 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("./LazyThreeJSViewer.jsx", async () => {
   const React = await import("react");
-  return {
-    default: ({ onReady }) => {
-      React.useEffect(() => {
-        if (mocks.engine) onReady(mocks.engine);
-      }, [onReady]);
-      return <div data-testid="model-viewer">GLB viewer</div>;
-    },
+  const MockLazyViewer = ({ onReady }) => {
+    React.useEffect(() => {
+      if (mocks.engine) onReady(mocks.engine);
+    }, [onReady]);
+    return <div data-testid="model-viewer">GLB viewer</div>;
   };
+  return { default: MockLazyViewer };
 });
 
 vi.mock("../../lib/motion.js", async () => {
