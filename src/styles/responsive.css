@@ -1221,3 +1221,87 @@ body.is-3d-fullscreen { overflow: hidden; }
     max-height: 34vh;
   }
 }
+
+
+/* Stage 5 — combined project discovery filters. */
+.work-index__filter-groups {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.work-index__filter-group {
+  display: grid;
+  gap: 9px;
+}
+.work-index__filter-label {
+  color: var(--muted);
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .12em;
+}
+.work-index__filter-group .work-index__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.work-index__result {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.work-index__reset {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+}
+.work-index__reset:hover {
+  border-color: var(--accent1);
+  color: var(--text);
+}
+.work-index__empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-height: 250px;
+  align-content: center;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px dashed var(--line);
+  background: var(--surface);
+}
+.work-index__empty h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.04em;
+}
+.work-index__empty p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.work-index__empty .button {
+  margin-top: 8px;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .work-index__toolbar {
+    align-items: stretch;
+  }
+  .work-index__filter-group .work-index__filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-index__filter-group .work-index__filter {
+    min-width: 0;
+    padding-inline: 9px;
+    overflow-wrap: anywhere;
+  }
+  .work-index__result {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
