@@ -22,7 +22,8 @@ export default function CodeToRealityStory({ modelUrl }) {
     const initialRotation = engine.root.rotation.clone();
 
     const media = createMotionMedia(section, {
-      motion: () => {
+      motion: ({ conditions }) => {
+        if (!conditions.desktop) return;
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: section,
