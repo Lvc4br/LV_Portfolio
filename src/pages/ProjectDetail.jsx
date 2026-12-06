@@ -56,7 +56,8 @@ function ProjectGallery({ title, images, imageLabel }) {
             src={selectedImage.src}
             alt={selectedImage.alt}
             decoding="async"
-            fetchPriority="high"
+            loading={selectedIndex === 0 ? "eager" : "lazy"}
+            fetchPriority={selectedIndex === 0 ? "high" : "auto"}
             onError={() => setFailedImages((current) => new Set(current).add(selectedImage.src))}
           />
         )}
