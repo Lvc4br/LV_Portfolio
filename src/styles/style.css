@@ -112,3 +112,41 @@
 @media (max-width: 760px) {
   .threejs-viewer-lazy { min-height: 590px; }
 }
+
+
+/* Scroll-led model narrative: pinning is enabled only by the desktop motion context. */
+.code-reality-story__intro {
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+.code-reality-story__chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+.code-reality-story__chapters p {
+  margin: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border, rgba(255,255,255,.14));
+  color: var(--text);
+  font-size: .9rem;
+}
+.code-reality-story__chapters span {
+  display: block;
+  margin-bottom: .45rem;
+  color: var(--muted);
+  font: 10px/1.5 var(--mono);
+  letter-spacing: .08em;
+}
+.code-reality-story__hint {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font: 11px/1.7 var(--mono);
+}
+@media (max-width: 760px) {
+  .code-reality-story__chapters { grid-template-columns: 1fr; gap: .35rem; }
+  .code-reality-story__chapters p { padding: .65rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-reality-story { scroll-behavior: auto; }
+}

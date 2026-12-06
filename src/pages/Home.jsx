@@ -1,5 +1,5 @@
 import Hero from "../components/sections/Hero.jsx";
-import LazyThreeJSViewer from "../components/sections/LazyThreeJSViewer.jsx";
+import CodeToRealityStory from "../components/sections/CodeToRealityStory.jsx";
 import showcaseModelUrl from "../../assets/cubo.glb?url";
 import Highlights from "../components/sections/Highlights.jsx";
 import ThreeDTeaser from "../components/sections/ThreeDTeaser.jsx";
@@ -37,7 +37,7 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
-      <LazyThreeJSViewer modelUrl={SHOWCASE_MODEL_URL} />
+      <CodeToRealityStory modelUrl={SHOWCASE_MODEL_URL} />
       <CodeTeaser />
       <Skills />
       <About />

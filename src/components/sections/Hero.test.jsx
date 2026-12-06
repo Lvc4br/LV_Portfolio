@@ -1,6 +1,53 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import Hero from "./Hero.jsx";
+
+const motionMocks = vi.hoisted(() => ({
+  reduced: false,
+  desktop: true,
+  set: vi.fn(),
+  to: vi.fn(),
+  revert: vi.fn(),
+  timeline: vi.fn(),
+  matchMedia: vi.fn(),
+}));
+
+vi.mock("gsap", () => {
+  const media = {
+    add: (_conditions, callback) => {
+      callback({
+        conditions: {
+          motion: !motionMocks.reduced,
+          reduced: motionMocks.reduced,
+          desktop: motionMocks.desktop,
+        },
+      });
+      return media;
+    },
+    revert: motionMocks.revert,
+  };
+
+  return {
+    gsap: {
+      registerPlugin: vi.fn(),
+      matchMedia: motionMocks.matchMedia.mockReturnValue(media),
+      set: motionMocks.set,
+      timeline: motionMocks.timeline.mockReturnValue({ to: motionMocks.to }),
+    },
+  };
+});
+
+vi.mock("gsap/ScrollTrigger", () => ({ ScrollTrigger: {} }));
+vi.mock("@gsap/react", async () => {
+  const React = await import("react");
+  return { useGSAP: (callback) => React.useEffect(callback, []) };
+});
+
+beforeEach(() => {
+  motionMocks.reduced = false;
+  motionMocks.desktop = true;
+  vi.clearAllMocks();
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -8,6 +55,43 @@ afterEach(() => {
 });
 
 describe("home hero", () => {
+  it("runs a sequential entry animation for the existing hero content", () => {
+    render(<Hero />);
+
+    expect(motionMocks.matchMedia).toHaveBeenCalledOnce();
+    expect(motionMocks.set).toHaveBeenCalledWith(expect.any(Array), { autoAlpha: 0, y: 18 });
+    expect(motionMocks.timeline).toHaveBeenCalledWith({ defaults: { ease: "power2.out" } });
+    expect(motionMocks.to).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ autoAlpha: 1, y: 0, duration: 0.52, stagger: 0.085 }),
+    );
+  });
+
+  it("uses a lighter entry motion on narrow screens", () => {
+    motionMocks.desktop = false;
+    render(<Hero />);
+
+    expect(motionMocks.set).toHaveBeenCalledWith(expect.any(Array), { autoAlpha: 0, y: 10 });
+    expect(motionMocks.to).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ duration: 0.36, stagger: 0.055 }),
+    );
+  });
+
+  it("does not animate when reduced motion is preferred", () => {
+    motionMocks.reduced = true;
+    render(<Hero />);
+
+    expect(motionMocks.set).not.toHaveBeenCalled();
+    expect(motionMocks.timeline).not.toHaveBeenCalled();
+  });
+
+  it("reverts the GSAP media context when the hero unmounts", () => {
+    const { unmount } = render(<Hero />);
+    unmount();
+
+    expect(motionMocks.revert).toHaveBeenCalledOnce();
+  });
 
   it("automatically rotates the finished project showcase", async () => {
     vi.useFakeTimers();
@@ -24,9 +108,7 @@ describe("home hero", () => {
 
     expect(slides[0]).not.toHaveClass("is-active");
     expect(slides[1]).toHaveClass("is-active");
-
   });
-
 
   it("pauses and resumes autoplay when the reduced-motion preference changes", async () => {
     vi.useFakeTimers();
@@ -72,7 +154,6 @@ describe("home hero", () => {
     expect(hero.style.getPropertyValue("--hero-depth-x")).toBe("");
     expect(hero.style.getPropertyValue("--hero-depth-y")).toBe("");
   });
-
 
   it("communicates the portfolio's three core disciplines", () => {
     render(<Hero />);
