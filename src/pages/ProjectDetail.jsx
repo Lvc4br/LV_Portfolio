@@ -4,6 +4,7 @@ import { getProjectById, projects } from "../data/projects.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import { hasProjectArchitecture } from "../data/projectArchitecture.js";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
 function ProjectGallery({ title, images, imageLabel }) {
@@ -73,7 +74,7 @@ function ProjectGallery({ title, images, imageLabel }) {
 
 function ProjectVideo({ title, video, poster }) {
   return (
-    <section className="project-detail__video" aria-label={`Vídeo de ${title}`}>
+    <section id="project-video" className="project-detail__video" aria-label={`Vídeo de ${title}`}>
       <h2 className="eyebrow">{video.title}</h2>
       <video
         controls
@@ -136,6 +137,16 @@ export default function ProjectDetail({ area }) {
     : project.image
       ? [{ src: project.image, alt: project.imageAlt }]
       : [];
+  const sectionNavigation = [
+    project.prototypeFile && { id: "project-prototype", label: "Protótipo" },
+    project.area === "3d" && { id: "project-model", label: "Visualização 3D" },
+    project.video && { id: "project-video", label: "Vídeo" },
+    galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
+    hasProjectArchitecture(project.id) && { id: "project-architecture", label: "Arquitetura" },
+    project.caseStudy && { id: "project-story", label: "Processo" },
+    project.codeSample && { id: "project-code", label: "Código" },
+    { id: "project-facts", label: "Detalhes" },
+  ].filter(Boolean);
 
   return (
     <>
@@ -151,6 +162,15 @@ export default function ProjectDetail({ area }) {
             </div>
             <p className="project-detail__summary">{project.description}</p>
           </header>
+
+          <nav className="project-detail__section-nav" aria-label="Navegação do estudo de caso">
+            <span className="project-detail__section-nav-label">NESTA PÁGINA</span>
+            <div>
+              {sectionNavigation.map((item) => (
+                <a key={item.id} href={`#${item.id}`}>{item.label}</a>
+              ))}
+            </div>
+          </nav>
 
           {project.galleryNotice && (
             <p className="project-detail__notice">{project.galleryNotice}</p>
@@ -188,7 +208,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.prototypeFile && (
-            <section className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
+            <section id="project-prototype" className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
               <div className="project-detail__interactive-heading">
                 <div>
                   <span className="eyebrow">Protótipo interativo</span>
@@ -210,7 +230,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.area === "3d" && !project.modelUrl && (
-            <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
+            <section id="project-model" className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
                 <span>GLB / GLTF</span>
@@ -229,7 +249,9 @@ export default function ProjectDetail({ area }) {
           )}
 
           {area === "3d" && project.modelUrl && (
-            <ThreeJSViewer modelUrl={project.modelUrl} />
+            <div id="project-model" className="project-detail__model-anchor">
+              <ThreeJSViewer modelUrl={project.modelUrl} />
+            </div>
           )}
 
           {project.video && (
@@ -241,7 +263,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {galleryImages.length > 0 && (
-            <section className="project-detail__preview" aria-label="Prévia visual do projeto">
+            <section id="project-gallery" className="project-detail__preview" aria-label="Prévia visual do projeto">
               <div className="project-detail__preview-heading">
                 <span className="eyebrow">Exploração visual</span>
                 <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "IMAGEM" : "IMAGENS"}</span>
@@ -258,7 +280,7 @@ export default function ProjectDetail({ area }) {
           <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
 
           {project.caseStudy && (
-            <section className="project-detail__story" aria-label="Processo e decisões do projeto">
+            <section id="project-story" className="project-detail__story" aria-label="Processo e decisões do projeto">
               <div className="project-detail__story-heading">
                 <span className="eyebrow">Por trás do projeto</span>
                 <h2>Processo, decisões e resultado.</h2>
@@ -276,7 +298,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.codeSample && (
-            <section className="project-detail__code" aria-labelledby="project-code-title">
+            <section id="project-code" className="project-detail__code" aria-labelledby="project-code-title">
               <div className="project-detail__story-heading">
                 <span className="eyebrow">{project.codeSample.language} / TRECHO DO CÓDIGO-FONTE</span>
                 <h2 id="project-code-title">{project.codeSample.title}</h2>
@@ -295,7 +317,7 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
-          <div className="project-detail__facts">
+          <div id="project-facts" className="project-detail__facts">
             {project.tools.length > 0 && (
               <section>
                 <span className="eyebrow">Ferramentas</span>
