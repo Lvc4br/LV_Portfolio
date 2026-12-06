@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createThreeScene } from "./threeViewerEngine.js";
 
-export default function ThreeJSViewer({ modelUrl = null, compact = false, onReady }) {
+export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D", compact = false, onReady }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
   const onReadyRef = useRef(onReady);
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
@@ -84,12 +84,12 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false, onRead
     <div className={compact ? "threejs-viewer__container" : "container"}>
       {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste para girar, use a roda ou pinça para aproximar e afaste para explorar.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
-        <div className="threejs-viewer__stage" ref={stage} role="region" aria-label="Cena 3D interativa" data-renderer="three.js" aria-busy={status === "loading"}>
-          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? "Modelo GLB" : "Cubo de demonstração"}</strong><p>{message}</p>{status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
+        <div className="threejs-viewer__stage" ref={stage} role="region" aria-label={`Cena 3D interativa: ${modelTitle}`} data-renderer="three.js" aria-busy={status === "loading"}>
+          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? modelTitle : "Cubo de demonstração"}</strong><p>{message}</p>{status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
           {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
-          <span className="eyebrow">CONTROLES DO MODELO</span><strong>{modelUrl ? "Modelo 3D" : "Demonstração"}</strong>
+          <span className="eyebrow">CONTROLES DO MODELO</span><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
           {status === "ready" ? <>
             <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={distanceLimits.min} max={distanceLimits.max} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
