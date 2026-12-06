@@ -322,6 +322,9 @@ ul {
 .hero__slide.is-active img {
   animation: hero-cinematic-drift 6.5s cubic-bezier(.2, .65, .25, 1) both;
 }
+.hero__slide:nth-child(even).is-active img {
+  animation-direction: reverse;
+}
 
 .hero__grid {
   position: absolute;
@@ -1170,7 +1173,6 @@ ul {
 :root[data-theme="light"] .project-card__visual,
 :root[data-theme="light"] .featured-project,
 :root[data-theme="light"] .code-window { background: var(--surface); }
-:root[data-theme="light"] .hero__slide.is-active { opacity: 1; }
 :root[data-theme="light"] .glitch { color: var(--text); }
 :root[data-theme="light"] .dark-section { background: var(--surface-2); }
 :root[data-theme="light"] .playground__editor textarea { background: var(--surface); color: var(--text); }
@@ -1570,13 +1572,7 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
 }
 
 
-/* Cinematic project reel: a restrained, static frame with a subtle image drift. */
-.hero__slide.is-active img {
-  animation: hero-cinematic-drift 6.5s cubic-bezier(.2, .65, .25, 1) both;
-}
-.hero__slide:nth-child(even).is-active img {
-  animation-direction: reverse;
-}
+/* Cinematic project reel image drift. */
 @keyframes hero-cinematic-drift {
   from { transform: scale(1.015); }
   to { transform: scale(1.055); }
