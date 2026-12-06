@@ -21,6 +21,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       instance = result; engine.current = result;
       result.renderer?.domElement?.setAttribute("aria-label", `Modelo 3D interativo: ${modelTitle}. Use as setas para orbitar, mais e menos para zoom e Home para reenquadrar.`);
       result.renderer?.domElement?.setAttribute("aria-describedby", keyboardHelpId);
+      result.renderer?.domElement?.setAttribute("tabindex", "0");
       setStats(result.stats); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
       setStatus("ready"); setMessage("Pronto. Arraste para orbitar; use scroll ou pinça para zoom.");
