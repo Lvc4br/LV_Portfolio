@@ -1,5 +1,21 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+export function handleViewerKeyboardShortcut(event, controls) {
+  const key = event.key;
+  if (key === "ArrowLeft") controls.rotateLeft(0.08);
+  else if (key === "ArrowRight") controls.rotateLeft(-0.08);
+  else if (key === "ArrowUp") controls.rotateUp(0.08);
+  else if (key === "ArrowDown") controls.rotateUp(-0.08);
+  else if (key === "+" || key === "=") controls.dollyIn(1.15);
+  else if (key === "-" || key === "_") controls.dollyOut(1.15);
+  else if (key === "Home") controls.reset();
+  else return false;
+
+  event.preventDefault();
+  controls.update();
+  return true;
+}
+
 export function getViewerPixelRatio(devicePixelRatio = 1, viewportWidth = 1024) {
   const safeRatio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   return Math.min(safeRatio, viewportWidth <= 760 ? 1.25 : 1.5);
@@ -36,7 +52,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
   let mixer = null, animationClock = null, animationFrame = null, activeAnimationIndex = null;
   let isInViewport = true, pageVisible = !document.hidden, visibilityHandler = null;
   let pmrem = null, environmentTarget = null, environmentScene = null, floor = null;
-  let controlChangeHandler = null, contextLostHandler = null;
+  let controlChangeHandler = null, contextLostHandler = null, keyboardHandler = null;
   const lights = [];
   const animationActions = [];
   const animations = [];
@@ -57,6 +73,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     visibilityObserver?.disconnect();
     if (visibilityHandler) document.removeEventListener("visibilitychange", visibilityHandler);
     if (controls && controlChangeHandler) controls.removeEventListener("change", controlChangeHandler);
+    if (keyboardHandler) renderer?.domElement?.removeEventListener("keydown", keyboardHandler);
     controls?.dispose?.();
     disposeSceneResources(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
@@ -133,6 +150,12 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
     renderer.domElement.className = "threejs-viewer__canvas";
+    renderer.domElement.tabIndex = 0;
+    renderer.domElement.setAttribute("aria-label", "Modelo 3D interativo. Use as setas para orbitar, mais e menos para zoom e Home para reenquadrar.");
+    keyboardHandler = (event) => {
+      if (handleViewerKeyboardShortcut(event, controls)) render();
+    };
+    renderer.domElement.addEventListener("keydown", keyboardHandler);
     contextLostHandler = (event) => { event.preventDefault(); onContextLost(); };
     renderer.domElement.addEventListener("webglcontextlost", contextLostHandler);
     container.appendChild(renderer.domElement);
