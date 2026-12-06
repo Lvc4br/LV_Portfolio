@@ -96,7 +96,7 @@ export default function Contact() {
         <div className="contact__email">
           <a className="contact__email-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <button className="contact__copy" type="button" onClick={copyEmail}>Copiar e-mail</button>
-          <span className="contact__copy-status" role="status" aria-live="polite" aria-atomic="true">{copyStatus}</span>
+          <span className="contact__copy-status" aria-live="polite" aria-atomic="true">{copyStatus}</span>
         </div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
