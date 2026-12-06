@@ -22,7 +22,6 @@ export default function LazyThreeJSViewer(props) {
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         setShouldLoad(true);
-        observer.disconnect();
       }
     }, { rootMargin: VIEWER_ROOT_MARGIN, threshold: 0 });
 
