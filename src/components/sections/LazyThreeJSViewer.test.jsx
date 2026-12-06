@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import LazyThreeJSViewer from "./LazyThreeJSViewer.jsx";
 
 const { viewerMock } = vi.hoisted(() => ({ viewerMock: vi.fn() }));
@@ -36,7 +36,9 @@ describe("LazyThreeJSViewer", () => {
     expect(observerInstances).toHaveLength(1);
     expect(observerInstances[0].options).toEqual({ rootMargin: "600px 0px", threshold: 0 });
 
-    observerInstances[0].callback([{ isIntersecting: true, target: observerInstances[0].target }]);
+    act(() => {
+      observerInstances[0].callback([{ isIntersecting: true, target: observerInstances[0].target }]);
+    });
 
     expect(await screen.findByTestId("loaded-three-viewer")).toBeInTheDocument();
     expect(viewerMock).toHaveBeenCalledWith(expect.objectContaining({ modelUrl: "/assets/cubo.glb" }));
