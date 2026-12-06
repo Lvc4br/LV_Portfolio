@@ -39,7 +39,7 @@ vi.mock("../../lib/motion.js", async () => {
 });
 
 function makeEngine() {
-  const rotation = { x: 0, y: 0, z: 0, copy: vi.fn() };
+  const rotation = { x: 0, y: 0, z: 0, clone: () => ({ x: 0, y: 0, z: 0 }), copy: vi.fn() };
   const position = {
     x: 4, y: 3, z: 5,
     clone: () => ({ x: 4, y: 3, z: 5, copy: vi.fn() }),
