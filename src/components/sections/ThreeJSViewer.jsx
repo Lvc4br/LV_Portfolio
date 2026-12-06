@@ -4,7 +4,7 @@ import { createThreeScene } from "./threeViewerEngine.js";
 export default function ThreeJSViewer({ modelUrl = null, compact = false, onReady }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+  useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
   const [active, setActive] = useState(true), [retry, setRetry] = useState(0), [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
