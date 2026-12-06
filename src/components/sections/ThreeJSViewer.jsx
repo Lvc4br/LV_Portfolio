@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createThreeScene } from "./threeViewerEngine.js";
 
-export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
+export default function ThreeJSViewer({ modelUrl = null, compact = false, onReady }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
   const [active, setActive] = useState(true), [retry, setRetry] = useState(0), [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
@@ -13,11 +15,12 @@ export default function ThreeJSViewer({ modelUrl = null, compact = false }) {
     if (!active || !stage.current) return undefined;
     let cancelled = false, instance;
     setStatus("loading");
-    createThreeScene(stage.current, modelUrl, () => { if (!cancelled) { setStatus('error'); setMessage('O contexto gráfico foi perdido. Tente recarregar a visualização.'); } }).then((result) => {
+    createThreeScene(stage.current, modelUrl, () => { if (!cancelled) { setStatus("error"); setMessage("O contexto gráfico foi perdido. Tente recarregar a visualização."); } }).then((result) => {
       if (cancelled) { result.destroy(); return; }
       instance = result; engine.current = result; setStats(result.stats); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
       setStatus("ready"); setMessage("Pronto. Arraste para orbitar; use scroll ou pinça para zoom.");
+      onReadyRef.current?.(result);
     }).catch((error) => {
       if (!cancelled) { setStatus("error"); setMessage("Falha ao iniciar 3D: " + (error?.message || "WebGL indisponível.")); }
     });

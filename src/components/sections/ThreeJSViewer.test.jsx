@@ -52,6 +52,17 @@ describe("ThreeJSViewer", () => {
     expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
   });
 
+  it("notifies the parent when the GLB engine is ready", async () => {
+    const scene = createSceneResult();
+    const onReady = vi.fn();
+    createThreeScene.mockResolvedValueOnce(scene);
+
+    render(<ThreeJSViewer modelUrl="/assets/cubo.glb" onReady={onReady} />);
+
+    await waitFor(() => expect(onReady).toHaveBeenCalledWith(scene));
+    expect(onReady).toHaveBeenCalledOnce();
+  });
+
   it("locks page scrolling only while the viewer is fullscreen", async () => {
     let fullscreenElement = null;
     const originalFullscreenDescriptor = Object.getOwnPropertyDescriptor(document, "fullscreenElement");
