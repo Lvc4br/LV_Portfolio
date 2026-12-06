@@ -1,4 +1,4 @@
-const architectureByProject = {
+export const architectureByProject = {
   "nexo-analytics": {
     title: "Fluxo de telemetria",
     status: "Arquitetura em evolução",
