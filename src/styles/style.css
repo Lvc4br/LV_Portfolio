@@ -98,3 +98,17 @@
         transform: translateX(-3px);
     }
 }
+
+/* Reserve the 3D section footprint while its viewer bundle is deferred. */
+.threejs-viewer-lazy {
+  display: flex;
+  min-height: 680px;
+  align-items: center;
+}
+.threejs-viewer-lazy__status {
+  color: var(--muted);
+  font: 11px/1.7 var(--mono);
+}
+@media (max-width: 760px) {
+  .threejs-viewer-lazy { min-height: 590px; }
+}
