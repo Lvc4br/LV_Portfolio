@@ -49,7 +49,7 @@ describe("project detail case study", () => {
     expect(secondThumbnail).toHaveAttribute("loading", "lazy");
 
     await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
-    const selectedImage = screen.getByRole("img", { name: /vista frontal do switcher/i });
+    const selectedImage = screen.getByRole("img", { name: /ângulo alternativo/i });
     expect(selectedImage).toHaveAttribute("loading", "lazy");
     expect(selectedImage).toHaveAttribute("fetchpriority", "auto");
   });
