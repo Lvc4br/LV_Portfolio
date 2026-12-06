@@ -4,6 +4,7 @@ import Hero from "./Hero.jsx";
 
 const motionMocks = vi.hoisted(() => ({
   reduced: false,
+  desktop: true,
   set: vi.fn(),
   to: vi.fn(),
   revert: vi.fn(),
@@ -18,7 +19,7 @@ vi.mock("gsap", () => {
         conditions: {
           motion: !motionMocks.reduced,
           reduced: motionMocks.reduced,
-          desktop: true,
+          desktop: motionMocks.desktop,
         },
       });
       return media;
@@ -44,6 +45,7 @@ vi.mock("@gsap/react", async () => {
 
 beforeEach(() => {
   motionMocks.reduced = false;
+  motionMocks.desktop = true;
   vi.clearAllMocks();
 });
 
@@ -62,6 +64,17 @@ describe("home hero", () => {
     expect(motionMocks.to).toHaveBeenCalledWith(
       expect.any(Array),
       expect.objectContaining({ autoAlpha: 1, y: 0, duration: 0.52, stagger: 0.085 }),
+    );
+  });
+
+  it("uses a lighter entry motion on narrow screens", () => {
+    motionMocks.desktop = false;
+    render(<Hero />);
+
+    expect(motionMocks.set).toHaveBeenCalledWith(expect.any(Array), { autoAlpha: 0, y: 10 });
+    expect(motionMocks.to).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ duration: 0.36, stagger: 0.055 }),
     );
   });
 
