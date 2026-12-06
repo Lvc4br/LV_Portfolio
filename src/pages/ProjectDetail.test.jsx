@@ -35,6 +35,25 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
+  it("prioritizes the lead gallery image and defers secondary images", async () => {
+    const user = userEvent.setup();
+    renderProject();
+
+    const leadImage = screen.getByRole("img", {
+      name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
+    });
+    expect(leadImage).toHaveAttribute("loading", "eager");
+    expect(leadImage).toHaveAttribute("fetchpriority", "high");
+
+    const secondThumbnail = screen.getByRole("button", { name: /mostrar imagem 2:/i }).querySelector("img");
+    expect(secondThumbnail).toHaveAttribute("loading", "lazy");
+
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
+    const selectedImage = screen.getByRole("img", { name: /vista frontal do switcher/i });
+    expect(selectedImage).toHaveAttribute("loading", "lazy");
+    expect(selectedImage).toHaveAttribute("fetchpriority", "auto");
+  });
+
   it("labels rendered images and historical reference plates accurately", () => {
     renderProject();
     expect(screen.getByText("Render 3D")).toBeInTheDocument();
