@@ -42,7 +42,7 @@ describe("Contact form", () => {
     fireEvent.click(screen.getByRole("button", { name: /copiar e-mail/i }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("lucatoniolo.br@gmail.com"));
-    expect(await screen.findByRole("status")).toHaveTextContent(/e-mail copiado/i);
+    expect(await screen.findByText(/e-mail copiado para a área de transferência/i)).toBeInTheDocument();
   });
 
   it("announces when clipboard access is unavailable and keeps the mail link", async () => {
@@ -50,7 +50,7 @@ describe("Contact form", () => {
     render(<Contact />);
     fireEvent.click(screen.getByRole("button", { name: /copiar e-mail/i }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(/não foi possível copiar/i);
+    expect(await screen.findByText(/não foi possível copiar automaticamente/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "lucatoniolo.br@gmail.com" })).toBeInTheDocument();
   });
 
