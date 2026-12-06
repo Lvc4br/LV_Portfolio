@@ -1,5 +1,10 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 
+export function getViewerPixelRatio(devicePixelRatio = 1, viewportWidth = 1024) {
+  const safeRatio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
+  return Math.min(safeRatio, viewportWidth <= 760 ? 1.25 : 1.5);
+}
+
 export function wrapModelRoot(THREE, source) {
   const wrapper = new THREE.Group();
   wrapper.add(source);
@@ -27,23 +32,30 @@ export function normalizeModelRoot(THREE, root) {
 }
 
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
-  let THREE, scene, camera, renderer, controls, root, grid, observer, raf = null;
-  let mixer = null, animationClock = null, animationFrame = null;
+  let THREE, scene, camera, renderer, controls, root, grid, observer, visibilityObserver, raf = null;
+  let mixer = null, animationClock = null, animationFrame = null, activeAnimationIndex = null;
+  let isInViewport = true, pageVisible = !document.hidden, visibilityHandler = null;
   let pmrem = null, environmentTarget = null, environmentScene = null, floor = null;
   let controlChangeHandler = null, contextLostHandler = null;
   const lights = [];
   const animationActions = [];
   const animations = [];
 
-  const stopAnimations = () => {
+  const pauseAnimationLoop = () => {
     if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     animationFrame = null;
+  };
+  const stopAnimations = () => {
+    pauseAnimationLoop();
+    activeAnimationIndex = null;
     animationActions.forEach((action) => action.stop());
   };
   const cleanup = () => {
     stopAnimations();
     if (raf !== null) cancelAnimationFrame(raf);
     observer?.disconnect();
+    visibilityObserver?.disconnect();
+    if (visibilityHandler) document.removeEventListener("visibilitychange", visibilityHandler);
     if (controls && controlChangeHandler) controls.removeEventListener("change", controlChangeHandler);
     controls?.dispose?.();
     disposeSceneResources(root);
@@ -108,7 +120,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     const size = bounds.getSize(new THREE.Vector3());
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default", failIfMajorPerformanceCaveat: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(getViewerPixelRatio(window.devicePixelRatio || 1, window.innerWidth));
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -172,30 +184,71 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     });
     const dimensions = bounds.getSize(new THREE.Vector3());
     const render = () => {
+      if (!isInViewport || !pageVisible) return;
       if (raf !== null) cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         raf = null;
+        if (!isInViewport || !pageVisible) return;
         controls.update();
         renderer.render(scene, camera);
       });
     };
-    const playAnimation = (index) => {
-      if (!mixer || !animationActions[index]) return false;
-      stopAnimations();
-      animationActions[index].reset().play();
-      animationClock = new THREE.Clock();
+    const startAnimationLoop = () => {
+      if (!mixer || activeAnimationIndex === null || animationFrame !== null || !isInViewport || !pageVisible) return;
+      animationClock.start();
       const tick = () => {
-        if (!mixer || animationFrame === null) return;
+        animationFrame = null;
+        if (!mixer || activeAnimationIndex === null || !isInViewport || !pageVisible) return;
         mixer.update(animationClock.getDelta());
-        renderer.render(scene,camera);
+        renderer.render(scene, camera);
         animationFrame = requestAnimationFrame(tick);
       };
       animationFrame = requestAnimationFrame(tick);
+    };
+    const playAnimation = (index) => {
+      if (!mixer || !animationActions[index]) return false;
+      stopAnimations();
+      activeAnimationIndex = index;
+      animationActions[index].reset().play();
+      animationClock = new THREE.Clock();
+      startAnimationLoop();
       return true;
     };
     controlChangeHandler = render; controls.addEventListener("change",render);
-    const resize = () => { const width=Math.max(1,container.clientWidth),height=Math.max(1,container.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();render(); };
-    observer = new ResizeObserver(resize); observer.observe(container); render();
+    const resize = () => {
+      const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
+      const pixelRatio = getViewerPixelRatio(window.devicePixelRatio || 1, window.innerWidth);
+      if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      render();
+    };
+    observer = new ResizeObserver(resize);
+    observer.observe(container);
+    if (typeof IntersectionObserver !== "undefined") {
+      visibilityObserver = new IntersectionObserver((entries) => {
+        isInViewport = Boolean(entries[0]?.isIntersecting);
+        if (isInViewport) { render(); startAnimationLoop(); }
+        else {
+          if (raf !== null) cancelAnimationFrame(raf);
+          raf = null;
+          pauseAnimationLoop();
+        }
+      }, { threshold: 0 });
+      visibilityObserver.observe(container);
+    }
+    visibilityHandler = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) { render(); startAnimationLoop(); }
+      else {
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+        pauseAnimationLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
+    render();
     let destroyed = false;
     return {
       THREE,scene,camera,renderer,controls,root,grid,floor,lights,render,animations,playAnimation,stopAnimations,
