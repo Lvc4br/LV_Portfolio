@@ -1305,3 +1305,89 @@ body.is-3d-fullscreen { overflow: hidden; }
     justify-content: space-between;
   }
 }
+
+
+/* Stage 6 — contextual navigation for long-form project case studies. */
+.project-detail__section-nav {
+  position: sticky;
+  z-index: 12;
+  top: 82px;
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 34px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+.project-detail__section-nav-label {
+  color: var(--muted);
+  font: 9px/1.4 var(--mono);
+  letter-spacing: .12em;
+}
+.project-detail__section-nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.project-detail__section-nav a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 10px var(--mono);
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.project-detail__section-nav a:hover,
+.project-detail__section-nav a:focus-visible {
+  border-color: var(--accent1);
+  background: var(--surface);
+  color: var(--text);
+}
+.project-detail__section-nav a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+#project-prototype,
+#project-model,
+#project-video,
+#project-gallery,
+#project-architecture,
+#project-story,
+#project-code,
+#project-facts {
+  scroll-margin-top: 150px;
+}
+@media (max-width: 760px) {
+  .project-detail__section-nav {
+    top: 72px;
+    margin: 18px 0 28px;
+    padding: 10px;
+  }
+  .project-detail__section-nav > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: thin;
+  }
+  .project-detail__section-nav a {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+  #project-prototype,
+  #project-model,
+  #project-video,
+  #project-gallery,
+  #project-architecture,
+  #project-story,
+  #project-code,
+  #project-facts {
+    scroll-margin-top: 132px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-detail__section-nav a { transition: none; }
+}
