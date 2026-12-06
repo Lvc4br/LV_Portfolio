@@ -35,7 +35,7 @@ vi.mock("../../lib/motion.js", async () => {
       timeline: mocks.timeline.mockImplementation(() => ({ to: mocks.to.mockReturnThis() })),
     },
     ScrollTrigger: { refresh: mocks.refresh },
-    useGSAP: (callback, options) => React.useEffect(callback, options?.dependencies ?? []),
+    useGSAP: (callback, options) => React.useEffect(() => callback(), options?.dependencies ?? []),
   };
 });
 
