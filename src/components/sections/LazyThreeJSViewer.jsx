@@ -12,8 +12,11 @@ export default function LazyThreeJSViewer(props) {
     if (!target || shouldLoad) return undefined;
 
     if (typeof IntersectionObserver === "undefined") {
-      setShouldLoad(true);
-      return undefined;
+      let cancelled = false;
+      queueMicrotask(() => {
+        if (!cancelled) setShouldLoad(true);
+      });
+      return () => { cancelled = true; };
     }
 
     const observer = new IntersectionObserver((entries) => {
