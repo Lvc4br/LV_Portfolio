@@ -3,7 +3,8 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
-import ProjectArchitecture, { hasProjectArchitecture } from "../components/ui/ProjectArchitecture.jsx";
+import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import { hasProjectArchitecture } from "../data/projectArchitecture.js";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
 function ProjectGallery({ title, images, imageLabel }) {
