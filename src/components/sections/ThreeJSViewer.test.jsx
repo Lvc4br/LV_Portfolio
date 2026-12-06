@@ -109,6 +109,13 @@ describe("ThreeJSViewer", () => {
     }
   });
 
+  it("identifies the selected interactive model in its accessible region and controls", async () => {
+    createThreeScene.mockResolvedValueOnce(createSceneResult());
+    render(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
+    expect(await screen.findByRole("region", { name: "Cena 3D interativa: Console Playdate" })).toBeInTheDocument();
+    expect(screen.getByText("Modelo interativo · Console Playdate")).toBeInTheDocument();
+  });
+
   it("destroys the initialized scene when the viewer unmounts", async () => {
     const scene = createSceneResult();
     createThreeScene.mockResolvedValueOnce(scene);
