@@ -26,6 +26,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: "EGT Engenharia" })).toBeInTheDocument();
     expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
     expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
   });
 
   it("updates the visual playground and restores its default values", async () => {

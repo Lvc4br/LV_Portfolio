@@ -32,6 +32,26 @@ describe("Contact form", () => {
     expect(screen.getByRole("checkbox", { name: /estou ciente/i })).toBeRequired();
     expect(screen.getByRole("link", { name: /aviso de privacidade/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}privacidade`);
     expect(screen.getByRole("link", { name: /currículo/i })).toHaveAttribute("href", `${import.meta.env.BASE_URL}curriculo`);
+    expect(screen.getByRole("link", { name: "lucatoniolo.br@gmail.com" })).toHaveAttribute("href", "mailto:lucatoniolo.br@gmail.com");
+  });
+
+  it("copies the published contact email and announces the result", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<Contact />);
+    fireEvent.click(screen.getByRole("button", { name: /copiar e-mail/i }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("lucatoniolo.br@gmail.com"));
+    expect(await screen.findByText(/e-mail copiado para a área de transferência/i)).toBeInTheDocument();
+  });
+
+  it("announces when clipboard access is unavailable and keeps the mail link", async () => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    render(<Contact />);
+    fireEvent.click(screen.getByRole("button", { name: /copiar e-mail/i }));
+
+    expect(await screen.findByText(/não foi possível copiar automaticamente/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "lucatoniolo.br@gmail.com" })).toBeInTheDocument();
   });
 
   it("sends JSON to the portfolio API and reports success", async () => {
