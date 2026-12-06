@@ -23,25 +23,29 @@ vi.mock("./LazyThreeJSViewer.jsx", async () => {
   };
 });
 
-vi.mock("../../lib/motion.js", async () => {\n  const React = await import("react");\n  return ({
-  createMotionMedia: (_scope, config) => {
-    if (mocks.conditions.motion) config.motion?.({ conditions: mocks.conditions });
-    if (mocks.conditions.reduced) config.reduced?.({ conditions: mocks.conditions });
-    return { revert: mocks.revert };
-  },
-  gsap: {
-    timeline: mocks.timeline.mockImplementation(() => ({ to: mocks.to.mockReturnThis() })),
-  },
-  ScrollTrigger: { refresh: mocks.refresh },
-  useGSAP: (callback, options) => {
-    const React = require("react");
-    React.useEffect(callback, options?.dependencies ?? []);
-  },
-}));
+vi.mock("../../lib/motion.js", async () => {
+  const React = await import("react");
+  return {
+    createMotionMedia: (_scope, config) => {
+      if (mocks.conditions.motion) config.motion?.({ conditions: mocks.conditions });
+      if (mocks.conditions.reduced) config.reduced?.({ conditions: mocks.conditions });
+      return { revert: mocks.revert };
+    },
+    gsap: {
+      timeline: mocks.timeline.mockImplementation(() => ({ to: mocks.to.mockReturnThis() })),
+    },
+    ScrollTrigger: { refresh: mocks.refresh },
+    useGSAP: (callback, options) => React.useEffect(callback, options?.dependencies ?? []),
+  };
+});
 
 function makeEngine() {
   const rotation = { x: 0, y: 0, z: 0, copy: vi.fn() };
-  const position = { x: 4, y: 3, z: 5, clone: () => ({ x: 4, y: 3, z: 5, copy: vi.fn() }), copy: vi.fn() };
+  const position = {
+    x: 4, y: 3, z: 5,
+    clone: () => ({ x: 4, y: 3, z: 5, copy: vi.fn() }),
+    copy: vi.fn(),
+  };
   return {
     controls: { enabled: true, update: vi.fn() },
     root: { rotation },
