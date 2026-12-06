@@ -52,6 +52,21 @@ describe("ThreeJSViewer", () => {
     expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
   });
 
+  it("exposes keyboard instructions and labels the focused canvas with the model identity", async () => {
+    const scene = createSceneResult();
+    const canvas = document.createElement("canvas");
+    scene.renderer = { domElement: canvas };
+    createThreeScene.mockResolvedValueOnce(scene);
+
+    render(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
+
+    await waitFor(() => expect(canvas).toHaveAttribute("aria-label", expect.stringContaining("Console Playdate")));
+    expect(canvas).toHaveAttribute("aria-describedby");
+    expect(canvas).toHaveAttribute("tabindex", "0");
+    expect(screen.getByText(/Teclado: foco no modelo/i)).toBeInTheDocument();
+    expect(canvas.getAttribute("aria-describedby")).toBe(screen.getByText(/Teclado: foco no modelo/i).id);
+  });
+
   it("notifies the parent when the GLB engine is ready", async () => {
     const scene = createSceneResult();
     const onReady = vi.fn();
