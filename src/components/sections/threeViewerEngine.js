@@ -6,6 +6,15 @@ export function wrapModelRoot(THREE, source) {
   return wrapper;
 }
 
+export function getCameraFitDistance(radius, aspect, verticalFovDegrees = 35, padding = 1.15) {
+  const safeRadius = Math.max(Number(radius) || 0, 0.5);
+  const safeAspect = Math.max(Number(aspect) || 1, 0.01);
+  const verticalHalfFov = (verticalFovDegrees * Math.PI) / 360;
+  const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * safeAspect);
+  const limitingHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
+  return (safeRadius / Math.sin(limitingHalfFov)) * padding;
+}
+
 export function normalizeModelRoot(THREE, root) {
   const initialBounds = new THREE.Box3().setFromObject(root);
   const initialSize = initialBounds.getSize(new THREE.Vector3());
@@ -154,7 +163,10 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     key.shadow.bias = -0.00015;
     key.shadow.normalBias = 0.025;
     const sphere = bounds.getBoundingSphere(new THREE.Sphere()), radius = Math.max(sphere.radius,0.5);
-    const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov/2)) * 1.15;
+    const initialAspect = Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1);
+    const distance = getCameraFitDistance(radius, initialAspect, camera.fov, 1.15);
+    camera.aspect = initialAspect;
+    camera.updateProjectionMatrix();
     camera.position.set(distance*0.72,distance*0.52,distance);
     camera.near = Math.max(radius/100,0.001); camera.far = radius*100; camera.updateProjectionMatrix();
     controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.dampingFactor = 0.06; controls.screenSpacePanning = true;
@@ -194,7 +206,20 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       return true;
     };
     controlChangeHandler = render; controls.addEventListener("change",render);
-    const resize = () => { const width=Math.max(1,container.clientWidth),height=Math.max(1,container.clientHeight);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();render(); };
+    const resize = () => {
+      const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      const requiredDistance = getCameraFitDistance(radius, camera.aspect, camera.fov, 1.15);
+      const currentDistance = camera.position.distanceTo(controls.target);
+      if (currentDistance < requiredDistance) {
+        const direction = camera.position.clone().sub(controls.target).normalize();
+        camera.position.copy(controls.target).addScaledVector(direction, requiredDistance);
+        controls.update();
+      }
+      render();
+    };
     observer = new ResizeObserver(resize); observer.observe(container); render();
     let destroyed = false;
     return {
