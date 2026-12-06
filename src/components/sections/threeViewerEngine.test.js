@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { normalizeModelRoot, wrapModelRoot } from "./threeViewerEngine.js";
+import { getViewerPixelRatio, normalizeModelRoot, wrapModelRoot } from "./threeViewerEngine.js";
+
+describe("getViewerPixelRatio", () => {
+  it("caps pixel density more aggressively on narrow screens", () => {
+    expect(getViewerPixelRatio(3, 390)).toBe(1.25);
+    expect(getViewerPixelRatio(3, 1440)).toBe(1.5);
+    expect(getViewerPixelRatio(1, 1440)).toBe(1);
+  });
+
+  it("falls back safely when the device pixel ratio is invalid", () => {
+    expect(getViewerPixelRatio(0, 390)).toBe(1);
+    expect(getViewerPixelRatio(Number.NaN, 1440)).toBe(1);
+  });
+});
 
 describe("normalizeModelRoot", () => {
   it("centers off-origin models after applying the normalization scale", () => {
