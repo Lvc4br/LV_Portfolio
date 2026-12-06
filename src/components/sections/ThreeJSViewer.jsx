@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createThreeScene } from "./threeViewerEngine.js";
 
 export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D", compact = false, onReady }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
+  const keyboardHelpId = useId();
   const onReadyRef = useRef(onReady);
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
   const [active, setActive] = useState(true), [retry, setRetry] = useState(0), [status, setStatus] = useState("loading");
@@ -17,7 +18,10 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
     setStatus("loading");
     createThreeScene(stage.current, modelUrl, () => { if (!cancelled) { setStatus("error"); setMessage("O contexto gráfico foi perdido. Tente recarregar a visualização."); } }).then((result) => {
       if (cancelled) { result.destroy(); return; }
-      instance = result; engine.current = result; setStats(result.stats); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
+      instance = result; engine.current = result;
+      result.renderer?.domElement?.setAttribute("aria-label", `Modelo 3D interativo: ${modelTitle}. Use as setas para orbitar, mais e menos para zoom e Home para reenquadrar.`);
+      result.renderer?.domElement?.setAttribute("aria-describedby", keyboardHelpId);
+      setStats(result.stats); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
       setStatus("ready"); setMessage("Pronto. Arraste para orbitar; use scroll ou pinça para zoom.");
       onReadyRef.current?.(result);
@@ -25,7 +29,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       if (!cancelled) { setStatus("error"); setMessage("Falha ao iniciar 3D: " + (error?.message || "WebGL indisponível.")); }
     });
     return () => { cancelled = true; instance?.destroy(); if (engine.current === instance) engine.current = null; };
-  }, [active, modelUrl, retry]);
+  }, [active, modelUrl, retry, modelTitle, keyboardHelpId]);
 
   useEffect(() => {
     const e = engine.current; if (!e) return;
@@ -89,7 +93,8 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
           {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
-          <span className="eyebrow">CONTROLES DO MODELO</span><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
+          <span className="eyebrow">CONTROLES DO MODELO</span>
+          <p id={keyboardHelpId} className="threejs-viewer__keyboard-help">Teclado: foco no modelo e use as setas para orbitar, + e − para zoom e Home para reenquadrar. Também é possível arrastar e usar scroll ou pinça.</p><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
           {status === "ready" ? <>
             <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={distanceLimits.min} max={distanceLimits.max} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
