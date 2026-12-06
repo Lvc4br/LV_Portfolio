@@ -40,7 +40,7 @@ describe("ThreeJSViewer", () => {
     render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
 
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
     expect(createThreeScene).toHaveBeenCalledWith(
       expect.any(HTMLElement),
       "/models/demo.glb",
@@ -121,7 +121,7 @@ describe("ThreeJSViewer", () => {
     createThreeScene.mockResolvedValueOnce(scene);
 
     const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
-    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
     unmount();
 
@@ -137,7 +137,7 @@ describe("ThreeJSViewer", () => {
 
     const { rerender, unmount } = render(<ThreeJSViewer modelUrl="/models/first.glb" />);
     await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByText("Modelo 3D")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
     rerender(<ThreeJSViewer modelUrl="/models/second.glb" />);
 
