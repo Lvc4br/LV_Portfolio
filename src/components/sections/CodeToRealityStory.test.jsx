@@ -23,7 +23,7 @@ vi.mock("./LazyThreeJSViewer.jsx", async () => {
   };
 });
 
-vi.mock("../../lib/motion.js", () => ({
+vi.mock("../../lib/motion.js", async () => {\n  const React = await import("react");\n  return ({
   createMotionMedia: (_scope, config) => {
     if (mocks.conditions.motion) config.motion?.({ conditions: mocks.conditions });
     if (mocks.conditions.reduced) config.reduced?.({ conditions: mocks.conditions });
