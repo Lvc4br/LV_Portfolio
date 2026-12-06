@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -33,6 +33,35 @@ describe("project detail case study", () => {
       name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
+  });
+
+  it("provides contextual in-page navigation to only the available project sections", () => {
+    renderProject();
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Galeria" })).toHaveAttribute("href", "#project-gallery");
+    expect(within(navigation).getByRole("link", { name: "Processo" })).toHaveAttribute("href", "#project-story");
+    expect(within(navigation).getByRole("link", { name: "Detalhes" })).toHaveAttribute("href", "#project-facts");
+    expect(within(navigation).queryByRole("link", { name: "Vídeo" })).not.toBeInTheDocument();
+    expect(document.getElementById("project-gallery")).toBeInTheDocument();
+    expect(document.getElementById("project-story")).toBeInTheDocument();
+    expect(document.getElementById("project-facts")).toBeInTheDocument();
+  });
+
+  it("shows only the relevant navigation anchors for a prototype and a video/model project", () => {
+    const { unmount } = renderProject("/work/code/pizzeria-site");
+    const pizzeriaNavigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(pizzeriaNavigation).getByRole("link", { name: "Protótipo" })).toHaveAttribute("href", "#project-prototype");
+    expect(within(pizzeriaNavigation).queryByRole("link", { name: "Visualização 3D" })).not.toBeInTheDocument();
+    expect(document.getElementById("project-prototype")).toBeInTheDocument();
+
+    unmount();
+    renderProject("/work/3d/handheld-console");
+    const handheldNavigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(handheldNavigation).getByRole("link", { name: "Visualização 3D" })).toHaveAttribute("href", "#project-model");
+    expect(within(handheldNavigation).getByRole("link", { name: "Vídeo" })).toHaveAttribute("href", "#project-video");
+    expect(document.getElementById("project-model")).toBeInTheDocument();
+    expect(document.getElementById("project-video")).toBeInTheDocument();
   });
 
   it("passes the Playdate GLB asset to the interactive viewer", () => {
