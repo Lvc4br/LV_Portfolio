@@ -1456,3 +1456,17 @@ body.is-3d-fullscreen { overflow: hidden; }
     contain: layout paint;
   }
 }
+
+
+/* Stage 9 — keyboard guidance for the interactive 3D canvas. */
+.threejs-viewer__keyboard-help {
+  max-width: 42ch;
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.threejs-viewer__canvas:focus-visible {
+  outline: 3px solid var(--accent1);
+  outline-offset: 4px;
+}

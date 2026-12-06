@@ -1,6 +1,38 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { getViewerPixelRatio, normalizeModelRoot, wrapModelRoot } from "./threeViewerEngine.js";
+import { getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, wrapModelRoot } from "./threeViewerEngine.js";
+
+describe("handleViewerKeyboardShortcut", () => {
+  it.each([
+    ["ArrowLeft", "rotateLeft", 0.08],
+    ["ArrowRight", "rotateLeft", -0.08],
+    ["ArrowUp", "rotateUp", 0.08],
+    ["ArrowDown", "rotateUp", -0.08],
+    ["+", "dollyIn", 1.15],
+    ["-", "dollyOut", 1.15],
+    ["Home", "reset", undefined],
+  ])("maps %s to the expected camera control", (key, method, amount) => {
+    const controls = {
+      rotateLeft: vi.fn(), rotateUp: vi.fn(), dollyIn: vi.fn(),
+      dollyOut: vi.fn(), reset: vi.fn(), update: vi.fn(),
+    };
+    const event = { key, preventDefault: vi.fn() };
+
+    expect(handleViewerKeyboardShortcut(event, controls)).toBe(true);
+    if (amount === undefined) expect(controls[method]).toHaveBeenCalledOnce();
+    else expect(controls[method]).toHaveBeenCalledWith(amount);
+    expect(controls.update).toHaveBeenCalledOnce();
+    expect(event.preventDefault).toHaveBeenCalledOnce();
+  });
+
+  it("leaves unrelated keys to the browser", () => {
+    const controls = { update: vi.fn() };
+    const event = { key: "Tab", preventDefault: vi.fn() };
+    expect(handleViewerKeyboardShortcut(event, controls)).toBe(false);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(controls.update).not.toHaveBeenCalled();
+  });
+});
 
 describe("getViewerPixelRatio", () => {
   it("caps pixel density more aggressively on narrow screens", () => {
