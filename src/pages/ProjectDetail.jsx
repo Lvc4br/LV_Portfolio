@@ -7,8 +7,19 @@ import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
 import { hasProjectArchitecture } from "../data/projectArchitecture.js";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
+const galleryKindLabels = {
+  render: "Render 3D",
+  reference: "Referência histórica",
+  concept: "Painel conceitual",
+  material: "Estudo de material",
+  wireframe: "Estudo de malha",
+  screenshot: "Captura de tela",
+  interface: "Design de interface",
+};
+
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState(() => new Set());
   const touchStartX = useRef(0);
   const selectedImage = images[selectedIndex];
 
@@ -34,7 +45,21 @@ function ProjectGallery({ title, images, imageLabel }) {
           if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);
         }}
       >
-        <img src={selectedImage.src} alt={selectedImage.alt} />
+        {failedImages.has(selectedImage.src) ? (
+          <div className="project-detail__image-fallback" role="img" aria-label={`Imagem indisponível: ${selectedImage.alt}`}>
+            <span className="eyebrow">ARQUIVO INDISPONÍVEL</span>
+            <strong>Não foi possível carregar esta imagem.</strong>
+            <span>O registro continua listado na galeria.</span>
+          </div>
+        ) : (
+          <img
+            src={selectedImage.src}
+            alt={selectedImage.alt}
+            decoding="async"
+            fetchPriority="high"
+            onError={() => setFailedImages((current) => new Set(current).add(selectedImage.src))}
+          />
+        )}
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
             <button type="button" onClick={() => showImage(-1)} aria-label="Imagem anterior">
@@ -47,7 +72,11 @@ function ProjectGallery({ title, images, imageLabel }) {
           </div>
         )}
         <figcaption>
-          {imageLabel && <span className="project-detail__image-label">{imageLabel}</span>}
+          {(galleryKindLabels[selectedImage.kind] || imageLabel) && (
+            <span className="project-detail__image-label">
+              {galleryKindLabels[selectedImage.kind] || imageLabel}
+            </span>
+          )}
           <span>{selectedImage.alt}</span>
         </figcaption>
       </figure>
@@ -250,7 +279,7 @@ export default function ProjectDetail({ area }) {
 
           {area === "3d" && project.modelUrl && (
             <div id="project-model" className="project-detail__model-anchor">
-              <ThreeJSViewer modelUrl={project.modelUrl} />
+              <ThreeJSViewer modelUrl={project.modelUrl} modelTitle={project.title} />
             </div>
           )}
 

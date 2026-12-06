@@ -35,6 +35,17 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
+  it("labels rendered images and historical reference plates accurately", () => {
+    renderProject();
+    expect(screen.getByText("Render 3D")).toBeInTheDocument();
+
+    const { unmount } = renderProject("/work/3d/colosseum");
+    expect(screen.getByText("Referência histórica")).toBeInTheDocument();
+    unmount();
+    renderProject("/work/3d/jewelry");
+    expect(screen.getByText("Painel conceitual")).toBeInTheDocument();
+  });
+
   it("provides contextual in-page navigation to only the available project sections", () => {
     renderProject();
 
@@ -46,6 +57,16 @@ describe("project detail case study", () => {
     expect(document.getElementById("project-gallery")).toBeInTheDocument();
     expect(document.getElementById("project-story")).toBeInTheDocument();
     expect(document.getElementById("project-facts")).toBeInTheDocument();
+  });
+
+  it("shows the correct type for material and wireframe studies in the planetary gallery", async () => {
+    const user = userEvent.setup();
+    renderProject("/work/3d/planetary-scene");
+    expect(screen.getByText("Render 3D")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 7:/i }));
+    expect(screen.getByText("Estudo de material")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 8:/i }));
+    expect(screen.getByText("Estudo de malha")).toBeInTheDocument();
   });
 
   it("shows only the relevant navigation anchors for a prototype and a video/model project", () => {
