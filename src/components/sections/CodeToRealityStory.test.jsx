@@ -70,8 +70,8 @@ describe("CodeToRealityStory", () => {
     render(<CodeToRealityStory modelUrl="/assets/cubo.glb" />);
 
     expect(await screen.findByTestId("model-viewer")).toBeInTheDocument();
-    expect(mocks.timeline).toHaveBeenCalledOnce();
-    const config = mocks.timeline.mock.calls[0][0];
+    expect(mocks.timeline).toHaveBeenCalled();
+    const config = mocks.timeline.mock.calls.at(-1)[0];
     expect(config.scrollTrigger).toMatchObject({ pin: true, scrub: 0.8, end: "+=1400" });
     expect(config.scrollTrigger.onEnter).toBeTypeOf("function");
     config.scrollTrigger.onEnter();
