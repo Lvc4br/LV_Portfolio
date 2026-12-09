@@ -1,0 +1,30 @@
+name: Propor melhoria para o portfólio
+description: Sugira melhoria de apresentação, conteúdo, navegação ou experiência.
+title: "[FEATURE] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [Identidade visual, Software Development, Creative Technology, Galeria 3D, Projetos, Acessibilidade, SEO, Performance, Outra]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objetivo e público
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta e critérios de aceite
+    validations:
+      required: true
+  - type: textarea
+    id: assets
+    attributes:
+      label: Assets, créditos e direitos de uso
+      description: Informe origem e autorização das imagens, modelos e mídias.
+    validations:
+      required: false
