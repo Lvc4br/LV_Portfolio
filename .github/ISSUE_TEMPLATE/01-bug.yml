@@ -1,0 +1,29 @@
+name: Reportar problema no portfólio
+description: Relate falhas visuais, responsivas, de navegação, acessibilidade ou publicação.
+title: "[BUG] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [Home, Work/Code, Work/3D, Visualizador 3D, Contato, Responsividade, Acessibilidade, Analytics, Build/Deploy, Outra]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema e passos para reproduzir
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado e observado
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Navegador, dispositivo e evidências
+    validations:
+      required: false
