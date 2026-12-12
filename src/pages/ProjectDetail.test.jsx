@@ -94,10 +94,10 @@ describe("project detail case study", () => {
     const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
     expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
 
-    const breakdown = screen.getByRole("region", { name: "Evidências / análise técnica" });
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
     expect(within(breakdown).getByRole("heading", { name: "Leitura técnica das evidências" })).toBeInTheDocument();
     expect(within(breakdown).getByText("6 registros")).toBeInTheDocument();
-    expect(within(breakdown).getByText("1 registro")).toBeInTheDocument();
+    expect(within(breakdown).getAllByText("1 registro")).toHaveLength(2);
     expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
     expect(within(breakdown).getByText(/não há arquivos-fonte de cena vinculados/i)).toBeInTheDocument();
   });
