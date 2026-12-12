@@ -3,7 +3,7 @@
 **Data:** 12 de dezembro de 2026  
 **Repositório:** [Lvc4br/LV_Portfolio](https://github.com/Lvc4br/LV_Portfolio)  
 **Branch principal:** `main`  
-**SHA consultado após etapa 20:** `0036c56d43db48cf081b80aa4f73262a4c79c985`  
+**SHA consultado após etapa 21:** `0036c56d43db48cf081b80aa4f73262a4c79c985`  
 **Produção oficial declarada:** [luca-toniolo.vercel.app](https://luca-toniolo.vercel.app)
 
 ## 1. Resumo executivo
@@ -32,7 +32,7 @@ A PR #84 incorporou a cadeia de desenvolvimento acumulada, incluindo lazy-load d
 - **Procedural Geometry Lab:** malha toroidal deformada gerada via `THREE.BufferGeometry`; parâmetros com limites e testes de geometria.
 - **Asset Inspector:** hierarquia (limitada a 100 nós), malhas, vértices/triângulos, materiais PBR e texturas detectadas nos slots padrão.
 - **Performance Lab:** benchmark de 2 segundos acionado pelo usuário; taxa de submissão de quadros, duração média da chamada JS de render, draw calls, triângulos, geometrias, texturas e programas.
-- **Testes:** testes unitários/componentes para comportamentos novos, viewer, filtros, conteúdo, Material Lab, geometria procedural e inspeção de cena.
+- **Testes:** testes unitários/componentes para comportamentos novos, viewer, filtros, conteúdo, Material Lab, geometria procedural, inspeção de cena e benchmark de desempenho.
 
 ## 3. CI e deployment
 
@@ -105,4 +105,4 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 - [GitHub Actions](https://github.com/Lvc4br/LV_Portfolio/actions)
 
 ---
-*Fotografia do estado do repositório em 12/12/2026, após a etapa 20. Atualizar após QA, confirmação do deployment Production e próximas integrações.*
+*Fotografia do estado do repositório em 12/12/2026, após a etapa 21. Atualizar após QA, confirmação do deployment Production e próximas integrações.*
