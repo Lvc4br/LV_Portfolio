@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
+import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
@@ -135,6 +136,7 @@ export default function ProjectDetail({ area }) {
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
   const projectId = project?.area === area ? project.id : null;
+  const technicalBreakdown = project?.id === "planetary-scene" ? planetarySceneBreakdown : null;
   const lastTrackedProjectId = useRef(null);
 
   useEffect(() => {
@@ -174,6 +176,7 @@ export default function ProjectDetail({ area }) {
     galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
     hasProjectArchitecture(project.id) && { id: "project-architecture", label: "Arquitetura" },
     project.caseStudy && { id: "project-story", label: "Processo" },
+    technicalBreakdown && { id: "project-breakdown", label: "Leitura técnica" },
     project.codeSample && { id: "project-code", label: "Código" },
     { id: "project-facts", label: "Detalhes" },
   ].filter(Boolean);
@@ -308,6 +311,37 @@ export default function ProjectDetail({ area }) {
           )}
 
           <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+
+          {technicalBreakdown && (
+            <section id="project-breakdown" className="project-detail__story" aria-labelledby="project-breakdown-title">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">Evidências / análise técnica</span>
+                <h2 id="project-breakdown-title">{technicalBreakdown.title}</h2>
+                <p>{technicalBreakdown.intro}</p>
+              </div>
+              <div className="project-detail__case-study">
+                {technicalBreakdown.groups.map((group) => (
+                  <section key={group.title}>
+                    <span className="eyebrow">{group.evidence}</span>
+                    <h3>{group.title}</h3>
+                    <strong>{group.count}</strong>
+                    <p>{group.description}</p>
+                  </section>
+                ))}
+              </div>
+              <div className="project-detail__case-study" aria-label="Limites das evidências disponíveis">
+                <section>
+                  <span className="eyebrow">Transparência técnica</span>
+                  <h3>O que ainda não é possível afirmar</h3>
+                  <ul>
+                    {technicalBreakdown.limitations.map((limitation) => (
+                      <li key={limitation}>{limitation}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </section>
+          )}
 
           {project.caseStudy && (
             <section id="project-story" className="project-detail__story" aria-label="Processo e decisões do projeto">
