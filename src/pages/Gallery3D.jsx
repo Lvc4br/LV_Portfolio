@@ -11,6 +11,8 @@ const specialtyLabels = {
   "wireframe-topology": "Wireframe e topologia",
 };
 
+const workProjects = projects.filter((project) => project.area === "3d");
+
 const disciplines = [
   { id: "modelagem", number: "01", title: "Modelagem", text: "Construção de formas, proporções e detalhes de produtos e objetos.", projectIds: ["atem-mini-pro", "handheld-console", "colosseum"] },
   { id: "materiais", number: "02", title: "Materiais", text: "Estudos de superfícies, aparência, reflexos e leitura visual dos materiais.", projectIds: ["atem-mini-pro", "coca-cola-bottle", "jewelry"] },
@@ -22,18 +24,14 @@ const disciplines = [
 
 export default function Gallery3D() {
   const [activeSpecialty, setActiveSpecialty] = useState("all");
-  const work = projects.filter((project) => project.area === "3d");
-  const availableSpecialties = useMemo(
-    () => Object.keys(specialtyLabels).filter((specialty) =>
-      work.some((project) => project.specialties?.includes(specialty))
-    ),
-    [work]
+  const availableSpecialties = Object.keys(specialtyLabels).filter((specialty) =>
+    workProjects.some((project) => project.specialties?.includes(specialty))
   );
   const visibleProjects = useMemo(
-    () => work.filter((project) =>
+    () => workProjects.filter((project) =>
       activeSpecialty === "all" || project.specialties?.includes(activeSpecialty)
     ),
-    [work, activeSpecialty]
+    [activeSpecialty]
   );
 
   useEffect(() => {
@@ -65,7 +63,7 @@ export default function Gallery3D() {
       <section className="section discipline-list">
         <div className="container">
           {disciplines.map((item) => {
-            const related = work.filter((project) => item.projectIds.includes(project.id));
+            const related = workProjects.filter((project) => item.projectIds.includes(project.id));
             return (
               <article className="discipline-card" id={item.id} key={item.id}>
                 <div className="discipline-card__intro">
