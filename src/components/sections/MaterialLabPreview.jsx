@@ -126,7 +126,6 @@ export default function MaterialLabPreview({
     material.metalness = metalness;
     material.clearcoat = clearcoat;
     material.emissiveIntensity = emissiveIntensity;
-    material.needsUpdate = true;
 
     const { width, height } = mount.getBoundingClientRect();
     renderer.setSize(Math.max(width, 1), Math.max(height, 1), false);
