@@ -18,7 +18,7 @@ const Academic = lazy(() => import("./pages/Academic.jsx"));
 const TCC = lazy(() => import("./pages/TCC.jsx"));
 const Experience = lazy(() => import("./pages/Experience.jsx"));
 const InteractiveLab = lazy(() => import("./pages/InteractiveLab.jsx"));
-import { getProjectById } from "./data/projects.js";
+import useProjectCatalog from "./hooks/useProjectCatalog.js";
 import "./styles/journey.css";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
@@ -39,6 +39,7 @@ function ScrollToTop() {
 
 function RouteMetadata() {
   const { pathname } = useLocation();
+  const catalog = useProjectCatalog();
 
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
@@ -80,9 +81,9 @@ function RouteMetadata() {
       const projectMatch = path.match(/^\/work\/(3d|code)\/([^/]+)$/);
       if (projectMatch) {
         const [, area, id] = projectMatch;
-        const project = getProjectById(decodeURIComponent(id));
+        const project = catalog.find((item) => item.id === decodeURIComponent(id));
         if (project && project.area === area) {
-          const localizedProject = { ...project, ...ptBRProjectContent[project.id] };
+          const localizedProject = { ...project, ...ptBRProjectContent[project.id], title: project.apiTitle || ptBRProjectContent[project.id]?.title || project.title, description: project.apiDescription || ptBRProjectContent[project.id]?.description || project.description };
           title = `${localizedProject.title ?? project.title} — Luca Toniolo`;
           description = localizedProject.description ?? project.description;
         } else {
@@ -138,7 +139,7 @@ function RouteMetadata() {
         else item.element.setAttribute(item.kind === "link" ? "href" : "content", item.oldValue ?? "");
       }
     };
-  }, [pathname]);
+  }, [pathname, catalog]);
 
   return null;
 }
