@@ -139,7 +139,10 @@ Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao b
 
 A fundação FastAPI está integrada à `main`, mas ainda não está publicada nem conectada ao frontend. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), e [segurança de backend](backend/app/security_notes.md). Não use a API em produção até concluir a lista de pré-produção.
 
-## Documentação de evolução
+## Estado e documentação de evolução
+
+- [Relatório de estado — 12/12/2026, após integração das etapas 0–18](docs/PROJECT-STATUS-2026-12-12.md).
+- [Roadmap V1.0.0 — Issue #85](https://github.com/Lvc4br/LV_Portfolio/issues/85).
 
 - [Arquitetura backend e roadmap](docs/architecture-backend.md).
 - [Segurança do repositório e acesso de IAs](docs/repository-security-and-ai-access.md).
