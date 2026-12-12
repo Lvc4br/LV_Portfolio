@@ -16,7 +16,7 @@ describe("3D specialty discovery", () => {
     expect(within(gallery).getByText(`${String(threeDProjects.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
     expect(within(group).getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
     expect(within(group).getByRole("button", { name: "Wireframe e topologia" })).toBeInTheDocument();
-    expect(within(gallery).getByRole("link", { name: /planetary scene/i })).toBeInTheDocument();
+    expect(within(gallery).getByRole("link", { name: /cena planetária/i })).toBeInTheDocument();
     expect(within(gallery).queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
   });
 
@@ -31,7 +31,7 @@ describe("3D specialty discovery", () => {
     const matching = projects.filter((project) => project.area === "3d" && project.specialties?.includes("wireframe-topology"));
     expect(within(gallery).getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
     expect(within(gallery).getByRole("link", { name: /planetary scene/i })).toBeInTheDocument();
-    expect(within(gallery).queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
+    expect(within(gallery).queryByRole("link", { name: /visualização atem mini pro/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Limpar filtro" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Limpar filtro" }));
