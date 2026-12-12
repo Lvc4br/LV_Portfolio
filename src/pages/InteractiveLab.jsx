@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import MaterialLabPreview from "../components/sections/MaterialLabPreview.jsx";
+import ProceduralGeometryPreview, { PROCEDURAL_TORUS_DEFAULTS } from "../components/sections/ProceduralGeometryPreview.jsx";
 
 const DEFAULT_MATERIAL = {
   roughness: 0.28,
@@ -11,11 +12,12 @@ const DEFAULT_MATERIAL = {
 
 export default function InteractiveLab() {
   const [material, setMaterial] = useState(DEFAULT_MATERIAL);
+  const [geometry, setGeometry] = useState(PROCEDURAL_TORUS_DEFAULTS);
   const updateMaterial = (key) => (event) => {
     setMaterial((current) => ({ ...current, [key]: Number(event.target.value) }));
   };
 
-  const code = `const material = new THREE.MeshPhysicalMaterial({
+  const geometryCode = `const geometry = createParametricTorusGeometry({\n  radialSegments: ${geometry.radialSegments},\n  tubeSegments: ${geometry.tubeSegments},\n  waveAmplitude: ${geometry.waveAmplitude.toFixed(2)},\n  twist: ${geometry.twist.toFixed(2)}\n});`;\n\n  const code = `const material = new THREE.MeshPhysicalMaterial({
   color: "#9eafc2",
   roughness: ${material.roughness.toFixed(2)},
   metalness: ${material.metalness.toFixed(2)},
@@ -63,6 +65,40 @@ export default function InteractiveLab() {
               </label>
               <button className="button" type="button" onClick={() => setMaterial(DEFAULT_MATERIAL)}>Restaurar parâmetros</button>
               <pre aria-label="Código do material atualizado"><code>{code}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="section journey-section">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">02 / Procedural Geometry</span>
+            <div>
+              <h2 className="section-title">Forma construída por parâmetros.</h2>
+              <p className="section-copy">Gere uma malha toroidal deformada com THREE.BufferGeometry. Os limites dos segmentos protegem o custo da atualização em tempo real.</p>
+            </div>
+          </div>
+          <div className="playground">
+            <ProceduralGeometryPreview {...geometry} />
+            <div className="playground__controls">
+              <label htmlFor="geometry-radial">
+                Segmentos radiais <output htmlFor="geometry-radial">{geometry.radialSegments}</output>
+                <input id="geometry-radial" type="range" min="16" max="128" step="8" value={geometry.radialSegments} onChange={updateGeometry("radialSegments")} />
+              </label>
+              <label htmlFor="geometry-tube">
+                Segmentos do tubo <output htmlFor="geometry-tube">{geometry.tubeSegments}</output>
+                <input id="geometry-tube" type="range" min="8" max="64" step="4" value={geometry.tubeSegments} onChange={updateGeometry("tubeSegments")} />
+              </label>
+              <label htmlFor="geometry-wave">
+                Amplitude da onda <output htmlFor="geometry-wave">{geometry.waveAmplitude.toFixed(2)}</output>
+                <input id="geometry-wave" type="range" min="0" max="0.5" step="0.01" value={geometry.waveAmplitude} onChange={updateGeometry("waveAmplitude")} />
+              </label>
+              <label htmlFor="geometry-twist">
+                Torção <output htmlFor="geometry-twist">{geometry.twist.toFixed(2)}</output>
+                <input id="geometry-twist" type="range" min="-2" max="2" step="0.05" value={geometry.twist} onChange={updateGeometry("twist")} />
+              </label>
+              <button className="button" type="button" onClick={() => setGeometry(PROCEDURAL_TORUS_DEFAULTS)}>Restaurar geometria</button>
+              <pre aria-label="Código da geometria atualizado"><code>{geometryCode}</code></pre>
             </div>
           </div>
         </div>
