@@ -23,6 +23,13 @@ O Vercel é o endereço público para currículo, LinkedIn e divulgação. O CI 
 
 GitHub Pages permanece como fluxo alternativo legado, não como endereço oficial. A disponibilidade do Pages depende do plano e das configurações; não se deve pressupor que esse fluxo esteja acessível.
 
+
+## Estado do projeto
+
+- **Relatório de situação (12/12/2026):** [docs/PROJECT-STATUS-2026-12-12.md](docs/PROJECT-STATUS-2026-12-12.md).
+- O relatório registra o estado da `main`, a cadeia de PRs, os resultados de CI, os riscos conhecidos e as próximas ações.
+- Alterações em PRs Draft ainda não são funcionalidades publicadas em produção.
+
 ## Arquitetura
 
 A aplicação publicada segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI já está integrada à `main`, mas ainda não foi implantada nem conectada ao frontend.
