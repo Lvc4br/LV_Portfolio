@@ -1,4 +1,5 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
+import { inspectModelRoot } from "./modelInspection.js";
 
 export function handleViewerKeyboardShortcut(event, controls) {
   const key = event.key;
@@ -276,6 +277,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     return {
       THREE,scene,camera,renderer,controls,root,grid,floor,lights,render,animations,playAnimation,stopAnimations,
       stats:{meshes:stats.meshes,vertices:stats.vertices,triangles:stats.triangles,materials:stats.materials.size,dimensions:[dimensions.x,dimensions.y,dimensions.z].map(n=>n.toFixed(2)).join(" × ")},
+      inspection: inspectModelRoot(root),
       destroy(){if(destroyed)return;destroyed=true;cleanup();}
     };
   } catch (error) {
