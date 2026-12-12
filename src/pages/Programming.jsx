@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
-import { projects, sortProjects } from "../data/projects.js";
+import { sortProjects } from "../data/projects.js";
+import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 import CodePlayground from "../components/ui/CodePlayground.jsx";
 
 export default function Programming() {
-  const work = sortProjects(projects.filter((project) => project.area === "code"));
+  const catalog = useProjectCatalog();
+  const work = sortProjects(catalog.filter((project) => project.area === "code"));
 
   return (
     <>
