@@ -36,7 +36,7 @@ export function createParametricTorusGeometry({
     const u = (i / radial) * Math.PI * 2;
     for (let j = 0; j <= tube; j += 1) {
       const v = (j / tube) * Math.PI * 2;
-      const phase = v + twistAmount * u;
+      const phase = v + twistAmount * Math.sin(u);
       const ringRadius = majorRadius + minorRadius * Math.cos(phase);
       const wave = amplitude * Math.sin(3 * u) * Math.cos(v);
       positions.push(
