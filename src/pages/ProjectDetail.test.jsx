@@ -102,6 +102,21 @@ describe("project detail case study", () => {
     expect(within(breakdown).getByText(/não há arquivos-fonte de cena vinculados/i)).toBeInTheDocument();
   });
 
+  it("presents an evidence-based technical breakdown for the laser interaction study", () => {
+    renderProject("/work/3d/laser-study");
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
+    expect(within(navigation).getByRole("link", { name: "Vídeo" })).toHaveAttribute("href", "#project-video");
+
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
+    expect(within(breakdown).getByText("2 imagens")).toBeInTheDocument();
+    expect(within(breakdown).getByText("1 vídeo")).toBeInTheDocument();
+    expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não há evidência publicada de valores de emissão/i)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Vídeo de Laser Interaction Study" })).toBeInTheDocument();
+  });
+
   it("shows only the relevant navigation anchors for a prototype and a video/model project", () => {
     const { unmount } = renderProject("/work/code/pizzeria-site");
     const pizzeriaNavigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
