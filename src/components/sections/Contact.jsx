@@ -1,5 +1,6 @@
 import { useState } from "react";
 import tracker from "../../lib/analytics.js";
+import { getPublicApiBaseUrl, submitContactMessage } from "../../lib/portfolioApi.js";
 
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
@@ -35,11 +36,9 @@ export default function Contact() {
 
     try {
       const formData = new FormData(form);
-      const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
-      let response;
-
+      const apiBaseUrl = getPublicApiBaseUrl();
       if (apiBaseUrl) {
-        const payload = {
+        await submitContactMessage({
           name: String(formData.get("name") || "").trim(),
           email: String(formData.get("email") || "").trim(),
           subject: "Contato pelo portfólio",
@@ -47,18 +46,10 @@ export default function Contact() {
           honeypot: "",
           privacy_consent: formData.get("privacy_consent") === "yes",
           privacy_notice_version: "2026-11-28",
-        };
-        response = await fetch(`${apiBaseUrl}/api/v1/contact`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!response.ok) throw new Error("A API recusou o envio.");
-        const result = await response.json();
-        if (result.status !== "received") throw new Error("Resposta inesperada da API.");
+        }, apiBaseUrl);
       } else {
         // Keep the existing contact channel working until the API has a public HTTPS URL.
-        response = await fetch("https://getform.io/f/anlqkeea", {
+        const response = await fetch("https://getform.io/f/anlqkeea", {
           method: "POST",
           body: formData,
           headers: { Accept: "application/json" },
