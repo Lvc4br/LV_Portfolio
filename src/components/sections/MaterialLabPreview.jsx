@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export default function MaterialLabPreview({
@@ -11,7 +11,7 @@ export default function MaterialLabPreview({
   const materialRef = useRef(null);
   const rendererRef = useRef(null);
   const renderRef = useRef(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const initialMaterialRef = useRef({ roughness, metalness, clearcoat, emissiveIntensity });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -21,6 +21,7 @@ export default function MaterialLabPreview({
     let geometry;
     let material;
     let resizeObserver;
+    let fallbackElement;
 
     try {
       const scene = new THREE.Scene();
@@ -41,14 +42,15 @@ export default function MaterialLabPreview({
       rendererRef.current = renderer;
 
       geometry = new THREE.SphereGeometry(1.35, 64, 48);
+      const initialMaterial = initialMaterialRef.current;
       material = new THREE.MeshPhysicalMaterial({
         color: new THREE.Color("#9eafc2"),
-        roughness,
-        metalness,
-        clearcoat,
+        roughness: initialMaterial.roughness,
+        metalness: initialMaterial.metalness,
+        clearcoat: initialMaterial.clearcoat,
         clearcoatRoughness: 0.2,
         emissive: new THREE.Color("#233d5c"),
-        emissiveIntensity,
+        emissiveIntensity: initialMaterial.emissiveIntensity,
       });
       materialRef.current = material;
 
@@ -91,8 +93,6 @@ export default function MaterialLabPreview({
         window.addEventListener("resize", render);
       }
 
-      setUnavailable(false);
-
       return () => {
         resizeObserver?.disconnect();
         window.removeEventListener("resize", render);
@@ -105,14 +105,18 @@ export default function MaterialLabPreview({
         renderer.domElement.remove();
       };
     } catch {
-      setUnavailable(true);
+      fallbackElement = document.createElement("p");
+      fallbackElement.className = "material-lab-preview__fallback";
+      fallbackElement.setAttribute("role", "status");
+      fallbackElement.textContent = "A prévia 3D precisa de suporte a WebGL neste navegador. Os controles e parâmetros continuam disponíveis.";
+      mount.appendChild(fallbackElement);
       rendererRef.current = null;
       renderRef.current = null;
       materialRef.current = null;
       renderer?.dispose();
       geometry?.dispose();
       material?.dispose();
-      return undefined;
+      return () => fallbackElement?.remove();
     }
   }, []);
 
@@ -140,11 +144,6 @@ export default function MaterialLabPreview({
         role="img"
         aria-label={`Esfera 3D com rugosidade ${Math.round(roughness * 100)}%, metalness ${Math.round(metalness * 100)}%, verniz ${Math.round(clearcoat * 100)}% e emissão ${emissiveIntensity.toFixed(2)}`}
       />
-      {unavailable && (
-        <p className="material-lab-preview__fallback" role="status">
-          A prévia 3D precisa de suporte a WebGL neste navegador. Os controles e parâmetros continuam disponíveis.
-        </p>
-      )}
       <span className="material-lab-preview__caption">THREE.JS / MESH PHYSICAL MATERIAL</span>
     </div>
   );
