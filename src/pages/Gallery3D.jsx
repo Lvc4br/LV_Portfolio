@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { projects } from "../data/projects.js";
+import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 
 const specialtyLabels = {
@@ -10,8 +10,6 @@ const specialtyLabels = {
   "material-lighting": "Materiais e iluminação",
   "wireframe-topology": "Wireframe e topologia",
 };
-
-const workProjects = projects.filter((project) => project.area === "3d");
 
 const disciplines = [
   { id: "modelagem", number: "01", title: "Modelagem", text: "Construção de formas, proporções e detalhes de produtos e objetos.", projectIds: ["atem-mini-pro", "handheld-console", "colosseum"] },
@@ -23,10 +21,12 @@ const disciplines = [
 ];
 
 export default function Gallery3D() {
+  const catalog = useProjectCatalog();
+  const workProjects = useMemo(() => catalog.filter((project) => project.area === "3d"), [catalog]);
   const [activeSpecialty, setActiveSpecialty] = useState("all");
-  const availableSpecialties = Object.keys(specialtyLabels).filter((specialty) =>
+  const availableSpecialties = useMemo(() => Object.keys(specialtyLabels).filter((specialty) =>
     workProjects.some((project) => project.specialties?.includes(specialty))
-  );
+  ), [workProjects]);
   const visibleProjects = useMemo(
     () => workProjects.filter((project) =>
       activeSpecialty === "all" || project.specialties?.includes(activeSpecialty)
