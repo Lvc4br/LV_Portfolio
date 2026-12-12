@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPublishedModels, normalizePublishedModel } from "./portfolioApi.js";
+import { fetchPublishedModels, fetchPublishedProjects, mergePublishedProjectMetadata, normalizePublishedModel, normalizePublishedProject } from "./portfolioApi.js";
 
 const validModel = {
   id: 7,
@@ -21,6 +21,76 @@ const validModel = {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+
+const validProject = {
+  id: 12,
+  slug: "atem-mini-pro",
+  title: "ATEM Mini Pro — revisão",
+  description: "Descrição atualizada pelo catálogo público.",
+  category: "3D",
+  image_url: "https://cdn.example.com/projects/atem.webp",
+  published: true,
+};
+
+describe("public portfolio project API", () => {
+  it("normalizes only published project metadata and validates public image URLs", () => {
+    expect(normalizePublishedProject(validProject, "https://api.example.com")).toMatchObject({
+      remoteId: 12,
+      slug: "atem-mini-pro",
+      apiTitle: "ATEM Mini Pro — revisão",
+      apiDescription: "Descrição atualizada pelo catálogo público.",
+      apiCategory: "3D",
+      apiImage: "https://cdn.example.com/projects/atem.webp",
+      source: "backend",
+    });
+    expect(normalizePublishedProject({ ...validProject, published: false }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedProject({ ...validProject, slug: "../unsafe" }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedProject({ ...validProject, title: " " }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedProject({ ...validProject, image_url: "javascript:alert(1)" }, "https://api.example.com")?.apiImage).toBeNull();
+  });
+
+  it("merges remote metadata only into matching local slugs and preserves rich local case-study data", () => {
+    const local = [
+      { id: "atem-mini-pro", title: "Local title", status: "Complete", caseStudy: [{ title: "Evidence" }], tools: ["Blender"] },
+      { id: "playdate-console", title: "Playdate", status: "Complete" },
+    ];
+    const remote = [normalizePublishedProject(validProject, "https://api.example.com")];
+    const merged = mergePublishedProjectMetadata(local, remote);
+    expect(merged[0]).toMatchObject({
+      id: "atem-mini-pro",
+      title: "Local title",
+      apiTitle: "ATEM Mini Pro — revisão",
+      apiCategory: "3D",
+      caseStudy: [{ title: "Evidence" }],
+      tools: ["Blender"],
+    });
+    expect(merged[1]).toEqual(local[1]);
+  });
+
+  it("fetches the published project endpoint and validates its response shape", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [validProject],
+    }));
+    await expect(fetchPublishedProjects("https://api.example.com")).resolves.toMatchObject([
+      { slug: "atem-mini-pro", apiTitle: "ATEM Mini Pro — revisão" },
+    ]);
+    expect(fetch).toHaveBeenCalledWith("https://api.example.com/api/v1/projects", expect.objectContaining({
+      method: "GET",
+      headers: { Accept: "application/json" },
+    }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ projects: [] }) }));
+    await expect(fetchPublishedProjects("https://api.example.com")).rejects.toThrow(/catálogo de projetos inválido/i);
+  });
+
+  it("returns no remote projects when the API origin is not configured", async () => {
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    await expect(fetchPublishedProjects("")).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
 });
 
 describe("public portfolio model API", () => {
