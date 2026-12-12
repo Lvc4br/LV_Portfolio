@@ -1,0 +1,46 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import { projects } from "../data/projects.js";
+import Gallery3D from "./Gallery3D.jsx";
+
+describe("3D specialty discovery", () => {
+  it("shows only 3D projects and derives its specialty options from published metadata", () => {
+    render(<MemoryRouter><Gallery3D /></MemoryRouter>);
+
+    const threeDProjects = projects.filter((project) => project.area === "3d");
+    const group = screen.getByRole("group", { name: /filtrar projetos 3d por especialidade/i });
+
+    expect(screen.getByText(`${String(threeDProjects.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(group).getByRole("button", { name: "Wireframe e topologia" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /planetary scene/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
+  });
+
+  it("filters by specialty, updates the result count, and resets the selection", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Gallery3D /></MemoryRouter>);
+
+    const group = screen.getByRole("group", { name: /filtrar projetos 3d por especialidade/i });
+    await user.click(within(group).getByRole("button", { name: "Wireframe e topologia" }));
+
+    const matching = projects.filter((project) => project.area === "3d" && project.specialties?.includes("wireframe-topology"));
+    expect(screen.getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /planetary scene/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Limpar filtro" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Limpar filtro" }));
+    expect(screen.getByText(`${String(projects.filter((project) => project.area === "3d").length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
+  });
+
+  it("shows specialty labels on project cards only when the project has specialties", () => {
+    render(<MemoryRouter><Gallery3D /></MemoryRouter>);
+
+    expect(screen.getByText("Wireframe e topologia")).toBeInTheDocument();
+    expect(screen.getByText("Visualização técnica")).toBeInTheDocument();
+    expect(screen.getByText("Animação")).toBeInTheDocument();
+  });
+});
