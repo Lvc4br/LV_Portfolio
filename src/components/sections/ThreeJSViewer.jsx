@@ -11,6 +11,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [inspection, setInspection] = useState(null);
   const [animations, setAnimations] = useState([]), [selectedAnimation, setSelectedAnimation] = useState("0"), [animationPlaying, setAnimationPlaying] = useState(false);
+  const [benchmarking, setBenchmarking] = useState(false), [performanceSnapshot, setPerformanceSnapshot] = useState(null);
   const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(false), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
 
   useEffect(() => {
@@ -85,6 +86,25 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
     e.camera.position.copy(e.controls.target).addScaledVector(direction, distance);
     e.controls.update(); setZoom(Number(e.controls.getDistance().toFixed(1))); e.render();
   }
+  async function measurePerformance() {
+    if (!engine.current?.runBenchmark) return;
+    setBenchmarking(true);
+    setPerformanceSnapshot(null);
+    setMessage("Executando benchmark de renderização por 2 segundos…");
+    try {
+      const result = await engine.current.runBenchmark(2000);
+      if (result.cancelled) {
+        setMessage("Medição cancelada porque a cena saiu da área visível ou foi encerrada.");
+        return;
+      }
+      setPerformanceSnapshot(result);
+      setMessage("Benchmark concluído. Os valores refletem esta cena, este navegador e este dispositivo.");
+    } catch (error) {
+      setMessage(error.message || "Não foi possível medir o desempenho.");
+    } finally {
+      setBenchmarking(false);
+    }
+  }
 
   return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
@@ -132,6 +152,22 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
                 </ul> : <p className="threejs-viewer__note">Nenhuma textura foi identificada nas propriedades padrão dos materiais.</p>}
               </details>
             </>}
+            <details className="threejs-viewer__inspector">
+              <summary>Performance Lab <span>BENCHMARK</span></summary>
+              <p className="threejs-viewer__note">Medição opt-in de 2 segundos. FPS é a taxa de submissão de quadros via requestAnimationFrame; tempo é a duração média da chamada JavaScript de render, não uma medição isolada de GPU.</p>
+              <button className="button button--secondary" onClick={measurePerformance} disabled={benchmarking || animationPlaying}>
+                {benchmarking ? "Medindo…" : "Medir desempenho · 2 s"}
+              </button>
+              {performanceSnapshot && <dl className="threejs-viewer__performance-grid">
+                <div><dt>FPS de submissão</dt><dd>{performanceSnapshot.fps.toFixed(1)}</dd></div>
+                <div><dt>Chamada render (CPU)</dt><dd>{performanceSnapshot.averageFrameSubmissionMs.toFixed(2)} ms</dd></div>
+                <div><dt>Draw calls</dt><dd>{performanceSnapshot.drawCalls}</dd></div>
+                <div><dt>Triângulos</dt><dd>{performanceSnapshot.triangles.toLocaleString("pt-BR")}</dd></div>
+                <div><dt>Geometrias</dt><dd>{performanceSnapshot.geometries}</dd></div>
+                <div><dt>Texturas</dt><dd>{performanceSnapshot.textures}</dd></div>
+                <div><dt>Programas</dt><dd>{performanceSnapshot.programs}</dd></div>
+              </dl>}
+            </details>
             {animations.length > 0 && <div className="threejs-viewer__animation-controls"><span className="eyebrow">ANIMAÇÕES DO MODELO</span><label htmlFor="threejs-animation">Peça / movimento</label><select id="threejs-animation" value={selectedAnimation} onChange={(event) => { stopSelectedAnimation(); setSelectedAnimation(event.target.value); }}>{animations.map((animation) => <option key={animation.index} value={String(animation.index)}>{animation.name}</option>)}</select><div className="threejs-viewer__toggle-row"><button className="button button--secondary" onClick={playSelectedAnimation} disabled={animationPlaying}>Reproduzir</button><button className="button button--secondary" onClick={stopSelectedAnimation} disabled={!animationPlaying}>Parar</button></div></div>}
           <button className="button button--secondary" onClick={reset}>Reenquadrar</button><button className="button button--secondary" onClick={full}>{fullscreen ? "Sair da tela cheia" : "Tela cheia"}</button>
           </> : <p className="threejs-viewer__note">Arraste para orbitar · scroll/pinça para zoom.</p>}

@@ -1,6 +1,44 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, wrapModelRoot } from "./threeViewerEngine.js";
+import { getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, summarizePerformanceSample, wrapModelRoot } from "./threeViewerEngine.js";
+
+
+describe("summarizePerformanceSample", () => {
+  it("calculates frame submission rate and reports renderer counters as measured", () => {
+    expect(summarizePerformanceSample({
+      frames: 120,
+      elapsedMs: 2000,
+      frameDurations: [1, 2, 3],
+      rendererInfo: {
+        render: { calls: 8, triangles: 2400 },
+        memory: { geometries: 3, textures: 2 },
+        programs: [{}, {}, {}],
+      },
+    })).toEqual({
+      fps: 60,
+      averageFrameSubmissionMs: 2,
+      drawCalls: 8,
+      triangles: 2400,
+      geometries: 3,
+      textures: 2,
+      programs: 3,
+      elapsedMs: 2000,
+    });
+  });
+
+  it("returns zero FPS when elapsed time is unavailable and safe defaults for counters", () => {
+    expect(summarizePerformanceSample()).toEqual({
+      fps: 0,
+      averageFrameSubmissionMs: 0,
+      drawCalls: 0,
+      triangles: 0,
+      geometries: 0,
+      textures: 0,
+      programs: 0,
+      elapsedMs: 0,
+    });
+  });
+});
 
 describe("handleViewerKeyboardShortcut", () => {
   it.each([

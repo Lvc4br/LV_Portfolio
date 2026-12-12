@@ -110,3 +110,28 @@
   color: var(--muted);
   font: 8px var(--mono);
 }
+
+/* Stage 21 — measured Performance Lab snapshot. */
+.asset-library .threejs-viewer__performance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+}
+.asset-library .threejs-viewer__performance-grid div {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.asset-library .threejs-viewer__performance-grid dt {
+  color: var(--muted);
+  font: 8px/1.4 var(--mono);
+  text-transform: uppercase;
+}
+.asset-library .threejs-viewer__performance-grid dd {
+  margin: 5px 0 0;
+  color: var(--text);
+  font: 600 14px var(--mono);
+  overflow-wrap: anywhere;
+}
