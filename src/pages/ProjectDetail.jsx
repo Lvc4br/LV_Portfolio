@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
 import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
+import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
@@ -136,7 +137,10 @@ export default function ProjectDetail({ area }) {
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
   const projectId = project?.area === area ? project.id : null;
-  const technicalBreakdown = project?.id === "planetary-scene" ? planetarySceneBreakdown : null;
+  const technicalBreakdown = {
+    "planetary-scene": planetarySceneBreakdown,
+    "laser-study": laserStudyBreakdown,
+  }[project?.id] ?? null;
   const lastTrackedProjectId = useRef(null);
 
   useEffect(() => {
