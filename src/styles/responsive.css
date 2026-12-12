@@ -1470,3 +1470,36 @@ body.is-3d-fullscreen { overflow: hidden; }
   outline: 3px solid var(--accent1);
   outline-offset: 4px;
 }
+
+
+/* Stage 14 — visible specialty metadata and focused 3D discovery. */
+.project-card__specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.project-card__specialties span {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent1) 48%, var(--line));
+  color: var(--text);
+  font: 9px/1.35 var(--mono);
+  letter-spacing: .025em;
+}
+.work-index--3d .work-index__toolbar {
+  margin-top: -8px;
+}
+.work-index--3d .work-index__filter-groups {
+  width: 100%;
+}
+.work-index--3d .work-index__filter-group .work-index__filters {
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .project-card__specialties span {
+    font-size: 9px;
+  }
+}
