@@ -10,6 +10,7 @@ export default function MaterialLabPreview({
   const mountRef = useRef(null);
   const materialRef = useRef(null);
   const rendererRef = useRef(null);
+  const renderRef = useRef(null);
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
@@ -79,6 +80,7 @@ export default function MaterialLabPreview({
         renderer.render(scene, camera);
       };
 
+      renderRef.current = render;
       mount.appendChild(renderer.domElement);
       render();
 
@@ -96,6 +98,7 @@ export default function MaterialLabPreview({
         window.removeEventListener("resize", render);
         materialRef.current = null;
         rendererRef.current = null;
+        renderRef.current = null;
         material.dispose();
         geometry.dispose();
         renderer.dispose();
@@ -124,7 +127,7 @@ export default function MaterialLabPreview({
 
     const { width, height } = mount.getBoundingClientRect();
     renderer.setSize(Math.max(width, 1), Math.max(height, 1), false);
-    renderer.render(renderer.info ? renderer.__materialLabScene : undefined, undefined);
+    renderRef.current?.();
   }, [roughness, metalness, clearcoat, emissiveIntensity]);
 
   return (
