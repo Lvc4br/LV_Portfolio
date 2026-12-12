@@ -9,6 +9,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
   const [active, setActive] = useState(true), [retry, setRetry] = useState(0), [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
+  const [inspection, setInspection] = useState(null);
   const [animations, setAnimations] = useState([]), [selectedAnimation, setSelectedAnimation] = useState("0"), [animationPlaying, setAnimationPlaying] = useState(false);
   const [wireframe, setWireframe] = useState(false), [grid, setGrid] = useState(false), [studio, setStudio] = useState(true), [fullscreen, setFullscreen] = useState(false), [zoom, setZoom] = useState(5), [distanceLimits, setDistanceLimits] = useState({ min: 1.5, max: 18 });
 
@@ -22,7 +23,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       result.renderer?.domElement?.setAttribute("aria-label", `Modelo 3D interativo: ${modelTitle}. Use as setas para orbitar, mais e menos para zoom e Home para reenquadrar.`);
       result.renderer?.domElement?.setAttribute("aria-describedby", keyboardHelpId);
       result.renderer?.domElement?.setAttribute("tabindex", "0");
-      setStats(result.stats); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
+      setStats(result.stats); setInspection(result.inspection ?? null); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
       setStatus("ready"); setMessage("Pronto. Arraste para orbitar; use scroll ou pinça para zoom.");
       onReadyRef.current?.(result);
@@ -100,6 +101,37 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
             <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={distanceLimits.min} max={distanceLimits.max} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
             <details className="threejs-viewer__inspector"><summary>Informações técnicas do modelo</summary><span className="eyebrow">GEOMETRIA / STATS</span><dl><div><dt>Malhas</dt><dd>{stats.meshes}</dd></div><div><dt>Vértices</dt><dd>{stats.vertices.toLocaleString("pt-BR")}</dd></div><div><dt>Triângulos</dt><dd>{stats.triangles.toLocaleString("pt-BR")}</dd></div><div><dt>Materiais</dt><dd>{stats.materials}</dd></div><div className="threejs-viewer__inspector-dimensions"><dt>Dimensões</dt><dd>{stats.dimensions}</dd></div></dl></details>
+            {inspection && <>
+              <details className="threejs-viewer__inspector">
+                <summary>Hierarquia da cena <span>{inspection.nodeCount} nós</span></summary>
+                <ol className="threejs-viewer__hierarchy">
+                  {inspection.hierarchy.map((node, index) => <li key={`${node.name}-${index}`} style={{ paddingLeft: `${Math.min(node.depth, 8) * 12}px` }}>
+                    <span>{node.name}</span><small>{node.type}{node.visible ? "" : " · oculto"}</small>
+                  </li>)}
+                </ol>
+                {inspection.hierarchyTruncated && <p className="threejs-viewer__note">Exibindo os primeiros 100 nós para manter o painel leve.</p>}
+              </details>
+              <details className="threejs-viewer__inspector">
+                <summary>Materiais PBR <span>{inspection.materials.length}</span></summary>
+                {inspection.materials.length ? <ul className="threejs-viewer__material-list">
+                  {inspection.materials.map((material, index) => <li key={`${material.name}-${index}`}>
+                    <strong>{material.name}</strong><small>{material.type}</small>
+                    <span>Metalness: {material.metalness === null ? "—" : material.metalness.toFixed(2)} · Roughness: {material.roughness === null ? "—" : material.roughness.toFixed(2)}</span>
+                    <span>Opacidade: {material.opacity === null ? "—" : material.opacity.toFixed(2)} · {material.transparent ? "Transparente" : "Opaco"}</span>
+                    {material.color && <span>Cor base: {material.color}</span>}
+                  </li>)}
+                </ul> : <p className="threejs-viewer__note">Nenhum material foi identificado.</p>}
+              </details>
+              <details className="threejs-viewer__inspector">
+                <summary>Texturas <span>{inspection.textures.length}</span></summary>
+                {inspection.textures.length ? <ul className="threejs-viewer__material-list">
+                  {inspection.textures.map((texture, index) => <li key={`${texture.name}-${index}`}>
+                    <strong>{texture.name}</strong><small>Slot: {texture.slot}</small>
+                    <span>{texture.width && texture.height ? `${texture.width} × ${texture.height} px` : "Dimensões não disponíveis"}</span>
+                  </li>)}
+                </ul> : <p className="threejs-viewer__note">Nenhuma textura foi identificada nas propriedades padrão dos materiais.</p>}
+              </details>
+            </>}
             {animations.length > 0 && <div className="threejs-viewer__animation-controls"><span className="eyebrow">ANIMAÇÕES DO MODELO</span><label htmlFor="threejs-animation">Peça / movimento</label><select id="threejs-animation" value={selectedAnimation} onChange={(event) => { stopSelectedAnimation(); setSelectedAnimation(event.target.value); }}>{animations.map((animation) => <option key={animation.index} value={String(animation.index)}>{animation.name}</option>)}</select><div className="threejs-viewer__toggle-row"><button className="button button--secondary" onClick={playSelectedAnimation} disabled={animationPlaying}>Reproduzir</button><button className="button button--secondary" onClick={stopSelectedAnimation} disabled={!animationPlaying}>Parar</button></div></div>}
           <button className="button button--secondary" onClick={reset}>Reenquadrar</button><button className="button button--secondary" onClick={full}>{fullscreen ? "Sair da tela cheia" : "Tela cheia"}</button>
           </> : <p className="threejs-viewer__note">Arraste para orbitar · scroll/pinça para zoom.</p>}

@@ -72,3 +72,41 @@
 @media(max-width:1000px) { .asset-library__workspace { grid-template-columns:1fr; } .asset-library__sidebar { order:2; } .asset-library__viewer-panel { order:1; } .asset-library__items { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .asset-library__topbar,.asset-library__asset-footer { align-items:stretch; flex-direction:column; } .asset-library__toolbar .button { flex:1 1 100%; } .asset-library .threejs-viewer--embedded .threejs-viewer__layout { grid-template-columns:1fr; } .asset-library .threejs-viewer--embedded .threejs-viewer__stage { min-height:340px; border-right:0; border-bottom:1px solid var(--line); } .asset-library .threejs-viewer--embedded .threejs-viewer__controls { padding:15px; } .asset-library__items { grid-template-columns:1fr; } }
 @media(max-width:420px) { .asset-library .threejs-viewer__inspector dl { grid-template-columns:1fr 1fr; } .asset-library__viewer-header { padding:15px; } }
+
+/* Stage 20 — detailed, read-only GLB scene inspector. */
+.asset-library .threejs-viewer__hierarchy,
+.asset-library .threejs-viewer__material-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+}
+.asset-library .threejs-viewer__hierarchy li,
+.asset-library .threejs-viewer__material-list li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.asset-library .threejs-viewer__hierarchy li {
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: baseline;
+}
+.asset-library .threejs-viewer__hierarchy small,
+.asset-library .threejs-viewer__material-list small,
+.asset-library .threejs-viewer__material-list span {
+  color: var(--muted);
+  font: 9px/1.5 var(--mono);
+}
+.asset-library .threejs-viewer__material-list strong {
+  font-size: 11px;
+}
+.asset-library .threejs-viewer__inspector summary span {
+  color: var(--muted);
+  font: 8px var(--mono);
+}
