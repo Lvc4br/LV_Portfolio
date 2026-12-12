@@ -81,3 +81,56 @@ export async function fetchPublishedModels(baseUrl = getApiBaseUrl()) {
     clearTimeout(timeout);
   }
 }
+
+
+export function normalizePublishedProject(project, baseUrl) {
+  if (!project || typeof project !== "object" || !Number.isInteger(project.id)) return null;
+  if (project.published !== true || typeof project.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) return null;
+  if (typeof project.title !== "string" || !project.title.trim()) return null;
+
+  return {
+    remoteId: project.id,
+    slug: project.slug,
+    apiTitle: project.title.trim(),
+    apiDescription: typeof project.description === "string" ? project.description.trim() : "",
+    apiCategory: typeof project.category === "string" ? project.category.trim() : "",
+    apiImage: safeModelUrl(project.image_url, baseUrl),
+    source: "backend",
+  };
+}
+
+export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
+  const remoteBySlug = new Map(remoteProjects.map((project) => [project.slug, project]));
+  return localProjects.map((project) => {
+    const remote = remoteBySlug.get(project.id);
+    if (!remote) return project;
+    return {
+      ...project,
+      apiTitle: remote.apiTitle || null,
+      apiDescription: remote.apiDescription || null,
+      apiCategory: remote.apiCategory || null,
+      apiImage: remote.apiImage || null,
+      apiSource: "backend",
+    };
+  });
+}
+
+export async function fetchPublishedProjects(baseUrl = getApiBaseUrl()) {
+  if (!baseUrl) return [];
+  baseUrl = validateApiBaseUrl(baseUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${baseUrl}/api/v1/projects`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`API de projetos indisponível (HTTP ${response.status}).`);
+    const payload = await response.json();
+    if (!Array.isArray(payload)) throw new Error("A API retornou um catálogo de projetos inválido.");
+    return payload.map((project) => normalizePublishedProject(project, baseUrl)).filter(Boolean);
+  } finally {
+    clearTimeout(timeout);
+  }
+}

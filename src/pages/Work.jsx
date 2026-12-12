@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { projects, sortProjects } from "../data/projects.js";
+import { sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
+import useProjectCatalog from "../hooks/useProjectCatalog.js";
 
 const areaFilters = [
   { id: "all", label: "Todas as áreas" },
@@ -23,17 +24,18 @@ function matchesStatus(project, status) {
 }
 
 export default function Work() {
+  const catalog = useProjectCatalog();
   const [activeArea, setActiveArea] = useState("all");
   const [activeStatus, setActiveStatus] = useState("all");
 
   const visibleProjects = useMemo(() => {
-    const matchingProjects = projects.filter((project) =>
+    const matchingProjects = catalog.filter((project) =>
       (activeArea === "all" || project.area === activeArea) &&
       matchesStatus(project, activeStatus)
     );
 
     return sortProjects(matchingProjects);
-  }, [activeArea, activeStatus]);
+  }, [catalog, activeArea, activeStatus]);
 
   const resetFilters = () => {
     setActiveArea("all");
