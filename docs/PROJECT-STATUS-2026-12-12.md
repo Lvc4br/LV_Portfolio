@@ -3,14 +3,14 @@
 **Data:** 12 de dezembro de 2026  
 **Repositório:** [Lvc4br/LV_Portfolio](https://github.com/Lvc4br/LV_Portfolio)  
 **Branch principal:** `main`  
-**SHA consultado após etapa 22:** `8c9d99a1dcd2da2181d02d002b2402baf3ba43c4`  
+**SHA consultado após etapa 23:** `e7f49da120998de5c42af44f81751de1d36bf85b`  
 **Produção oficial declarada:** [luca-toniolo.vercel.app](https://luca-toniolo.vercel.app)
 
 ## 1. Resumo executivo
 
 A direção do portfólio é **3D × Code × Technical Art**, mantendo desenvolvimento de software e computação gráfica como eixos complementares. A base segue React 19, Vite, JavaScript, CSS, Three.js direto e Vitest.
 
-As etapas 0–22 foram integradas à `main`:
+As etapas 0–23 foram integradas à `main`:
 - Etapa 0 — PR #63, merge commit `d317e8a0b4d2de87b9e01246fd7ddf360d2b1281`.
 - Etapa 1 — PR #64, merge commit `fcb7bf66bc061c0f2e68cea1d1486dc6eb2a6583`.
 - Etapas 2–18 — consolidadas na PR #84, merge commit `49455b97c72154dd1cd7b3a1e55a42090fef64d1`.
@@ -21,6 +21,7 @@ A PR #84 incorporou a cadeia de desenvolvimento acumulada, incluindo lazy-load d
 - Etapa 20 — PR #88: Asset Inspector com hierarquia da cena, informações de malhas, propriedades PBR e identificação de texturas/dimensões disponíveis.
 - Etapa 21 — PR #90: Performance Lab com benchmark opt-in e métricas observadas da renderização via `requestAnimationFrame` e `renderer.info`.
 - Etapa 22 — PR #92: sincronização de metadados do catálogo público (`GET /api/v1/projects`) para slugs já existentes, mantendo o catálogo local como fallback.
+- Etapa 23 — PR #94: cliente de contato centralizado, com origem HTTPS validada, consentimento obrigatório, timeout e confirmação estrita da API; Getform só é usado quando a API não está configurada.
 
 ## 2. Estado técnico publicado na main
 
@@ -34,6 +35,7 @@ A PR #84 incorporou a cadeia de desenvolvimento acumulada, incluindo lazy-load d
 - **Asset Inspector:** hierarquia (limitada a 100 nós), malhas, vértices/triângulos, materiais PBR e texturas detectadas nos slots padrão.
 - **Performance Lab:** benchmark de 2 segundos acionado pelo usuário; taxa de submissão de quadros, duração média da chamada JS de render, draw calls, triângulos, geometrias, texturas e programas.
 - **Catálogo público:** Work, Programming, Gallery 3D, detalhes de projeto e metadados SEO sincronizam título, descrição, categoria e imagem dos slugs existentes; em indisponibilidade da API, o catálogo curado local permanece funcional.
+- **Contato:** o formulário envia o payload de consentimento para `/api/v1/contact` quando a origem HTTPS está configurada; Getform permanece como canal de fallback somente sem origem de API.
 - **Testes:** testes unitários/componentes para comportamentos novos, viewer, filtros, conteúdo, Material Lab, geometria procedural, inspeção de cena e benchmark de desempenho.
 
 ## 3. CI e deployment
@@ -44,6 +46,7 @@ Execuções de CI concluídas com sucesso:
 - Etapa 20 / PR #88: [run 49041618957](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49041618957) — auditorias, lint, testes e os dois builds aprovados.
 - Etapa 21 / PR #90: [run 49042032441](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49042032441) — auditorias, lint, testes e os dois builds aprovados.
 - Etapa 22 / PR #92: [run 49042530775](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49042530775) — auditorias, lint, testes e os dois builds aprovados.
+- Etapa 23 / PR #94: [run 49042866540](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49042866540) — auditorias, lint, testes e os dois builds aprovados.
 
 Os checks do Vercel nos commits das PRs foram **success** e referem-se a Previews. O merge da etapa 19 também gerou check de deploy GitHub Pages bem-sucedido. Isso não confirma, por si só, que a Production do domínio Vercel oficial está servindo o SHA mais recente.
 
@@ -77,8 +80,8 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 ## 6. PRs e governança
 
 - PR #84 foi mesclada e consolida as etapas 2–18.
-- PR #87 (etapa 19), #88 (etapa 20), #90 (etapa 21) e #92 (etapa 22) foram mescladas após CI verde.
-- PR #86 atualizou o relatório anterior; esta PR documental registra o estado após a etapa 22.
+- PR #87 (etapa 19), #88 (etapa 20), #90 (etapa 21), #92 (etapa 22) e #94 (etapa 23) foram mescladas após CI verde.
+- PR #86 atualizou o relatório anterior; esta PR documental registra o estado após a etapa 23.
 - PRs antigas encadeadas das etapas 2–17 foram fechadas após a integração consolidada para evitar filas duplicadas.
 - PR #80 é um relatório antigo baseado em SHA anterior e não representa mais o estado atual; será substituída por esta atualização.
 - PR #74 (formulários de Issues) é independente e permanece para revisão separada.
@@ -104,6 +107,7 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 - [PR #88 — Asset Inspector](https://github.com/Lvc4br/LV_Portfolio/pull/88)
 - [PR #90 — Performance Lab](https://github.com/Lvc4br/LV_Portfolio/pull/90)
 - [PR #92 — sincronização da API pública](https://github.com/Lvc4br/LV_Portfolio/pull/92)
+- [PR #94 — cliente de contato seguro](https://github.com/Lvc4br/LV_Portfolio/pull/94)
 - [Issue #85 — Roadmap V1.0.0](https://github.com/Lvc4br/LV_Portfolio/issues/85)
 - [Pull requests](https://github.com/Lvc4br/LV_Portfolio/pulls)
 - [GitHub Actions](https://github.com/Lvc4br/LV_Portfolio/actions)
