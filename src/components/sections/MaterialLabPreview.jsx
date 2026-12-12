@@ -83,6 +83,7 @@ export default function MaterialLabPreview({
       };
 
       renderRef.current = render;
+      renderer.domElement.setAttribute("aria-hidden", "true");
       mount.appendChild(renderer.domElement);
       render();
 
@@ -141,7 +142,7 @@ export default function MaterialLabPreview({
       <div
         ref={mountRef}
         className="material-lab-preview__canvas"
-        role="img"
+        role="group"
         aria-label={`Esfera 3D com rugosidade ${Math.round(roughness * 100)}%, metalness ${Math.round(metalness * 100)}%, verniz ${Math.round(clearcoat * 100)}% e emissão ${emissiveIntensity.toFixed(2)}`}
       />
       <span className="material-lab-preview__caption">THREE.JS / MESH PHYSICAL MATERIAL</span>
