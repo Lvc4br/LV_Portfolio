@@ -102,6 +102,20 @@ describe("project detail case study", () => {
     expect(within(breakdown).getByText(/não há arquivos-fonte de cena vinculados/i)).toBeInTheDocument();
   });
 
+  it("presents an evidence-based technical breakdown for the ATEM Mini Pro", () => {
+    renderProject("/work/3d/atem-mini-pro");
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
+
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
+    expect(within(breakdown).getByText("3 imagens")).toBeInTheDocument();
+    expect(within(breakdown).getAllByText("1 imagem")).toHaveLength(2);
+    expect(within(breakdown).getByRole("heading", { name: "Conexões traseiras" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não disponibiliza um arquivo-fonte Blender/i)).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não comprovam dimensões, tolerâncias/i)).toBeInTheDocument();
+  });
+
   it("presents an evidence-based technical breakdown for the laser interaction study", () => {
     renderProject("/work/3d/laser-study");
 
