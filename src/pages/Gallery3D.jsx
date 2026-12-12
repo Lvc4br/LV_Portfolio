@@ -31,7 +31,7 @@ export default function Gallery3D() {
     () => workProjects.filter((project) =>
       activeSpecialty === "all" || project.specialties?.includes(activeSpecialty)
     ),
-    [activeSpecialty]
+    [activeSpecialty, workProjects]
   );
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function Gallery3D() {
                 {related.length ? (
                   <div className="discipline-card__projects">
                     <span className="eyebrow">PROJETOS RELACIONADOS</span>
-                    {related.map((project) => <Link key={project.id} to={`/work/3d/${project.id}`}>{project.title}<span aria-hidden="true">↗</span></Link>)}
+                    {related.map((project) => <Link key={project.id} to={`/work/3d/${project.id}`}>{project.apiTitle || project.title}<span aria-hidden="true">↗</span></Link>)}
                   </div>
                 ) : (
                   <p className="discipline-card__note">Ainda não há um estudo específico publicado nesta área. Esta seção será atualizada quando houver evidências visuais do processo.</p>
