@@ -85,11 +85,19 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     activeAnimationIndex = null;
     animationActions.forEach((action) => action.stop());
   };
-  const cleanup = () => {
-    stopAnimations();
+  const cancelBenchmark = () => {
     if (benchmarkFrame !== null) cancelAnimationFrame(benchmarkFrame);
     benchmarkFrame = null;
-    if (benchmarkActive) { benchmarkActive = false; benchmarkResolve?.({ cancelled: true }); benchmarkResolve = null; }
+    if (benchmarkActive) {
+      benchmarkActive = false;
+      const resolve = benchmarkResolve;
+      benchmarkResolve = null;
+      resolve?.({ cancelled: true });
+    }
+  };
+  const cleanup = () => {
+    stopAnimations();
+    cancelBenchmark();
     if (raf !== null) cancelAnimationFrame(raf);
     observer?.disconnect();
     visibilityObserver?.disconnect();
@@ -327,6 +335,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
           if (raf !== null) cancelAnimationFrame(raf);
           raf = null;
           pauseAnimationLoop();
+          cancelBenchmark();
         }
       }, { threshold: 0 });
       visibilityObserver.observe(container);
@@ -338,6 +347,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
         if (raf !== null) cancelAnimationFrame(raf);
         raf = null;
         pauseAnimationLoop();
+        cancelBenchmark();
       }
     };
     document.addEventListener("visibilitychange", visibilityHandler);
