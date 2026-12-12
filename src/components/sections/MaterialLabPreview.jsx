@@ -106,6 +106,9 @@ export default function MaterialLabPreview({
       };
     } catch {
       setUnavailable(true);
+      rendererRef.current = null;
+      renderRef.current = null;
+      materialRef.current = null;
       renderer?.dispose();
       geometry?.dispose();
       material?.dispose();
