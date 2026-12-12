@@ -1,6 +1,23 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 import { inspectModelRoot } from "./modelInspection.js";
 
+export function summarizePerformanceSample({ frames = 0, elapsedMs = 0, frameDurations = [], rendererInfo = {} } = {}) {
+  const averageFrameSubmissionMs = frameDurations.length
+    ? frameDurations.reduce((total, duration) => total + duration, 0) / frameDurations.length
+    : 0;
+  return {
+    fps: elapsedMs > 0 ? Number(((frames * 1000) / elapsedMs).toFixed(1)) : 0,
+    averageFrameSubmissionMs: Number(averageFrameSubmissionMs.toFixed(2)),
+    drawCalls: rendererInfo.render?.calls ?? 0,
+    triangles: rendererInfo.render?.triangles ?? 0,
+    geometries: rendererInfo.memory?.geometries ?? 0,
+    textures: rendererInfo.memory?.textures ?? 0,
+    programs: rendererInfo.programs?.length ?? 0,
+    elapsedMs: Number(elapsedMs.toFixed(0)),
+  };
+}
+
+
 export function handleViewerKeyboardShortcut(event, controls) {
   const key = event.key;
   if (key === "ArrowLeft") controls.rotateLeft(0.08);
@@ -51,6 +68,7 @@ export function normalizeModelRoot(THREE, root) {
 export async function createThreeScene(container, modelUrl, onContextLost = () => {}) {
   let THREE, scene, camera, renderer, controls, root, grid, observer, visibilityObserver, raf = null;
   let mixer = null, animationClock = null, animationFrame = null, activeAnimationIndex = null;
+  let benchmarkFrame = null, benchmarkActive = false, benchmarkResolve = null;
   let isInViewport = true, pageVisible = !document.hidden, visibilityHandler = null;
   let pmrem = null, environmentTarget = null, environmentScene = null, floor = null;
   let controlChangeHandler = null, contextLostHandler = null, keyboardHandler = null;
@@ -69,6 +87,9 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
   };
   const cleanup = () => {
     stopAnimations();
+    if (benchmarkFrame !== null) cancelAnimationFrame(benchmarkFrame);
+    benchmarkFrame = null;
+    if (benchmarkActive) { benchmarkActive = false; benchmarkResolve?.({ cancelled: true }); benchmarkResolve = null; }
     if (raf !== null) cancelAnimationFrame(raf);
     observer?.disconnect();
     visibilityObserver?.disconnect();
@@ -238,6 +259,54 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       startAnimationLoop();
       return true;
     };
+    const runBenchmark = (durationMs = 2000) => {
+      if (!renderer) return Promise.resolve({ cancelled: true });
+      if (activeAnimationIndex !== null) return Promise.reject(new Error("Pause a animação do modelo antes de iniciar a medição."));
+      if (benchmarkActive) return Promise.reject(new Error("Já existe uma medição em andamento."));
+      const boundedDuration = Math.min(5000, Math.max(1000, Number(durationMs) || 2000));
+
+      return new Promise((resolve) => {
+        benchmarkActive = true;
+        benchmarkResolve = resolve;
+        let startTimestamp = null;
+        let frames = 0;
+        const frameDurations = [];
+        const finish = (result) => {
+          benchmarkActive = false;
+          benchmarkFrame = null;
+          const complete = benchmarkResolve;
+          benchmarkResolve = null;
+          complete?.(result);
+        };
+        const tick = (timestamp) => {
+          if (!benchmarkActive) return;
+          if (destroyed || !isInViewport || !pageVisible) {
+            finish({ cancelled: true });
+            return;
+          }
+          if (startTimestamp === null) startTimestamp = timestamp;
+          const before = performance.now();
+          renderer.render(scene, camera);
+          frameDurations.push(performance.now() - before);
+          frames += 1;
+          const elapsedMs = timestamp - startTimestamp;
+          if (elapsedMs >= boundedDuration) {
+            finish({
+              cancelled: false,
+              ...summarizePerformanceSample({
+                frames,
+                elapsedMs,
+                frameDurations,
+                rendererInfo: renderer.info,
+              }),
+            });
+          } else {
+            benchmarkFrame = requestAnimationFrame(tick);
+          }
+        };
+        benchmarkFrame = requestAnimationFrame(tick);
+      });
+    };
     controlChangeHandler = render; controls.addEventListener("change",render);
     const resize = () => {
       const width = Math.max(1, container.clientWidth), height = Math.max(1, container.clientHeight);
@@ -278,6 +347,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
       THREE,scene,camera,renderer,controls,root,grid,floor,lights,render,animations,playAnimation,stopAnimations,
       stats:{meshes:stats.meshes,vertices:stats.vertices,triangles:stats.triangles,materials:stats.materials.size,dimensions:[dimensions.x,dimensions.y,dimensions.z].map(n=>n.toFixed(2)).join(" × ")},
       inspection: inspectModelRoot(root),
+      runBenchmark,
       destroy(){if(destroyed)return;destroyed=true;cleanup();}
     };
   } catch (error) {
