@@ -3,6 +3,48 @@ import { projects, projectStatusOrder, sortProjects } from "./projects.js";
 import { ptBRProjectContent } from "./ptBRProjectContent.js";
 
 describe("project catalogue integrity", () => {
+  it("defines evidence-backed disciplines and specialties for every 3D project", () => {
+    const allowedDisciplines = new Set([
+      "product-visualization",
+      "animation",
+      "architectural-research",
+      "technical-visualization",
+      "concept-design",
+      "materials",
+      "lighting",
+      "composition",
+    ]);
+    const allowedSpecialties = new Set([
+      "product-visualization",
+      "animation",
+      "technical-visualization",
+      "material-lighting",
+      "wireframe-topology",
+    ]);
+    const threeDProjects = projects.filter(({ area }) => area === "3d");
+
+    threeDProjects.forEach((project) => {
+      expect(Array.isArray(project.disciplines), project.id).toBe(true);
+      expect(Array.isArray(project.specialties), project.id).toBe(true);
+      project.disciplines.forEach((tag) => {
+        expect(allowedDisciplines.has(tag), `${project.id}: unknown discipline ${tag}`).toBe(true);
+      });
+      project.specialties.forEach((tag) => {
+        expect(allowedSpecialties.has(tag), `${project.id}: unknown specialty ${tag}`).toBe(true);
+      });
+    });
+  });
+
+  it("does not promote concept-only work into unsupported technical specialties", () => {
+    const jewelry = projects.find(({ id }) => id === "jewelry");
+    const colosseum = projects.find(({ id }) => id === "colosseum");
+    const planetary = projects.find(({ id }) => id === "planetary-scene");
+
+    expect(jewelry.specialties).toEqual([]);
+    expect(colosseum.specialties).toEqual(["technical-visualization"]);
+    expect(planetary.specialties).toContain("wireframe-topology");
+  });
+
   it("connects the Playdate project to its committed GLB model", () => {
     const playdate = projects.find(({ id }) => id === "handheld-console");
 
