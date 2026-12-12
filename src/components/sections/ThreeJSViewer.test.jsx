@@ -24,6 +24,17 @@ function createSceneResult() {
     grid: { visible: true },
     lights: [{ intensity: 1.9 }, { intensity: 2.8 }, { intensity: 1.2 }],
     stats: { meshes: 2, vertices: 120, triangles: 40, materials: 1, dimensions: "2 × 1 × 1" },
+    inspection: {
+      nodeCount: 3,
+      hierarchy: [
+        { name: "Scene", type: "Scene", depth: 0, visible: true, isMesh: false },
+        { name: "Body", type: "Mesh", depth: 1, visible: true, isMesh: true },
+      ],
+      hierarchyTruncated: true,
+      meshes: [{ name: "Body", geometry: "BufferGeometry", vertices: 120, triangles: 40, materials: ["Paint"] }],
+      materials: [{ name: "Paint", type: "MeshPhysicalMaterial", metalness: 0.7, roughness: 0.25, opacity: 1, transparent: false, color: "#aabbcc" }],
+      textures: [{ name: "Base color", slot: "map", format: null, width: 1024, height: 512 }],
+    },
     animations: [],
     render: vi.fn(),
     destroy: vi.fn(),
@@ -50,6 +61,21 @@ describe("ThreeJSViewer", () => {
     expect(screen.getByRole("button", { name: "Grade" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reenquadrar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument();
+  });
+
+
+  it("shows scene hierarchy, PBR material values and texture metadata", async () => {
+    createThreeScene.mockResolvedValueOnce(createSceneResult());
+    render(<ThreeJSViewer modelUrl="/models/inspected.glb" modelTitle="Inspected asset" compact />);
+    await screen.findByText("Modelo interativo · Inspected asset");
+
+    expect(screen.getByText("Hierarquia da cena")).toBeInTheDocument();
+    expect(screen.getByText("Body")).toBeInTheDocument();
+    expect(screen.getByText("Materiais PBR")).toBeInTheDocument();
+    expect(screen.getByText(/Metalness: 0.70 · Roughness: 0.25/)).toBeInTheDocument();
+    expect(screen.getByText("Texturas")).toBeInTheDocument();
+    expect(screen.getByText("1024 × 512 px")).toBeInTheDocument();
+    expect(screen.getByText(/primeiros 100 nós/i)).toBeInTheDocument();
   });
 
   it("exposes keyboard instructions and labels the focused canvas with the model identity", async () => {
