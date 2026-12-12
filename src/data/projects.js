@@ -66,6 +66,8 @@ export const projects = [
     title: "ATEM Mini Pro",
     category: "3D",
     area: "3d",
+    disciplines: ["product-visualization"],
+    specialties: ["product-visualization"],
     status: "Complete",
     tools: ["Blender"],
     description:
@@ -104,6 +106,8 @@ export const projects = [
     title: "Playdate Console",
     category: "3D",
     area: "3d",
+    disciplines: ["product-visualization","animation"],
+    specialties: ["product-visualization","animation"],
     status: "Complete",
     modelUrl: `${import.meta.env.BASE_URL}models/inbox/gameboy.glb`,
     tools: ["Blender"],
@@ -147,6 +151,8 @@ export const projects = [
     title: "Colosseum",
     category: "3D",
     area: "3d",
+    disciplines: ["architectural-research","technical-visualization"],
+    specialties: ["technical-visualization"],
     status: "In progress",
     tools: ["Blender", "Architecture study", "Historical references"],
     description:
@@ -206,6 +212,8 @@ export const projects = [
     title: "Constelação Floral",
     category: "3D",
     area: "3d",
+    disciplines: ["concept-design"],
+    specialties: [],
     status: "In progress",
     tools: ["Blender", "Concept design", "AI-assisted briefing"],
     description:
@@ -254,6 +262,8 @@ export const projects = [
     title: "Coca-Cola Bottle",
     category: "3D",
     area: "3d",
+    disciplines: ["product-visualization","materials","lighting"],
+    specialties: ["product-visualization","material-lighting"],
     status: "Complete",
     tools: ["Blender"],
     description:
@@ -284,6 +294,8 @@ export const projects = [
     title: "Planetary Scene",
     category: "3D",
     area: "3d",
+    disciplines: ["materials","lighting","composition"],
+    specialties: ["material-lighting","wireframe-topology"],
     status: "Complete",
     tools: ["Blender"],
     description:
@@ -320,6 +332,8 @@ export const projects = [
     title: "Laser Interaction Study",
     category: "3D",
     area: "3d",
+    disciplines: ["lighting","animation","composition"],
+    specialties: ["material-lighting","animation"],
     status: "Complete",
     tools: ["Blender"],
     description:
