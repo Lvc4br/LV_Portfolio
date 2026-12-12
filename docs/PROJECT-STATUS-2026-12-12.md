@@ -109,8 +109,8 @@ Cuidados:
 ## 8. Pendências e riscos
 
 1. A fila de PRs está extensa e empilhada; revisar e integrar em ordem de dependência.
-2. Concluir CI da PR #79 e revisar os testes antes de avançar.
-3. Produzir breakdowns reais dos três projetos prioritários, com material de processo fornecido/confirmado.
+2. Fazer revisão visual manual das etapas 14–17 e revisar a cadeia antes de qualquer merge.
+3. Continuar ampliando breakdowns somente quando novas evidências de produção forem disponibilizadas.
 4. Fazer revisão visual manual em desktop e celular.
 5. Decidir o domínio oficial antes de canonical/OG.
 6. Triar PRs antigas e atualizações de dependências separadamente.
@@ -118,11 +118,33 @@ Cuidados:
 
 ## 9. Próximas ações
 
-1. Verificar o resultado da execução CI #49028229657; corrigir se ainda falhar.
-2. Revisar a PR #79 com CI verde.
-3. Auditar a cadeia #63–#73 e os checks antes de qualquer merge.
-4. Iniciar os breakdowns de Planetary Scene, Laser Interaction Study e ATEM Mini Pro, mantendo a autoria e os métodos estritamente fiéis às evidências.
+1. Revisar visualmente as etapas 14–17 em desktop e celular.
+2. Auditar a cadeia de PRs #63–#83 e confirmar dependências antes de qualquer merge.
+3. Prosseguir com os próximos projetos somente com evidências de processo verificáveis.
+4. Decidir o domínio oficial antes de canonical/OG.
 5. Atualizar este relatório após mudanças relevantes de CI, merge, conteúdo ou publicação.
+
+
+## 11. Atualização incremental — etapas 15 a 17 (12/12/2026)
+
+Após a fotografia inicial deste relatório, foram criadas três PRs Draft encadeadas, todas sem merge:
+
+| Etapa | Projeto | PR | CI |
+|---|---|---:|---|
+| 15 | Planetary Scene | [#81](https://github.com/Lvc4br/LV_Portfolio/pull/81) | **success** — run [49029045832](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029045832) |
+| 16 | Laser Interaction Study | [#82](https://github.com/Lvc4br/LV_Portfolio/pull/82) | **success** — run [49029239660](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029239660) |
+| 17 | ATEM Mini Pro | [#83](https://github.com/Lvc4br/LV_Portfolio/pull/83) | Em execução na última consulta — run [49029376335](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029376335) |
+
+### Conteúdo implementado
+- **Planetary Scene:** organiza seis renders, um estudo de material e um estudo de wireframe; explicita ausência de arquivos-fonte e de métricas de geometria/render.
+- **Laser Interaction Study:** organiza quatro imagens e um vídeo; descreve o que está visível sem atribuir sistemas de partículas, volumetria, shaders ou simulação não comprovados.
+- **ATEM Mini Pro:** organiza cinco vistas em três perspectivas externas, uma vista superior e uma vista traseira; não apresenta o resultado como CAD ou documentação de fabricação.
+
+Cada PR adiciona navegação para a seção de leitura técnica, conteúdo de evidência e limites, além de testes automatizados. As PRs #81 e #82 passaram lint, testes e builds; a #83 aguarda conclusão do CI.
+
+**Limitação comum:** os repositórios atuais não oferecem arquivos-fonte de produção suficientes para afirmar detalhes de malha, nós, UVs, modificadores, parâmetros de render ou métricas. As páginas evitam inventar esses dados.
+
+**Estado de publicação:** nenhuma dessas mudanças está na `main`; PRs Draft não equivalem a funcionalidades publicadas. Revisão visual manual ainda pendente.
 
 ## 10. Links
 
