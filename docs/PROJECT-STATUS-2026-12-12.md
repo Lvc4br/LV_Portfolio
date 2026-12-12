@@ -133,14 +133,14 @@ Após a fotografia inicial deste relatório, foram criadas três PRs Draft encad
 |---|---|---:|---|
 | 15 | Planetary Scene | [#81](https://github.com/Lvc4br/LV_Portfolio/pull/81) | **success** — run [49029045832](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029045832) |
 | 16 | Laser Interaction Study | [#82](https://github.com/Lvc4br/LV_Portfolio/pull/82) | **success** — run [49029239660](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029239660) |
-| 17 | ATEM Mini Pro | [#83](https://github.com/Lvc4br/LV_Portfolio/pull/83) | Em execução na última consulta — run [49029376335](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029376335) |
+| 17 | ATEM Mini Pro | [#83](https://github.com/Lvc4br/LV_Portfolio/pull/83) | **success** — run [49029376335](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49029376335) |
 
 ### Conteúdo implementado
 - **Planetary Scene:** organiza seis renders, um estudo de material e um estudo de wireframe; explicita ausência de arquivos-fonte e de métricas de geometria/render.
 - **Laser Interaction Study:** organiza quatro imagens e um vídeo; descreve o que está visível sem atribuir sistemas de partículas, volumetria, shaders ou simulação não comprovados.
 - **ATEM Mini Pro:** organiza cinco vistas em três perspectivas externas, uma vista superior e uma vista traseira; não apresenta o resultado como CAD ou documentação de fabricação.
 
-Cada PR adiciona navegação para a seção de leitura técnica, conteúdo de evidência e limites, além de testes automatizados. As PRs #81 e #82 passaram lint, testes e builds; a #83 aguarda conclusão do CI.
+Cada PR adiciona navegação para a seção de leitura técnica, conteúdo de evidência e limites, além de testes automatizados. As PRs #81, #82 e #83 passaram auditoria de dependências, lint, testes, build de produção e build para GitHub Pages.
 
 **Limitação comum:** os repositórios atuais não oferecem arquivos-fonte de produção suficientes para afirmar detalhes de malha, nós, UVs, modificadores, parâmetros de render ou métricas. As páginas evitam inventar esses dados.
 
