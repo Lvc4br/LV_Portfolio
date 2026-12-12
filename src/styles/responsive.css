@@ -1221,3 +1221,285 @@ body.is-3d-fullscreen { overflow: hidden; }
     max-height: 34vh;
   }
 }
+
+
+/* Stage 5 — combined project discovery filters. */
+.work-index__filter-groups {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.work-index__filter-group {
+  display: grid;
+  gap: 9px;
+}
+.work-index__filter-label {
+  color: var(--muted);
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .12em;
+}
+.work-index__filter-group .work-index__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.work-index__result {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.work-index__reset {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+}
+.work-index__reset:hover {
+  border-color: var(--accent1);
+  color: var(--text);
+}
+.work-index__empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  min-height: 250px;
+  align-content: center;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px dashed var(--line);
+  background: var(--surface);
+}
+.work-index__empty h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.04em;
+}
+.work-index__empty p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.work-index__empty .button {
+  margin-top: 8px;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .work-index__toolbar {
+    align-items: stretch;
+  }
+  .work-index__filter-group .work-index__filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-index__filter-group .work-index__filter {
+    min-width: 0;
+    padding-inline: 9px;
+    overflow-wrap: anywhere;
+  }
+  .work-index__result {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+
+/* Stage 6 — contextual navigation for long-form project case studies. */
+.project-detail__section-nav {
+  position: sticky;
+  z-index: 12;
+  top: 82px;
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 34px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+.project-detail__section-nav-label {
+  color: var(--muted);
+  font: 9px/1.4 var(--mono);
+  letter-spacing: .12em;
+}
+.project-detail__section-nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.project-detail__section-nav a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 10px var(--mono);
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.project-detail__section-nav a:hover,
+.project-detail__section-nav a:focus-visible {
+  border-color: var(--accent1);
+  background: var(--surface);
+  color: var(--text);
+}
+.project-detail__section-nav a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+#project-prototype,
+#project-model,
+#project-video,
+#project-gallery,
+#project-architecture,
+#project-story,
+#project-code,
+#project-facts {
+  scroll-margin-top: 150px;
+}
+@media (max-width: 760px) {
+  .project-detail__section-nav {
+    top: 72px;
+    margin: 18px 0 28px;
+    padding: 10px;
+  }
+  .project-detail__section-nav > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: thin;
+  }
+  .project-detail__section-nav a {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+  #project-prototype,
+  #project-model,
+  #project-video,
+  #project-gallery,
+  #project-architecture,
+  #project-story,
+  #project-code,
+  #project-facts {
+    scroll-margin-top: 132px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-detail__section-nav a { transition: none; }
+}
+
+
+/* Stage 7 — resilient image evidence and model identity. */
+.project-detail__image-fallback {
+  display: grid;
+  min-height: clamp(260px, 42vw, 620px);
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+.project-detail__image-fallback strong {
+  color: var(--text);
+  font-size: clamp(18px, 2.5vw, 26px);
+}
+.project-detail__image-fallback > span:last-child {
+  max-width: 420px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.project-detail__image-label {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  color: var(--accent1);
+  font: 9px/1.4 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.threejs-viewer__stage img,
+.project-detail__image img {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .project-detail__image-fallback {
+    min-height: 260px;
+    padding: 20px;
+  }
+}
+
+
+/* Stage 8 — responsive rendering budget for the interactive model viewer. */
+.threejs-viewer__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+.project-detail__thumbnails img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .threejs-viewer__stage {
+    contain: layout paint;
+  }
+}
+
+
+/* Stage 9 — keyboard guidance for the interactive 3D canvas. */
+.threejs-viewer__keyboard-help {
+  max-width: 42ch;
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.threejs-viewer__canvas:focus-visible {
+  outline: 3px solid var(--accent1);
+  outline-offset: 4px;
+}
+
+
+/* Stage 14 — visible specialty metadata and focused 3D discovery. */
+.project-card__specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.project-card__specialties span {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent1) 48%, var(--line));
+  color: var(--text);
+  font: 9px/1.35 var(--mono);
+  letter-spacing: .025em;
+}
+.work-index--3d .work-index__toolbar {
+  margin-top: -8px;
+}
+.work-index--3d .work-index__filter-groups {
+  width: 100%;
+}
+.work-index--3d .work-index__filter-group .work-index__filters {
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .project-card__specialties span {
+    font-size: 9px;
+  }
+}

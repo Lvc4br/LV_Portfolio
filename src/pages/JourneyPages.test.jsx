@@ -1,11 +1,20 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Academic from "./Academic.jsx";
 import TCC from "./TCC.jsx";
 import Experience from "./Experience.jsx";
 import InteractiveLab from "./InteractiveLab.jsx";
+
+vi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
+  default: ({ roughness, metalness, clearcoat, emissiveIntensity }) => (
+    <div
+      role="img"
+      aria-label={`Prévia Three.js: rugosidade ${Math.round(roughness * 100)}%, metalness ${Math.round(metalness * 100)}%, verniz ${Math.round(clearcoat * 100)}%, emissão ${emissiveIntensity.toFixed(2)}`}
+    />
+  ),
+}));
 
 describe("portfolio journey pages", () => {
   it("describes academic work and links to the professional journey", () => {
@@ -26,15 +35,28 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: "EGT Engenharia" })).toBeInTheDocument();
     expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
     expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
   });
 
-  it("updates the visual playground and restores its default values", async () => {
+  it("updates real material parameters and restores their defaults", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><InteractiveLab /></MemoryRouter>);
-    const radius = screen.getAllByRole("slider")[0];
-    fireEvent.change(radius, { target: { value: "60" } });
-    expect(screen.getByRole("img", { name: /raio 60px/i })).toBeInTheDocument();
+    const [roughness, metalness, clearcoat, emissive] = screen.getAllByRole("slider");
+
+    expect(roughness).toHaveValue("0.28");
+    expect(screen.getByRole("img", { name: /rugosidade 28%, metalness 72%/i })).toBeInTheDocument();
+
+    fireEvent.change(roughness, { target: { value: "0.6" } });
+    expect(roughness).toHaveValue("0.6");
+    expect(screen.getByRole("img", { name: /rugosidade 60%/i })).toBeInTheDocument();
+    expect(screen.getByText(/roughness: 0.60/)).toBeInTheDocument();
+
+    fireEvent.change(metalness, { target: { value: "0.2" } });
+    fireEvent.change(clearcoat, { target: { value: "0.9" } });
+    fireEvent.change(emissive, { target: { value: "1.1" } });
+    expect(screen.getByRole("img", { name: /metalness 20%, verniz 90%, emissão 1.10/i })).toBeInTheDocument();
+
     await user.click(screen.getByRole("button", { name: /restaurar parâmetros/i }));
-    expect(screen.getByRole("img", { name: /raio 42px/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /rugosidade 28%, metalness 72%, verniz 65%, emissão 0.25/i })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Navbar from "./Navbar.jsx";
 
 function RouteState() {
@@ -61,5 +61,39 @@ describe("primary navigation destinations", () => {
 
     await user.click(screen.getByRole("link", { name: "Contato" }));
     expect(screen.getByTestId("route-state")).toHaveTextContent('{"scrollTo":"contact"}');
+  });
+
+  it("starts observing home anchors when the lazy-loaded sections appear", async () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    class MockIntersectionObserver {
+      observe = observe;
+      disconnect = disconnect;
+      constructor() {}
+    }
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Navbar />
+      </MemoryRouter>
+    );
+
+    expect(observe).not.toHaveBeenCalled();
+    const about = document.createElement("section");
+    about.id = "about";
+    const contact = document.createElement("section");
+    contact.id = "contact";
+    document.body.append(about, contact);
+
+    await waitFor(() => expect(observe).toHaveBeenCalledTimes(2));
+    expect(observe).toHaveBeenCalledWith(about);
+    expect(observe).toHaveBeenCalledWith(contact);
+
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    about.remove();
+    contact.remove();
+    vi.unstubAllGlobals();
   });
 });

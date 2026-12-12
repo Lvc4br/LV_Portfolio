@@ -2,62 +2,115 @@ import { useMemo, useState } from "react";
 import { projects, sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 
-const filters = [
+const areaFilters = [
+  { id: "all", label: "Todas as áreas" },
+  { id: "3d", label: "3D" },
+  { id: "code", label: "Programação" },
+];
+
+const statusFilters = [
   { id: "all", label: "Todos" },
   { id: "complete", label: "Concluídos" },
   { id: "progress", label: "Em andamento" },
   { id: "studies", label: "Estudos e planejados" },
 ];
 
+function matchesStatus(project, status) {
+  if (status === "all") return true;
+  if (status === "complete") return project.status === "Complete";
+  if (status === "progress") return project.status === "In progress";
+  return ["Planned", "Archive", "Unspecified"].includes(project.status);
+}
+
 export default function Work() {
-  const [activeFilter, setActiveFilter] = useState("all");
+  const [activeArea, setActiveArea] = useState("all");
+  const [activeStatus, setActiveStatus] = useState("all");
+
   const visibleProjects = useMemo(() => {
-    const matchingProjects = projects.filter((project) => {
-      if (activeFilter === "all") return true;
-      if (activeFilter === "complete") return project.status === "Complete";
-      if (activeFilter === "progress") return project.status === "In progress";
-      return ["Planned", "Archive", "Unspecified"].includes(project.status);
-    });
+    const matchingProjects = projects.filter((project) =>
+      (activeArea === "all" || project.area === activeArea) &&
+      matchesStatus(project, activeStatus)
+    );
 
     return sortProjects(matchingProjects);
-  }, [activeFilter]);
+  }, [activeArea, activeStatus]);
+
+  const resetFilters = () => {
+    setActiveArea("all");
+    setActiveStatus("all");
+  };
 
   return (
-    <>
-      <section className="section work-index">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">01 / Projetos selecionados</span>
-            <div>
-              <h1 className="section-title">Ideias que ganham forma.</h1>
-              <p className="section-copy">
-                Uma coleção completa de projetos de 3D, programação e interfaces. Use os filtros para explorar o estágio de cada trabalho; os atalhos 3D e Código da navegação separam as áreas.
-              </p>
+    <section className="section work-index">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">01 / Projetos selecionados</span>
+          <div>
+            <h1 className="section-title">Ideias que ganham forma.</h1>
+            <p className="section-copy">
+              Explore trabalhos de computação gráfica, desenvolvimento de sistemas e interfaces.
+              Combine os filtros para encontrar projetos por área e etapa de desenvolvimento.
+            </p>
+          </div>
+        </div>
+
+        <div className="work-index__toolbar">
+          <div className="work-index__filter-groups">
+            <div className="work-index__filter-group" role="group" aria-label="Filtrar projetos por área">
+              <span className="work-index__filter-label">ÁREA</span>
+              <div className="work-index__filters">
+                {areaFilters.map((filter) => (
+                  <button
+                    key={filter.id}
+                    className="work-index__filter"
+                    type="button"
+                    aria-pressed={activeArea === filter.id}
+                    onClick={() => setActiveArea(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="work-index__filter-group" role="group" aria-label="Filtrar projetos por situação">
+              <span className="work-index__filter-label">SITUAÇÃO</span>
+              <div className="work-index__filters">
+                {statusFilters.map((filter) => (
+                  <button
+                    key={filter.id}
+                    className="work-index__filter"
+                    type="button"
+                    aria-pressed={activeStatus === filter.id}
+                    onClick={() => setActiveStatus(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-
-          <div className="work-index__toolbar">
-            <div className="work-index__filters" role="group" aria-label="Filtrar projetos">
-              {filters.map((filter) => (
-                <button
-                  key={filter.id}
-                  className="work-index__filter"
-                  type="button"
-                  aria-pressed={activeFilter === filter.id}
-                  onClick={() => setActiveFilter(filter.id)}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
+          <div className="work-index__result">
             <p className="work-index__count" aria-live="polite" aria-atomic="true">
               {String(visibleProjects.length).padStart(2, "0")} PROJETOS
             </p>
+            {(activeArea !== "all" || activeStatus !== "all") && (
+              <button className="work-index__reset" type="button" onClick={resetFilters}>
+                Limpar filtros
+              </button>
+            )}
           </div>
-
-          <ProjectGrid projects={visibleProjects} />
         </div>
-      </section>
-    </>
+
+        {visibleProjects.length > 0 ? (
+          <ProjectGrid projects={visibleProjects} />
+        ) : (
+          <div className="work-index__empty" role="status">
+            <h2>Nenhum projeto encontrado.</h2>
+            <p>Não há projetos nesta combinação de área e situação.</p>
+            <button className="button" type="button" onClick={resetFilters}>Mostrar todos os projetos</button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

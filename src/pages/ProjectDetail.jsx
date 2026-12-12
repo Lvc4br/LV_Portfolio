@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
+import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
+import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
+import { atemMiniProBreakdown } from "../data/atemMiniProBreakdown.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
+import { hasProjectArchitecture } from "../data/projectArchitecture.js";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
+
+const galleryKindLabels = {
+  render: "Render 3D",
+  reference: "Referência histórica",
+  concept: "Painel conceitual",
+  material: "Estudo de material",
+  wireframe: "Estudo de malha",
+  screenshot: "Captura de tela",
+  interface: "Design de interface",
+};
 
 function ProjectGallery({ title, images, imageLabel }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState(() => new Set());
   const touchStartX = useRef(0);
   const selectedImage = images[selectedIndex];
 
@@ -33,7 +48,22 @@ function ProjectGallery({ title, images, imageLabel }) {
           if (Math.abs(delta) > 45) showImage(delta > 0 ? -1 : 1);
         }}
       >
-        <img src={selectedImage.src} alt={selectedImage.alt} />
+        {failedImages.has(selectedImage.src) ? (
+          <div className="project-detail__image-fallback" role="img" aria-label={`Imagem indisponível: ${selectedImage.alt}`}>
+            <span className="eyebrow">ARQUIVO INDISPONÍVEL</span>
+            <strong>Não foi possível carregar esta imagem.</strong>
+            <span>O registro continua listado na galeria.</span>
+          </div>
+        ) : (
+          <img
+            src={selectedImage.src}
+            alt={selectedImage.alt}
+            decoding="async"
+            loading={selectedIndex === 0 ? "eager" : "lazy"}
+            fetchPriority={selectedIndex === 0 ? "high" : "auto"}
+            onError={() => setFailedImages((current) => new Set(current).add(selectedImage.src))}
+          />
+        )}
         {images.length > 1 && (
           <div className="project-detail__gallery-controls">
             <button type="button" onClick={() => showImage(-1)} aria-label="Imagem anterior">
@@ -46,7 +76,11 @@ function ProjectGallery({ title, images, imageLabel }) {
           </div>
         )}
         <figcaption>
-          {imageLabel && <span className="project-detail__image-label">{imageLabel}</span>}
+          {(galleryKindLabels[selectedImage.kind] || imageLabel) && (
+            <span className="project-detail__image-label">
+              {galleryKindLabels[selectedImage.kind] || imageLabel}
+            </span>
+          )}
           <span>{selectedImage.alt}</span>
         </figcaption>
       </figure>
@@ -73,7 +107,7 @@ function ProjectGallery({ title, images, imageLabel }) {
 
 function ProjectVideo({ title, video, poster }) {
   return (
-    <section className="project-detail__video" aria-label={`Vídeo de ${title}`}>
+    <section id="project-video" className="project-detail__video" aria-label={`Vídeo de ${title}`}>
       <h2 className="eyebrow">{video.title}</h2>
       <video
         controls
@@ -104,6 +138,11 @@ export default function ProjectDetail({ area }) {
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
   const projectId = project?.area === area ? project.id : null;
+  const technicalBreakdown = {
+    "planetary-scene": planetarySceneBreakdown,
+    "laser-study": laserStudyBreakdown,
+    "atem-mini-pro": atemMiniProBreakdown,
+  }[project?.id] ?? null;
   const lastTrackedProjectId = useRef(null);
 
   useEffect(() => {
@@ -136,6 +175,17 @@ export default function ProjectDetail({ area }) {
     : project.image
       ? [{ src: project.image, alt: project.imageAlt }]
       : [];
+  const sectionNavigation = [
+    project.prototypeFile && { id: "project-prototype", label: "Protótipo" },
+    project.area === "3d" && { id: "project-model", label: "Visualização 3D" },
+    project.video && { id: "project-video", label: "Vídeo" },
+    galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
+    hasProjectArchitecture(project.id) && { id: "project-architecture", label: "Arquitetura" },
+    project.caseStudy && { id: "project-story", label: "Processo" },
+    technicalBreakdown && { id: "project-breakdown", label: "Leitura técnica" },
+    project.codeSample && { id: "project-code", label: "Código" },
+    { id: "project-facts", label: "Detalhes" },
+  ].filter(Boolean);
 
   return (
     <>
@@ -151,6 +201,15 @@ export default function ProjectDetail({ area }) {
             </div>
             <p className="project-detail__summary">{project.description}</p>
           </header>
+
+          <nav className="project-detail__section-nav" aria-label="Navegação do estudo de caso">
+            <span className="project-detail__section-nav-label">NESTA PÁGINA</span>
+            <div>
+              {sectionNavigation.map((item) => (
+                <a key={item.id} href={`#${item.id}`}>{item.label}</a>
+              ))}
+            </div>
+          </nav>
 
           {project.galleryNotice && (
             <p className="project-detail__notice">{project.galleryNotice}</p>
@@ -188,7 +247,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.prototypeFile && (
-            <section className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
+            <section id="project-prototype" className="project-detail__interactive" aria-label="Protótipo interativo do projeto">
               <div className="project-detail__interactive-heading">
                 <div>
                   <span className="eyebrow">Protótipo interativo</span>
@@ -210,7 +269,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.area === "3d" && !project.modelUrl && (
-            <section className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
+            <section id="project-model" className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
                 <span>GLB / GLTF</span>
@@ -229,7 +288,9 @@ export default function ProjectDetail({ area }) {
           )}
 
           {area === "3d" && project.modelUrl && (
-            <ThreeJSViewer modelUrl={project.modelUrl} />
+            <div id="project-model" className="project-detail__model-anchor">
+              <ThreeJSViewer modelUrl={project.modelUrl} modelTitle={project.title} />
+            </div>
           )}
 
           {project.video && (
@@ -241,7 +302,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {galleryImages.length > 0 && (
-            <section className="project-detail__preview" aria-label="Prévia visual do projeto">
+            <section id="project-gallery" className="project-detail__preview" aria-label="Prévia visual do projeto">
               <div className="project-detail__preview-heading">
                 <span className="eyebrow">Exploração visual</span>
                 <span>{String(galleryImages.length).padStart(2, "0")} {galleryImages.length === 1 ? "IMAGEM" : "IMAGENS"}</span>
@@ -257,8 +318,39 @@ export default function ProjectDetail({ area }) {
 
           <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
 
+          {technicalBreakdown && (
+            <section id="project-breakdown" className="project-detail__story" aria-labelledby="project-breakdown-title">
+              <div className="project-detail__story-heading">
+                <span className="eyebrow">Evidências / análise técnica</span>
+                <h2 id="project-breakdown-title">{technicalBreakdown.title}</h2>
+                <p>{technicalBreakdown.intro}</p>
+              </div>
+              <div className="project-detail__case-study">
+                {technicalBreakdown.groups.map((group) => (
+                  <section key={group.title}>
+                    <span className="eyebrow">{group.evidence}</span>
+                    <h3>{group.title}</h3>
+                    <strong>{group.count}</strong>
+                    <p>{group.description}</p>
+                  </section>
+                ))}
+              </div>
+              <div className="project-detail__case-study" aria-label="Limites das evidências disponíveis">
+                <section>
+                  <span className="eyebrow">Transparência técnica</span>
+                  <h3>O que ainda não é possível afirmar</h3>
+                  <ul>
+                    {technicalBreakdown.limitations.map((limitation) => (
+                      <li key={limitation}>{limitation}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </section>
+          )}
+
           {project.caseStudy && (
-            <section className="project-detail__story" aria-label="Processo e decisões do projeto">
+            <section id="project-story" className="project-detail__story" aria-label="Processo e decisões do projeto">
               <div className="project-detail__story-heading">
                 <span className="eyebrow">Por trás do projeto</span>
                 <h2>Processo, decisões e resultado.</h2>
@@ -276,7 +368,7 @@ export default function ProjectDetail({ area }) {
           )}
 
           {project.codeSample && (
-            <section className="project-detail__code" aria-labelledby="project-code-title">
+            <section id="project-code" className="project-detail__code" aria-labelledby="project-code-title">
               <div className="project-detail__story-heading">
                 <span className="eyebrow">{project.codeSample.language} / TRECHO DO CÓDIGO-FONTE</span>
                 <h2 id="project-code-title">{project.codeSample.title}</h2>
@@ -295,7 +387,7 @@ export default function ProjectDetail({ area }) {
             </div>
           )}
 
-          <div className="project-detail__facts">
+          <div id="project-facts" className="project-detail__facts">
             {project.tools.length > 0 && (
               <section>
                 <span className="eyebrow">Ferramentas</span>

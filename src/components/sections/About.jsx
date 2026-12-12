@@ -14,28 +14,33 @@ export default function About() {
           </div>
         </div>
 
-        <div className="timeline">
-          <div>
-            <span>01 / 3D</span>
-            <strong>Modelagem e Technical Art</strong>
-            <p>
-              Estudos no Blender, materiais, iluminação, otimização de assets e apresentação interativa de modelos.
-            </p>
-          </div>
-          <div>
-            <span>02 / SOFTWARE</span>
-            <strong>Desenvolvimento de sistemas</strong>
-            <p>
-              Python, APIs, bancos de dados, aplicações web e automações documentadas com testes e integração contínua.
-            </p>
-          </div>
-          <div>
-            <span>03 / IA</span>
-            <strong>Automação e inteligência artificial</strong>
-            <p>
-              Exploro IA para apoiar desenvolvimento, análise e fluxos de trabalho, mantendo revisão humana e validação técnica.
-            </p>
-          </div>
+        <div className="about-grid">
+          <article className="about-card about-card--feature">
+            <span className="about-card__index">01 / 3D</span>
+            <div>
+              <h3>Modelagem e Technical Art</h3>
+              <p>Estudos no Blender, materiais, iluminação, otimização de assets e apresentação interativa de modelos.</p>
+            </div>
+            <span className="about-card__tag">COMPUTAÇÃO GRÁFICA</span>
+          </article>
+
+          <article className="about-card about-card--software">
+            <span className="about-card__index">02 / SOFTWARE</span>
+            <div>
+              <h3>Desenvolvimento de sistemas</h3>
+              <p>Python, APIs, bancos de dados, aplicações web e automações documentadas com testes e integração contínua.</p>
+            </div>
+            <span className="about-card__tag">ENGENHARIA DE SOFTWARE</span>
+          </article>
+
+          <article className="about-card about-card--ai">
+            <span className="about-card__index">03 / IA</span>
+            <div>
+              <h3>Automação e inteligência artificial</h3>
+              <p>Exploro IA para apoiar desenvolvimento, análise e fluxos de trabalho, mantendo revisão humana e validação técnica.</p>
+            </div>
+            <span className="about-card__tag">TECNOLOGIA APLICADA</span>
+          </article>
         </div>
       </div>
     </section>

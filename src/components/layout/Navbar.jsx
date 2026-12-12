@@ -27,14 +27,36 @@ export default function Navbar() {
   }, [theme]);
 
   useEffect(() => {
-    const sections = ["about", "contact"].map((id) => document.getElementById(id)).filter(Boolean);
-    if (!sections.length || typeof IntersectionObserver === "undefined") return undefined;
+    if (typeof IntersectionObserver === "undefined") return undefined;
+
+    const observedSections = new Set();
     const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActiveSection(visible.target.id);
     }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    const observeSections = () => {
+      ["about", "contact"].forEach((id) => {
+        const section = document.getElementById(id);
+        if (section && !observedSections.has(section)) {
+          observedSections.add(section);
+          observer.observe(section);
+        }
+      });
+    };
+
+    // Home is lazy-loaded, so its anchor sections may not exist on first mount.
+    const mutations = new MutationObserver(observeSections);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    observeSections();
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+      observedSections.clear();
+    };
   }, []);
 
   const closeMenu = () => {
@@ -60,13 +82,13 @@ export default function Navbar() {
       <div className="container nav__inner">
         <NavLink className="nav__brand" to="/" end onClick={() => { closeMenu(); window.scrollTo(0, 0); }} aria-label="LT. — Início">LT<span>.</span></NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
-          <NavLink to="/work" end onClick={closeMenu} >Projetos</NavLink>
+          <NavLink to="/work" end onClick={closeMenu}>Projetos</NavLink>
           <NavLink to="/academic" onClick={closeMenu}>Jornada</NavLink>
           <NavLink to="/lab" onClick={closeMenu}>Lab</NavLink>
           <NavLink to="/work/3d" onClick={closeMenu}>3D</NavLink>
-          <NavLink to="/work/code" onClick={closeMenu} >Código</NavLink>
-          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""} >Sobre</NavLink>
-          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""} >Contato</NavLink>
+          <NavLink to="/work/code" onClick={closeMenu}>Código</NavLink>
+          <NavLink to="/" state={{ scrollTo: "about" }} onClick={closeMenu} className={() => activeSection === "about" ? "active" : ""}>Sobre</NavLink>
+          <NavLink to="/" state={{ scrollTo: "contact" }} onClick={goToContact} className={() => activeSection === "contact" ? "active" : ""}>Contato</NavLink>
         </nav>
         <button
           className="nav__theme"

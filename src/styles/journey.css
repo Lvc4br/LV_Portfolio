@@ -32,9 +32,6 @@
 .experience-entry .section-copy { font-size: 16px; }
 .journey-footnote { margin: 42px 0 22px; }
 .playground { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); border: 1px solid var(--line); background: var(--surface); }
-.playground__preview { position: relative; display: grid; place-items: center; min-height: 420px; overflow: hidden; background: radial-gradient(circle at center, rgba(197,204,211,.11), transparent 48%), #090909; }
-.playground__preview > span { position: absolute; bottom: 18px; left: 20px; color: var(--muted); font: 10px var(--mono); letter-spacing: .12em; }
-.playground__orb { border: 1px solid rgba(255,255,255,.75); border-radius: 32% 68% 61% 39% / 39% 36% 64% 61%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(197,204,211,.3) 28%, rgba(30,32,36,.95) 72%); transition: width .18s ease, height .18s ease, transform .18s ease, box-shadow .18s ease; }
 .playground__controls { display: flex; flex-direction: column; gap: 24px; padding: 28px; }
 .playground__controls label { display: grid; grid-template-columns: 1fr auto; gap: 14px; color: var(--muted); font: 12px var(--mono); }
 .playground__controls output { color: var(--text); }
@@ -47,6 +44,180 @@
   .journey-card .button { margin-top: 8px; }
   .tcc-facts { grid-template-columns: minmax(0, 1fr); }
   .experience-entry { gap: 28px; }
-  .playground__preview { min-height: 320px; }
 }
-@media (prefers-reduced-motion: reduce) { .playground__orb { transition: none; } }
+
+
+/* Stage 4 — editorial Bento layout for the profile's three disciplines. */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.about-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 270px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  overflow: hidden;
+  padding: clamp(22px, 3.2vw, 38px);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(197,204,211,.09), transparent 36%),
+    var(--surface);
+  transition: border-color .25s ease, transform .25s ease, background-color .25s ease;
+}
+.about-card--feature { grid-column: span 7; min-height: 340px; }
+.about-card--software { grid-column: span 5; }
+.about-card--ai { grid-column: 1 / -1; min-height: 210px; flex-direction: row; align-items: flex-end; }
+.about-card__index, .about-card__tag {
+  color: var(--accent1);
+  font: 10px/1.6 var(--mono);
+  letter-spacing: .1em;
+}
+.about-card h3 {
+  max-width: 560px;
+  font-size: clamp(24px, 3.1vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.about-card p {
+  max-width: 560px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.about-card__tag { align-self: flex-start; }
+.about-card--ai .about-card__tag { flex: 0 0 auto; }
+.experience-entry {
+  position: relative;
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.experience-entry:hover,
+.experience-entry:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--accent1);
+  box-shadow: 0 18px 48px rgba(0,0,0,.12);
+}
+.experience-entry__content { min-width: 0; }
+.experience-entry__line {
+  transition: background-color .25s ease, transform .25s ease;
+  transform-origin: left center;
+}
+.experience-entry:hover .experience-entry__line,
+.experience-entry:focus-within .experience-entry__line {
+  background: var(--accent1);
+  transform: scaleX(.72);
+}
+.experience-entry__link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--accent1);
+  color: var(--text);
+  font: 11px var(--mono);
+  letter-spacing: .04em;
+}
+.experience-entry__link span { transition: transform .2s ease; }
+.experience-entry__link:hover span,
+.experience-entry__link:focus-visible span { transform: translate(3px, -3px); }
+.contact__email {
+  display: flex;
+  width: min(820px, 100%);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 0 0 28px calc(120px + 40px);
+}
+.contact__email-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  font: 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+.contact__copy {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.contact__copy:hover { border-color: var(--accent1); }
+.contact__copy-status {
+  flex-basis: 100%;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-card--feature, .about-card--software, .about-card--ai { grid-column: 1; min-height: 0; }
+  .about-card--ai { flex-direction: column; align-items: flex-start; }
+  .experience-entry { padding: 22px; }
+  .contact__email { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-card, .experience-entry, .experience-entry__line, .experience-entry__link span {
+    transition: none;
+  }
+  .experience-entry:hover, .experience-entry:focus-within { transform: none; }
+}
+
+
+/* Stage 18 — actual Three.js material preview. */
+.material-lab-preview {
+  position: relative;
+  min-width: 0;
+  min-height: 420px;
+  overflow: hidden;
+  background: #090b10;
+}
+.material-lab-preview__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.material-lab-preview__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.material-lab-preview__caption {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  color: rgba(220,232,245,.62);
+  font: 10px var(--mono);
+  letter-spacing: .12em;
+  pointer-events: none;
+}
+.material-lab-preview__fallback {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  text-align: center;
+  font-size: 14px;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .material-lab-preview { min-height: 320px; }
+}

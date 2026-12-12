@@ -3,12 +3,27 @@ import tracker from "../../lib/analytics.js";
 
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
+const CONTACT_EMAIL = "lucatoniolo.br@gmail.com";
 
 export default function Contact() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyEmail() {
+    setCopyStatus("");
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API indisponível");
+      }
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopyStatus("E-mail copiado para a área de transferência.");
+    } catch {
+      setCopyStatus("Não foi possível copiar automaticamente. Use o link para abrir seu aplicativo de e-mail.");
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -77,6 +92,12 @@ export default function Contact() {
         </div>
 
         <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Currículo ↗</a></div>
+
+        <div className="contact__email">
+          <a className="contact__email-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <button className="contact__copy" type="button" onClick={copyEmail}>Copiar e-mail</button>
+          <span className="contact__copy-status" aria-live="polite" aria-atomic="true">{copyStatus}</span>
+        </div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -33,6 +33,118 @@ describe("project detail case study", () => {
       name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
     })).toBeInTheDocument();
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
+  });
+
+  it("prioritizes the lead gallery image and defers secondary images", async () => {
+    const user = userEvent.setup();
+    renderProject();
+
+    const leadImage = screen.getByRole("img", {
+      name: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro",
+    });
+    expect(leadImage).toHaveAttribute("loading", "eager");
+    expect(leadImage).toHaveAttribute("fetchpriority", "high");
+
+    const secondThumbnail = screen.getByRole("button", { name: /mostrar imagem 2:/i }).querySelector("img");
+    expect(secondThumbnail).toHaveAttribute("loading", "lazy");
+
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 2:/i }));
+    const selectedImage = screen.getByRole("img", { name: /ângulo alternativo/i });
+    expect(selectedImage).toHaveAttribute("loading", "lazy");
+    expect(selectedImage).toHaveAttribute("fetchpriority", "auto");
+  });
+
+  it("labels rendered images and historical reference plates accurately", () => {
+    renderProject();
+    expect(screen.getByText("Render 3D")).toBeInTheDocument();
+
+    const { unmount } = renderProject("/work/3d/colosseum");
+    expect(screen.getByText("Referência histórica")).toBeInTheDocument();
+    unmount();
+    renderProject("/work/3d/jewelry");
+    expect(screen.getByText("Painel conceitual")).toBeInTheDocument();
+  });
+
+  it("provides contextual in-page navigation to only the available project sections", () => {
+    renderProject();
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Galeria" })).toHaveAttribute("href", "#project-gallery");
+    expect(within(navigation).getByRole("link", { name: "Processo" })).toHaveAttribute("href", "#project-story");
+    expect(within(navigation).getByRole("link", { name: "Detalhes" })).toHaveAttribute("href", "#project-facts");
+    expect(within(navigation).queryByRole("link", { name: "Vídeo" })).not.toBeInTheDocument();
+    expect(document.getElementById("project-gallery")).toBeInTheDocument();
+    expect(document.getElementById("project-story")).toBeInTheDocument();
+    expect(document.getElementById("project-facts")).toBeInTheDocument();
+  });
+
+  it("shows the correct type for material and wireframe studies in the planetary gallery", async () => {
+    const user = userEvent.setup();
+    renderProject("/work/3d/planetary-scene");
+    expect(screen.getByText("Render 3D")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 7:/i }));
+    expect(screen.getAllByText("Estudo de material")).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 8:/i }));
+    expect(screen.getByText("Estudo de malha")).toBeInTheDocument();
+  });
+
+  it("presents a verified technical breakdown and explicit evidence limits for the planetary scene", () => {
+    renderProject("/work/3d/planetary-scene");
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
+
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
+    expect(within(breakdown).getByRole("heading", { name: "Leitura técnica das evidências" })).toBeInTheDocument();
+    expect(within(breakdown).getByText("6 registros")).toBeInTheDocument();
+    expect(within(breakdown).getAllByText("1 registro")).toHaveLength(2);
+    expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não há arquivos-fonte de cena vinculados/i)).toBeInTheDocument();
+  });
+
+  it("presents an evidence-based technical breakdown for the ATEM Mini Pro", () => {
+    renderProject("/work/3d/atem-mini-pro");
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
+
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
+    expect(within(breakdown).getByText("3 imagens")).toBeInTheDocument();
+    expect(within(breakdown).getAllByText("1 imagem")).toHaveLength(2);
+    expect(within(breakdown).getByRole("heading", { name: "Conexões traseiras" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não disponibiliza um arquivo-fonte Blender/i)).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não comprovam dimensões, tolerâncias/i)).toBeInTheDocument();
+  });
+
+  it("presents an evidence-based technical breakdown for the laser interaction study", () => {
+    renderProject("/work/3d/laser-study");
+
+    const navigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(navigation).getByRole("link", { name: "Leitura técnica" })).toHaveAttribute("href", "#project-breakdown");
+    expect(within(navigation).getByRole("link", { name: "Vídeo" })).toHaveAttribute("href", "#project-video");
+
+    const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
+    expect(within(breakdown).getAllByText("2 imagens")).toHaveLength(2);
+    expect(within(breakdown).getByText("1 vídeo")).toBeInTheDocument();
+    expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não há evidência publicada de valores de emissão/i)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Vídeo de Estudo de interação com laser" })).toBeInTheDocument();
+  });
+
+  it("shows only the relevant navigation anchors for a prototype and a video/model project", () => {
+    const { unmount } = renderProject("/work/code/pizzeria-site");
+    const pizzeriaNavigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(pizzeriaNavigation).getByRole("link", { name: "Protótipo" })).toHaveAttribute("href", "#project-prototype");
+    expect(within(pizzeriaNavigation).queryByRole("link", { name: "Visualização 3D" })).not.toBeInTheDocument();
+    expect(document.getElementById("project-prototype")).toBeInTheDocument();
+
+    unmount();
+    renderProject("/work/3d/handheld-console");
+    const handheldNavigation = screen.getByRole("navigation", { name: "Navegação do estudo de caso" });
+    expect(within(handheldNavigation).getByRole("link", { name: "Visualização 3D" })).toHaveAttribute("href", "#project-model");
+    expect(within(handheldNavigation).getByRole("link", { name: "Vídeo" })).toHaveAttribute("href", "#project-video");
+    expect(document.getElementById("project-model")).toBeInTheDocument();
+    expect(document.getElementById("project-video")).toBeInTheDocument();
   });
 
   it("passes the Playdate GLB asset to the interactive viewer", () => {
