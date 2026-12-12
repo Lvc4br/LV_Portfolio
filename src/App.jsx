@@ -63,7 +63,7 @@ function RouteMetadata() {
       description = "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.";
     } else if (path === "/lab") {
       title = "Laboratório interativo — Luca Toniolo";
-      description = "Experimentos interativos de forma, luz e parâmetros visuais no navegador.";
+      description = "Laboratório de materiais 3D com propriedades físicas interativas renderizadas em Three.js.";
     } else if (path === "/curriculo") {
       title = "Currículo — Luca Toniolo";
       description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
