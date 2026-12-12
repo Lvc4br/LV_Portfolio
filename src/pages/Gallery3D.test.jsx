@@ -39,8 +39,8 @@ describe("3D specialty discovery", () => {
   it("shows specialty labels on project cards only when the project has specialties", () => {
     render(<MemoryRouter><Gallery3D /></MemoryRouter>);
 
-    expect(screen.getByText("Wireframe e topologia")).toBeInTheDocument();
-    expect(screen.getByText("Visualização técnica")).toBeInTheDocument();
-    expect(screen.getByText("Animação")).toBeInTheDocument();
+    expect(screen.getAllByText("Wireframe e topologia").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("Visualização técnica").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("Animação").length).toBeGreaterThanOrEqual(2);
   });
 });
