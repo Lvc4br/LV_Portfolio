@@ -183,3 +183,46 @@
   }
   .experience-entry:hover, .experience-entry:focus-within { transform: none; }
 }
+
+
+/* Stage 18 — actual Three.js material preview. */
+.material-lab-preview {
+  position: relative;
+  min-width: 0;
+  min-height: 420px;
+  overflow: hidden;
+  background: #090b10;
+}
+.material-lab-preview__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.material-lab-preview__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.material-lab-preview__caption {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  color: rgba(220,232,245,.62);
+  font: 10px var(--mono);
+  letter-spacing: .12em;
+  pointer-events: none;
+}
+.material-lab-preview__fallback {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  text-align: center;
+  font-size: 14px;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .material-lab-preview { min-height: 320px; }
+}
