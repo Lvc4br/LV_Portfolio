@@ -85,7 +85,7 @@ describe("project detail case study", () => {
     await user.click(screen.getByRole("button", { name: /mostrar imagem 7:/i }));
     expect(screen.getAllByText("Estudo de material")).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: /mostrar imagem 8:/i }));
-    expect(screen.getAllByText("Estudo de malha")).toHaveLength(2);
+    expect(screen.getByText("Estudo de malha")).toBeInTheDocument();
   });
 
   it("presents a verified technical breakdown and explicit evidence limits for the planetary scene", () => {
