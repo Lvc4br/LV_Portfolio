@@ -220,6 +220,32 @@ describe("ThreeJSViewer", () => {
     expect(lateScene.destroy).toHaveBeenCalledOnce();
   });
 
+
+  it("runs an opt-in benchmark and labels measured values with their methodology", async () => {
+    const scene = createSceneResult();
+    scene.runBenchmark = vi.fn().mockResolvedValue({
+      cancelled: false,
+      fps: 59.8,
+      averageFrameSubmissionMs: 1.42,
+      drawCalls: 8,
+      triangles: 2400,
+      geometries: 3,
+      textures: 2,
+      programs: 4,
+      elapsedMs: 2000,
+    });
+    createThreeScene.mockResolvedValueOnce(scene);
+    render(<ThreeJSViewer modelUrl="/models/performance.glb" compact />);
+    await screen.findByText("Modelo interativo · Modelo 3D");
+
+    fireEvent.click(screen.getByRole("button", { name: /medir desempenho/i }));
+    expect(await screen.findByText("59.8")).toBeInTheDocument();
+    expect(screen.getByText("1.42 ms")).toBeInTheDocument();
+    expect(screen.getByText("Draw calls")).toBeInTheDocument();
+    expect(scene.runBenchmark).toHaveBeenCalledWith(2000);
+    expect(screen.getByText(/não uma medição isolada de GPU/i)).toBeInTheDocument();
+  });
+
   it("shows a recoverable error when the 3D engine cannot initialize", async () => {
     createThreeScene.mockRejectedValueOnce(new Error("WebGL indisponível."));
 
