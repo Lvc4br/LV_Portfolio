@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { getProjectById, projects } from "../data/projects.js";
 import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
 import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
+import { atemMiniProBreakdown } from "../data/atemMiniProBreakdown.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
@@ -140,6 +141,7 @@ export default function ProjectDetail({ area }) {
   const technicalBreakdown = {
     "planetary-scene": planetarySceneBreakdown,
     "laser-study": laserStudyBreakdown,
+    "atem-mini-pro": atemMiniProBreakdown,
   }[project?.id] ?? null;
   const lastTrackedProjectId = useRef(null);
 
