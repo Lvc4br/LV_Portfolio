@@ -32,9 +32,6 @@
 .experience-entry .section-copy { font-size: 16px; }
 .journey-footnote { margin: 42px 0 22px; }
 .playground { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); border: 1px solid var(--line); background: var(--surface); }
-.playground__preview { position: relative; display: grid; place-items: center; min-height: 420px; overflow: hidden; background: radial-gradient(circle at center, rgba(197,204,211,.11), transparent 48%), #090909; }
-.playground__preview > span { position: absolute; bottom: 18px; left: 20px; color: var(--muted); font: 10px var(--mono); letter-spacing: .12em; }
-.playground__orb { border: 1px solid rgba(255,255,255,.75); border-radius: 32% 68% 61% 39% / 39% 36% 64% 61%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.45), rgba(197,204,211,.3) 28%, rgba(30,32,36,.95) 72%); transition: width .18s ease, height .18s ease, transform .18s ease, box-shadow .18s ease; }
 .playground__controls { display: flex; flex-direction: column; gap: 24px; padding: 28px; }
 .playground__controls label { display: grid; grid-template-columns: 1fr auto; gap: 14px; color: var(--muted); font: 12px var(--mono); }
 .playground__controls output { color: var(--text); }
@@ -47,9 +44,7 @@
   .journey-card .button { margin-top: 8px; }
   .tcc-facts { grid-template-columns: minmax(0, 1fr); }
   .experience-entry { gap: 28px; }
-  .playground__preview { min-height: 320px; }
 }
-@media (prefers-reduced-motion: reduce) { .playground__orb { transition: none; } }
 
 
 /* Stage 4 — editorial Bento layout for the profile's three disciplines. */
