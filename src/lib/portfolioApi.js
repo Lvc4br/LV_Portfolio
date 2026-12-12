@@ -134,3 +134,38 @@ export async function fetchPublishedProjects(baseUrl = getApiBaseUrl()) {
     clearTimeout(timeout);
   }
 }
+
+
+export function getPublicApiBaseUrl(value = getApiBaseUrl()) {
+  return value ? validateApiBaseUrl(value) : "";
+}
+
+export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
+  if (!baseUrl) throw new Error("A origem da API de contato não está configurada.");
+  const origin = validateApiBaseUrl(baseUrl);
+  if (!payload || typeof payload !== "object" ||
+      typeof payload.name !== "string" || !payload.name.trim() ||
+      typeof payload.email !== "string" || !payload.email.trim() ||
+      typeof payload.message !== "string" || payload.message.trim().length < 10 ||
+      payload.privacy_consent !== true ||
+      payload.privacy_notice_version !== "2026-11-28") {
+    throw new Error("Os dados do formulário não atendem ao contrato de contato.");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${origin}/api/v1/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`API de contato indisponível (HTTP ${response.status}).`);
+    const result = await response.json();
+    if (result?.status !== "received") throw new Error("A API retornou uma confirmação de contato inválida.");
+    return result;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
