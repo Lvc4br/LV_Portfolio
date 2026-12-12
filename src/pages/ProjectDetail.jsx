@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { getProjectById, projects } from "../data/projects.js";
+import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
 import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
 import { atemMiniProBreakdown } from "../data/atemMiniProBreakdown.js";
@@ -128,11 +128,17 @@ function ProjectVideo({ title, video, poster }) {
 
 export default function ProjectDetail({ area }) {
   const { id } = useParams();
-  const projectData = getProjectById(id);
+  const catalog = useProjectCatalog();
+  const projectData = catalog.find((item) => item.id === id);
   const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
   const project = projectData ? {
     ...projectData,
     ...localizedContent,
+    title: projectData.apiTitle || localizedContent?.title || projectData.title,
+    description: projectData.apiDescription || localizedContent?.description || projectData.description,
+    category: projectData.apiCategory || projectData.category,
+    image: projectData.apiImage || projectData.image,
+    imageAlt: projectData.apiImage ? `Imagem publicada do projeto ${projectData.apiTitle || projectData.title}` : (localizedContent?.imageAlt || projectData.imageAlt),
     gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
     video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
@@ -167,7 +173,7 @@ export default function ProjectDetail({ area }) {
 
   const route = `/work/${area}`;
   const areaLabel = area === "3d" ? "3D" : "programação";
-  const relatedProjects = projects.filter(
+  const relatedProjects = catalog.filter(
     (item) => item.area === area && item.id !== project.id
   );
   const galleryImages = project.gallery?.length
