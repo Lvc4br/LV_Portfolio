@@ -7,7 +7,7 @@ import TCC from "./TCC.jsx";
 import Experience from "./Experience.jsx";
 import InteractiveLab from "./InteractiveLab.jsx";
 
-vi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
+vi.mock("../components/sections/ProceduralGeometryPreview.jsx", () => ({\n  default: ({ radialSegments, tubeSegments, waveAmplitude, twist }) => (\n    <div role="img" aria-label={`Geometria: ${radialSegments} radiais, ${tubeSegments} tubo, amplitude ${waveAmplitude.toFixed(2)}, torção ${twist.toFixed(2)}`} />\n  ),\n}));\n\nvi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
   default: ({ roughness, metalness, clearcoat, emissiveIntensity }) => (
     <div
       role="img"
