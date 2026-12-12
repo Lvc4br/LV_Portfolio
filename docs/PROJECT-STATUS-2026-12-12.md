@@ -68,17 +68,18 @@ PRs abertas fora da cadeia principal observadas:
 As execuções registradas para os commits das PRs #76, #77 e #78 terminaram com **success**.
 
 ### Etapa 14
-A PR #79 teve três execuções anteriores com falhas no job `build`, todas ligadas aos testes recém-adicionados em `Gallery3D.test.jsx`:
+A PR #79 teve quatro execuções anteriores com falhas no job `build`, todas ligadas aos testes recém-adicionados em `Gallery3D.test.jsx`:
 1. Consultas globais encontravam vários links de projetos repetidos em disciplinas e cards.
 2. Consultas globais encontravam rótulos iguais tanto nos botões de filtro quanto nos cards.
 3. Após limitar as consultas à região da galeria, os nomes acessíveis dos cards continuaram falhando porque o conteúdo do portfólio está localizado em português (ex.: “Cena planetária”, e não “Planetary Scene”).
+4. Uma asserção da segunda etapa ainda mantinha o nome em inglês; ela também foi ajustada para o rótulo localizado.
 
 Correções enviadas:
 - limitar as consultas à região acessível “Projetos por especialidade”;
 - localizar links e contagens dentro dessa região;
 - usar nomes de projetos em português nas asserções.
 
-O commit `3dc81f9071356d8382ceb2f3b767f6e431396c5a` iniciou nova execução do GitHub Actions (run [49028229657](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49028229657)). **Na última consulta, o job estava em andamento.** Não declarar a etapa 14 aprovada até o CI terminar com sucesso.
+O commit `3dc81f9071356d8382ceb2f3b767f6e431396c5a` passou no GitHub Actions: run [49028240117](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49028240117), job `build` concluído com **success**. Portanto, a validação automatizada da etapa 14 está aprovada nesse SHA. A PR permanece Draft e ainda requer revisão/validação visual antes de qualquer merge.
 
 ## 6. Auditoria de conteúdo Technical Art
 
