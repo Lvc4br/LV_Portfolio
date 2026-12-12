@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPublishedModels, fetchPublishedProjects, mergePublishedProjectMetadata, normalizePublishedModel, normalizePublishedProject } from "./portfolioApi.js";
+import { fetchPublishedModels, fetchPublishedProjects, getPublicApiBaseUrl, mergePublishedProjectMetadata, normalizePublishedModel, normalizePublishedProject, submitContactMessage } from "./portfolioApi.js";
 
 const validModel = {
   id: 7,
@@ -33,6 +33,50 @@ const validProject = {
   image_url: "https://cdn.example.com/projects/atem.webp",
   published: true,
 };
+
+
+const validContact = {
+  name: "Visitante",
+  email: "visitante@example.com",
+  subject: "Contato pelo portfólio",
+  message: "Gostaria de conversar sobre um projeto.",
+  honeypot: "",
+  privacy_consent: true,
+  privacy_notice_version: "2026-11-28",
+};
+
+describe("public contact API client", () => {
+  it("validates the configured public API origin and posts the consented contact payload", async () => {
+    expect(getPublicApiBaseUrl("https://api.example.com/")).toBe("https://api.example.com");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: "received" }),
+    }));
+    await expect(submitContactMessage(validContact, "https://api.example.com")).resolves.toEqual({ status: "received" });
+    expect(fetch).toHaveBeenCalledWith("https://api.example.com/api/v1/contact", expect.objectContaining({
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(validContact),
+      signal: expect.any(AbortSignal),
+    }));
+  });
+
+  it("rejects insecure public origins and invalid consent before sending personal data", async () => {
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    expect(() => getPublicApiBaseUrl("http://api.example.com")).toThrow(/HTTPS/);
+    await expect(submitContactMessage(validContact, "http://api.example.com")).rejects.toThrow(/HTTPS/);
+    await expect(submitContactMessage({ ...validContact, privacy_consent: false }, "https://api.example.com")).rejects.toThrow(/contrato de contato/i);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("rejects HTTP failures and unexpected acknowledgement payloads", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
+    await expect(submitContactMessage(validContact, "https://api.example.com")).rejects.toThrow(/HTTP 503/);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "queued" }) }));
+    await expect(submitContactMessage(validContact, "https://api.example.com")).rejects.toThrow(/confirmação.*inválida/i);
+  });
+});
 
 describe("public portfolio project API", () => {
   it("normalizes only published project metadata and validates public image URLs", () => {
