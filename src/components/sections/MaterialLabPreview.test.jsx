@@ -102,7 +102,7 @@ describe("MaterialLabPreview", () => {
       emissiveIntensity: 1.4,
     });
     expect(threeMock.render).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("img", { name: /rugosidade 80%, metalness 10%/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /rugosidade 80%, metalness 10%/i })).toBeInTheDocument();
   });
 
   it("provides a readable fallback when WebGL initialization fails", () => {
