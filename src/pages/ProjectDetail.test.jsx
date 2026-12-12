@@ -83,9 +83,9 @@ describe("project detail case study", () => {
     renderProject("/work/3d/planetary-scene");
     expect(screen.getByText("Render 3D")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /mostrar imagem 7:/i }));
-    expect(screen.getByText("Estudo de material")).toBeInTheDocument();
+    expect(screen.getAllByText("Estudo de material")).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: /mostrar imagem 8:/i }));
-    expect(screen.getByText("Estudo de malha")).toBeInTheDocument();
+    expect(screen.getAllByText("Estudo de malha")).toHaveLength(2);
   });
 
   it("presents a verified technical breakdown and explicit evidence limits for the planetary scene", () => {
