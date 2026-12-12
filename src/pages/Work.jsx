@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { projects, sortProjects } from "../data/projects.js";
+import { sortProjects } from "../data/projects.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 import useProjectCatalog from "../hooks/useProjectCatalog.js";
 
