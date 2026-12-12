@@ -10,7 +10,6 @@ export default function ProceduralGeometryPreview({
 }) {
   const mountRef = useRef(null);
   const meshRef = useRef(null);
-  const rendererRef = useRef(null);
   const renderRef = useRef(null);
   const initialPropsRef = useRef({ radialSegments, tubeSegments, waveAmplitude, twist });
   const skipInitialUpdateRef = useRef(true);
@@ -40,7 +39,6 @@ export default function ProceduralGeometryPreview({
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.1;
-      rendererRef.current = renderer;
 
       geometry = createParametricTorusGeometry(initialPropsRef.current);
       material = new THREE.MeshStandardMaterial({
@@ -92,7 +90,6 @@ export default function ProceduralGeometryPreview({
         renderer.dispose();
         renderer.domElement.remove();
         meshRef.current = null;
-        rendererRef.current = null;
         renderRef.current = null;
       };
     } catch {
@@ -105,7 +102,6 @@ export default function ProceduralGeometryPreview({
       geometry?.dispose();
       material?.dispose();
       meshRef.current = null;
-      rendererRef.current = null;
       renderRef.current = null;
       return () => fallbackElement?.remove();
     }
