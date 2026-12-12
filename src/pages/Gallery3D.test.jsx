@@ -30,7 +30,7 @@ describe("3D specialty discovery", () => {
 
     const matching = projects.filter((project) => project.area === "3d" && project.specialties?.includes("wireframe-topology"));
     expect(within(gallery).getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
-    expect(within(gallery).getByRole("link", { name: /planetary scene/i })).toBeInTheDocument();
+    expect(within(gallery).getByRole("link", { name: /cena planetária/i })).toBeInTheDocument();
     expect(within(gallery).queryByRole("link", { name: /visualização atem mini pro/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Limpar filtro" })).toBeInTheDocument();
 
