@@ -7,7 +7,13 @@ import TCC from "./TCC.jsx";
 import Experience from "./Experience.jsx";
 import InteractiveLab from "./InteractiveLab.jsx";
 
-vi.mock("../components/sections/ProceduralGeometryPreview.jsx", () => ({\n  default: ({ radialSegments, tubeSegments, waveAmplitude, twist }) => (\n    <div role="img" aria-label={`Geometria: ${radialSegments} radiais, ${tubeSegments} tubo, amplitude ${waveAmplitude.toFixed(2)}, torção ${twist.toFixed(2)}`} />\n  ),\n}));\n\nvi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
+vi.mock("../components/sections/ProceduralGeometryPreview.jsx", () => ({
+  default: ({ radialSegments, tubeSegments, waveAmplitude, twist }) => (
+    <div role="img" aria-label={`Geometria: ${radialSegments} radiais, ${tubeSegments} tubo, amplitude ${waveAmplitude.toFixed(2)}, torção ${twist.toFixed(2)}`} />
+  ),
+}));
+
+vi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
   default: ({ roughness, metalness, clearcoat, emissiveIntensity }) => (
     <div
       role="img"
@@ -58,5 +64,26 @@ describe("portfolio journey pages", () => {
 
     await user.click(screen.getByRole("button", { name: /restaurar parâmetros/i }));
     expect(screen.getByRole("img", { name: /rugosidade 28%, metalness 72%, verniz 65%, emissão 0.25/i })).toBeInTheDocument();
+  });
+
+  it("updates procedural geometry parameters and restores their defaults", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><InteractiveLab /></MemoryRouter>);
+    const sliders = screen.getAllByRole("slider");
+    const [radial, tube, wave, twist] = sliders.slice(4);
+
+    expect(radial).toHaveValue("64");
+    expect(tube).toHaveValue("24");
+    expect(screen.getByRole("img", { name: /64 radiais, 24 tubo/i })).toBeInTheDocument();
+
+    fireEvent.change(radial, { target: { value: "96" } });
+    fireEvent.change(tube, { target: { value: "40" } });
+    fireEvent.change(wave, { target: { value: "0.4" } });
+    fireEvent.change(twist, { target: { value: "1.25" } });
+    expect(screen.getByRole("img", { name: /96 radiais, 40 tubo, amplitude 0.40, torção 1.25/i })).toBeInTheDocument();
+    expect(screen.getByText(/radialSegments: 96/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /restaurar geometria/i }));
+    expect(screen.getByRole("img", { name: /64 radiais, 24 tubo, amplitude 0.16, torção 0.35/i })).toBeInTheDocument();
   });
 });
