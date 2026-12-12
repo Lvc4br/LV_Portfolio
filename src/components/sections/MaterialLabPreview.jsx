@@ -12,6 +12,7 @@ export default function MaterialLabPreview({
   const rendererRef = useRef(null);
   const renderRef = useRef(null);
   const initialMaterialRef = useRef({ roughness, metalness, clearcoat, emissiveIntensity });
+  const hasAppliedInitialPropsRef = useRef(false);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -126,6 +127,10 @@ export default function MaterialLabPreview({
     const renderer = rendererRef.current;
     const mount = mountRef.current;
     if (!material || !renderer || !mount) return;
+    if (!hasAppliedInitialPropsRef.current) {
+      hasAppliedInitialPropsRef.current = true;
+      return;
+    }
 
     material.roughness = roughness;
     material.metalness = metalness;
