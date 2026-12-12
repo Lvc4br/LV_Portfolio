@@ -8,6 +8,7 @@ import Experience from "./Experience.jsx";
 import InteractiveLab from "./InteractiveLab.jsx";
 
 vi.mock("../components/sections/ProceduralGeometryPreview.jsx", () => ({
+  PROCEDURAL_TORUS_DEFAULTS: { radialSegments: 64, tubeSegments: 24, waveAmplitude: 0.16, twist: 0.35 },
   default: ({ radialSegments, tubeSegments, waveAmplitude, twist }) => (
     <div role="img" aria-label={`Geometria: ${radialSegments} radiais, ${tubeSegments} tubo, amplitude ${waveAmplitude.toFixed(2)}, torção ${twist.toFixed(2)}`} />
   ),
