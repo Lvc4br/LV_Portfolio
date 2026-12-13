@@ -1,7 +1,7 @@
 # Backend security and production-readiness review
 
 **Date:** 12 December 2026  
-**Repository snapshot:** `e972579993f96800756ff19e12445a572be876ae` (13 December 2026)
+**Repository snapshot:** `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae` (13 December 2026)
 **Review type:** static source/configuration review; no live infrastructure access, migration execution, penetration test or production deployment.
 
 ## Executive summary
@@ -120,3 +120,10 @@ No backend code, database schema, migrations, secrets, cloud resources, billing 
 - The Neon default branch is archived and compute suspended; `VITE_API_BASE_URL` is absent from Production environment. The public frontend is therefore not connected to the FastAPI deployment.
 - No production API, Neon migration, OCI provisioning, Object Storage round-trip, or MFA deployment is confirmed. No infrastructure was changed.
 - `main` branch protection remains disabled; security scanning endpoints were not available to this integration, so no clean-scan claim is made.
+
+
+## 7. Latest verification — 13 December 2026
+
+- Main `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae`; PR #137 added local HTTP smoke regression tests; PR #138 made network and timeout failures produce structured JSON checks. Both PR CI and post-merge frontend CI passed.
+- Vercel Production `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF` source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2` differs only in docs/scripts/tests, not in the frontend application bundle.
+- No backend production deployment, Neon migration, OCI provisioning, Object Storage round-trip or MFA deployment is confirmed.

@@ -200,12 +200,12 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 
 
 
-## 12. Baseline atual e continuação — 13/12/2026
 
-- **Baseline atual:** main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 (`49172081631`) e GitHub Pages #143 (`49172081716`) passaram nesse SHA. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main indica que as únicas diferenças são documentação, sem alteração no código da aplicação. Smoke HTTP independente: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
-- PR #134, #135 e #136 foram integradas; PRs abertas: nenhuma na última consulta.
-- A branch `main` permanece sem proteção (`protected=false`). A integração não conseguiu configurar a regra administrativa (403).
-- O Neon `lv-portfolio-db` tem branch default `main` arquivada e compute suspenso. Não retomar compute sem aprovação de custo.
-- O Vercel Production não contém `VITE_API_BASE_URL`; o FastAPI não está integrado ao frontend publicado.
-- Runtime Errors agregados: nenhum nas últimas 24h; logs error/fatal: nenhum na janela consultada. Security Review Vercel indisponível (404), sem conclusão de ausência de findings.
-- Nenhum deploy backend, migration, unarchive, alteração de secrets, provisionamento ou billing foi executado.
+
+## 13. Baseline após PRs #137–#138 — 13/12/2026
+
+- **Baseline:** main `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae` (13/12/2026). CI #1231 e Pages #143 passaram em `e972579`; após PR #137 (testes do smoke HTTP) e PR #138 (tratamento de timeout/rede), a CI da PR #138 passou e a CI pós-merge #49173127637 passou. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main mostra somente diferenças em documentação e no script de verificação/testes, sem alteração no bundle/runtime da aplicação. Smoke HTTP manual: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. O script de smoke agora tem testes de regressão locais e registra falhas de rede/timeouts em JSON. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
+- PR #137 adicionou `scripts/smoke-production.test.js` com cenário saudável e asset ausente; CI completa e pós-merge passaram.
+- PR #138 trata timeout/falha de rede por requisição e garante relatório JSON estruturado; CI da PR e CI pós-merge passaram.
+- `npm run smoke:production` será disponibilizado como entrada documentada na próxima alteração do package scripts.
+- Pendências externas continuam: Neon arquivado/compute suspenso, FastAPI sem URL pública configurada, OCI/Object Storage e MFA não validados, branch `main` sem proteção, QA visual/WebGL não executado.

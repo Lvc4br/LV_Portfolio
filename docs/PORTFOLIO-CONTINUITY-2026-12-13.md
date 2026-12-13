@@ -214,3 +214,12 @@ main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 
 
 ### Próxima tarefa técnica independente
 - Adicionar testes de regressão automatizados ao script `scripts/smoke-production.mjs`, para validar resposta de rotas, assets, sitemap, content-types e comportamento de falha sem depender do domínio real. Em paralelo, manter os bloqueios externos documentados.
+
+
+## Atualização técnica após PRs #137–#138 — 13/12/2026
+
+- Main atual: `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae`. PR #137 integrou testes do smoke HTTP com servidor local fixture; CI PR #137 e CI pós-merge passaram.
+- PR #138 integrou tratamento explícito de timeout e falha de rede, com status `null` no check, erro estruturado no relatório e continuação das verificações independentes; CI PR #138 e CI pós-merge #49173127637 passaram.
+- Testes do smoke cobrem site saudável, assets JS/CSS, robots, sitemap, aliases, GLB, 404 esperado, asset ausente e conexão interrompida.
+- Production `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF` (SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`) difere da main apenas em docs/scripts/testes, não no bundle da aplicação.
+- A próxima melhoria é expor o comando de smoke via npm e documentar seu uso; isso não substitui browser QA.
