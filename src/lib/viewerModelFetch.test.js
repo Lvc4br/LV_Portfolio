@@ -62,10 +62,15 @@ describe("viewer model download guards", () => {
     expect(releaseLock).toHaveBeenCalledOnce();
   });
 
-  it("rejects oversized bodies in environments without a readable response stream", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(response(new Uint8Array([1, 2, 3, 4, 5]), { contentLength: null }));
+  it("fails closed when a readable response stream is unavailable", async () => {
+    const arrayBuffer = vi.fn();
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ...response(new Uint8Array([1, 2, 3, 4, 5]), { contentLength: null }),
+      arrayBuffer,
+    });
 
-    await expect(fetchViewerModelBuffer("/models/oversized.glb", { fetchImpl, maxBytes: 4 })).rejects.toThrow(/limite configurado/);
+    await expect(fetchViewerModelBuffer("/models/unbounded.glb", { fetchImpl, maxBytes: 4 })).rejects.toThrow(/impor o limite de tamanho/);
+    expect(arrayBuffer).not.toHaveBeenCalled();
   });
 
   it("aborts stalled downloads at the configured timeout", async () => {
@@ -77,9 +82,10 @@ describe("viewer model download guards", () => {
     }));
 
     const pending = fetchViewerModelBuffer("/models/slow.glb", { fetchImpl, timeoutMs: 25 });
+    const rejection = expect(pending).rejects.toThrow(/tempo limite/);
     await vi.advanceTimersByTimeAsync(25);
 
-    await expect(pending).rejects.toThrow(/tempo limite/);
+    await rejection;
     expect(requestSignal.aborted).toBe(true);
   });
 });
