@@ -8,7 +8,7 @@ async function request(path, expectedStatus = 200) {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
   const ok = response.status === expectedStatus;
   checks.push({ path, status: response.status, expectedStatus, ok });
-  if (!ok) failures.push(`${path}: expected HTTP ${expectedStatus}, received ${response.status}`);
+  if (!ok) failures.push(path + ": expected HTTP " + expectedStatus + ", received " + response.status);
   return response;
 }
 
@@ -25,8 +25,8 @@ for (const asset of [...new Set(assetPaths)]) {
   const response = await request(asset);
   if (!response.ok) continue;
   const type = response.headers.get("content-type") || "";
-  if (asset.endsWith(".js") && !type.includes("javascript")) failures.push(`${asset}: unexpected content-type ${type}`);
-  if (asset.endsWith(".css") && !type.includes("text/css")) failures.push(`${asset}: unexpected content-type ${type}`);
+  if (asset.endsWith(".js") && !type.includes("javascript")) failures.push(asset + ": unexpected content-type " + type);
+  if (asset.endsWith(".css") && !type.includes("text/css")) failures.push(asset + ": unexpected content-type " + type);
 }
 
 const robots = await request("/robots.txt");
@@ -40,12 +40,16 @@ if (sitemapUrls.length === 0) failures.push("/sitemap.xml: no <loc> entries foun
 const sitemapOrigin = new URL(baseUrl).origin;
 for (const value of sitemapUrls) {
   let parsed;
-  try { parsed = new URL(value); } catch { failures.push(`sitemap: invalid URL ${value}`); continue; }
+  try { parsed = new URL(value); } catch { failures.push("sitemap: invalid URL " + value); continue; }
   if (parsed.origin !== sitemapOrigin) {
-    failures.push(`sitemap: URL outside production origin: ${value}`);
+    failures.push("sitemap: URL outside production origin: " + value);
     continue;
   }
-  await request(`${parsed.pathname}${parsed.search}`);
+  await request(parsed.pathname + parsed.search);
+}
+
+for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
+  await request(alias);
 }
 
 const model = await request("/models/inbox/gameboy.glb");
