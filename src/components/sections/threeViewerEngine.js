@@ -1,5 +1,6 @@
 import { disposeSceneResources } from "./threeSceneResources.js";
 import { inspectModelRoot } from "./modelInspection.js";
+import { fetchViewerModelBuffer } from "../../lib/viewerModelFetch.js";
 
 export function summarizePerformanceSample({ frames = 0, elapsedMs = 0, frameDurations = [], rendererInfo = {} } = {}) {
   const averageFrameSubmissionMs = frameDurations.length
@@ -136,9 +137,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     if (modelUrl) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
       const loader = new GLTFLoader();
-      const response = await fetch(modelUrl);
-      if (!response.ok) throw new Error(`Não foi possível carregar o modelo 3D (HTTP ${response.status}).`);
-      const sourceBuffer = await response.arrayBuffer();
+      const sourceBuffer = await fetchViewerModelBuffer(modelUrl);
       // Preserve the original Blender transforms: the crank uses non-uniform
       // scale intentionally. Forcing it to [1, 1, 1] stretches the arm and distorts its tip.
       const gltf = await new Promise((resolve, reject) => loader.parse(sourceBuffer, "", resolve, reject));
