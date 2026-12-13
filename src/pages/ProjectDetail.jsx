@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import useProjectCatalog from "../hooks/useProjectCatalog.js";
+import { useProjectCatalogState } from "../hooks/useProjectCatalog.js";
 import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
 import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
 import { atemMiniProBreakdown } from "../data/atemMiniProBreakdown.js";
@@ -136,7 +136,7 @@ function ProjectVideo({ title, video, poster }) {
 
 export default function ProjectDetail({ area }) {
   const { id } = useParams();
-  const catalog = useProjectCatalog();
+  const { catalog, loading: catalogLoading } = useProjectCatalogState();
   const projectData = catalog.find((item) => item.id === id);
   const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
   const project = projectData ? {
@@ -173,6 +173,9 @@ export default function ProjectDetail({ area }) {
   }, [projectId]);
 
   if (!projectId) {
+    if (catalogLoading) {
+      return <div className="container section" role="status" aria-live="polite">Carregando projeto publicado…</div>;
+    }
     const routeByArea = {
       "3d": "/work/3d",
       code: "/work/code",
