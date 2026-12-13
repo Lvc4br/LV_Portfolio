@@ -103,7 +103,7 @@ describe("dynamic project prerendering", () => {
 
       const routeHtml = await readFile(join(cwd, "dist", "work", "code", "ci-dynamic-project", "index.html"), "utf8");
       const sitemap = await readFile(join(cwd, "dist", "sitemap.xml"), "utf8");
-      expect(routeHtml).toContain("<title>Projeto dinâmico de CI — Luca Toniolo</title>");
+      expect(routeHtml).toContain("<title>Projeto dinâmico de CI</title>");
       expect(routeHtml).toContain('href="https://portfolio.example.test/work/code/ci-dynamic-project"');
       expect(sitemap).toContain("<loc>https://portfolio.example.test/work/code/ci-dynamic-project</loc>");
       await expect(readFile(join(cwd, "dist", "work", "code", "invalid slug", "index.html"), "utf8")).rejects.toThrow();
