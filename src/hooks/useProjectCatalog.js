@@ -16,11 +16,11 @@ function loadPublishedCatalog() {
 
 /**
  * Keep the curated local catalogue as the complete fallback. Public API
- * metadata only overlays known slugs; it cannot invent project status,
- * disciplines, tools, galleries or case-study evidence.
+ * metadata overlays known slugs and can append complete published projects.
  */
-export default function useProjectCatalog() {
+export function useProjectCatalogState() {
   const [catalog, setCatalog] = useState(localProjects);
+  const [loading, setLoading] = useState(Boolean(import.meta.env?.VITE_API_BASE_URL?.trim()));
 
   useEffect(() => {
     let active = true;
@@ -31,9 +31,16 @@ export default function useProjectCatalog() {
       })
       .catch(() => {
         // The local project catalogue remains available when the API is offline.
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => { active = false; };
   }, []);
 
-  return catalog;
+  return { catalog, loading };
+}
+
+export default function useProjectCatalog() {
+  return useProjectCatalogState().catalog;
 }
