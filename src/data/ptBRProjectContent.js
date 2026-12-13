@@ -117,9 +117,37 @@ export const ptBRProjectContent = {
     ]
   },
   "tcc-etec": {
-    title: "TCC da ETEC",
-    description: "Projeto de conclusão do curso técnico da ETEC em planejamento. O escopo e as tecnologias ainda não foram definidos; os detalhes serão adicionados conforme o projeto evoluir.",
-    visualLabel: "Projeto futuro da ETEC"
+    title: "Ecossistema Digital NSA 2.0 + Portal CPS",
+    description: "Proposta de TCC definida pela equipe para dois produtos complementares: NSA 2.0 e Portal CPS. Há protótipos separados em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC.",
+    visualLabel: "Proposta acadêmica · Protótipos",
+    caseStudy: [
+      { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
+      { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
+      { title: "Protótipos existentes", description: "O NSA 2.0 possui um protótipo React/Vite com dados simulados. O Portal CPS tem um repositório independente com frontend React/Vite e backend FastAPI, rotas públicas iniciais e conteúdo demonstrativo somente leitura." },
+      { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
+    ]
+  },
+  "nsa-2": {
+    title: "NSA 2.0 — Protótipo Acadêmico",
+    description: "Protótipo demonstrativo de interface acadêmica com navegação SPA, layout compartilhado, alternância de perfis simulados e dados locais. Não possui autenticação real, backend acadêmico ou integração institucional.",
+    visualLabel: "React · Protótipo com dados simulados",
+    caseStudy: [
+      { title: "Objetivo", description: "Explorar a experiência de uma plataforma de gestão e acompanhamento escolar como parte da proposta acadêmica do ecossistema NSA 2.0 + Portal CPS." },
+      { title: "Evidências implementadas", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
+      { title: "Limites de segurança", description: "A sessão é simulada com estado local e sessionStorage. Não há autenticação real, backend, banco de dados, autorização no servidor nem persistência de notas e frequência. Não utilizar dados reais de estudantes." },
+      { title: "Contexto acadêmico", description: "É uma base experimental de interface para uma proposta de TCC ainda dependente de aprovação formal, orientação e definição do escopo final pela ETEC." }
+    ]
+  },
+  "portal-cps-web": {
+    title: "Portal CPS Web",
+    description: "Protótipo acadêmico independente de portal público para descoberta e apresentação de projetos, unidades, eventos e oportunidades. O repositório já reúne frontend React/Vite, API FastAPI e conteúdo demonstrativo; autenticação editorial e integração institucional ainda não existem.",
+    visualLabel: "React · FastAPI · Protótipo acadêmico",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma experiência web pública, responsiva e acessível para apresentar projetos, portfólios e iniciativas de inovação relacionadas ao ensino técnico." },
+      { title: "Arquitetura existente", description: "O blueprint documenta frontend React/Vite/JavaScript/CSS, backend FastAPI, SQLAlchemy, Alembic e banco SQLite local com PostgreSQL configurável. O frontend consome API HTTP e não acessa o banco diretamente." },
+      { title: "Evidências e estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
+      { title: "Limites", description: "Ainda não há painel editorial, autenticação, gestão de permissões ou integração institucional. O projeto é acadêmico independente e não representa produto oficial, parceria ou aprovação do Centro Paula Souza." }
+    ]
   },
   "nexo-analytics": {
     title: "Nexo Analytics",
@@ -146,13 +174,13 @@ export const ptBRProjectContent = {
   },
   "sfi": {
     title: "SFI — Sistema Financeiro Inteligente",
-    description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. A stack planejada é Python/FastAPI, PostgreSQL e React.",
+    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
     visualLabel: "Finanças · Em desenvolvimento",
     caseStudy: [
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
-      { title: "Escopo funcional", description: "O escopo registrado contempla organização de contas, planejamento orçamentário, acompanhamento de dívidas, definição de objetivos e consulta de relatórios. A experiência deve priorizar clareza dos dados e compreensão das decisões, sem substituir orientação financeira profissional." },
-      { title: "Arquitetura planejada", description: "A stack prevista combina uma API em Python com FastAPI, persistência em PostgreSQL e interface em React. Esses itens descrevem a arquitetura planejada; não devem ser confundidos com integrações ou módulos já validados em produção." },
-      { title: "Resultado e estágio atual", description: "O projeto está em desenvolvimento. A próxima etapa de documentação deve incluir fluxos reais, decisões de modelagem de dados, capturas da interface e testes do caminho completo antes de apresentar uma demonstração funcional." }
+      { title: "Núcleo integrado", description: "A main contém contas, categorias, movimentações, saldos, resumo, orçamentos, transferências, estornos, recorrências, previsão de fluxo de caixa, cartões de crédito, compras parceladas, faturas, pagamentos e listas de compras." },
+      { title: "Importação e segurança", description: "A aplicação integra importação CSV e OFX para conciliação bancária assistida, mantendo lançamentos pendentes para revisão/vínculo humano, além de ingestão de NF-e/NFC-e em XML. A arquitetura utiliza React/TypeScript, FastAPI e PostgreSQL/Neon, com RLS e isolamento multiusuário documentados e testados em CI." },
+      { title: "Resultado e prontidão", description: "O projeto não possui instância pública de homologação e ainda não está pronto para beta público ou produção. Permanecem pendentes staging hospedado, SMTP real, backup/restauração operacional, retenção/exclusão de dados, PDF/OCR fiscal e clientes Desktop/Mobile homologados. Não executar migrations pendentes no banco principal sem backup e autorização." }
     ]
   },
   "universal-cicd": {
@@ -173,4 +201,62 @@ export const ptBRProjectContent = {
       { title: "Versão e escopo atual", description: "O repositório identifica a versão 0.5.0-dev como experimental, não estável e não recomendada para produção. A experiência como extensão do VS Code não é apresentada como recurso entregue nesta página sem validação específica do pacote e da instalação." }
     ]
   },
+
+  "engineering-platform": {
+    title: "Engineering Platform",
+    description: "Plataforma independente em desenvolvimento para fluxos de engenharia, CAD e criação digital. O marco M3 foi aceito e M4/M5 estão liberados; hardening e integrações reais permanecem pendentes.",
+    visualLabel: "Engineering · CAD · C++",
+    caseStudy: [
+      { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
+      { title: "Evidências e estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
+      { title: "Arquitetura e decisões", description: "Tecnologias, kernel CAD, solver, formatos internos e stack permanecem em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
+      { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
+    ]
+  },
+  "collaboration-platform": {
+    title: "Collaboration Platform",
+    description: "Plataforma open source de colaboração em tempo real para editores de código. Está em pre-alpha: protocolo versionado, domínio de sessões, API HTTP local e adaptadores de persistência já existem; o servidor padrão ainda usa memória.",
+    visualLabel: "Developer Tools · Pre-alpha",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma alternativa multiplataforma de colaboração em código, começando pelo Visual Studio Code e mantendo o protocolo independente do editor." },
+      { title: "Evidências da fundação implementada", description: "O README registra envelopes de protocolo versionados, validação em runtime, ciclo de vida de sessões, autorização owner/editor/viewer, API HTTP local e adaptadores de persistência." },
+      { title: "Estado atual", description: "O projeto está em pre-alpha. O servidor padrão ainda utiliza armazenamento em memória e o bootstrap ainda não seleciona PostgreSQL." },
+      { title: "Próximos marcos", description: "A próxima etapa documentada é integrar bootstrap PostgreSQL, transporte WebSocket e sincronização em tempo real. Não é apresentado como extensão pronta para marketplace." }
+    ]
+  },
+  "ged-engineering-documents": {
+    title: "GED — Gerenciador de Engenharia e Documentos",
+    description: "Especificação de um aplicativo desktop Windows, local-first, para organizar, pesquisar, analisar e reutilizar documentos e projetos históricos de engenharia. O executável ainda não foi implementado.",
+    visualLabel: "Engineering Data · Especificação",
+    caseStudy: [
+      { title: "Objetivo", description: "Transformar arquivos históricos dispersos em uma base documental local, pesquisável, rastreável e confiável para apoiar engenheiros." },
+      { title: "Produto previsto", description: "A especificação prevê um aplicativo desktop para Windows, com operação offline e futura sincronização opcional. O servidor remoto não é requisito do MVP." },
+      { title: "Estado atual", description: "O repositório contém a especificação inicial. O aplicativo ainda precisa ser implementado, empacotado e validado em máquinas Windows e com arquivos reais." },
+      { title: "Próximo passo", description: "O próximo passo documentado é um MVP vertical com shell Tauri, interface Explorer, sidecar Python, SQLite, indexação de pastas, leitura CSV/PDF e relatório de divergências usando a amostra AB20A." }
+    ]
+  },
+  diagnostics: {
+    title: "Diagnostics",
+    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
+    visualLabel: "Observability · Arquitetura conceitual",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma camada independente de diagnóstico técnico que registre evidências autorizadas e ajude a reconstruir tarefas, operações, dependências, falhas e recuperação." },
+      { title: "Componentes propostos", description: "A arquitetura conceitual separa Runtime/SDK incorporável, Supervisor independente e Manager para consulta e gestão de evidências." },
+      { title: "Estado atual", description: "A fundação documental e a arquitetura conceitual estão em evolução. Runtime, Supervisor e Manager ainda não foram implementados." },
+      { title: "Direção técnica", description: "O Runtime está previsto em C e C++ com ABI C pública e meta de até 10 MB, ainda sujeita a builds, medições e avaliação da toolchain." }
+    ]
+  },
+  "estufa-inteligente": {
+    title: "Estufa Inteligente",
+    description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
+    visualLabel: "Protótipo concluído · Arduino · Equipe",
+    caseStudy: [
+      { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
+      { title: "Evidências do repositório", description: "A documentação reúne fotografias do protótipo, vídeo de demonstração, arquitetura lógica, identificação de componentes, ligações de hardware e código-fonte." },
+      { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
+      { title: "Validação e limites", description: "O catálogo central da equipe registra o projeto como concluído e o funcionamento como confirmado pela equipe. Isso não equivale a certificação ou validação independente; documentação técnica e dados quantitativos de ensaio ainda podem ser ampliados." },
+      { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem áudio ainda está pendente de geração e verificação; por isso, o portfólio não incorpora nem promete esse vídeo." }
+    ]
+  },
+
 };

@@ -5,12 +5,15 @@ import { describe, expect, it } from "vitest";
 import { projects } from "../data/projects.js";
 import Work from "./Work.jsx";
 
+const countLabel = (predicate = () => true) =>
+  `${String(projects.filter(predicate).length).padStart(2, "0")} PROJETOS`;
+
 describe("work index", () => {
   it("shows the full project catalogue and its total count", () => {
     render(<MemoryRouter><Work /></MemoryRouter>);
 
     expect(screen.getByRole("heading", { name: /ideias que ganham forma/i })).toBeInTheDocument();
-    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toHaveAttribute(
       "href",
       "/work/3d/atem-mini-pro"
@@ -24,20 +27,20 @@ describe("work index", () => {
     render(<MemoryRouter><Work /></MemoryRouter>);
 
     await user.click(screen.getByRole("button", { name: "Concluídos" }));
-    expect(screen.getByText("06 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel((project) => project.status === "Complete"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Em andamento" }));
-    expect(screen.getByText("07 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel((project) => project.status === "In progress"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Estudos e planejados" }));
-    expect(screen.getByText("02 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel((project) => ["Planned", "Archive", "Unspecified"].includes(project.status)))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Todos", exact: true }));
-    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
   });
 
   it("combines area and status filters without losing the selected state", async () => {
@@ -69,7 +72,7 @@ describe("work index", () => {
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
-    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Todas as áreas" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
   });

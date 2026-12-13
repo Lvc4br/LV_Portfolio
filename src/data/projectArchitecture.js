@@ -22,13 +22,14 @@ export const architectureByProject = {
     ],
   },
   sfi: {
-    title: "Arquitetura planejada",
-    status: "Stack prevista",
-    note: "Representação da arquitetura planejada para o SFI, não de uma implantação validada em produção.",
+    title: "Arquitetura do núcleo financeiro",
+    status: "Web/API integrada · operação pública pendente",
+    note: "Representa a arquitetura documentada na main. Não implica que exista API hospedada ou serviço público operacional.",
     nodes: [
-      { title: "Interface React", detail: "Contas, orçamento, dívidas e metas" },
-      { title: "API FastAPI", detail: "Regras e serviços da aplicação" },
-      { title: "PostgreSQL", detail: "Persistência de dados planejada" },
+      { title: "Web React", detail: "Interface Web em TypeScript" },
+      { title: "API FastAPI", detail: "Regras financeiras determinísticas" },
+      { title: "PostgreSQL / Neon", detail: "Banco central e isolamento multiusuário" },
+      { title: "Desktop / Mobile", detail: "Clientes futuros; ainda não homologados" },
     ],
   },
   "universal-cicd": {
@@ -43,6 +44,86 @@ export const architectureByProject = {
       { title: "Relatório JSON", detail: "Captura saída, status e resultado" },
     ],
   },
+
+  "tcc-etec": {
+    title: "Ecossistema acadêmico",
+    status: "Proposta de TCC · Aprovação pendente",
+    note: "Visão conceitual dos dois produtos. Não representa integração oficial nem implantação institucional.",
+    nodes: [
+      { title: "NSA 2.0", detail: "Protótipo acadêmico com dados simulados" },
+      { title: "Portal CPS", detail: "Protótipo web público independente" },
+      { title: "Contratos de API", detail: "Integração futura documentada" },
+      { title: "Governança", detail: "Aprovação, privacidade e autorização pendentes" }
+    ]
+  },
+  "nsa-2": {
+    title: "Protótipo NSA 2.0",
+    status: "Frontend demonstrativo",
+    note: "Arquitetura observada no repositório. Backend, autenticação real e banco de dados não estão implementados.",
+    nodes: [
+      { title: "React + Vite", detail: "Interface SPA demonstrativa" },
+      { title: "AuthContext", detail: "Sessão simulada" },
+      { title: "Mock data", detail: "Dados locais de demonstração" },
+      { title: "sessionStorage", detail: "Estado local, não autenticação real" }
+    ]
+  },
+  "portal-cps-web": {
+    title: "Arquitetura Portal CPS",
+    status: "Protótipo em desenvolvimento",
+    note: "Arquitetura documentada no blueprint. Dados fictícios, API somente leitura e sem autenticação editorial.",
+    nodes: [
+      { title: "React + Vite", detail: "Interface pública" },
+      { title: "FastAPI", detail: "API HTTP de leitura" },
+      { title: "SQLAlchemy / Alembic", detail: "Acesso e evolução de dados" },
+      { title: "SQLite / PostgreSQL", detail: "SQLite local; PostgreSQL configurável" }
+    ]
+  },
+  "engineering-platform": {
+    title: "Marcos de engenharia",
+    status: "M3 aceito · M4/M5 em desenvolvimento",
+    note: "Visão resumida dos marcos registrados no README. Não representa um CAD completo nem integrações operacionais concluídas.",
+    nodes: [
+      { title: "Pesquisa e requisitos", detail: "M1: baseline documental" },
+      { title: "Fundação técnica", detail: "M2: encerrada condicionalmente" },
+      { title: "M3", detail: "Aceito em 12/12/2026" },
+      { title: "M4 / M5", detail: "Implementação integrada liberada" }
+    ]
+  },
+  "collaboration-platform": {
+    title: "Fundação de colaboração",
+    status: "Pre-alpha",
+    note: "Fluxo baseado na documentação atual. O armazenamento padrão ainda é em memória; WebSocket e sincronização em tempo real são próximos marcos.",
+    nodes: [
+      { title: "Editor", detail: "Integração inicial prevista com VS Code" },
+      { title: "Protocolo", detail: "Envelopes versionados e validados" },
+      { title: "Sessões", detail: "Ciclo de vida e papéis owner/editor/viewer" },
+      { title: "API HTTP local", detail: "Interface local do servidor" },
+      { title: "Persistência", detail: "Adaptadores; bootstrap PostgreSQL pendente" }
+    ]
+  },
+  "ged-engineering-documents": {
+    title: "Arquitetura proposta",
+    status: "Especificação inicial",
+    note: "Diagrama conceitual, não implementação disponível.",
+    nodes: [
+      { title: "Explorer", detail: "Interface desktop proposta" },
+      { title: "Sidecar Python", detail: "Leitura e análise documental" },
+      { title: "SQLite", detail: "Índice local planejado" },
+      { title: "Arquivos locais", detail: "Pastas, discos e compartilhamentos" }
+    ]
+  },
+  diagnostics: {
+    title: "Arquitetura conceitual",
+    status: "Documentação em evolução",
+    note: "Runtime, Supervisor e Manager ainda não foram implementados.",
+    nodes: [
+      { title: "Aplicação", detail: "Origem dos eventos autorizados" },
+      { title: "Runtime / SDK", detail: "Coleta, sanitização e correlação propostas" },
+      { title: "Supervisor", detail: "Persistência e integridade propostas" },
+      { title: "Manager", detail: "Consulta e gestão de evidências" }
+    ]
+  },
+
 };
 
 export function hasProjectArchitecture(projectId) {
