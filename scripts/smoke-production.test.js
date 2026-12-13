@@ -1,0 +1,84 @@
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const script = join(root, "scripts", "smoke-production.mjs");
+
+async function startFixture({ missingScript = false } = {}) {
+  const server = createServer((request, response) => {
+    const origin = `http://${request.headers.host}`;
+    const html = '<!doctype html><html><head><title>Smoke fixture</title><script type="module" src="/assets/index.js"></script><link rel="stylesheet" href="/assets/index.css"></head><body></body></html>';
+    if (request.url === "/") {
+      response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
+    } else if (request.url === "/assets/index.js") {
+      response.writeHead(missingScript ? 404 : 200, { "content-type": "application/javascript" }).end("console.log('ok')");
+    } else if (request.url === "/assets/index.css") {
+      response.writeHead(200, { "content-type": "text/css" }).end("body{margin:0}");
+    } else if (request.url === "/robots.txt") {
+      response.writeHead(200, { "content-type": "text/plain" }).end(`User-agent: *\\nAllow: /\\nSitemap: ${origin}/sitemap.xml\\n`);
+    } else if (request.url === "/sitemap.xml") {
+      response.writeHead(200, { "content-type": "application/xml" }).end(`<?xml version="1.0"?><urlset><url><loc>${origin}/</loc></url><url><loc>${origin}/work</loc></url></urlset>`);
+    } else if (request.url === "/models/inbox/gameboy.glb") {
+      response.writeHead(200, { "content-type": "model/gltf-binary" }).end("glTF");
+    } else if (request.url === "/__production-smoke-route-that-must-not-exist__") {
+      response.writeHead(404).end("Not found");
+    } else if (request.url?.startsWith("/")) {
+      response.writeHead(200, { "content-type": "text/html" }).end(html);
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  return { server, baseUrl: `http://127.0.0.1:${address.port}` };
+}
+
+async function runSmoke(baseUrl) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [script], {
+      cwd: root,
+      env: { ...process.env, SMOKE_BASE_URL: baseUrl, SMOKE_TIMEOUT_MS: "3000" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => { stdout += chunk; });
+    child.stderr.setEncoding("utf8").on("data", (chunk) => { stderr += chunk; });
+    child.once("error", reject);
+    child.once("close", (code) => resolve({ code, stdout, stderr }));
+  });
+}
+
+describe("production HTTP smoke regression", () => {
+  it("accepts a healthy site, assets, sitemap, aliases, GLB and intentional 404", async () => {
+    const { server, baseUrl } = await startFixture();
+    try {
+      const result = await runSmoke(baseUrl);
+      expect(result.code, result.stderr).toBe(0);
+      const report = JSON.parse(result.stdout);
+      expect(report.failed).toBe(0);
+      expect(report.totalChecks).toBeGreaterThanOrEqual(10);
+      expect(report.checks.some((check) => check.path === "/models/inbox/gameboy.glb" && check.ok)).toBe(true);
+      expect(report.checks.some((check) => check.expectedStatus === 404 && check.ok)).toBe(true);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  }, 15000);
+
+  it("fails when a required entry asset is missing", async () => {
+    const { server, baseUrl } = await startFixture({ missingScript: true });
+    try {
+      const result = await runSmoke(baseUrl);
+      expect(result.code).toBe(1);
+      const report = JSON.parse(result.stdout);
+      expect(report.failures.some((failure) => failure.includes("/assets/index.js"))).toBe(true);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  }, 15000);
+});
