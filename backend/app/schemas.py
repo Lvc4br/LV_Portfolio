@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ProjectIn(BaseModel):
-    slug: str = Field(min_length=2, max_length=160)
+    slug: str = Field(min_length=1, max_length=160)
     title: str = Field(min_length=1, max_length=240)
     description: str = Field(default="", max_length=10000)
     category: str = Field(default="", max_length=100)
