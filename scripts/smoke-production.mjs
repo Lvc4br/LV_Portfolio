@@ -7,7 +7,27 @@ async function request(path, expectedStatus = 200) {
   const url = new URL(path, baseUrl);
   let response;
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
+    const baseOrigin = new URL(baseUrl).origin;
+    let currentUrl = url;
+    for (let redirects = 0; redirects <= 5; redirects += 1) {
+      response = await fetch(currentUrl, { signal: AbortSignal.timeout(timeoutMs), redirect: "manual" });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get("location");
+      if (!location) {
+        failures.push(path + ": redirect response is missing a Location header");
+        break;
+      }
+      const nextUrl = new URL(location, currentUrl);
+      if (nextUrl.origin !== baseOrigin) {
+        failures.push(path + ": cross-origin redirect blocked (" + nextUrl.origin + ")");
+        break;
+      }
+      if (redirects === 5) {
+        failures.push(path + ": too many redirects");
+        break;
+      }
+      currentUrl = nextUrl;
+    }
   } catch (error) {
     const detail = error?.name === "TimeoutError" || error?.name === "AbortError"
       ? "request timed out"
