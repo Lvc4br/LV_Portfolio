@@ -112,3 +112,38 @@ Ainda pendentes para V1.0.0:
 6. Definir retenção/exclusão de mensagens, backups operacionais, monitoramento e recuperação de incidentes.
 
 Não houve provisionamento pago, alteração de billing, exposição da Admin API ou aplicação de migration no banco principal.
+
+## Atualização de continuidade — fotografia mais recente (13/12/2026, após PR #125)
+
+> Esta seção substitui as listas de PRs antigas e os estados de deployment descritos nas seções anteriores como fotografia operacional atual. As seções anteriores permanecem como histórico das decisões e verificações feitas naquele momento.
+
+### Repositório e CI
+
+- `main` atual: `0d723b1ab6ac9853efdac3b8b9b68511fdb3c7fd` (PR #125 integrada).
+- CI da main: run #1205, sucesso.
+- PRs #123, #124 e #125 estão integradas; não há PR aberta anterior à retomada. A PR #126 está em revisão/CI para reconciliar esta documentação e a cadeia de migrations.
+- PRs antigas #8 e #60 foram encerradas como supersedidas; as melhorias aproveitadas foram portadas em PRs menores. PR #110, #112, #113, #114 e #115 também já foram integradas.
+
+### Publicação
+
+- Vercel Production READY: deployment `dpl_h8bnEsh15R7i6w5vRwpPkc4HyYoA`, alias `luca-toniolo.vercel.app`, SHA `9061335a061a1d8f3eed5ae5404c6d5b390f5609`.
+- O SHA de Production é anterior à main atual. O domínio oficial respondeu HTTP 200 e o HTML entregue inclui metadados essenciais; 33 URLs do sitemap e rotas/aliases verificados passaram nos smoke tests HTTP. Isso não comprova QA visual nem renderização WebGL.
+- GitHub Pages #132 falhou somente no job de publicação com `Deployment failed, try again later`, após build, validação, build de subpath e upload aprovados. Pages é canal alternativo/legado; não insistir em retries repetidos enquanto o serviço estiver falhando.
+- Vercel Preview reportou `build-rate-limit` em PRs recentes. Isso não é resultado de CI GitHub Actions nem motivo para alterar plano/billing.
+
+### Backend, banco e ativos
+
+- FastAPI permanece sem deployment de produção confirmado. Não há confirmação de OCI VM, DNS, TLS, Nginx, Redis operacional ou Object Storage provisionados.
+- Neon principal documentado com migrations `0001`–`0003` aplicadas. Migrations `0004`–`0010` estão no repositório e foram validadas em ambientes isolados de CI; nenhuma foi aplicada ao Neon principal.
+- Backup verificável, ensaio de restore, rollback, revisão de grants e autorização explícita para o alvo exato continuam obrigatórios antes de qualquer migration no banco principal.
+- Upload/ativação/publicação de GLB em OCI, MFA provisionado e admin privado ainda não foram validados ponta a ponta.
+
+### Próximas correções prioritárias
+
+1. Concluir PR #126 somente após CI frontend e Backend CI verdes.
+2. Obter QA real de navegador desktop/mobile para rotas, foco/teclado, reduced motion, fallback WebGL e renderização do cubo GLB; não declarar esse gate concluído com HTTP ou jsdom.
+3. Preparar checklist de preflight do backend com inventário dos recursos e secrets ausentes, sem provisionar nem publicar nada sem autorização.
+4. Planejar backup/restore e revisão das migrations `0004`–`0010`; manter o Neon principal intocado até autorização explícita.
+5. Validar fluxo GLB real e admin privado com MFA somente após infraestrutura aprovada.
+
+Nenhum deploy Production, migration, provisionamento pago, alteração de secrets ou mudança de billing foi executado nesta atualização.
