@@ -11,6 +11,7 @@ class ProjectIn(BaseModel):
     category: str = Field(default="", max_length=100)
     image_url: str = Field(default="", max_length=500)
     published: bool = False
+
     @field_validator("slug")
     @classmethod
     def validate_slug(cls, slug: str) -> str:
