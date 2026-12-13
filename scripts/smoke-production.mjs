@@ -15,10 +15,10 @@ async function request(path, expectedStatus = 200) {
 const root = await request("/");
 const rootHtml = await root.text();
 if (!root.headers.get("content-type")?.includes("text/html")) failures.push("/: expected HTML content-type");
-if (!/<title>[^<]+<\/title>/i.test(rootHtml)) failures.push("/: missing document title");
+if (!/<title>[^<]+<\\/title>/i.test(rootHtml)) failures.push("/: missing document title");
 
 const assetPaths = [
-  ...[...rootHtml.matchAll(/(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map((match) => match[1]),
+  ...[...rootHtml.matchAll(/(?:src|href)="([^"]+\\.(?:js|css)(?:\\?[^"]*)?)"/g)].map((match) => match[1]),
 ];
 if (assetPaths.length === 0) failures.push("/: no JS/CSS entry assets found");
 for (const asset of [...new Set(assetPaths)]) {
@@ -35,7 +35,7 @@ if (!robotsText.toLowerCase().includes("sitemap:")) failures.push("/robots.txt: 
 
 const sitemap = await request("/sitemap.xml");
 const sitemapText = await sitemap.text();
-const sitemapUrls = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].trim());
+const sitemapUrls = [...sitemapText.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1].trim());
 if (sitemapUrls.length === 0) failures.push("/sitemap.xml: no <loc> entries found");
 const sitemapOrigin = new URL(baseUrl).origin;
 for (const value of sitemapUrls) {
@@ -46,6 +46,10 @@ for (const value of sitemapUrls) {
     continue;
   }
   await request(`${parsed.pathname}${parsed.search}`);
+}
+
+for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
+  await request(alias);
 }
 
 const model = await request("/models/inbox/gameboy.glb");
