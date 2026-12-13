@@ -156,7 +156,7 @@ Nenhum deploy Production, migration, provisionamento pago, alteração de secret
 - PR #129 integrada: criou `docs/V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md`, separando CI automatizado, QA real de navegador/dispositivo e validação operacional de produção.
 - Main após PR #129: `8e0ed6c62c71e2a8849a5ed55d285454812c6a19`.
 - CI da main #1215 concluiu com sucesso.
-- GitHub Pages #136: build passou; deploy ainda estava em execução na última consulta. Aguardar resultado final antes de registrar publicação completa.
+- GitHub Pages #136: build e deploy concluídos com sucesso.
 - Preview Vercel da PR #129 ficou READY no SHA da PR; não é Production. O alias Production continua READY no SHA antigo `9061335a061a1d8f3eed5ae5404c6d5b390f5609`. Check Vercel no merge SHA atual informa rate limit de deployment com janela de 24h.
 - Branch `main` permanece `protected=false`; nenhuma alteração administrativa foi aplicada. O endpoint detalhado de proteção não estava disponível para a integração atual.
 - Backend, Neon principal, OCI, secrets, billing e Production não foram modificados. Migrations 0004–0010 seguem sem aplicação no Neon principal.
