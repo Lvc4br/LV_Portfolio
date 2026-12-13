@@ -173,4 +173,61 @@ export const ptBRProjectContent = {
       { title: "Versão e escopo atual", description: "O repositório identifica a versão 0.5.0-dev como experimental, não estável e não recomendada para produção. A experiência como extensão do VS Code não é apresentada como recurso entregue nesta página sem validação específica do pacote e da instalação." }
     ]
   },
+
+  "engineering-platform": {
+    title: "Engineering Platform",
+    description: "Plataforma independente em desenvolvimento para fluxos de engenharia, CAD e criação digital. O marco M3 foi aceito e M4/M5 estão liberados; hardening e integrações reais permanecem pendentes.",
+    visualLabel: "Engineering · CAD · C++",
+    caseStudy: [
+      { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
+      { title: "Estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
+      { title: "Arquitetura e decisões", description: "Tecnologias, kernel CAD, solver, formatos internos e stack permanecem em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
+      { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
+    ]
+  },
+  "collaboration-platform": {
+    title: "Collaboration Platform",
+    description: "Plataforma open source de colaboração em tempo real para editores de código. Está em pre-alpha: protocolo versionado, domínio de sessões, API HTTP local e adaptadores de persistência já existem; o servidor padrão ainda usa memória.",
+    visualLabel: "Developer Tools · Pre-alpha",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma alternativa multiplataforma de colaboração em código, começando pelo Visual Studio Code e mantendo o protocolo independente do editor." },
+      { title: "Fundação implementada", description: "O README registra envelopes de protocolo versionados, validação em runtime, ciclo de vida de sessões, autorização owner/editor/viewer, API HTTP local e adaptadores de persistência." },
+      { title: "Estado atual", description: "O projeto está em pre-alpha. O servidor padrão ainda utiliza armazenamento em memória e o bootstrap ainda não seleciona PostgreSQL." },
+      { title: "Próximos marcos", description: "A próxima etapa documentada é integrar bootstrap PostgreSQL, transporte WebSocket e sincronização em tempo real. Não é apresentado como extensão pronta para marketplace." }
+    ]
+  },
+  "ged-engineering-documents": {
+    title: "GED — Gerenciador de Engenharia e Documentos",
+    description: "Especificação de um aplicativo desktop Windows, local-first, para organizar, pesquisar, analisar e reutilizar documentos e projetos históricos de engenharia. O executável ainda não foi implementado.",
+    visualLabel: "Engineering Data · Especificação",
+    caseStudy: [
+      { title: "Objetivo", description: "Transformar arquivos históricos dispersos em uma base documental local, pesquisável, rastreável e confiável para apoiar engenheiros." },
+      { title: "Produto previsto", description: "A especificação prevê um aplicativo desktop para Windows, com operação offline e futura sincronização opcional. O servidor remoto não é requisito do MVP." },
+      { title: "Estado atual", description: "O repositório contém a especificação inicial. O aplicativo ainda precisa ser implementado, empacotado e validado em máquinas Windows e com arquivos reais." },
+      { title: "Próximo passo", description: "O próximo passo documentado é um MVP vertical com shell Tauri, interface Explorer, sidecar Python, SQLite, indexação de pastas, leitura CSV/PDF e relatório de divergências usando a amostra AB20A." }
+    ]
+  },
+  diagnostics: {
+    title: "Diagnostics",
+    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
+    visualLabel: "Observability · Arquitetura conceitual",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma camada independente de diagnóstico técnico que registre evidências autorizadas e ajude a reconstruir tarefas, operações, dependências, falhas e recuperação." },
+      { title: "Componentes propostos", description: "A arquitetura conceitual separa Runtime/SDK incorporável, Supervisor independente e Manager para consulta e gestão de evidências." },
+      { title: "Estado atual", description: "A fundação documental e a arquitetura conceitual estão em evolução. Runtime, Supervisor e Manager ainda não foram implementados." },
+      { title: "Direção técnica", description: "O Runtime está previsto em C e C++ com ABI C pública e meta de até 10 MB, ainda sujeita a builds, medições e avaliação da toolchain." }
+    ]
+  },
+  "estufa-inteligente": {
+    title: "Estufa Inteligente",
+    description: "Projeto educacional colaborativo do Lab Técnico ETEC para monitoramento e irrigação automatizada com Arduino UNO. O repositório documenta protótipo, componentes, firmware, demonstração e pontos de validação.",
+    visualLabel: "IoT · Arduino · Projeto colaborativo",
+    caseStudy: [
+      { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
+      { title: "Evidências do repositório", description: "A documentação reúne fotografias do protótipo, vídeo de demonstração, arquitetura lógica, identificação de componentes, ligações de hardware e código-fonte." },
+      { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
+      { title: "Validação", description: "O README registra pontos de atenção encontrados na revisão do código e mantém testes e validação como parte do processo. O protótipo não é apresentado como produto industrial certificado." }
+    ]
+  },
+
 };
