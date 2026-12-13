@@ -1,5 +1,6 @@
 import hashlib
 import os
+import uuid
 
 from pwdlib import PasswordHash
 import pytest
@@ -127,6 +128,33 @@ def test_public_project_list():
     response = client.get("/api/v1/projects")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+def test_admin_project_slug_matches_public_catalog_contract():
+    from app.schemas import ProjectIn
+
+    assert ProjectIn(slug="x", title="Single character slug").slug == "x"
+    headers = admin_headers()
+    invalid = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=headers,
+        json={"slug": "../invalid", "title": "Invalid project", "published": True},
+    )
+    assert invalid.status_code == 422
+
+    valid = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=headers,
+        json={
+            "slug": f"contract-test-project-{uuid.uuid4().hex[:8]}",
+            "title": "Contract test project",
+            "published": True,
+        },
+    )
+    assert valid.status_code == 200, valid.text
+    assert valid.json()["slug"].startswith("contract-test-project-")
+    published = client.get("/api/v1/projects").json()
+    assert valid.json()["slug"] in {project["slug"] for project in published}
 
 
 def test_contact_requires_privacy_consent_and_known_notice_version():

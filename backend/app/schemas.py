@@ -1,15 +1,23 @@
+import re
 from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ProjectIn(BaseModel):
-    slug: str = Field(min_length=2, max_length=160)
+    slug: str = Field(min_length=1, max_length=160)
     title: str = Field(min_length=1, max_length=240)
     description: str = Field(default="", max_length=10000)
     category: str = Field(default="", max_length=100)
     image_url: str = Field(default="", max_length=500)
     published: bool = False
+
+    @field_validator("slug")
+    @classmethod
+    def validate_slug(cls, slug: str) -> str:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise ValueError("Slug deve conter apenas letras minúsculas, números e hífens entre segmentos")
+        return slug
 
 
 class ProjectOut(ProjectIn):
