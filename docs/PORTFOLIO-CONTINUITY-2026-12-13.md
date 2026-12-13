@@ -54,3 +54,35 @@
 - Preservar `threeViewerEngine.js`; animações somente GSAP e `@gsap/react`, respeitando `prefers-reduced-motion`.
 - Não aplicar migrations em produção, provisionar infraestrutura paga, habilitar cobranças ou alterar billing sem autorização específica.
 - Não considerar Preview como Production, CI como QA visual, nem um HTTP 200 de versão antiga como publicação atualizada.
+
+
+## Continuidade — PR #119 e recuperação de rotas Production (13/12/2026)
+
+- Auditoria HTTP do domínio oficial encontrou quatro rotas definidas no React Router, mas ausentes do sitemap consumido pelo pré-renderizador: `/academic`, `/academic/tcc`, `/experience` e `/lab`. Todas retornavam HTTP 404 em acesso direto.
+- A correção foi integrada pela PR #119: https://github.com/Lvc4br/LV_Portfolio/pull/119.
+- Merge commit da main: `67d5c783b75148514f4d689849d793eada7728b2`.
+- `public/sitemap.xml` agora lista as quatro páginas; `scripts/prerender-routes.js` contém título/descrição/canonical correspondentes e gera os arquivos estáticos durante o build.
+- `vercel.json` adiciona redirects permanentes para `/3d`, `/programacao` e `/work/ux-ui`.
+- `scripts/smoke-production.mjs` verifica aliases, todas as rotas do sitemap, assets JS/CSS, robots, GLB e rota desconhecida. As expressões regulares do script também foram corrigidas.
+- CI da PR #119 e CI pós-merge da main (#1181) passaram: auditorias de dependências, lint, testes, build de produção e build GitHub Pages subpath.
+- Vercel Production está READY e aponta para o merge SHA acima. O domínio oficial foi atualizado sem deploy manual ou alteração de billing.
+- Smoke HTTP pós-deploy: 15 caminhos principais e aliases foram verificados com HTTP 200; `/models/inbox/gameboy.glb` retornou `model/gltf-binary`. O sitemap Production retorna HTTP 200 e lista 33 rotas, incluindo as quatro páginas recuperadas.
+- O workflow GitHub Pages #126 concluiu build e upload do artefato; a etapa de deploy ainda estava em execução na última consulta.
+
+### Limites de validação que permanecem
+
+- O smoke HTTP confirma status, conteúdo HTML, metadados e entrega de assets; não substitui inspeção visual por navegador real, dispositivos físicos, leitor de tela, WebGL efetivo, teclado ou reduced motion.
+- O Preview da PR #119 confirmou as novas rotas e metadados. A Production foi revalidada por HTTP após o deploy.
+- A sessão de desktop/browser interativo não foi aberta para evitar criar um sandbox Vercel potencialmente faturável sem autorização. O link Production permanece disponível para visualização manual.
+
+### Próximos bloqueadores V1.0.0
+
+1. QA visual e funcional real em desktop/mobile, WebGL, teclado, leitor de tela básico e reduced motion.
+2. Backend FastAPI ainda sem deploy de produção; hosting, VM, DNS, TLS, Redis, Object Storage e monitoramento precisam de decisão/provisionamento.
+3. Migrations 0004–0009 ainda exigem ambiente isolado, backup/restore/rollback comprovados e autorização explícita antes de qualquer aplicação no Neon principal.
+4. Expandir o contrato do catálogo público para novos projetos, incluindo área, status, ferramentas, especialidades, galeria e estudos de caso.
+5. Validar o fluxo completo de assets GLB em OCI: ingestão privada, revisão, ativação, versionamento, checksum e entrega pública.
+6. Painel administrativo separado e privado com MFA; MFA implementada em código/CI, mas ainda não provisionada em infraestrutura real.
+7. Definir retenção/exclusão de mensagens, backup operacional, rotação/recuperação de MFA e monitoramento.
+
+Nenhuma migration no Neon principal, provisionamento de infraestrutura paga, exposição da Admin API ou alteração de billing foi executada nesta continuidade.
