@@ -211,3 +211,13 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - Todas as PRs passaram CI antes do merge. CI pós-merge #49173584234 passou; Pages pós-PR #140 ainda aguardava conclusão no momento da atualização.
 - A proteção de `main` segue desabilitada; endpoint administrativo retornou 403 na consulta anterior.
 - Não houve deploy backend, migration, unarchive Neon, alteração de secrets, provisionamento ou billing.
+
+
+## Retriagem de PRs antigas — 13/12/2026
+
+- PR #62: a função `getCameraFitDistance` e seu uso no resize estão presentes em `threeViewerEngine.js`; testes unitários cobrem retrato/paisagem. PR encerrada sem merge, supersedida.
+- PR #74: os três formulários YAML de Issue e `config.yml` estão presentes em `.github/ISSUE_TEMPLATE/`; blank issues estão desabilitadas. PR encerrada sem merge, supersedida.
+- PR #60: as versões de dependências propostas estão em `package.json` e `package-lock.json`; CI atual executa npm audit. PR encerrada sem merge, supersedida.
+- PR #57: Terraform action v4 presente. PR #56: setup-python v7 presente. Ambas encerradas sem merge, alterações incorporadas posteriormente.
+- PR #8: fundação multipágina já está consolidada na main; PR antiga encerrada sem merge.
+- Nenhuma dessas branches antigas deve ser mesclada. Toda manutenção deve partir da `main` atual.
