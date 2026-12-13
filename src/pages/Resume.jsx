@@ -43,6 +43,25 @@ const programmingProjects = [
     detail: "Landing page Ice Cream Panda (HTML, CSS e JavaScript), UX/UI de site de pizzaria no Figma e estudos de C# (Microsoft Learn).",
   },
 
+
+  {
+    name: "Ecossistema Digital NSA 2.0 + Portal CPS (proposta de TCC)",
+    detail: "Tema definido pela equipe; protótipos separados em desenvolvimento e aprovação formal da ETEC pendente.",
+    href: "https://github.com/Lab-Tecnico-Etec/lab-central/tree/main/projetos/tcc-etec",
+    link: "Proposta e arquitetura",
+  },
+  {
+    name: "NSA 2.0 (protótipo demonstrativo)",
+    detail: "Interface React/Vite com dados simulados; sem autenticação real, backend acadêmico ou integração institucional.",
+    href: "https://github.com/Lvc4br/NSA-teste",
+    link: "Protótipo",
+  },
+  {
+    name: "Portal CPS Web (protótipo acadêmico)",
+    detail: "Frontend React/Vite e API FastAPI com rotas públicas iniciais e conteúdo demonstrativo somente leitura; sem autenticação editorial ou integração institucional.",
+    href: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
+    link: "Repositório",
+  },
   {
     name: "Engineering Platform (em desenvolvimento)",
     detail: "Plataforma independente para engenharia e CAD; marco M3 aceito, com M4/M5 em implementação e integrações reais ainda pendentes.",
