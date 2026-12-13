@@ -163,7 +163,7 @@ Nenhum deploy Production, migration, provisionamento pago, alteração de secret
 
 ### Próximos passos seguros
 
-1. Confirmar conclusão do deploy GitHub Pages #136.
+1. GitHub Pages #136: build e deploy confirmados como sucesso.
 2. Fazer QA visual/funcional real do viewer e das páginas em navegador desktop/mobile; registrar evidências e abrir issues para falhas reproduzíveis.
 3. Atualizar Vercel Production somente após o rate limit liberar, sem upgrade ou alteração de billing não autorizados.
 4. Preparar preflight do backend, backup/restore/rollback e validação isolada das migrations; não tocar no Neon principal sem autorização explícita.
