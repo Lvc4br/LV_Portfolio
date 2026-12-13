@@ -38,7 +38,7 @@ A role legada `portfolio_app` ainda existe com privilégios antigos. Não a use 
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
