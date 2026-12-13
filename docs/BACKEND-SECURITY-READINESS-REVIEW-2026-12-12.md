@@ -1,7 +1,7 @@
 # Backend security and production-readiness review
 
 **Date:** 12 December 2026  
-**Repository snapshot:** `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae` (13 December 2026)
+**Repository snapshot:** `5983ece92f603b7e664f1d02090bfddecc7dd0e4` (13 December 2026)
 **Review type:** static source/configuration review; no live infrastructure access, migration execution, penetration test or production deployment.
 
 ## Executive summary
@@ -127,3 +127,10 @@ No backend code, database schema, migrations, secrets, cloud resources, billing 
 - Main `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae`; PR #137 added local HTTP smoke regression tests; PR #138 made network and timeout failures produce structured JSON checks. Both PR CI and post-merge frontend CI passed.
 - Vercel Production `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF` source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2` differs only in docs/scripts/tests, not in the frontend application bundle.
 - No backend production deployment, Neon migration, OCI provisioning, Object Storage round-trip or MFA deployment is confirmed.
+
+
+## 8. Verification and smoke workflow update — 13 December 2026
+
+- PR #137 added isolated local HTTP smoke tests; PR #138 added structured timeout/network failure handling; PR #139 documented the npm command; PR #140 added post-deployment Production trigger.
+- Main CI post-merge #49173584234 passed. GitHub Pages post-PR #140 was still running at documentation time.
+- No production backend deployment, Neon migration, OCI provisioning, Object Storage round-trip or MFA deployment is confirmed.

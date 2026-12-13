@@ -93,3 +93,14 @@ Nenhuma migration, provisionamento de infraestrutura, mudança de billing ou dep
 - HTTP verification: 33/33 sitemap URLs returned 200; root, robots, sitemap, legacy aliases, dynamic catalog fallback and public Gameboy GLB returned 200; unknown route returned 404. GLB content type: `model/gltf-binary`.
 - Root title, description, canonical and Open Graph/Twitter metadata are present. No browser visual/WebGL QA is claimed.
 - The cube fixture `assets/cubo.glb` is imported through Vite `?url`; do not test it as a fixed `/assets/cubo.glb` URL (that literal path returns 404). Verify the Vite-generated model reference in a real browser before marking 3D acceptance PASS.
+
+
+## Current verification state — 13/12/2026 (supersedes earlier snapshots)
+
+- Current `main`: `5983ece92f603b7e664f1d02090bfddecc7dd0e4`. CI pós-merge #49173584234 e GitHub Pages #49173584184 passaram.
+- Vercel Production READY: `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, URL oficial `https://luca-toniolo.vercel.app`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`. Diff até main: somente documentação, workflow de smoke, script/testes e npm script; nenhuma alteração no bundle/componentes da aplicação.
+- HTTP smoke manual: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases `/3d`, `/programacao`, `/work/ux-ui`, fallback dinâmico e GLB público retornaram 200; rota inexistente retornou 404. O GLB respondeu `model/gltf-binary`.
+- PR #137 adicionou testes locais do smoke; PR #138 adicionou tratamento de timeout/falha de rede; PR #139 adicionou `npm run smoke:production`; PR #140 conectou o workflow ao evento `deployment_status` de Production, mantendo schedule diário e dispatch manual. CI e Pages pós-merge #140 passaram.
+- Não foi observada ainda uma execução disparada por um deployment_status real do Vercel; a execução automática pós-deploy depende de o provedor emitir esse evento no repositório.
+- QA visual/browser/WebGL não foi realizado. `VITE_API_BASE_URL` continua ausente no Vercel Production; backend não conectado. Neon `main` está arquivada e compute suspenso; nenhuma reativação ou migration foi feita.
+- `main` continua sem proteção. OCI/Object Storage, MFA/admin e fluxo GLB real não foram validados. Nenhum deploy backend, migration, secret, billing ou infraestrutura foi alterado.
