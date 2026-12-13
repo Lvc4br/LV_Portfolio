@@ -236,3 +236,26 @@ main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 
 - Smoke HTTP manual: 33/33 rotas de sitemap + assets/aliases/robots/sitemap/GLB com 200; rota inexistente 404. Testes automatizados cobrem site saudável, asset ausente e falha de rede.
 - Workflow de smoke agora agenda diariamente, permite dispatch manual e escuta `deployment_status` bem-sucedido no ambiente Production. A execução real pós-deploy ainda depende de o provedor emitir esse evento.
 - QA visual, acessibilidade e WebGL real permanecem pendentes; Neon segue arquivado/compute suspenso; `VITE_API_BASE_URL` ausente; backend/OCI/MFA não operacionais; `main` sem proteção.
+
+
+## Continuidade após PRs #142–#145 — 13/12/2026
+
+main `42dd770e9caf4fd0bd6156c4895f4a4549f12e3b` (13/12/2026). Frontend CI #49176323431, Backend CI #49176323427 (test, PostgreSQL integration and dependency-audit jobs) and GitHub Pages #49176323390 all passed. Vercel Production READY: deployment `dpl_DFuFrhnHn9WmrJEYwoiEiApQRxBF`, source SHA `aa897d544b653f702a87813ffe2b7549eb4d5598`; comparison to main shows only backend, dependency, workflow and documentation changes, with no frontend app/runtime changes. Automated Production HTTP smoke after deployment_status passed 44/44 checks. The smoke suite blocks cross-origin redirects. Backend CI: 90 passed/2 skipped in SQLite, 92 passed against PostgreSQL; migrations 0001–0010 upgrade/downgrade/reapply and alembic check passed; Docker image builds as non-root `app`; pip-audit reports no known vulnerabilities; pytest warnings-as-errors passes. Main remains unprotected. Backend is not deployed: `VITE_API_BASE_URL` absent. Neon default branch `main` is archived and compute suspended; no SQL revalidation or migrations. OCI/Object Storage and admin MFA production remain unverified. Browser visual/WebGL QA remains pending.
+
+### Implementações integradas
+- #142: mocks `useGSAP` corrigidos e ESLint com `--max-warnings=0`.
+- #143: `actions/checkout@v7` no Backend CI.
+- #144: smoke HTTP bloqueia redirects cross-origin e foi executado por evento real de deployment Production: 44/44 checks aprovados.
+- #145: remove python-jose/ecdsa; usa PyJWT com HS256 fixo; cryptography 50.0.2; httpx2; requirements runtime/dev separados; imagem Docker com `USER app`; pip-audit e Dependabot pip.
+
+### Evidências backend
+- Backend CI pós-merge: 90 passed/2 skipped no job SQLite, 92 passed no PostgreSQL; alembic check, upgrade/downgrade/reapply e build Docker aprovados.
+- `pip-audit`: nenhum advisory conhecido; `pytest -W error`: sem warnings.
+- Estado Neon: `0003_autoincrement_ids` é última revisão SQL registrada em 29/11, não revalidada em 13/12 devido branch arquivada/compute suspenso. Não executar migrations.
+
+### Próximos bloqueios reais
+1. QA browser desktop/mobile, teclado, reduced motion, contraste, console/network e WebGL.
+2. Autorização/custo para reativar Neon e confirmar backup/restore antes de qualquer migration.
+3. Hosting FastAPI e endpoint HTTPS; somente depois configurar `VITE_API_BASE_URL`.
+4. OCI/Object Storage, round-trip de upload/publicação GLB, admin MFA e recuperação.
+5. Configurar branch protection com permissão administrativa.
