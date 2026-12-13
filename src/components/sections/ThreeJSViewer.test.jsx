@@ -221,7 +221,7 @@ describe("ThreeJSViewer", () => {
     });
     createThreeScene.mockResolvedValueOnce(scene);
     render(<ThreeJSViewer modelUrl="/models/performance.glb" compact />);
-    await screen.findByText("Modelo interativo · Modelo 3D");
+    await screen.findByRole("button", { name: /medir desempenho/i });
 
     fireEvent.click(screen.getByRole("button", { name: /medir desempenho/i }));
     expect(await screen.findByText("59.8")).toBeInTheDocument();
