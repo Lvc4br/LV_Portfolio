@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(root, "scripts", "smoke-production.mjs");
 
-async function startFixture({ missingScript = false, networkFailure = false } = {}) {
+async function startFixture({ missingScript = false, networkFailure = false, redirectScriptTo = null } = {}) {
   const server = createServer((request, response) => {
     const origin = `http://${request.headers.host}`;
     const html = '<!doctype html><html><head><title>Smoke fixture</title><script type="module" src="/assets/index.js"></script><link rel="stylesheet" href="/assets/index.css"></head><body></body></html>';
@@ -15,6 +15,10 @@ async function startFixture({ missingScript = false, networkFailure = false } = 
     } else if (request.url === "/assets/index.js") {
       if (networkFailure) {
         request.socket.destroy();
+        return;
+      }
+      if (redirectScriptTo) {
+        response.writeHead(302, { location: redirectScriptTo }).end();
         return;
       }
       response.writeHead(missingScript ? 404 : 200, { "content-type": "application/javascript" }).end("console.log('ok')");
@@ -97,5 +101,30 @@ describe("production HTTP smoke regression", () => {
       expect(report.checks.some((check) => check.path === "/assets/index.js" && check.status === null)).toBe(true);
     } finally {
       await new Promise((resolve) => server.close(resolve));
+    }
+  }, 15000);
+
+  it("blocks cross-origin redirects instead of following untrusted destinations", async () => {
+    let externalHits = 0;
+    const external = createServer((_request, response) => {
+      externalHits += 1;
+      response.writeHead(200, { "content-type": "application/javascript" }).end("console.log('external')");
+    });
+    await new Promise((resolve, reject) => {
+      external.once("error", reject);
+      external.listen(0, "127.0.0.1", resolve);
+    });
+    const externalAddress = external.address();
+    const target = `http://127.0.0.1:${externalAddress.port}/external.js`;
+    const { server, baseUrl } = await startFixture({ redirectScriptTo: target });
+    try {
+      const result = await runSmoke(baseUrl);
+      expect(result.code).toBe(1);
+      const report = JSON.parse(result.stdout);
+      expect(report.failures.some((failure) => failure.includes("cross-origin redirect blocked"))).toBe(true);
+      expect(externalHits).toBe(0);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+      await new Promise((resolve) => external.close(resolve));
     }
   }, 15000);
