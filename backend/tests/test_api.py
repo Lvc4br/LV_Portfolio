@@ -772,6 +772,19 @@ def test_admin_token_is_backed_by_hashed_persisted_session():
         db.close()
 
 
+def test_admin_rejects_unapproved_jwt_algorithm():
+    import jwt
+    from app.auth import admin_settings
+    login = admin_client.post("/api/v1/admin/token",
+        data={"username": "portfolio-admin", "password": "test-password-strong"})
+    assert login.status_code == 200
+    claims = jwt.decode(login.json()["access_token"], admin_settings.jwt_secret, algorithms=["HS256"])
+    token = jwt.encode(claims, key="", algorithm="none")
+    response = admin_client.get("/api/v1/admin/projects",
+        headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+
+
 def test_admin_rejects_tampered_session_token():
     login = admin_client.post("/api/v1/admin/token",
         data={"username": "portfolio-admin", "password": "test-password-strong"})
