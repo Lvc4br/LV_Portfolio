@@ -145,7 +145,7 @@ export default function ProjectDetail({ area }) {
     category: projectData.apiCategory || projectData.category,
     image: projectData.apiImage || projectData.image,
     imageAlt: projectData.apiImage ? `Imagem publicada do projeto ${projectData.apiTitle || projectData.title}` : (localizedContent?.imageAlt || projectData.imageAlt),
-    gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
+    gallery: projectData.gallery?.map((image, index) => ({ ...image, src: resolveProjectAsset(image.src), ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
     video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
@@ -185,7 +185,7 @@ export default function ProjectDetail({ area }) {
   const galleryImages = project.gallery?.length
     ? project.gallery
     : project.image
-      ? [{ src: project.image, alt: project.imageAlt }]
+      ? [{ src: resolveProjectAsset(project.image), alt: project.imageAlt }]
       : [];
   const sectionNavigation = [
     project.prototypeFile && { id: "project-prototype", label: "Protótipo" },
