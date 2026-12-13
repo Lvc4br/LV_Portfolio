@@ -6,7 +6,8 @@ const siteUrl = (process.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app")
 const basePath = (process.env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "");
 const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
-const template = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+const distDirectory = process.env.PRERENDER_DIST_DIR || "dist";
+const template = await readFile(join(distDirectory, "index.html"), "utf8");
 const staticPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(url).pathname)
   .map((path) => {
@@ -162,7 +163,7 @@ function renderMetadata(path) {
 
 for (const path of new Set(paths)) {
   const html = renderMetadata(path);
-  const outputPath = path === "/" ? join("dist", "index.html") : join("dist", path.slice(1), "index.html");
+  const outputPath = path === "/" ? join(distDirectory, "index.html") : join(distDirectory, path.slice(1), "index.html");
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html, "utf8");
   console.log("Pré-renderizado: " + path);
@@ -176,7 +177,7 @@ const sitemapXml = [
   "</urlset>",
   "",
 ].join("\n");
-await writeFile(join("dist", "sitemap.xml"), sitemapXml, "utf8");
-await writeFile(join("dist", "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + siteUrl + publicBasePath + "/sitemap.xml\n", "utf8");
+await writeFile(join(distDirectory, "sitemap.xml"), sitemapXml, "utf8");
+await writeFile(join(distDirectory, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + siteUrl + publicBasePath + "/sitemap.xml\n", "utf8");
 
 console.log("Pré-renderização concluída: " + uniquePaths.length + " rotas.");
