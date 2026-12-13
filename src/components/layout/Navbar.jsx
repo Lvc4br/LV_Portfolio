@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import tracker from "../../lib/analytics.js";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef(null);
   const [activeSection, setActiveSection] = useState("");
   const [theme, setTheme] = useState(() => {
     try {
@@ -66,7 +67,10 @@ export default function Navbar() {
   useEffect(() => {
     if (!open) return undefined;
     const handleEscape = (event) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
@@ -101,6 +105,7 @@ export default function Navbar() {
           {theme === "dark" ? "CLARO +" : "ESCURO −"}
         </button>
         <button
+          ref={menuButtonRef}
           type="button"
           className="nav__menu"
           onClick={() => setOpen((isOpen) => !isOpen)}
