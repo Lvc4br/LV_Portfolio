@@ -3,9 +3,8 @@ import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const scriptPath = fileURLToPath(new URL("./prerender-routes.js", import.meta.url));
+const scriptPath = join(process.cwd(), "scripts", "prerender-routes.js");
 const template = `<!doctype html>
 <html><head>
 <title>Base title</title>
