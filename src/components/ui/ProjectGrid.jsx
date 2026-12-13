@@ -22,7 +22,7 @@ export default function ProjectGrid({ projects }) {
             {(project.apiImage || project.image) ? (
               <img
                 src={project.apiImage || project.image}
-                alt={project.apiImage ? `Imagem publicada do projeto ${project.apiTitle || project.title}` : (ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Prévia de ${project.title}`)}
+                alt={project.apiImage ? (project.imageAlt || `Imagem publicada do projeto ${project.apiTitle || project.title}`) : (ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Prévia de ${project.title}`)}
                 loading="lazy"
                 decoding="async"
               />
