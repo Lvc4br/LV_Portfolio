@@ -131,6 +131,9 @@ def test_public_project_list():
 
 
 def test_admin_project_slug_matches_public_catalog_contract():
+    from app.schemas import ProjectIn
+
+    assert ProjectIn(slug="x", title="Single character slug").slug == "x"
     headers = admin_headers()
     invalid = admin_client.post(
         "/api/v1/admin/projects",
