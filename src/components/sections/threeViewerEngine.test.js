@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, summarizePerformanceSample, wrapModelRoot } from "./threeViewerEngine.js";
+import { getCameraFitDistance, getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, summarizePerformanceSample, wrapModelRoot } from "./threeViewerEngine.js";
 
 
 describe("summarizePerformanceSample", () => {
@@ -132,5 +132,25 @@ describe("normalizeModelRoot", () => {
 
   it("rejects a model without valid geometry bounds", () => {
     expect(() => normalizeModelRoot(THREE, new THREE.Group())).toThrow("Modelo sem geometria válida.");
+  });
+});
+
+
+describe("getCameraFitDistance", () => {
+  it("keeps the same fit for a square and landscape viewport", () => {
+    const square = getCameraFitDistance(2, 1);
+    const landscape = getCameraFitDistance(2, 16 / 9);
+    expect(landscape).toBeCloseTo(square, 6);
+  });
+
+  it("increases camera distance for a narrow portrait viewport", () => {
+    const landscape = getCameraFitDistance(2, 16 / 9);
+    const portrait = getCameraFitDistance(2, 9 / 16);
+    expect(portrait).toBeGreaterThan(landscape);
+  });
+
+  it("handles invalid dimensions without returning a non-finite distance", () => {
+    expect(Number.isFinite(getCameraFitDistance(0, 0))).toBe(true);
+    expect(getCameraFitDistance(2, 0)).toBeGreaterThan(0);
   });
 });
