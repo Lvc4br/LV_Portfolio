@@ -752,7 +752,7 @@ def test_admin_login_failure_is_audited_without_username():
 
 
 def test_admin_token_is_backed_by_hashed_persisted_session():
-    from jose import jwt
+    import jwt
     from app.auth import admin_settings
     from app.db import SessionLocal
     from app.models import AdminSession
