@@ -28,7 +28,8 @@ describe("asset library file validation", () => {
 
   it("loads the canonical cubo.glb fixture with Three.js GLTFLoader", async () => {
     const bytes = readFileSync(resolve(process.cwd(), "assets/cubo.glb"));
-    const arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const arrayBuffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(arrayBuffer).set(bytes);
     const gltf = await new GLTFLoader().parseAsync(arrayBuffer, "");
 
     expect(gltf.scene).toBeTruthy();
