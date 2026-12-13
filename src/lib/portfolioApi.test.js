@@ -132,6 +132,7 @@ describe("public portfolio project API", () => {
       repository_url: "https://github.com/example/new-3d-study",
       visual: "visual--product",
       visual_label: "NOVO ESTUDO",
+      model_url: "models/new-study.glb",
     }, "https://api.example.com");
 
     expect(remoteProject).toMatchObject({
@@ -142,6 +143,7 @@ describe("public portfolio project API", () => {
       gallery: [{ src: "https://cdn.example.com/projects/detail.webp", alt: "Detalhe", kind: "render" }],
       caseStudy: [{ title: "Objetivo", description: "Documentar o processo." }],
       repositoryUrl: "https://github.com/example/new-3d-study",
+      modelUrl: "models/new-study.glb",
     });
 
     const merged = mergePublishedProjectMetadata([], [remoteProject]);
