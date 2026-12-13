@@ -1,6 +1,7 @@
 name: Production HTTP smoke
 
 on:
+  deployment_status:
   workflow_dispatch:
     inputs:
       base_url:
@@ -20,6 +21,15 @@ concurrency:
 
 jobs:
   smoke:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (
+        github.event.deployment_status.state == 'success' &&
+        (
+          github.event.deployment.environment == 'Production' ||
+          github.event.deployment.environment == 'production'
+        )
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
