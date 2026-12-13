@@ -6,13 +6,17 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(root, "scripts", "smoke-production.mjs");
 
-async function startFixture({ missingScript = false } = {}) {
+async function startFixture({ missingScript = false, networkFailure = false } = {}) {
   const server = createServer((request, response) => {
     const origin = `http://${request.headers.host}`;
     const html = '<!doctype html><html><head><title>Smoke fixture</title><script type="module" src="/assets/index.js"></script><link rel="stylesheet" href="/assets/index.css"></head><body></body></html>';
     if (request.url === "/") {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
     } else if (request.url === "/assets/index.js") {
+      if (networkFailure) {
+        request.socket.destroy();
+        return;
+      }
       response.writeHead(missingScript ? 404 : 200, { "content-type": "application/javascript" }).end("console.log('ok')");
     } else if (request.url === "/assets/index.css") {
       response.writeHead(200, { "content-type": "text/css" }).end("body{margin:0}");
@@ -82,3 +86,16 @@ describe("production HTTP smoke regression", () => {
     }
   }, 15000);
 });
+
+  it("reports a network failure as a failed check instead of crashing without a report", async () => {
+    const { server, baseUrl } = await startFixture({ networkFailure: true });
+    try {
+      const result = await runSmoke(baseUrl);
+      expect(result.code).toBe(1);
+      const report = JSON.parse(result.stdout);
+      expect(report.failures.some((failure) => failure.includes("network request failed"))).toBe(true);
+      expect(report.checks.some((check) => check.path === "/assets/index.js" && check.status === null)).toBe(true);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  }, 15000);
