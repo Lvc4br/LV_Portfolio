@@ -5,7 +5,17 @@ const checks = [];
 
 async function request(path, expectedStatus = 200) {
   const url = new URL(path, baseUrl);
-  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
+  let response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
+  } catch (error) {
+    const detail = error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "request timed out"
+      : `network request failed (${error?.name || "Error"})`;
+    checks.push({ path, status: null, expectedStatus, ok: false, error: detail });
+    failures.push(path + ": " + detail);
+    return new Response("", { status: 599, statusText: "Network error" });
+  }
   const ok = response.status === expectedStatus;
   checks.push({ path, status: response.status, expectedStatus, ok });
   if (!ok) failures.push(path + ": expected HTTP " + expectedStatus + ", received " + response.status);
