@@ -42,6 +42,38 @@ const programmingProjects = [
     name: "Projetos da ETEC",
     detail: "Landing page Ice Cream Panda (HTML, CSS e JavaScript), UX/UI de site de pizzaria no Figma e estudos de C# (Microsoft Learn).",
   },
+
+  {
+    name: "Engineering Platform (em desenvolvimento)",
+    detail: "Plataforma independente para engenharia e CAD; marco M3 aceito, com M4/M5 em implementação e integrações reais ainda pendentes.",
+    href: "https://github.com/Lvc4br/engineering-platform",
+    link: "Repositório e relatórios",
+  },
+  {
+    name: "Collaboration Platform (pre-alpha)",
+    detail: "Fundação de colaboração em código com protocolo versionado, sessões, API HTTP local e adaptadores de persistência; WebSocket e sincronização em tempo real ainda pendentes.",
+    href: "https://github.com/Lvc4br/collaboration-platform",
+    link: "Repositório",
+  },
+  {
+    name: "GED — Gerenciador de Engenharia e Documentos (especificação)",
+    detail: "Projeto de aplicativo desktop Windows, local-first, ainda na fase de especificação; executável não implementado.",
+    href: "https://github.com/Lvc4br/Gerenciador-de-dados",
+    link: "Especificação",
+  },
+  {
+    name: "Diagnostics (arquitetura conceitual)",
+    detail: "Conceito de observabilidade técnica passiva; Runtime, Supervisor e Manager ainda não implementados.",
+    href: "https://github.com/Lvc4br/Diagnostics",
+    link: "Documentação",
+  },
+  {
+    name: "Estufa Inteligente — Lab Técnico ETEC (colaborativo)",
+    detail: "Protótipo educacional de monitoramento e irrigação automatizada com Arduino UNO, documentado em repositório coletivo.",
+    href: "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
+    link: "Projeto coletivo",
+  },
+
 ];
 
 const visualProjects = [
