@@ -142,3 +142,11 @@ No backend code, database schema, migrations, secrets, cloud resources, billing 
 - A remediação em PR #145 remove `python-jose` e o transitive `ecdsa`, substitui JWT por PyJWT com algoritmo HS256 explicitamente permitido, e atualiza `cryptography` para `>=50.0.2,<51` para compatibilidade com o OCI SDK atual.
 - A revisão `da43fd4` passou por `pip-audit` com `No known vulnerabilities found`; a revisão seguinte também repetiu a auditoria sem advisories. Testes FastAPI/PostgreSQL continuam sendo executados na PR #145.
 - Dependabot foi habilitado para o ecossistema `pip` em `/backend`, com atualizações semanais. Não houve deployment do backend nem mudança de secrets/infraestrutura.
+
+
+## 10. Runtime image hardening — 13 December 2026
+
+- `backend/Dockerfile` creates a dedicated unprivileged `app` user and switches to `USER app`; app code, Alembic config and migration files are copied with matching ownership.
+- Runtime `requirements.txt` no longer installs `pytest` or `httpx2`; those are isolated in `requirements-dev.txt` and are used by CI/local development only.
+- Backend CI audits the full development dependency set with `pip-audit`, runs tests with warnings treated as errors, validates Compose and builds the runtime image.
+- These controls are source/configuration checks; they do not prove that the backend is deployed or operating in production.
