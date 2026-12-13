@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchViewerModelBuffer, MAX_VIEWER_MODEL_BYTES } from "./viewerModelFetch.js";
+import { fetchViewerModelBuffer } from "./viewerModelFetch.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -33,23 +33,39 @@ describe("viewer model download guards", () => {
     await expect(fetchViewerModelBuffer("/models/unavailable.glb", { fetchImpl })).rejects.toThrow("HTTP 503");
   });
 
-  it("rejects oversized downloads from the Content-Length header before reading the body", async () => {
+  it("rejects oversized downloads from Content-Length before reading the body", async () => {
     const arrayBuffer = vi.fn();
     const fetchImpl = vi.fn().mockResolvedValue({
       ...response(new Uint8Array()),
-      headers: { get: () => String(MAX_VIEWER_MODEL_BYTES + 1) },
+      headers: { get: () => "5" },
       arrayBuffer,
     });
 
-    await expect(fetchViewerModelBuffer("/models/oversized.glb", { fetchImpl })).rejects.toThrow(/100 MB/);
+    await expect(fetchViewerModelBuffer("/models/oversized.glb", { fetchImpl, maxBytes: 4 })).rejects.toThrow(/limite configurado/);
     expect(arrayBuffer).not.toHaveBeenCalled();
   });
 
-  it("rejects oversized bodies even when the server omits Content-Length", async () => {
-    const bytes = new Uint8Array(MAX_VIEWER_MODEL_BYTES + 1);
-    const fetchImpl = vi.fn().mockResolvedValue(response(bytes, { contentLength: null }));
+  it("rejects oversized response streams and cancels the reader", async () => {
+    const cancel = vi.fn();
+    const releaseLock = vi.fn();
+    const read = vi.fn()
+      .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3]) })
+      .mockResolvedValueOnce({ done: false, value: new Uint8Array([4, 5]) });
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => null },
+      body: { getReader: () => ({ read, cancel, releaseLock }) },
+    });
 
-    await expect(fetchViewerModelBuffer("/models/oversized.glb", { fetchImpl })).rejects.toThrow(/100 MB/);
+    await expect(fetchViewerModelBuffer("/models/stream.glb", { fetchImpl, maxBytes: 4 })).rejects.toThrow(/limite configurado/);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(releaseLock).toHaveBeenCalledOnce();
+  });
+
+  it("rejects oversized bodies in environments without a readable response stream", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(response(new Uint8Array([1, 2, 3, 4, 5]), { contentLength: null }));
+
+    await expect(fetchViewerModelBuffer("/models/oversized.glb", { fetchImpl, maxBytes: 4 })).rejects.toThrow(/limite configurado/);
   });
 
   it("aborts stalled downloads at the configured timeout", async () => {
@@ -63,7 +79,7 @@ describe("viewer model download guards", () => {
     const pending = fetchViewerModelBuffer("/models/slow.glb", { fetchImpl, timeoutMs: 25 });
     await vi.advanceTimersByTimeAsync(25);
 
-    await expect(pending).rejects.toThrow(/20 segundos/);
+    await expect(pending).rejects.toThrow(/tempo limite/);
     expect(requestSignal.aborted).toBe(true);
   });
 });
