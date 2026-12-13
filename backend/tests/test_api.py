@@ -145,7 +145,11 @@ def test_admin_project_slug_matches_public_catalog_contract():
     valid = admin_client.post(
         "/api/v1/admin/projects",
         headers=headers,
-        json={"slug": f"contract-test-project-{uuid.uuid4().hex[:8]}", "title": "Contract test project", "published": True},
+        json={
+            "slug": f"contract-test-project-{uuid.uuid4().hex[:8]}",
+            "title": "Contract test project",
+            "published": True,
+        },
     )
     assert valid.status_code == 200, valid.text
     assert valid.json()["slug"].startswith("contract-test-project-")
