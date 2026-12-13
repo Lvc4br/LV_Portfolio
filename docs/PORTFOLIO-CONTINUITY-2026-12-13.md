@@ -147,3 +147,27 @@ Não houve provisionamento pago, alteração de billing, exposição da Admin AP
 5. Validar fluxo GLB real e admin privado com MFA somente após infraestrutura aprovada.
 
 Nenhum deploy Production, migration, provisionamento pago, alteração de secrets ou mudança de billing foi executado nesta atualização.
+
+
+## Continuidade — PR #127–#129 e fotografia operacional (13/12/2026)
+
+- PR #127 integrada: corrigiu `client_max_body_size` do Nginx de 2 MiB para 110 MiB, compatível com arquivo GLB de até 100 MiB mais overhead multipart.
+- PR #128 integrada: adicionou testes de regressão para o limite Nginx/API e para o isolamento da Admin API em loopback; corrigiu a documentação da cadeia migrations 0004–0010.
+- PR #129 integrada: criou `docs/V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md`, separando CI automatizado, QA real de navegador/dispositivo e validação operacional de produção.
+- Main após PR #129: `8e0ed6c62c71e2a8849a5ed55d285454812c6a19`.
+- CI da main #1215 concluiu com sucesso.
+- GitHub Pages #136: build e deploy concluídos com sucesso.
+- Preview Vercel da PR #129 ficou READY no SHA da PR; não é Production. O alias Production continua READY no SHA antigo `9061335a061a1d8f3eed5ae5404c6d5b390f5609`. Check Vercel no merge SHA atual informa rate limit de deployment com janela de 24h.
+- Branch `main` permanece `protected=false`; nenhuma alteração administrativa foi aplicada. O endpoint detalhado de proteção não estava disponível para a integração atual.
+- Backend, Neon principal, OCI, secrets, billing e Production não foram modificados. Migrations 0004–0010 seguem sem aplicação no Neon principal.
+
+### Próximos passos seguros
+
+1. GitHub Pages #136: build e deploy confirmados como sucesso.
+2. Fazer QA visual/funcional real do viewer e das páginas em navegador desktop/mobile; registrar evidências e abrir issues para falhas reproduzíveis.
+3. Atualizar Vercel Production somente após o rate limit liberar, sem upgrade ou alteração de billing não autorizados.
+4. Preparar preflight do backend, backup/restore/rollback e validação isolada das migrations; não tocar no Neon principal sem autorização explícita.
+5. Configurar proteção de `main` e required checks com acesso administrativo apropriado.
+6. Concluir o fluxo GLB e admin MFA apenas quando infraestrutura aprovada estiver disponível.
+
+**Não declarar V1.0.0 pronta** até todos os critérios obrigatórios do checklist terem evidência aprovada ou uma decisão explícita de escopo ter removido as funcionalidades não operacionais da versão pública.

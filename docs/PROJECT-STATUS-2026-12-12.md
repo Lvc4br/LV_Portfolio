@@ -154,3 +154,45 @@ Foi feita leitura estática dos seis arquivos Alembic em `backend/alembic/versio
 3. Resolver contrato completo de projetos e fluxo de assets, sem ativar migrations em produção.
 4. Definir hosting e controles operacionais antes de provisionar backend.
 5. Solicitar autorização específica antes de deploy Production, migrations ou recursos pagos.
+
+
+## 10. Fotografia operacional atual — após PR #129 (13/12/2026)
+
+> Esta seção é a referência atual e substitui os SHAs, estados de publicação e listas de pendências anteriores deste relatório. As seções anteriores são histórico.
+
+### Repositório e automação
+
+- `main`: `8e0ed6c62c71e2a8849a5ed55d285454812c6a19` (PR #129 integrada).
+- PR #127: limite Nginx ajustado para 110 MiB, acima do limite de arquivo GLB de 100 MiB da API, permitindo overhead multipart.
+- PR #128: testes de regressão confirmam o limite de upload e que a API administrativa permanece somente em loopback/não é encaminhada pelo proxy público; README corrigido sobre migrations 0004–0010.
+- PR #129: checklist formal de aceite V1.0.0 em `docs/V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md`.
+- CI frontend #1215: sucesso no SHA da main.
+- GitHub Pages #136: build e deploy concluídos com sucesso.
+- Nenhuma PR aberta referente a essas três entregas; a PR #129 foi integrada por squash.
+
+### Publicação
+
+- Vercel Production alias `luca-toniolo.vercel.app`: deployment READY `dpl_h8bnEsh15R7i6w5vRwpPkc4HyYoA`, mas ainda no SHA antigo `9061335a061a1d8f3eed5ae5404c6d5b390f5609`.
+- Preview da PR #129 foi READY no SHA `d3c4daf4b56ca700b8d329c3b6d059e5ad896255`; isso não promoveu Production.
+- Check Vercel para o merge SHA atual reportou rate limit de deployment com janela de 24 horas. Não houve upgrade, cobrança ou tentativa de contornar o limite.
+- QA visual e funcional em navegador/dispositivo real continua pendente; CI, preview e smoke HTTP não comprovam renderização WebGL nem acessibilidade prática.
+
+### Backend, banco, assets e governança
+
+- FastAPI, API pública/privada, catálogo de modelos, versionamento e adaptador de storage existem no repositório e têm testes automatizados; deployment de produção e operação real continuam não confirmados.
+- Neon principal: migrations 0001–0003 constam como aplicadas na documentação; 0004–0010 foram validadas em ambientes isolados de CI, mas não aplicadas ao Neon principal.
+- OCI VM, DNS, TLS, Redis operacional e buckets Object Storage não estão confirmados como provisionados. Upload/ativação/publicação GLB e MFA não foram validados ponta a ponta em infraestrutura real.
+- Branch `main` consultada com `protected=false`; proteção e required checks não foram configurados nesta sessão. A integração atual não permite concluir a configuração administrativa com segurança.
+- Nenhum deploy Production, migration no Neon principal, provisionamento pago, alteração de secret ou mudança de billing foi executado.
+
+### Bloqueadores para V1.0.0
+
+1. QA visual/funcional real: desktop/mobile, rotas, teclado/foco, reduced motion, WebGL/fallback, cubo GLB e console/rede.
+2. Atualizar Production para o SHA aprovado quando o rate limit permitir e repetir smoke tests no domínio oficial.
+3. Definir e aprovar hosting do backend; implantar e validar HTTPS, health/readiness, CORS, rate limit, logs e contato.
+4. Fazer backup verificável, restore isolado, revisão de grants e rollback antes de qualquer migration; autorização explícita necessária para Neon principal.
+5. Validar upload → ingestão privada → revisão → ativação/versionamento → publicação → checksum → carregamento no viewer.
+6. Provisionar e validar admin privado com MFA, recuperação, sessão e auditoria; sem expor a API administrativa.
+7. Configurar proteção de branch e required checks em `main`.
+
+Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md).
