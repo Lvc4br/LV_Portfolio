@@ -133,7 +133,7 @@ export const ptBRProjectContent = {
     visualLabel: "React · Protótipo com dados simulados",
     caseStudy: [
       { title: "Objetivo", description: "Explorar a experiência de uma plataforma de gestão e acompanhamento escolar como parte da proposta acadêmica do ecossistema NSA 2.0 + Portal CPS." },
-      { title: "O que está implementado", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
+      { title: "Evidências implementadas", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
       { title: "Limites de segurança", description: "A sessão é simulada com estado local e sessionStorage. Não há autenticação real, backend, banco de dados, autorização no servidor nem persistência de notas e frequência. Não utilizar dados reais de estudantes." },
       { title: "Contexto acadêmico", description: "É uma base experimental de interface para uma proposta de TCC ainda dependente de aprovação formal, orientação e definição do escopo final pela ETEC." }
     ]
@@ -145,7 +145,7 @@ export const ptBRProjectContent = {
     caseStudy: [
       { title: "Objetivo", description: "Criar uma experiência web pública, responsiva e acessível para apresentar projetos, portfólios e iniciativas de inovação relacionadas ao ensino técnico." },
       { title: "Arquitetura existente", description: "O blueprint documenta frontend React/Vite/JavaScript/CSS, backend FastAPI, SQLAlchemy, Alembic e banco SQLite local com PostgreSQL configurável. O frontend consome API HTTP e não acessa o banco diretamente." },
-      { title: "Estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
+      { title: "Evidências e estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
       { title: "Limites", description: "Ainda não há painel editorial, autenticação, gestão de permissões ou integração institucional. O projeto é acadêmico independente e não representa produto oficial, parceria ou aprovação do Centro Paula Souza." }
     ]
   },
@@ -180,7 +180,7 @@ export const ptBRProjectContent = {
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
       { title: "Núcleo integrado", description: "A main contém contas, categorias, movimentações, saldos, resumo, orçamentos, transferências, estornos, recorrências, previsão de fluxo de caixa, cartões de crédito, compras parceladas, faturas, pagamentos e listas de compras." },
       { title: "Importação e segurança", description: "A aplicação integra importação CSV, OFX e XLSX com revisão humana, além de ingestão de NF-e/NFC-e em XML. A arquitetura utiliza React/TypeScript, FastAPI e PostgreSQL/Neon, com RLS e isolamento multiusuário documentados e testados em CI." },
-      { title: "Limites e prontidão", description: "O projeto não possui instância pública de homologação e ainda não está pronto para beta público ou produção. Permanecem pendentes staging hospedado, SMTP real, backup/restauração operacional, retenção/exclusão de dados, PDF/OCR fiscal e clientes Desktop/Mobile homologados. Não executar migrations pendentes no banco principal sem backup e autorização." }
+      { title: "Resultado e prontidão", description: "O projeto não possui instância pública de homologação e ainda não está pronto para beta público ou produção. Permanecem pendentes staging hospedado, SMTP real, backup/restauração operacional, retenção/exclusão de dados, PDF/OCR fiscal e clientes Desktop/Mobile homologados. Não executar migrations pendentes no banco principal sem backup e autorização." }
     ]
   },
   "universal-cicd": {
@@ -208,7 +208,7 @@ export const ptBRProjectContent = {
     visualLabel: "Engineering · CAD · C++",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
-      { title: "Estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
+      { title: "Evidências e estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
       { title: "Arquitetura e decisões", description: "Tecnologias, kernel CAD, solver, formatos internos e stack permanecem em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
       { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
     ]
@@ -219,7 +219,7 @@ export const ptBRProjectContent = {
     visualLabel: "Developer Tools · Pre-alpha",
     caseStudy: [
       { title: "Objetivo", description: "Criar uma alternativa multiplataforma de colaboração em código, começando pelo Visual Studio Code e mantendo o protocolo independente do editor." },
-      { title: "Fundação implementada", description: "O README registra envelopes de protocolo versionados, validação em runtime, ciclo de vida de sessões, autorização owner/editor/viewer, API HTTP local e adaptadores de persistência." },
+      { title: "Evidências da fundação implementada", description: "O README registra envelopes de protocolo versionados, validação em runtime, ciclo de vida de sessões, autorização owner/editor/viewer, API HTTP local e adaptadores de persistência." },
       { title: "Estado atual", description: "O projeto está em pre-alpha. O servidor padrão ainda utiliza armazenamento em memória e o bootstrap ainda não seleciona PostgreSQL." },
       { title: "Próximos marcos", description: "A próxima etapa documentada é integrar bootstrap PostgreSQL, transporte WebSocket e sincronização em tempo real. Não é apresentado como extensão pronta para marketplace." }
     ]
