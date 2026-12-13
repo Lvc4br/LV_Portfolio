@@ -2,7 +2,7 @@
 
 ## Resultado
 
-A publicação oficial do portfólio no Vercel foi confirmada como **READY em Production** e está associada ao mesmo commit atualmente presente na branch `main`.
+A publicação oficial do portfólio no Vercel foi confirmada como **READY em Production** no SHA registrado nesta fotografia. A branch `main` pode avançar separadamente; consulte a atualização de continuidade no fim deste documento para comparar os SHAs.
 
 - Projeto Vercel: `luca-toniolo`
 - Domínio oficial: https://luca-toniolo.vercel.app
@@ -64,3 +64,23 @@ Nenhuma migration, provisionamento pago, alteração de billing ou deploy de bac
 - GitHub Pages workflow #131: build, validação e upload passaram; o deploy falhou após entrar em `syncing_files`, com mensagem do serviço `Deployment failed, try again later`. O rerun do job (attempt 2) também falhou imediatamente após criar a deployment, com a mesma mensagem. Não foram feitos retries adicionais; o serviço de Pages precisa ser reavaliado em execução posterior.
 - Verificação HTTP adicional no mesmo domínio: aliases `/3d`, `/programacao`, `/work/ux-ui`, `/sitemap.xml` e `/robots.txt` responderam HTTP 200; rota aleatória desconhecida respondeu HTTP 404. O sitemap contém 33 URLs, incluindo `/academic`; não contém o placeholder de teste dinâmico.
 - Os checks acima são CI e HTTP; não representam QA visual, teste WebGL real ou acessibilidade manual.
+
+## Atualização de continuidade — estado confirmado após PR #125 (13/12/2026)
+
+- Branch `main`: `0d723b1ab6ac9853efdac3b8b9b68511fdb3c7fd` (merge squash da PR #125).
+- GitHub Actions CI da main: run #1205, concluído com sucesso.
+- GitHub Pages: workflow #132 concluiu build, validação, build de subpath e upload do artefato; o job de publicação falhou com `Deployment failed, try again later`. A tentativa adicional do job de deploy do workflow #131 também falhou com a mesma resposta. Não repetir retries enquanto o serviço externo estiver instável; Pages é canal alternativo, não o domínio oficial.
+- Vercel Production: deployment `dpl_h8bnEsh15R7i6w5vRwpPkc4HyYoA`, estado `READY`, alias `luca-toniolo.vercel.app`, SHA publicado `9061335a061a1d8f3eed5ae5404c6d5b390f5609`. Portanto, Production **não está no mesmo SHA da main**; os commits #123 e #125 posteriores foram integrados à main, mas não há deployment Production confirmado para eles.
+- O domínio oficial foi novamente consultado: a página inicial respondeu HTTP 200 e entregou HTML com idioma `pt-BR`, title, description, canonical, Open Graph e assets versionados. A inspeção é HTTP/HTML, não QA visual ou execução interativa no navegador.
+- A consulta de erros de runtime do Vercel nas últimas 24 horas não retornou erros agrupados. Isso não substitui monitoramento contínuo nem teste funcional.
+- Smoke HTTP anterior: 33 URLs no sitemap; páginas e aliases verificados responderam 200; rota desconhecida respondeu 404; o GLB canônico foi servido com `model/gltf-binary`. Esses checks não comprovam renderização WebGL real.
+
+### Bloqueadores V1.0.0 ainda abertos
+
+- QA real em navegador desktop/mobile: layout, teclado/foco, reduced motion, fallback WebGL, console e carregamento/renderização do GLB.
+- Backend FastAPI sem deployment operacional confirmado; OCI VM, rede, DNS, TLS, Nginx e Object Storage ainda precisam de inventário/provisionamento aprovado.
+- Migrations `0004`–`0010` validadas em ambientes isolados de CI, mas não aplicadas ao Neon principal. Backup verificável, ensaio de restore, revisão de grants e autorização explícita continuam obrigatórios.
+- Fluxo real de upload privado, ativação, publicação e carregamento Three.js do GLB ainda não foi validado com OCI.
+- Painel administrativo privado, MFA provisionado, retenção/exclusão de mensagens e runbooks de backup/restore/rollback ainda não foram aceitos operacionalmente.
+
+Nenhuma migration, provisionamento de infraestrutura, mudança de billing ou deployment Production foi executado nesta atualização documental.
