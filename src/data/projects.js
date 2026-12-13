@@ -607,6 +607,96 @@ public class A1 {
     visual: "visual--tool",
   },
 
+
+  {
+    id: "engineering-platform",
+    number: "16",
+    title: "Engineering Platform",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["C++", "CMake", "CAD", "Geometria computacional"],
+    repositoryUrl: "https://github.com/Lvc4br/engineering-platform",
+    repositoryLabel: "Ver projeto e relatórios técnicos",
+    description: "Plataforma independente em desenvolvimento para fluxos de engenharia, CAD e criação digital. O marco M3 foi aceito e M4/M5 estão liberados; a implementação ainda exige hardening, CI multiplataforma e integrações reais de renderização, shell, STEP e persistência.",
+    visualLabel: "Engineering · CAD · C++",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
+      { title: "Estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
+      { title: "Arquitetura e decisões", description: "O projeto mantém tecnologias, kernel CAD, solver, formatos internos e stack como decisões em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
+      { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
+    ]
+  },
+  {
+    id: "collaboration-platform",
+    number: "17",
+    title: "Collaboration Platform",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["TypeScript", "Node.js", "Protocolos", "API HTTP"],
+    repositoryUrl: "https://github.com/Lvc4br/collaboration-platform",
+    repositoryLabel: "Ver projeto e código no GitHub",
+    description: "Plataforma open source de colaboração em tempo real para editores de código. Está em pre-alpha: protocolo versionado, domínio de sessões, API HTTP local e adaptadores de persistência já existem; o servidor padrão ainda usa memória.",
+    visualLabel: "Developer Tools · Pre-alpha",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma alternativa multiplataforma de colaboração em código, começando pelo Visual Studio Code e mantendo o protocolo independente do editor." },
+      { title: "Fundação implementada", description: "O README registra envelopes de protocolo versionados, validação em runtime, ciclo de vida de sessões, autorização owner/editor/viewer, API HTTP local e adaptadores de persistência." },
+      { title: "Estado atual", description: "O projeto está em pre-alpha. O servidor padrão ainda utiliza armazenamento em memória e o bootstrap ainda não seleciona PostgreSQL." },
+      { title: "Próximos marcos", description: "A próxima etapa documentada é integrar bootstrap PostgreSQL, transporte WebSocket e sincronização em tempo real. Não é apresentado como extensão pronta para marketplace." }
+    ]
+  },
+  {
+    id: "ged-engineering-documents",
+    number: "18",
+    title: "GED — Gerenciador de Engenharia e Documentos",
+    category: "Code",
+    area: "code",
+    status: "Planned",
+    tools: [],
+    repositoryUrl: "https://github.com/Lvc4br/Gerenciador-de-dados",
+    repositoryLabel: "Ver especificação no GitHub",
+    description: "Especificação de um aplicativo desktop Windows, local-first, para organizar, pesquisar, analisar e reutilizar documentos e projetos históricos de engenharia. O executável ainda não foi implementado.",
+    visualLabel: "Engineering Data · Especificação",
+    visual: "visual--tool",
+  },
+  {
+    id: "diagnostics",
+    number: "19",
+    title: "Diagnostics",
+    category: "Code",
+    area: "code",
+    status: "Planned",
+    tools: [],
+    repositoryUrl: "https://github.com/Lvc4br/Diagnostics",
+    repositoryLabel: "Ver arquitetura e documentação",
+    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
+    visualLabel: "Observability · Arquitetura conceitual",
+    visual: "visual--tool",
+  },
+  {
+    id: "estufa-inteligente",
+    number: "20",
+    title: "Estufa Inteligente",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["Arduino UNO", "C/C++", "Sensores", "Automação"],
+    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
+    repositoryLabel: "Ver projeto colaborativo no GitHub",
+    description: "Projeto educacional colaborativo do Lab Técnico ETEC para monitoramento e irrigação automatizada com Arduino UNO. O repositório documenta protótipo, componentes, firmware, demonstração e pontos de validação.",
+    visualLabel: "IoT · Arduino · Projeto colaborativo",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
+      { title: "Evidências do repositório", description: "A documentação reúne fotografias do protótipo, vídeo de demonstração, arquitetura lógica, identificação de componentes, ligações de hardware e código-fonte." },
+      { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
+      { title: "Validação", description: "O README registra pontos de atenção encontrados na revisão do código e mantém testes e validação como parte do processo. O protótipo não é apresentado como produto industrial certificado." }
+    ]
+  },
+
 ];
 
 export function getProjectById(id) {
