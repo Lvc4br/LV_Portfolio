@@ -57,7 +57,7 @@ def test_admin_api_is_loopback_only_and_not_publicly_proxied():
 
 def test_backend_container_runs_as_non_root():
     dockerfile = (REPOSITORY_ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
-    assert re.search(r"^USER\\s+app\\s*$", dockerfile, flags=re.MULTILINE), (
+    assert re.search(r"^USER\s+app\s*$", dockerfile, flags=re.MULTILINE), (
         "The backend runtime container must drop root privileges"
     )
     assert "COPY --chown=app:app app ./app" in dockerfile
