@@ -220,6 +220,8 @@ def test_project_catalog_rejects_insecure_urls_and_invalid_media_references():
     with pytest.raises(ValueError):
         ProjectIn(**{**base, "repository_url": "http://example.com/repo"})
     with pytest.raises(ValueError):
+        ProjectIn(**{**base, "repository_url": "https://user:password@example.com/repo"})
+    with pytest.raises(ValueError):
         ProjectIn(**{**base, "gallery": [{"src": "javascript:alert(1)", "alt": "unsafe"}]})
     with pytest.raises(ValueError):
         ProjectIn(**{**base, "model_url": "../private/model.glb"})
