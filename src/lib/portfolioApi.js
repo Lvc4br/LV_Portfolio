@@ -166,7 +166,7 @@ export function normalizePublishedProject(project, baseUrl) {
     repositoryUrl: safeModelUrl(project.repository_url, baseUrl) || "",
     repositoryLabel: typeof project.repository_label === "string" ? project.repository_label : "",
     prototypeFile: safeAssetReference(project.prototype_file, baseUrl) || "",
-    modelUrl: safeAssetReference(project.model_url, baseUrl) || "",
+    modelUrl: safeModelUrl(project.model_url, baseUrl) || "",
     source: "backend",
   };
 }
