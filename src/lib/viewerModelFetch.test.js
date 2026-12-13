@@ -11,6 +11,12 @@ function response(bytes, { status = 200, contentLength = String(bytes.byteLength
     ok: status >= 200 && status < 300,
     status,
     headers: { get: (name) => name.toLowerCase() === "content-length" ? contentLength : null },
+    body: new ReadableStream({
+      start(controller) {
+        if (bytes.byteLength) controller.enqueue(bytes);
+        controller.close();
+      },
+    }),
     arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
   };
 }
@@ -66,6 +72,7 @@ describe("viewer model download guards", () => {
     const arrayBuffer = vi.fn();
     const fetchImpl = vi.fn().mockResolvedValue({
       ...response(new Uint8Array([1, 2, 3, 4, 5]), { contentLength: null }),
+      body: null,
       arrayBuffer,
     });
 
