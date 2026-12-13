@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `c5a754dc5dfb19b90aa25002a29ae9906f7140ab` (13 Dec 2026; PR #133 integrated). Frontend CI #1225 (`49170532811`), Backend CI #669 (`49170532897`) and GitHub Pages #140 (`49170532770`) all passed on this exact SHA. Vercel Production is READY on `87e5736f46165eb04a4018f7fb381454e3f292e3`; comparison shows the only difference from current main is the backend workflow's `workflow_dispatch` trigger, so application source is equivalent. HTTP smoke: all 33 sitemap URLs, root, robots, sitemap, aliases, dynamic catalog fallback and public Gameboy GLB returned 200; a deliberately unknown route returned 404. This does not constitute browser/WebGL QA. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
+**Current baseline:** main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 (`49172081631`) e GitHub Pages #143 (`49172081716`) passaram nesse SHA. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main indica que as únicas diferenças são documentação, sem alteração no código da aplicação. Smoke HTTP independente: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
 
 ## 1. Release evidence rules
 
@@ -102,3 +102,11 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
 - Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
 - No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.
+
+
+## 10. Baseline e CI pós-PR #136 — 13 Dec 2026
+
+- Main SHA: `e972579993f96800756ff19e12445a572be876ae`; Frontend CI #1231 (`49172081631`) e GitHub Pages #143 (`49172081716`) passaram.
+- Vercel Production READY: `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; somente documentação difere até a main atual.
+- HTTP smoke independente: 33/33 URLs do sitemap, root, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404.
+- Backend/Neon/OCI/admin continuam bloqueados conforme seção 8 e docs de prontidão. Não executar migrations nem reativar Neon sem aprovação específica.
