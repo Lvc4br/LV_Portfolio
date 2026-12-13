@@ -101,7 +101,13 @@ Somente para o bucket `lv-portfolio-public-prod`, quando o hostname de assets e 
 
 O conteúdo publicado no portfólio é público por definição. Não suba rascunhos, dados pessoais ou material licenciado sem autorização.
 
-## 8. CORS e entrega de arquivos
+## 8. Limite de upload no Nginx
+
+O backend limita o arquivo GLB a `MAX_MODEL_UPLOAD_BYTES=104857600` (100 MiB). O exemplo `deploy/oci/nginx-api.conf.example` configura `client_max_body_size 110m` para permitir o arquivo dentro do limite da API e reservar margem para o envelope multipart. O valor do proxy precisa ser maior que o limite do arquivo no backend; se um deles for reduzido/aumentado, revisar o outro em conjunto. O limite do Nginx não substitui a validação de tamanho em stream feita pela API.
+
+Antes de publicar, validar a configuração com `nginx -t` e testar um upload controlado abaixo do limite máximo, confirmando que o proxy não retorna HTTP 413 e que a API ainda rejeita arquivos acima de 100 MiB.
+
+## 9. CORS e entrega de arquivos
 
 **Atenção: o OCI Object Storage padrão retorna cabeçalhos CORS fixos; eles não são editáveis pelo cliente.** Portanto, não planeje uma allowlist de origens diretamente no bucket. Antes de integrar o viewer, consulte os cabeçalhos reais do endpoint/namespace/região escolhido.
 
@@ -118,7 +124,7 @@ Validar com uma requisição real:
 
 Se os cabeçalhos nativos não atenderem à integração, não tente contornar alterando metadados do bucket: coloque um CDN/proxy compatível com CORS na frente e teste novamente.
 
-## 9. Variáveis privadas do serviço admin-api
+## 10. Variáveis privadas do serviço admin-api
 
 Configurar somente em `/opt/luca-portfolio-backend/.env`, com permissão `0600`, depois que bucket e hostname forem confirmados:
 
@@ -133,7 +139,7 @@ MAX_MODEL_UPLOAD_BYTES=104857600
 
 O hostname deve apontar somente para o bucket público ou CDN escolhido, sem barra final. O backend envia uploads para o bucket privado e promove o arquivo ao bucket público somente na ativação, conferindo tamanho e SHA-256. Não adicionar essas variáveis ao frontend nem a workflows públicos. A API administrativa usa Instance Principals; não configurar `OCI_CONFIG_FILE`, private key ou API key.
 
-## 10. Teste de aceite com PlayDate.glb
+## 11. Teste de aceite com PlayDate.glb
 
 Depois de:
 - migrations 0004–0010 revisadas, validadas por CI e aplicadas em janela de manutenção explicitamente autorizada;
@@ -151,7 +157,7 @@ executar:
 7. Confirmar que uma nova versão não substitui o objeto anterior e que rollback para versão anterior funciona.
 8. Registrar os resultados e custos estimados.
 
-## 11. Rollback e resposta a falhas
+## 12. Rollback e resposta a falhas
 
 - Se o acesso público estiver incorreto, voltar o bucket para `NoPublicAccess` até corrigir a configuração.
 - Se o upload falhar, manter a versão fora de `ready`; não ativar manualmente.
@@ -168,7 +174,7 @@ executar:
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
 
 
-## 12. Acesso administrativo exclusivamente por túnel SSH
+## 13. Acesso administrativo exclusivamente por túnel SSH
 
 A configuração atual do Compose mantém `admin-api` em `127.0.0.1:8001` no host e somente na rede interna `backend_services`. Não adicionar essa porta ao proxy público, balanceador, firewall de entrada ou DNS público.
 
@@ -192,7 +198,7 @@ Verificações obrigatórias antes de considerar o acesso pronto:
 Não abrir a porta 8001 para facilitar testes. Não usar encaminhamento reverso ou proxy público como alternativa ao túnel SSH.
 
 
-## 13. Reconciliação de objetos e versões não ativas
+## 14. Reconciliação de objetos e versões não ativas
 
 O upload grava primeiro no bucket privado, valida o tamanho e só então marca a versão como `ready` no banco. A ativação publica uma cópia no bucket público e valida tamanho/SHA-256 antes de atualizar a versão ativa. Falhas conhecidas antes do início do commit permitem limpeza compensatória; depois que o commit começa, tanto no upload quanto na ativação, o serviço preserva o objeto em caso de resultado ambíguo para evitar apagar bytes que talvez já estejam referenciados no banco.
 
