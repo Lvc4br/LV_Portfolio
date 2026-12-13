@@ -174,12 +174,12 @@ export const ptBRProjectContent = {
   },
   "sfi": {
     title: "SFI — Sistema Financeiro Inteligente",
-    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX/XLSX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
+    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
     visualLabel: "Finanças · Em desenvolvimento",
     caseStudy: [
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
       { title: "Núcleo integrado", description: "A main contém contas, categorias, movimentações, saldos, resumo, orçamentos, transferências, estornos, recorrências, previsão de fluxo de caixa, cartões de crédito, compras parceladas, faturas, pagamentos e listas de compras." },
-      { title: "Importação e segurança", description: "A aplicação integra importação CSV, OFX e XLSX com revisão humana, além de ingestão de NF-e/NFC-e em XML. A arquitetura utiliza React/TypeScript, FastAPI e PostgreSQL/Neon, com RLS e isolamento multiusuário documentados e testados em CI." },
+      { title: "Importação e segurança", description: "A aplicação integra importação CSV e OFX para conciliação bancária assistida, mantendo lançamentos pendentes para revisão/vínculo humano, além de ingestão de NF-e/NFC-e em XML. A arquitetura utiliza React/TypeScript, FastAPI e PostgreSQL/Neon, com RLS e isolamento multiusuário documentados e testados em CI." },
       { title: "Resultado e prontidão", description: "O projeto não possui instância pública de homologação e ainda não está pronto para beta público ou produção. Permanecem pendentes staging hospedado, SMTP real, backup/restauração operacional, retenção/exclusão de dados, PDF/OCR fiscal e clientes Desktop/Mobile homologados. Não executar migrations pendentes no banco principal sem backup e autorização." }
     ]
   },
