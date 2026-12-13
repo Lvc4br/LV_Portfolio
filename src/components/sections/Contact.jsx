@@ -5,6 +5,7 @@ import { getPublicApiBaseUrl, submitContactMessage } from "../../lib/portfolioAp
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
 const CONTACT_EMAIL = "lucatoniolo.br@gmail.com";
+const FALLBACK_TIMEOUT_MS = 15_000;
 
 export default function Contact() {
   const [sending, setSending] = useState(false);
@@ -28,6 +29,7 @@ export default function Contact() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (sending) return;
     const form = event.currentTarget;
 
     setSending(true);
@@ -49,12 +51,19 @@ export default function Contact() {
         }, apiBaseUrl);
       } else {
         // Keep the existing contact channel working until the API has a public HTTPS URL.
-        const response = await fetch("https://getform.io/f/anlqkeea", {
-          method: "POST",
-          body: formData,
-          headers: { Accept: "application/json" },
-        });
-        if (!response.ok) throw new Error("O serviço de contato recusou o envio.");
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), FALLBACK_TIMEOUT_MS);
+        try {
+          const response = await fetch("https://getform.io/f/anlqkeea", {
+            method: "POST",
+            body: formData,
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error("O serviço de contato recusou o envio.");
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
       }
 
       form.reset();
