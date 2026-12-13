@@ -51,6 +51,16 @@ Nenhuma migration, provisionamento pago, alteração de billing ou deploy de bac
 
 - PR #121 integrou o contrato completo do catálogo e migration `0010_project_catalog_content`; CI frontend e backend passou, incluindo PostgreSQL, grants, downgrade/reapply e Docker. A migration foi validada em bancos isolados, não no Neon principal.
 - PR #122 atualizou o relatório de continuidade. O deployment Production atual está READY no SHA `76a0efe9f94ef0699ad771d832eeafd624130860`.
-- PR #123 adiciona testes de regressão da pré-renderização remota. A primeira execução encontrou incompatibilidade entre `import.meta.url` e o ambiente jsdom; foi corrigida usando caminho absoluto derivado de `process.cwd()`. A nova execução de CI está pendente.
-- GitHub Pages #129: build e upload aprovados, deploy cancelado por timeout do action enquanto sincronizava arquivos; não há confirmação de publicação desse SHA.
+- PR #123 foi integrada no merge `702c87ade1763222ea3b5a0dabb3f1c76ec4ac1d`. CI da PR #1200 e CI pós-merge da main #1201 passaram. Os testes cobrem rota dinâmica, title/canonical/sitemap, rejeição de slug/área inválidos e fallback quando a API retorna HTTP 503. O script de pré-renderização aceita `PRERENDER_DIST_DIR` opcional para isolamento dos testes; o default continua `dist`.
+- GitHub Pages #129 e #131: build/validação/upload aprovados, mas deploy falhou no serviço externo durante sincronização; #129 atingiu timeout de 10 minutos e #131 retornou `Deployment failed, try again later` também no rerun. O SHA `702c87a` não foi publicado no Pages.
 - QA visual real e implantação do backend permanecem pendentes. Não aplicar migrations nem provisionar recursos pagos sem autorização.
+
+
+## Atualização de verificação — pós-PR #123 (13/12/2026)
+
+- Main atual: `702c87ade1763222ea3b5a0dabb3f1c76ec4ac1d`; CI pós-merge #1201 concluído com sucesso.
+- Vercel Production consultado após o merge: ainda READY no SHA `9061335a061a1d8f3eed5ae5404c6d5b390f5609` (PR #124), sem deployment Production confirmado para o SHA `702c87a`. A PR #123 altera testes e isolamento do diretório de build, mantendo o comportamento padrão `dist`.
+- Smoke HTTP manual no domínio oficial: `/`, `/work/3d/atem-mini-pro`, `/work/code/__dynamic-catalog-fallback__`, `/academic`, `/academic/tcc`, `/experience`, `/lab` e `/models/inbox/gameboy.glb` responderam HTTP 200. O modelo respondeu com `Content-Type: model/gltf-binary`; a página ATEM manteve título específico.
+- GitHub Pages workflow #131: build, validação e upload passaram; o deploy falhou após entrar em `syncing_files`, com mensagem do serviço `Deployment failed, try again later`. O rerun do job (attempt 2) também falhou imediatamente após criar a deployment, com a mesma mensagem. Não foram feitos retries adicionais; o serviço de Pages precisa ser reavaliado em execução posterior.
+- Verificação HTTP adicional no mesmo domínio: aliases `/3d`, `/programacao`, `/work/ux-ui`, `/sitemap.xml` e `/robots.txt` responderam HTTP 200; rota aleatória desconhecida respondeu HTTP 404. O sitemap contém 33 URLs, incluindo `/academic`; não contém o placeholder de teste dinâmico.
+- Os checks acima são CI e HTTP; não representam QA visual, teste WebGL real ou acessibilidade manual.
