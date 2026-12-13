@@ -207,3 +207,12 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - A raiz entregou HTML com title, description, canonical e metadados Open Graph/Twitter. O sitemap e robots foram obtidos com HTTP 200.
 - Observação: o arquivo-fonte `assets/cubo.glb` é importado pelo Vite com `?url` em `src/pages/Home.jsx` e `src/lib/assetLibrary.js`; `/assets/cubo.glb` não é um endpoint público estável e respondeu 404. Não usar esse caminho literal como smoke test; validar o URL gerado pelo build e o render real no navegador. Isso não substitui QA WebGL.
 - Nenhuma alteração em Production, banco, secrets, infraestrutura ou billing foi feita nesta etapa.
+
+
+## Read-only operational inspection — 13/12/2026
+
+- Neon project `lv-portfolio-db` (`restless-pond-53230465`) was found. Its sole `main` branch (`br-still-queen-b6c41rus`) is `archived` since 2026-12-13 01:29 UTC, is default/primary and is not protected. The compute is suspended/idle since 2026-11-30; database `portfolio` and roles `portfolio_owner`, `portfolio_app`, `portfolio_admin`, and `portfolio_public` exist. No SQL query, unarchive, compute wake, role change, migration or billing action was performed. As a result, migration state cannot be independently queried in this pass; the documented 0001–0003 state remains unverified against a live connection.
+- Vercel Production environment variable names (values not decrypted) are `VITE_NEXO_SITE_ID`, `VITE_NEXO_COLLECT_URL` and `VITE_SITE_URL`. `VITE_API_BASE_URL` is absent, confirming the frontend is not configured to consume the FastAPI backend in Production.
+- Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
+- Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
+- No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.

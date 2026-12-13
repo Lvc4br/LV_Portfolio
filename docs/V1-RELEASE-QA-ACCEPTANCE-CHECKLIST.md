@@ -46,9 +46,9 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| BE-01 | Public API | Production HTTPS health/readiness, CORS allowlist, rate limiting, and contact submission verified end-to-end. | BLOCKED — no production deployment confirmed |
+| BE-01 | Public API | Production HTTPS health/readiness, CORS allowlist, rate limiting, and contact submission verified end-to-end. | BLOCKED — no production deployment confirmed; `VITE_API_BASE_URL` is absent from Vercel Production env |
 | BE-02 | Admin isolation | Admin API reachable only via approved private path/SSH tunnel; no public proxy, DNS, or firewall exposure. | BLOCKED — infrastructure not confirmed |
-| BE-03 | Database migration | Exact target branch/database identified; migrations 0004–0010 reviewed; backup restored into isolated DB; upgrade and rollback rehearsed; explicit approval recorded. | BLOCKED — Neon primary intentionally unchanged |
+| BE-03 | Database migration | Exact target branch/database identified; migrations 0004–0010 reviewed; backup restored into isolated DB; upgrade and rollback rehearsed; explicit approval recorded. | BLOCKED — Neon `main` branch is archived and compute suspended; migration state cannot be queried until a cost-approved resume; no production changes made |
 | BE-04 | Object storage | Private ingest and public-read publish buckets verified; IAM least privilege; no public ingest/listing; lifecycle/retention defined. | BLOCKED — OCI resources not confirmed |
 | BE-05 | GLB publishing | Upload → validation → private ingest → approval/activation → checksum/size verification → public delivery → viewer load all pass. | BLOCKED — end-to-end infrastructure test not performed |
 | BE-06 | Admin MFA | Private admin login, TOTP, replay rejection, one-time recovery code, logout revocation, backup and recovery procedures tested. | BLOCKED — production MFA not provisioned |
@@ -93,3 +93,12 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - PR #134 was merged as `143bd8a81262a6de1a632f2c7c32b72c1b107ea3` (documentation-only).
 - Post-merge main CI #1226 (`49171562925`) and GitHub Pages #141 (`49171562936`) both completed successfully on the merge SHA.
 - This documentation-only merge does not change the application source validated against the Production deployment SHA recorded in section 8.
+
+
+## Read-only operational inspection — 13/12/2026
+
+- Neon project `lv-portfolio-db` (`restless-pond-53230465`) was found. Its sole `main` branch (`br-still-queen-b6c41rus`) is `archived` since 2026-12-13 01:29 UTC, is default/primary and is not protected. The compute is suspended/idle since 2026-11-30; database `portfolio` and roles `portfolio_owner`, `portfolio_app`, `portfolio_admin`, and `portfolio_public` exist. No SQL query, unarchive, compute wake, role change, migration or billing action was performed. As a result, migration state cannot be independently queried in this pass; the documented 0001–0003 state remains unverified against a live connection.
+- Vercel Production environment variable names (values not decrypted) are `VITE_NEXO_SITE_ID`, `VITE_NEXO_COLLECT_URL` and `VITE_SITE_URL`. `VITE_API_BASE_URL` is absent, confirming the frontend is not configured to consume the FastAPI backend in Production.
+- Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
+- Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
+- No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.
