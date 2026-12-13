@@ -84,3 +84,12 @@ Nenhuma migration, provisionamento pago, alteração de billing ou deploy de bac
 - Painel administrativo privado, MFA provisionado, retenção/exclusão de mensagens e runbooks de backup/restore/rollback ainda não foram aceitos operacionalmente.
 
 Nenhuma migration, provisionamento de infraestrutura, mudança de billing ou deployment Production foi executado nesta atualização documental.
+
+
+## Production verification addendum — 13/12/2026
+
+- Main SHA: `c5a754dc5dfb19b90aa25002a29ae9906f7140ab`. Frontend CI #1225, Backend CI #669 and GitHub Pages #140 passed on this SHA.
+- Production deployment READY: `dpl_BcLBiwVBzxSb5HzVo9TT4dMzAcg8` from SHA `87e5736f46165eb04a4018f7fb381454e3f292e3`. The only commit difference to main is the workflow_dispatch addition in `.github/workflows/backend-ci.yml`, not application code.
+- HTTP verification: 33/33 sitemap URLs returned 200; root, robots, sitemap, legacy aliases, dynamic catalog fallback and public Gameboy GLB returned 200; unknown route returned 404. GLB content type: `model/gltf-binary`.
+- Root title, description, canonical and Open Graph/Twitter metadata are present. No browser visual/WebGL QA is claimed.
+- The cube fixture `assets/cubo.glb` is imported through Vite `?url`; do not test it as a fixed `/assets/cubo.glb` URL (that literal path returns 404). Verify the Vite-generated model reference in a real browser before marking 3D acceptance PASS.
