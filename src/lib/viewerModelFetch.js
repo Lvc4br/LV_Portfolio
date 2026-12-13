@@ -69,7 +69,7 @@ export async function fetchViewerModelBuffer(
     return await readBoundedResponse(response, maxBytes);
   } catch (error) {
     if (timedOut) {
-      throw new Error("O carregamento do modelo 3D excedeu o tempo limite.");
+      throw new Error("O carregamento do modelo 3D excedeu o tempo limite.", { cause: error });
     }
     throw error;
   } finally {
