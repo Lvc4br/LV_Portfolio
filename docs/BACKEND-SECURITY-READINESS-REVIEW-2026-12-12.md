@@ -8,7 +8,7 @@
 
 The backend source has a meaningful separation between the public API and the private Admin API, production configuration guards, role-specific database URLs, shared Redis rate limiting, revocable JWT sessions, TOTP MFA with one-time recovery codes, audit events and a private-ingest/public-publish model for GLB assets.
 
-**It is not production-operational yet.** The backend is not deployed, OCI resources are not provisioned, and migrations `0004`–`0009` are not applied to the primary Neon database. No production backup/restore, OCI upload round-trip, public HTTPS contact test or admin SSH-tunnel test has been performed. Do not expose the Admin API or execute migrations as part of an ordinary deployment.
+**It is not production-operational yet.** The backend is not deployed, OCI resources are not provisioned, and migrations `0004`–`0010` are not applied to the primary Neon database according to the last recorded state. No production backup/restore, OCI upload round-trip, public HTTPS contact test or admin SSH-tunnel test has been performed. Do not expose the Admin API or execute migrations as part of an ordinary deployment.
 
 ## 1. Controls confirmed in source/configuration
 
@@ -134,3 +134,11 @@ No backend code, database schema, migrations, secrets, cloud resources, billing 
 - PR #137 added isolated local HTTP smoke tests; PR #138 added structured timeout/network failure handling; PR #139 documented the npm command; PR #140 added post-deployment Production trigger.
 - Main CI post-merge #49173584234 passed. GitHub Pages post-PR #140 was still running at documentation time.
 - No production backend deployment, Neon migration, OCI provisioning, Object Storage round-trip or MFA deployment is confirmed.
+
+
+## 9. Python dependency security audit — 13 December 2026
+
+- A primeira execução de `pip-audit` identificou 10 advisories em `cryptography 46.0.7`, `python-jose 3.5.0` e `ecdsa 0.19.2`.
+- A remediação em PR #145 remove `python-jose` e o transitive `ecdsa`, substitui JWT por PyJWT com algoritmo HS256 explicitamente permitido, e atualiza `cryptography` para `>=50.0.2,<51` para compatibilidade com o OCI SDK atual.
+- A revisão `da43fd4` passou por `pip-audit` com `No known vulnerabilities found`; a revisão seguinte também repetiu a auditoria sem advisories. Testes FastAPI/PostgreSQL continuam sendo executados na PR #145.
+- Dependabot foi habilitado para o ecossistema `pip` em `/backend`, com atualizações semanais. Não houve deployment do backend nem mudança de secrets/infraestrutura.
