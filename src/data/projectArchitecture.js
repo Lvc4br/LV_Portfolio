@@ -22,13 +22,14 @@ export const architectureByProject = {
     ],
   },
   sfi: {
-    title: "Arquitetura planejada",
-    status: "Stack prevista",
-    note: "Representação da arquitetura planejada para o SFI, não de uma implantação validada em produção.",
+    title: "Arquitetura do núcleo financeiro",
+    status: "Web/API integrada · operação pública pendente",
+    note: "Representa a arquitetura documentada na main. Não implica que exista API hospedada ou serviço público operacional.",
     nodes: [
-      { title: "Interface React", detail: "Contas, orçamento, dívidas e metas" },
-      { title: "API FastAPI", detail: "Regras e serviços da aplicação" },
-      { title: "PostgreSQL", detail: "Persistência de dados planejada" },
+      { title: "Web React", detail: "Interface Web em TypeScript" },
+      { title: "API FastAPI", detail: "Regras financeiras determinísticas" },
+      { title: "PostgreSQL / Neon", detail: "Banco central e isolamento multiusuário" },
+      { title: "Desktop / Mobile", detail: "Clientes futuros; ainda não homologados" },
     ],
   },
   "universal-cicd": {
