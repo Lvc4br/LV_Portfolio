@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `8c6ddb3a3efe59995b16c30f6f581c9bc0c12cae` (13/12/2026). CI #1231 e Pages #143 passaram em `e972579`; após PR #137 (testes do smoke HTTP) e PR #138 (tratamento de timeout/rede), a CI da PR #138 passou e a CI pós-merge #49173127637 passou. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main mostra somente diferenças em documentação e no script de verificação/testes, sem alteração no bundle/runtime da aplicação. Smoke HTTP manual: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. O script de smoke agora tem testes de regressão locais e registra falhas de rede/timeouts em JSON. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
+**Current baseline:** main `5983ece92f603b7e664f1d02090bfddecc7dd0e4` (13/12/2026). CI pós-merge #49173398398 (após PR #139) passou; CI pós-merge #49173584234 (após PR #140) passou; GitHub Pages #49173398370 passou e Pages pós-PR #140 ainda está em execução na data desta atualização. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main mostra somente diferenças em documentação, workflows, scripts e package command, sem alteração em componentes ou bundle da aplicação. Smoke HTTP manual: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Smoke automatizado tem testes locais positivos/negativos e trata timeout/rede com relatório JSON; o workflow também escuta deployments Production bem-sucedidos, além do schedule diário e dispatch manual. Isso não é QA visual/browser/WebGL. Backend FastAPI não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
 
 ## 1. Release evidence rules
 
@@ -117,3 +117,11 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - PR #137 adicionou testes locais de regressão para o script HTTP: cenário saudável e asset de entrada ausente.
 - PR #138 adicionou tratamento de timeout/falha de rede, mantendo relatório JSON e status não zero.
 - CI PR #137, CI pós-merge #137, CI PR #138 e CI pós-merge #138 passaram. O smoke real anteriormente executado continua limitado a HTTP; browser/WebGL permanece BLOCKED.
+
+
+## 12. Production smoke automation — 13 Dec 2026
+
+- `npm run smoke:production` documentado no README.
+- Testes locais cobrem site saudável, assets, sitemap, aliases, GLB, 404 esperado, asset ausente e falha de rede/timeout.
+- Workflow agendado diariamente, executável manualmente e acionado após `deployment_status` bem-sucedido para ambiente Production. A execução por evento de provedor ainda não foi observada.
+- CI pós-merge #49173584234 passou; Pages pós-PR #140 aguardava conclusão. Esses testes não alteram os gates de browser/WebGL.
