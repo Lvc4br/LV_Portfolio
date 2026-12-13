@@ -566,7 +566,7 @@ public class A1 {
     tools: ["Python", "FastAPI", "PostgreSQL", "React"],
     repositoryUrl: "https://github.com/Lvc4br/SFI",
     repositoryLabel: "Ver projeto e código no GitHub",
-    description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. Stack planejada: Python/FastAPI, PostgreSQL e React.",
+    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX/XLSX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
     visualLabel: "Finanças · Plataforma em desenvolvimento",
     visual: "visual--tool",
   },
