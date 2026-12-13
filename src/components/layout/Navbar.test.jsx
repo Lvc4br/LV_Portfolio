@@ -63,6 +63,20 @@ describe("primary navigation destinations", () => {
     expect(screen.getByTestId("route-state")).toHaveTextContent('{"scrollTo":"contact"}');
   });
 
+  it("returns focus to the menu trigger when Escape closes the mobile menu", async () => {
+    const user = userEvent.setup();
+    render(<NavigationHarness />);
+
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+    await user.click(menuButton);
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+
+    screen.getByRole("link", { name: "Projetos" }).focus();
+    await user.keyboard("{Escape}");
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menuButton).toHaveFocus();
+  });
   it("starts observing home anchors when the lazy-loaded sections appear", async () => {
     const observe = vi.fn();
     const disconnect = vi.fn();
