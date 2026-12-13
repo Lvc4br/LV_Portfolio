@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `5983ece92f603b7e664f1d02090bfddecc7dd0e4` (13/12/2026). CI pós-merge #49173398398 (após PR #139) passou; CI pós-merge #49173584234 (após PR #140) passou; GitHub Pages #49173398370 passou e Pages pós-PR #140 ainda está em execução na data desta atualização. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main mostra somente diferenças em documentação, workflows, scripts e package command, sem alteração em componentes ou bundle da aplicação. Smoke HTTP manual: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Smoke automatizado tem testes locais positivos/negativos e trata timeout/rede com relatório JSON; o workflow também escuta deployments Production bem-sucedidos, além do schedule diário e dispatch manual. Isso não é QA visual/browser/WebGL. Backend FastAPI não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
+**Current baseline:** main `42dd770e9caf4fd0bd6156c4895f4a4549f12e3b` (13/12/2026). Frontend CI #49176323431, Backend CI #49176323427 (test, PostgreSQL integration and dependency-audit jobs) and GitHub Pages #49176323390 all passed. Vercel Production READY: deployment `dpl_DFuFrhnHn9WmrJEYwoiEiApQRxBF`, source SHA `aa897d544b653f702a87813ffe2b7549eb4d5598`; comparison to main shows only backend, dependency, workflow and documentation changes, with no frontend app/runtime changes. Automated Production HTTP smoke after deployment_status passed 44/44 checks. The smoke suite blocks cross-origin redirects. Backend CI: 90 passed/2 skipped in SQLite, 92 passed against PostgreSQL; migrations 0001–0010 upgrade/downgrade/reapply and alembic check passed; Docker image builds as non-root `app`; pip-audit reports no known vulnerabilities; pytest warnings-as-errors passes. Main remains unprotected. Backend is not deployed: `VITE_API_BASE_URL` absent. Neon default branch `main` is archived and compute suspended; no SQL revalidation or migrations. OCI/Object Storage and admin MFA production remain unverified. Browser visual/WebGL QA remains pending.
 
 ## 1. Release evidence rules
 
@@ -125,3 +125,12 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Testes locais cobrem site saudável, assets, sitemap, aliases, GLB, 404 esperado, asset ausente e falha de rede/timeout.
 - Workflow agendado diariamente, executável manualmente e acionado após `deployment_status` bem-sucedido para ambiente Production. A execução por evento de provedor ainda não foi observada.
 - CI pós-merge #49173584234 passou; Pages pós-PR #140 aguardava conclusão. Esses testes não alteram os gates de browser/WebGL.
+
+
+## 13. Backend security gate — 13 Dec 2026
+
+- PR #145 corrigiu 10 advisories iniciais; pip-audit atual retorna `No known vulnerabilities found`.
+- JWT migrou para PyJWT com HS256 explícito; teste de algoritmo `none` rejeitado.
+- Docker runtime usa usuário não-root `app`; dependências de teste isoladas em `requirements-dev.txt`.
+- CI pós-merge: 90 passed/2 skipped SQLite, 92 passed PostgreSQL; migration chain upgrade/downgrade/reapply, alembic check, Compose e Docker build aprovados.
+- Backend ainda NÃO está implantado nem conectado ao frontend; os gates operacionais continuam BLOCKED.
