@@ -12,15 +12,17 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 
 Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
-## Neon — estado confirmado
+## Neon — último estado registrado (não revalidado em conexão)
 
 - Projeto: `restless-pond-53230465`
 - Database: `portfolio`
 - Branch: `main` (`br-still-queen-b6c41rus`)
 - Região: São Paulo; PostgreSQL 16
-- Alembic aplicado no Neon principal: `0003_autoincrement_ids`; migrations `0004` a `0010` existem no repositório e ainda não foram aplicadas ao Neon principal; a cadeia `0004`–`0010` passou por validações isoladas de CI, sem execução no banco de produção
+- Última revisão SQL registrada (29/11/2026): `alembic_version = 0003_autoincrement_ids`.
+- Inspeção de metadados Neon em 13/12/2026 encontrou a branch padrão `main` arquivada e o compute suspenso. Não foi possível abrir conexão SQL nem revalidar a revisão atualmente aplicada.
+- Trate `0003_autoincrement_ids` como última revisão historicamente registrada, não como estado live confirmado. Migrations `0004` a `0010` existem no repositório e passaram por validações isoladas de CI; não foram aplicadas ao Neon principal segundo o último registro disponível.
 
-Migrations aplicadas no Neon principal: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. Migrations `0004_model_asset_metadata` a `0010_project_catalog_content` existem no repositório e ainda não foram aplicadas ao Neon principal. A migration `0010_project_catalog_content` foi validada em bancos efêmeros SQLite/PostgreSQL pelo CI; isso não autoriza aplicação no banco principal.
+Último estado SQL registrado em 29/11: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. O estado atual não foi consultado por conexão em 13/12 porque a branch Neon está arquivada e o compute suspenso. Migrations `0004_model_asset_metadata` a `0010_project_catalog_content` passaram em bancos efêmeros SQLite/PostgreSQL pelo CI; isso não autoriza aplicação no banco principal.
 
 Roles:
 - `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
