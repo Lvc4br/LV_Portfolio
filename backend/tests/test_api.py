@@ -1,5 +1,6 @@
 import hashlib
 import os
+import uuid
 
 from pwdlib import PasswordHash
 import pytest
@@ -141,12 +142,12 @@ def test_admin_project_slug_matches_public_catalog_contract():
     valid = admin_client.post(
         "/api/v1/admin/projects",
         headers=headers,
-        json={"slug": "contract-test-project", "title": "Contract test project", "published": True},
+        json={"slug": f"contract-test-project-{uuid.uuid4().hex[:8]}", "title": "Contract test project", "published": True},
     )
     assert valid.status_code == 200, valid.text
-    assert valid.json()["slug"] == "contract-test-project"
+    assert valid.json()["slug"].startswith("contract-test-project-")
     published = client.get("/api/v1/projects").json()
-    assert "contract-test-project" in {project["slug"] for project in published}
+    assert valid.json()["slug"] in {project["slug"] for project in published}
 
 
 def test_contact_requires_privacy_consent_and_known_notice_version():
