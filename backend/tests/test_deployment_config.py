@@ -1,0 +1,55 @@
+import re
+from pathlib import Path
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _nginx_size_bytes(value: str) -> int:
+    match = re.fullmatch(r"(\d+)([kmg]?)", value.strip().lower())
+    assert match, f"Unsupported Nginx client_max_body_size value: {value!r}"
+    amount = int(match.group(1))
+    unit = match.group(2)
+    return amount * {"": 1, "k": 1024, "m": 1024**2, "g": 1024**3}[unit]
+
+
+def test_nginx_upload_limit_exceeds_backend_glb_limit():
+    compose = (REPOSITORY_ROOT / "backend" / "compose.yaml").read_text(encoding="utf-8")
+    nginx = (
+        REPOSITORY_ROOT / "deploy" / "oci" / "nginx-api.conf.example"
+    ).read_text(encoding="utf-8")
+
+    backend_match = re.search(
+        r"MAX_MODEL_UPLOAD_BYTES:\s*\$\{MAX_MODEL_UPLOAD_BYTES:-(\d+)\}",
+        compose,
+    )
+    nginx_match = re.search(
+        r"^\s*client_max_body_size\s+([0-9]+[kmg]?)\s*;",
+        nginx,
+        flags=re.MULTILINE | re.IGNORECASE,
+    )
+
+    assert backend_match, "Compose must declare the backend's default upload limit"
+    assert nginx_match, "Nginx API config must declare client_max_body_size"
+
+    backend_limit = int(backend_match.group(1))
+    proxy_limit = _nginx_size_bytes(nginx_match.group(1))
+    assert proxy_limit > backend_limit, (
+        "Nginx must allow multipart overhead above the backend's file-size limit"
+    )
+
+
+def test_admin_api_is_loopback_only_and_not_publicly_proxied():
+    compose = (REPOSITORY_ROOT / "backend" / "compose.yaml").read_text(encoding="utf-8")
+    nginx = (
+        REPOSITORY_ROOT / "deploy" / "oci" / "nginx-api.conf.example"
+    ).read_text(encoding="utf-8")
+
+    assert re.search(
+        r'ports:\s*\n\s*-\s*"127\.0\.0\.1:8001:8001"',
+        compose,
+    ), "Admin API must bind only to loopback for SSH-tunnel access"
+    assert "proxy_pass http://127.0.0.1:8000;" in nginx
+    assert "proxy_pass http://127.0.0.1:8001;" not in nginx, (
+        "The administrative API must never be exposed by the public Nginx vhost"
+    )
