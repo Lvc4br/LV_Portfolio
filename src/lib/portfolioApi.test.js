@@ -113,6 +113,59 @@ describe("public portfolio project API", () => {
     expect(merged[1]).toEqual(local[1]);
   });
 
+  it("normalizes complete remote projects and appends new slugs to the catalogue", () => {
+    const remoteProject = normalizePublishedProject({
+      ...validProject,
+      slug: "new-3d-study",
+      area: "3d",
+      number: "23",
+      status: "In progress",
+      image_alt: "Render do novo estudo",
+      disciplines: ["modeling"],
+      specialties: ["product-visualization"],
+      tools: ["Blender"],
+      gallery: [
+        { src: "https://cdn.example.com/projects/detail.webp", alt: "Detalhe", kind: "render" },
+        { src: "javascript:alert(1)", alt: "Unsafe", kind: "render" },
+      ],
+      case_study: [{ title: "Objetivo", description: "Documentar o processo." }],
+      repository_url: "https://github.com/example/new-3d-study",
+      visual: "visual--product",
+      visual_label: "NOVO ESTUDO",
+    }, "https://api.example.com");
+
+    expect(remoteProject).toMatchObject({
+      area: "3d",
+      number: "23",
+      status: "In progress",
+      tools: ["Blender"],
+      gallery: [{ src: "https://cdn.example.com/projects/detail.webp", alt: "Detalhe", kind: "render" }],
+      caseStudy: [{ title: "Objetivo", description: "Documentar o processo." }],
+      repositoryUrl: "https://github.com/example/new-3d-study",
+    });
+
+    const merged = mergePublishedProjectMetadata([], [remoteProject]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({
+      id: "new-3d-study",
+      title: "ATEM Mini Pro — revisão",
+      area: "3d",
+      status: "In progress",
+      tools: ["Blender"],
+    });
+  });
+
+  it("preserves local editorial data when older API records do not include expanded fields", () => {
+    const local = [{ id: "atem-mini-pro", area: "3d", status: "Complete", tools: ["Blender"], caseStudy: [{ title: "Evidence" }] }];
+    const remote = [normalizePublishedProject(validProject, "https://api.example.com")];
+    expect(mergePublishedProjectMetadata(local, remote)[0]).toMatchObject({
+      area: "3d",
+      status: "Complete",
+      tools: ["Blender"],
+      caseStudy: [{ title: "Evidence" }],
+    });
+  });
+
   it("fetches the published project endpoint and validates its response shape", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: true,
