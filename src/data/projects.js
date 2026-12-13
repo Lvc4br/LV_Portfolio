@@ -517,15 +517,22 @@ public class A1 {
   {
     id: "tcc-etec",
     number: "10",
-    title: "TCC Etec",
+    title: "Ecossistema Digital NSA 2.0 + Portal CPS",
     category: "Code",
     area: "code",
     status: "Planned",
-    tools: [],
-    description:
-      "A planned ETEC graduation project. Its scope and technology choices are not final; details will be added as the project develops.",
-    visualLabel: "Future ETEC project",
+    tools: ["React", "Vite", "JavaScript", "FastAPI"],
+    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/lab-central/tree/main/projetos/tcc-etec",
+    repositoryLabel: "Ver proposta e arquitetura do TCC",
+    description: "Proposta de TCC definida pela equipe para dois produtos complementares: NSA 2.0 e Portal CPS. Há protótipos separados em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC.",
+    visualLabel: "Proposta acadêmica · Protótipos",
     visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
+      { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
+      { title: "Protótipos existentes", description: "O NSA 2.0 possui um protótipo React/Vite com dados simulados. O Portal CPS tem um repositório independente com frontend React/Vite e backend FastAPI, rotas públicas iniciais e conteúdo demonstrativo somente leitura." },
+      { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
+    ],
   },
 
   {
@@ -609,6 +616,46 @@ public class A1 {
 
 
   {
+    id: "nsa-2",
+    number: "21",
+    title: "NSA 2.0 — Protótipo Acadêmico",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["React", "Vite", "JavaScript", "sessionStorage"],
+    repositoryUrl: "https://github.com/Lvc4br/NSA-teste",
+    repositoryLabel: "Ver protótipo e código no GitHub",
+    description: "Protótipo demonstrativo de interface acadêmica com navegação SPA, layout compartilhado, alternância de perfis simulados e dados locais. Não possui autenticação real, backend acadêmico ou integração institucional.",
+    visualLabel: "React · Protótipo com dados simulados",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Explorar a experiência de uma plataforma de gestão e acompanhamento escolar como parte da proposta acadêmica do ecossistema NSA 2.0 + Portal CPS." },
+      { title: "O que está implementado", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
+      { title: "Limites de segurança", description: "A sessão é simulada com estado local e sessionStorage. Não há autenticação real, backend, banco de dados, autorização no servidor nem persistência de notas e frequência. Não utilizar dados reais de estudantes." },
+      { title: "Contexto acadêmico", description: "É uma base experimental de interface para uma proposta de TCC ainda dependente de aprovação formal, orientação e definição do escopo final pela ETEC." }
+    ]
+  },
+  {
+    id: "portal-cps-web",
+    number: "22",
+    title: "Portal CPS Web",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["React", "Vite", "JavaScript", "CSS", "FastAPI", "SQLAlchemy", "Alembic"],
+    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
+    repositoryLabel: "Ver implementação no GitHub",
+    description: "Protótipo acadêmico independente de portal público para descoberta e apresentação de projetos, unidades, eventos e oportunidades. O repositório já reúne frontend React/Vite, API FastAPI e conteúdo demonstrativo; autenticação editorial e integração institucional ainda não existem.",
+    visualLabel: "React · FastAPI · Protótipo acadêmico",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Criar uma experiência web pública, responsiva e acessível para apresentar projetos, portfólios e iniciativas de inovação relacionadas ao ensino técnico." },
+      { title: "Arquitetura existente", description: "O blueprint documenta frontend React/Vite/JavaScript/CSS, backend FastAPI, SQLAlchemy, Alembic e banco SQLite local com PostgreSQL configurável. O frontend consome API HTTP e não acessa o banco diretamente." },
+      { title: "Estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
+      { title: "Limites", description: "Ainda não há painel editorial, autenticação, gestão de permissões ou integração institucional. O projeto é acadêmico independente e não representa produto oficial, parceria ou aprovação do Centro Paula Souza." }
+    ]
+  },
+  {
     id: "engineering-platform",
     number: "16",
     title: "Engineering Platform",
@@ -682,18 +729,19 @@ public class A1 {
     title: "Estufa Inteligente",
     category: "Code",
     area: "code",
-    status: "In progress",
-    tools: ["Arduino UNO", "C/C++", "Sensores", "Automação"],
+    status: "Complete",
+    tools: ["Arduino UNO", "Arduino", "Proteus", "DHT11", "Sensor de umidade do solo"],
     repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
     repositoryLabel: "Ver projeto colaborativo no GitHub",
-    description: "Projeto educacional colaborativo do Lab Técnico ETEC para monitoramento e irrigação automatizada com Arduino UNO. O repositório documenta protótipo, componentes, firmware, demonstração e pontos de validação.",
-    visualLabel: "IoT · Arduino · Projeto colaborativo",
+    description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
+    visualLabel: "Protótipo concluído · Arduino · Equipe",
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
       { title: "Evidências do repositório", description: "A documentação reúne fotografias do protótipo, vídeo de demonstração, arquitetura lógica, identificação de componentes, ligações de hardware e código-fonte." },
       { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
-      { title: "Validação", description: "O README registra pontos de atenção encontrados na revisão do código e mantém testes e validação como parte do processo. O protótipo não é apresentado como produto industrial certificado." }
+      { title: "Validação e limites", description: "O catálogo central da equipe registra o projeto como concluído e o funcionamento como confirmado pela equipe. Isso não equivale a certificação ou validação independente; documentação técnica e dados quantitativos de ensaio ainda podem ser ampliados." },
+      { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem áudio ainda está pendente de geração e verificação; por isso, o portfólio não incorpora nem promete esse vídeo." }
     ]
   },
 
