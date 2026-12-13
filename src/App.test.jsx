@@ -203,6 +203,7 @@ describe("responsive navigation controls", () => {
   it("persists the selected Atelier Silver theme and updates browser chrome", async () => {
     const user = userEvent.setup();
     localStorage.clear();
+    localStorage.setItem("portfolio-theme", "dark");
     const themeColor = document.createElement("meta");
     themeColor.name = "theme-color";
     document.head.appendChild(themeColor);
