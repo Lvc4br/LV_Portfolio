@@ -56,7 +56,7 @@ jobs:
       - name: Check migration/model consistency
         run: alembic check
       - name: Run backend tests
-        run: pytest -q
+        run: pytest -q -W error
       - name: Validate Docker Compose configuration
         env:
           DATABASE_URL: postgresql://portfolio_app:ci-placeholder@localhost:5432/portfolio
