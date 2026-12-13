@@ -85,6 +85,7 @@ describe("Contact form", () => {
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     expect(fetch.mock.calls[0][0]).toBe("https://getform.io/f/anlqkeea");
     expect(fetch.mock.calls[0][1].body).toBeInstanceOf(FormData);
+    expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
     expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
   });
 });
