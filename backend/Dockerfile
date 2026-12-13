@@ -5,12 +5,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN groupadd --system app && useradd --system --gid app --create-home --home-dir /home/app app
 
-COPY app ./app
-COPY alembic.ini ./
-COPY alembic ./alembic
+COPY requirements.txt ./
+RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
+
+COPY --chown=app:app app ./app
+COPY --chown=app:app alembic.ini ./
+COPY --chown=app:app alembic ./alembic
+
+USER app
 
 EXPOSE 8000
 

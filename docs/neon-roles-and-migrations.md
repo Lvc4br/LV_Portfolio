@@ -48,3 +48,11 @@ As URLs devem ser copiadas do Neon Console ou geradas novamente no Neon. Não re
 5. Depois de confirmar que nenhum serviço usa `portfolio_app`, revogar seus grants e aposentar a role antiga.
 
 Não exponha a porta 8000, 8001 ou 6379. A API administrativa deve continuar fora do DNS público.
+
+
+## Atualização operacional — 13/12/2026
+
+- A consulta read-only de metadados encontrou a branch padrão `main` (`br-still-queen-b6c41rus`) em estado `archived` e compute suspenso. Nenhuma ação de unarchive, wake, SQL ou migration foi executada.
+- A revisão `0003_autoincrement_ids` foi confirmada por consulta SQL em 29/11/2026; não foi possível revalidar `alembic_version` em 13/12 devido ao estado arquivado/suspenso. Portanto, `0003` é o último estado registrado, não uma afirmação de estado live atual.
+- Migrations `0004`–`0010` continuam sem aplicação no Neon principal segundo o último registro e foram validadas apenas em bancos efêmeros de CI.
+- Reativar branch/compute exige avaliação de custo e aprovação explícita. Antes de qualquer migration, exigir backup restaurável, revisão de grants, ensaio de upgrade/downgrade e autorização específica.

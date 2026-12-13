@@ -53,3 +53,11 @@ def test_admin_api_is_loopback_only_and_not_publicly_proxied():
     assert "proxy_pass http://127.0.0.1:8001;" not in nginx, (
         "The administrative API must never be exposed by the public Nginx vhost"
     )
+
+
+def test_backend_container_runs_as_non_root():
+    dockerfile = (REPOSITORY_ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^USER\s+app\s*$", dockerfile, flags=re.MULTILINE), (
+        "The backend runtime container must drop root privileges"
+    )
+    assert "COPY --chown=app:app app ./app" in dockerfile
