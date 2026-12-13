@@ -73,6 +73,7 @@ async function runPrerender(baseUrl, cwd) {
         VITE_API_BASE_URL: baseUrl,
         VITE_SITE_URL: "https://portfolio.example.test",
         VITE_BASE_PATH: "/",
+        PRERENDER_DIST_DIR: join(cwd, "dist"),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
