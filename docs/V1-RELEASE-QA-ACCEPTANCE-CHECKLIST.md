@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** `main` at `5c8d50d1e28b1c23dd20ba5482fe238d28a9b0dc` (13 Dec 2026; PR #131 integrated). Post-merge GitHub Actions CI #49163881384 and GitHub Pages build/deploy #49163881393 completed successfully on this exact commit. Vercel Production still points to an older commit and the Vercel check on the current commit reported a deployment rate limit. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
+**Current baseline:** **Current baseline:** main `c5a754dc5dfb19b90aa25002a29ae9906f7140ab` (13 Dec 2026; PR #133 integrated). Frontend CI #1225 (`49170532811`), Backend CI #669 (`49170532897`) and GitHub Pages #140 (`49170532770`) all passed on this exact SHA. Vercel Production is READY on `87e5736f46165eb04a4018f7fb381454e3f292e3`; comparison shows the only difference from current main is the backend workflow's `workflow_dispatch` trigger, so application source is equivalent. HTTP smoke: all 33 sitemap URLs, root, robots, sitemap, aliases, dynamic catalog fallback and public Gameboy GLB returned 200; a deliberately unknown route returned 404. This does not constitute browser/WebGL QA. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
 
 ## 1. Release evidence rules
 
@@ -19,7 +19,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | BLOCKED — browser QA not recorded |
+| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | PARTIAL — 33/33 sitemap URLs returned HTTP 200 on Production; browser refresh/render QA still blocked |
 | FE-02 | Navigation | Desktop and mobile navigation open/close correctly; active section is accurate; Escape closes overlays; focus remains usable. | BLOCKED — browser QA not recorded |
 | FE-03 | Responsive layout | Test at 360, 390, 768, 1024, 1440 px widths; no horizontal overflow, clipped controls, or unreadable text. | BLOCKED — browser QA not recorded |
 | FE-04 | Keyboard | All links, buttons, dialogs, galleries, and viewer controls are reachable; visible focus; logical order; no keyboard trap. | BLOCKED — browser QA not recorded |
@@ -27,7 +27,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 | FE-06 | Themes and contrast | Review light/dark themes (where supported), text contrast, focus contrast, disabled states, and error/success messages. | BLOCKED — browser QA not recorded |
 | FE-07 | Contact form | Validate required fields, invalid email, pending, success, API unavailable, timeout, duplicate submission, and accessible announcements. | BLOCKED — production API unavailable/unconfirmed |
 | FE-08 | Content and links | Check all project titles, descriptions, attribution, source links, social links, mail link, and external-link behavior; no placeholder claims. | BLOCKED — content review not recorded |
-| FE-09 | SEO and crawler files | Confirm canonical, title/description, Open Graph, robots, sitemap, and route-specific metadata on the actual production deployment. | BLOCKED — current Vercel deployment is stale |
+| FE-09 | SEO and crawler files | Confirm canonical, title/description, Open Graph, robots, sitemap, and route-specific metadata on the actual production deployment. | PARTIAL — root title/description/canonical/OG plus robots and sitemap verified over HTTP; route-specific metadata still requires separate assertions |
 | FE-10 | Browser console/network | No uncaught exceptions, failed required assets, unexpected 4xx/5xx, or repeated warnings during core flows. | BLOCKED — browser QA not recorded |
 
 ## 3. Three.js / GLB acceptance
@@ -35,7 +35,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
 | 3D-01 | WebGL startup | Viewer initializes on a supported desktop and mobile browser; clear fallback appears when WebGL/context creation fails. | BLOCKED — real browser/GPU test not recorded |
-| 3D-02 | Canonical cube | `assets/cubo.glb` loads, is centered, framed, lit, and fully visible at landscape, square, and portrait aspect ratios. | BLOCKED — real browser/GPU test not recorded |
+| 3D-02 | Canonical cube | the Vite-imported `assets/cubo.glb` model loads, is centered, framed, lit, and fully visible at landscape, square, and portrait aspect ratios. Do not request `/assets/cubo.glb` as a fixed public URL: Vite emits/embeds the imported asset. | BLOCKED — real browser/GPU test not recorded |
 | 3D-03 | Camera resize | Resize/orientation changes preserve the model in frame; no clipping or sudden invalid camera position. | BLOCKED — real browser/GPU test not recorded |
 | 3D-04 | Controls | Pointer/touch orbit and zoom work; keyboard arrows, +/-, and Home work; controls do not hijack page scrolling. | BLOCKED — real browser/GPU test not recorded |
 | 3D-05 | GLB edge cases | Test missing URL, 404, invalid GLB, unsupported content, slow network, and oversized model; each fails safely with actionable feedback. | BLOCKED — real browser/GPU test not recorded |
@@ -77,3 +77,12 @@ V1.0.0 may be declared only when:
 ## 7. Explicit non-actions
 
 This checklist does not authorize production migrations, cloud provisioning, paid upgrades, secret changes, public Admin API exposure, or production deployment. Each requires its own reviewed plan and explicit authorization.
+
+
+## 8. Production HTTP evidence update — 13 Dec 2026
+
+- Production deployment: `dpl_BcLBiwVBzxSb5HzVo9TT4dMzAcg8`, READY, source SHA `87e5736f46165eb04a4018f7fb381454e3f292e3`. Current main SHA `c5a754dc5dfb19b90aa25002a29ae9906f7140ab` differs only in `.github/workflows/backend-ci.yml`; application source is equivalent.
+- All 33 sitemap routes were individually fetched and returned HTTP 200. Root, `robots.txt`, `sitemap.xml`, three legacy aliases, dynamic catalog fallback and `/models/inbox/gameboy.glb` also returned HTTP 200. The GLB response content type was `model/gltf-binary`. An intentionally nonexistent route returned HTTP 404.
+- Root HTML contains title, description, canonical and Open Graph/Twitter metadata. robots and sitemap both returned HTTP 200.
+- The canonical cube source `assets/cubo.glb` is imported by Vite using `?url`; the literal URL `/assets/cubo.glb` is not a stable public endpoint and returns 404. The app uses the Vite-generated asset reference. Browser verification of the actual loaded model and WebGL render remains BLOCKED.
+- No browser/device visual QA was performed. All FE/3D browser and operational checks remain blocked or partial as shown above.
