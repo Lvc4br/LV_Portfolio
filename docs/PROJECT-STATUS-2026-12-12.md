@@ -3,14 +3,14 @@
 **Data:** 12 de dezembro de 2026  
 **Repositório:** [Lvc4br/LV_Portfolio](https://github.com/Lvc4br/LV_Portfolio)  
 **Branch principal:** `main`  
-**SHA consultado após etapa 23:** `e7f49da120998de5c42af44f81751de1d36bf85b`  
+**SHA consultado após etapa 24:** `03f0fd9b4627816adeb84c3c53c2623392505085`  
 **Produção oficial declarada:** [luca-toniolo.vercel.app](https://luca-toniolo.vercel.app)
 
 ## 1. Resumo executivo
 
 A direção do portfólio é **3D × Code × Technical Art**, mantendo desenvolvimento de software e computação gráfica como eixos complementares. A base segue React 19, Vite, JavaScript, CSS, Three.js direto e Vitest.
 
-As etapas 0–23 foram integradas à `main`:
+As etapas 0–24 foram integradas à `main`:
 - Etapa 0 — PR #63, merge commit `d317e8a0b4d2de87b9e01246fd7ddf360d2b1281`.
 - Etapa 1 — PR #64, merge commit `fcb7bf66bc061c0f2e68cea1d1486dc6eb2a6583`.
 - Etapas 2–18 — consolidadas na PR #84, merge commit `49455b97c72154dd1cd7b3a1e55a42090fef64d1`.
@@ -22,6 +22,7 @@ A PR #84 incorporou a cadeia de desenvolvimento acumulada, incluindo lazy-load d
 - Etapa 21 — PR #90: Performance Lab com benchmark opt-in e métricas observadas da renderização via `requestAnimationFrame` e `renderer.info`.
 - Etapa 22 — PR #92: sincronização de metadados do catálogo público (`GET /api/v1/projects`) para slugs já existentes, mantendo o catálogo local como fallback.
 - Etapa 23 — PR #94: cliente de contato centralizado, com origem HTTPS validada, consentimento obrigatório, timeout e confirmação estrita da API; Getform só é usado quando a API não está configurada.
+- Etapa 24 — PR #96: revisão estática de segurança e prontidão do backend, registrando controles confirmados e bloqueios operacionais.
 
 ## 2. Estado técnico publicado na main
 
@@ -56,6 +57,8 @@ Não foi realizada inspeção visual manual completa em navegador/dispositivos n
 
 ## 4. Backend e integração full-stack
 
+A revisão estática de segurança está documentada em [BACKEND-SECURITY-READINESS-REVIEW-2026-12-12.md](BACKEND-SECURITY-READINESS-REVIEW-2026-12-12.md). Ela não substitui testes em infraestrutura real.
+
 O backend FastAPI permanece no repositório, mas **não está implantado em produção nem integrado completamente ao frontend**.
 - PostgreSQL/Neon provisionado; migrations 0001–0003 constam como aplicadas na documentação.
 - Migrations 0004–0009 exigem revisão, backup verificável, rollback e autorização antes de aplicação.
@@ -80,8 +83,8 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 ## 6. PRs e governança
 
 - PR #84 foi mesclada e consolida as etapas 2–18.
-- PR #87 (etapa 19), #88 (etapa 20), #90 (etapa 21), #92 (etapa 22) e #94 (etapa 23) foram mescladas após CI verde.
-- PR #86 atualizou o relatório anterior; esta PR documental registra o estado após a etapa 23.
+- PR #87 (etapa 19), #88 (etapa 20), #90 (etapa 21), #92 (etapa 22), #94 (etapa 23) e #96 (etapa 24) foram mescladas após CI verde.
+- PR #86 atualizou o relatório anterior; esta PR documental registra o estado após a etapa 24.
 - PRs antigas encadeadas das etapas 2–17 foram fechadas após a integração consolidada para evitar filas duplicadas.
 - PR #80 é um relatório antigo baseado em SHA anterior e não representa mais o estado atual; será substituída por esta atualização.
 - PR #74 (formulários de Issues) é independente e permanece para revisão separada.
@@ -108,6 +111,8 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 - [PR #90 — Performance Lab](https://github.com/Lvc4br/LV_Portfolio/pull/90)
 - [PR #92 — sincronização da API pública](https://github.com/Lvc4br/LV_Portfolio/pull/92)
 - [PR #94 — cliente de contato seguro](https://github.com/Lvc4br/LV_Portfolio/pull/94)
+- [PR #96 — auditoria de prontidão do backend](https://github.com/Lvc4br/LV_Portfolio/pull/96)
+- [Revisão de segurança do backend](BACKEND-SECURITY-READINESS-REVIEW-2026-12-12.md)
 - [Issue #85 — Roadmap V1.0.0](https://github.com/Lvc4br/LV_Portfolio/issues/85)
 - [Pull requests](https://github.com/Lvc4br/LV_Portfolio/pulls)
 - [GitHub Actions](https://github.com/Lvc4br/LV_Portfolio/actions)
