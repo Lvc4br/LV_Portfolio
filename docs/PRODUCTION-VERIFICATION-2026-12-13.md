@@ -104,3 +104,12 @@ Nenhuma migration, provisionamento de infraestrutura, mudança de billing ou dep
 - Não foi observada ainda uma execução disparada por um deployment_status real do Vercel; a execução automática pós-deploy depende de o provedor emitir esse evento no repositório.
 - QA visual/browser/WebGL não foi realizado. `VITE_API_BASE_URL` continua ausente no Vercel Production; backend não conectado. Neon `main` está arquivada e compute suspenso; nenhuma reativação ou migration foi feita.
 - `main` continua sem proteção. OCI/Object Storage, MFA/admin e fluxo GLB real não foram validados. Nenhum deploy backend, migration, secret, billing ou infraestrutura foi alterado.
+
+
+## Latest verification — 13/12/2026 (after PR #145)
+
+- Current main: `42dd770e9caf4fd0bd6156c4895f4a4549f12e3b`; Frontend CI #49176323431, Backend CI #49176323427 and Pages #49176323390 passed.
+- Production deployment READY: `dpl_DFuFrhnHn9WmrJEYwoiEiApQRxBF`, source SHA `aa897d544b653f702a87813ffe2b7549eb4d5598`. Diff to main consists only of backend code/dependencies, workflow and docs; no frontend runtime changes.
+- The production deployment smoke event after PR #144 completed successfully with 44/44 checks. Cross-origin redirects are blocked by the smoke script.
+- Backend CI evidence after PR #145: 90 passed/2 skipped SQLite; 92 passed PostgreSQL; migrations 0001–0010 upgrade/downgrade/reapply and Alembic check passed; non-root Docker image build passed; pip-audit reported no known vulnerabilities; pytest warnings-as-errors passed.
+- No backend deployment, Neon migration, OCI provisioning, secrets, billing or infrastructure changes were made. Neon branch remains archived/compute suspended; `VITE_API_BASE_URL` absent. Browser visual/WebGL QA remains unperformed.
