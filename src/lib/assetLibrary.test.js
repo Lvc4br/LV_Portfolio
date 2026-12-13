@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { importCatalogFile, validateGlbFile } from "./assetLibrary.js";
 
@@ -19,7 +20,7 @@ function createGlb({ magic = 0x46546c67, version = 2, declaredLength, chunkLengt
 
 describe("asset library file validation", () => {
   it("accepts the canonical cubo.glb fixture from the repository", async () => {
-    const bytes = readFileSync(new URL("../../assets/cubo.glb", import.meta.url));
+    const bytes = readFileSync(resolve(process.cwd(), "assets/cubo.glb"));
     const fixture = new Blob([bytes], { type: "model/gltf-binary" });
     await expect(validateGlbFile(fixture)).resolves.toBe(true);
   });
