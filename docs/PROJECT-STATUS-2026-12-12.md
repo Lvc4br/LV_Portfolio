@@ -198,21 +198,14 @@ Foi feita leitura estática dos seis arquivos Alembic em `backend/alembic/versio
 Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md).
 
 
-## 11. Verificação operacional adicional — 13/12/2026 (após PR #133)
-
-- `main` consultada: `c5a754dc5dfb19b90aa25002a29ae9906f7140ab`.
-- CI frontend #1225 (`49170532811`), Backend CI #669 (`49170532897`) e GitHub Pages #140 (`49170532770`) concluíram com sucesso nesse SHA. O Backend CI passou nos jobs de testes/build Docker e integração PostgreSQL, incluindo migrations em banco efêmero, grants, downgrade e reaplicação.
-- Vercel Production está `READY` no deployment `dpl_BcLBiwVBzxSb5HzVo9TT4dMzAcg8`, SHA `87e5736f46165eb04a4018f7fb381454e3f292e3`. A comparação entre esse SHA e a main atual mostra uma única diferença: `.github/workflows/backend-ci.yml` (inclusão de `workflow_dispatch`). Portanto, o código da aplicação publicado corresponde ao mesmo código-fonte da main; o commit de produção apenas não contém essa alteração de workflow.
-- Smoke HTTP independente via Vercel: raiz, robots.txt, sitemap.xml, as 33 rotas listadas no sitemap, três aliases (`/3d`, `/programacao`, `/work/ux-ui`), rota dinâmica de catálogo e asset GLB público `/models/inbox/gameboy.glb` responderam HTTP 200; rota inexistente de teste respondeu HTTP 404. O GLB público informou `model/gltf-binary`.
-- A raiz entregou HTML com title, description, canonical e metadados Open Graph/Twitter. O sitemap e robots foram obtidos com HTTP 200.
-- Observação: o arquivo-fonte `assets/cubo.glb` é importado pelo Vite com `?url` em `src/pages/Home.jsx` e `src/lib/assetLibrary.js`; `/assets/cubo.glb` não é um endpoint público estável e respondeu 404. Não usar esse caminho literal como smoke test; validar o URL gerado pelo build e o render real no navegador. Isso não substitui QA WebGL.
-- Nenhuma alteração em Production, banco, secrets, infraestrutura ou billing foi feita nesta etapa.
 
 
-## Read-only operational inspection — 13/12/2026
+## 12. Baseline atual e continuação — 13/12/2026
 
-- Neon project `lv-portfolio-db` (`restless-pond-53230465`) was found. Its sole `main` branch (`br-still-queen-b6c41rus`) is `archived` since 2026-12-13 01:29 UTC, is default/primary and is not protected. The compute is suspended/idle since 2026-11-30; database `portfolio` and roles `portfolio_owner`, `portfolio_app`, `portfolio_admin`, and `portfolio_public` exist. No SQL query, unarchive, compute wake, role change, migration or billing action was performed. As a result, migration state cannot be independently queried in this pass; the documented 0001–0003 state remains unverified against a live connection.
-- Vercel Production environment variable names (values not decrypted) are `VITE_NEXO_SITE_ID`, `VITE_NEXO_COLLECT_URL` and `VITE_SITE_URL`. `VITE_API_BASE_URL` is absent, confirming the frontend is not configured to consume the FastAPI backend in Production.
-- Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
-- Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
-- No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.
+- **Baseline atual:** main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 (`49172081631`) e GitHub Pages #143 (`49172081716`) passaram nesse SHA. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main indica que as únicas diferenças são documentação, sem alteração no código da aplicação. Smoke HTTP independente: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
+- PR #134, #135 e #136 foram integradas; PRs abertas: nenhuma na última consulta.
+- A branch `main` permanece sem proteção (`protected=false`). A integração não conseguiu configurar a regra administrativa (403).
+- O Neon `lv-portfolio-db` tem branch default `main` arquivada e compute suspenso. Não retomar compute sem aprovação de custo.
+- O Vercel Production não contém `VITE_API_BASE_URL`; o FastAPI não está integrado ao frontend publicado.
+- Runtime Errors agregados: nenhum nas últimas 24h; logs error/fatal: nenhum na janela consultada. Security Review Vercel indisponível (404), sem conclusão de ausência de findings.
+- Nenhum deploy backend, migration, unarchive, alteração de secrets, provisionamento ou billing foi executado.
