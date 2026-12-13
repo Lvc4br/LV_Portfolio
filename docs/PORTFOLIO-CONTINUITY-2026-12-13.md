@@ -171,3 +171,21 @@ Nenhum deploy Production, migration, provisionamento pago, alteração de secret
 6. Concluir o fluxo GLB e admin MFA apenas quando infraestrutura aprovada estiver disponível.
 
 **Não declarar V1.0.0 pronta** até todos os critérios obrigatórios do checklist terem evidência aprovada ou uma decisão explícita de escopo ter removido as funcionalidades não operacionais da versão pública.
+
+
+## Continuidade — verificação de produção e CI após PR #133 (13/12/2026)
+
+- Main: `c5a754dc5dfb19b90aa25002a29ae9906f7140ab`; PR #133 integrada. Não há PR aberta na consulta realizada.
+- CI frontend #1225 (`49170532811`), Backend CI #669 (`49170532897`) e GitHub Pages #140 (`49170532770`) passaram no SHA atual. Backend CI validou PostgreSQL em ambiente efêmero, incluindo grants, upgrade, downgrade e reapply; não representa alteração no Neon principal.
+- Vercel Production `READY`: `dpl_BcLBiwVBzxSb5HzVo9TT4dMzAcg8`, SHA `87e5736f46165eb04a4018f7fb381454e3f292e3`. A diferença para `main` é exclusivamente `.github/workflows/backend-ci.yml`; o código da aplicação em Production e main é equivalente.
+- Smoke HTTP concluído: 33/33 URLs do sitemap retornaram 200; `/`, `/robots.txt`, `/sitemap.xml`, aliases legados, rota dinâmica de catálogo e `/models/inbox/gameboy.glb` retornaram 200; rota inexistente retornou 404. O GLB público respondeu `model/gltf-binary`.
+- `/assets/cubo.glb` retornou 404 porque o fixture de origem é importado por Vite via `?url` e não é servido por esse caminho literal. A biblioteca e a home consomem o asset importado; o URL final gerado e a renderização precisam ser confirmados em navegador com WebGL. Não marcar 3D QA como aprovado por esse smoke.
+
+### Pendências remanescentes (sem mudança de estado)
+
+1. QA visual/funcional em browser real desktop/mobile: responsividade, navegação, foco/teclado, temas/contraste, reduced motion, console/network, WebGL, controles, lifecycle e performance.
+2. Backend de produção ainda sem hosting confirmado; health/readiness, CORS, rate limiting, contato e observabilidade reais não verificados.
+3. Neon principal: migrations 0004–0010 continuam não aplicadas; exigir backup/restore/rollback ensaiados e autorização explícita.
+4. OCI/Object Storage: provisionamento, IAM, buckets, fluxo de ingestão/publicação GLB e MFA/admin privado sem validação operacional ponta a ponta.
+5. Branch `main` continua sem proteção (`protected=false` na consulta anterior); endpoint de configuração não disponível pela integração. Requer permissão administrativa e configuração explícita.
+6. Release V1.0.0 não deve ser declarada enquanto os gates obrigatórios do checklist não tiverem evidências ou escopo formalmente reduzido.
