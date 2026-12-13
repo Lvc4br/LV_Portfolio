@@ -101,7 +101,13 @@ Somente para o bucket `lv-portfolio-public-prod`, quando o hostname de assets e 
 
 O conteúdo publicado no portfólio é público por definição. Não suba rascunhos, dados pessoais ou material licenciado sem autorização.
 
-## 8. CORS e entrega de arquivos
+## 8. Limite de upload no Nginx
+
+O backend limita o arquivo GLB a `MAX_MODEL_UPLOAD_BYTES=104857600` (100 MiB). O exemplo `deploy/oci/nginx-api.conf.example` configura `client_max_body_size 110m` para permitir o arquivo dentro do limite da API e reservar margem para o envelope multipart. O valor do proxy precisa ser maior que o limite do arquivo no backend; se um deles for reduzido/aumentado, revisar o outro em conjunto. O limite do Nginx não substitui a validação de tamanho em stream feita pela API.
+
+Antes de publicar, validar a configuração com `nginx -t` e testar um upload controlado abaixo do limite máximo, confirmando que o proxy não retorna HTTP 413 e que a API ainda rejeita arquivos acima de 100 MiB.
+
+## 9. CORS e entrega de arquivos
 
 **Atenção: o OCI Object Storage padrão retorna cabeçalhos CORS fixos; eles não são editáveis pelo cliente.** Portanto, não planeje uma allowlist de origens diretamente no bucket. Antes de integrar o viewer, consulte os cabeçalhos reais do endpoint/namespace/região escolhido.
 
@@ -118,7 +124,7 @@ Validar com uma requisição real:
 
 Se os cabeçalhos nativos não atenderem à integração, não tente contornar alterando metadados do bucket: coloque um CDN/proxy compatível com CORS na frente e teste novamente.
 
-## 9. Variáveis privadas do serviço admin-api
+## 10. Variáveis privadas do serviço admin-api
 
 Configurar somente em `/opt/luca-portfolio-backend/.env`, com permissão `0600`, depois que bucket e hostname forem confirmados:
 
@@ -133,7 +139,7 @@ MAX_MODEL_UPLOAD_BYTES=104857600
 
 O hostname deve apontar somente para o bucket público ou CDN escolhido, sem barra final. O backend envia uploads para o bucket privado e promove o arquivo ao bucket público somente na ativação, conferindo tamanho e SHA-256. Não adicionar essas variáveis ao frontend nem a workflows públicos. A API administrativa usa Instance Principals; não configurar `OCI_CONFIG_FILE`, private key ou API key.
 
-## 10. Teste de aceite com PlayDate.glb
+## 11. Teste de aceite com PlayDate.glb
 
 Depois de:
 - migrations 0004–0010 revisadas, validadas por CI e aplicadas em janela de manutenção explicitamente autorizada;
