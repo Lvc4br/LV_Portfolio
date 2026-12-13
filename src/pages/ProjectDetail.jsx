@@ -146,6 +146,7 @@ export default function ProjectDetail({ area }) {
     description: projectData.apiDescription || localizedContent?.description || projectData.description,
     category: projectData.apiCategory || projectData.category,
     image: projectData.apiImage || projectData.image,
+    modelUrl: projectData.modelUrl ? resolveProjectAsset(projectData.modelUrl) : projectData.modelUrl,
     imageAlt: projectData.apiImage ? (projectData.imageAlt || `Imagem publicada do projeto ${projectData.apiTitle || projectData.title}`) : (localizedContent?.imageAlt || projectData.imageAlt),
     gallery: projectData.gallery?.map((image, index) => ({ ...image, src: resolveProjectAsset(image.src), ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
     video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
