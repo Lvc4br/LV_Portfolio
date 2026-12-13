@@ -1,7 +1,7 @@
 # Backend security and production-readiness review
 
 **Date:** 12 December 2026  
-**Repository snapshot:** `7b571190a388a2b63c439fa4c87bdcd9b1b7739a`  
+**Repository snapshot:** `e972579993f96800756ff19e12445a572be876ae` (13 December 2026)
 **Review type:** static source/configuration review; no live infrastructure access, migration execution, penetration test or production deployment.
 
 ## Executive summary
@@ -111,3 +111,12 @@ No backend code, database schema, migrations, secrets, cloud resources, billing 
 - Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
 - Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
 - No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.
+
+
+## 6. Operational evidence update — 13 December 2026
+
+- Current `main`: `e972579993f96800756ff19e12445a572be876ae`; frontend CI #1231 and GitHub Pages #143 passed.
+- Vercel Production is READY at `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; differences to current main are documentation only.
+- The Neon default branch is archived and compute suspended; `VITE_API_BASE_URL` is absent from Production environment. The public frontend is therefore not connected to the FastAPI deployment.
+- No production API, Neon migration, OCI provisioning, Object Storage round-trip, or MFA deployment is confirmed. No infrastructure was changed.
+- `main` branch protection remains disabled; security scanning endpoints were not available to this integration, so no clean-scan claim is made.
