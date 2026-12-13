@@ -35,8 +35,20 @@ export default function Navbar() {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActiveSection(visible.target.id);
-    }, { rootMargin: "-35% 0px -45% 0px", threshold: [0, .2, .5, .8] });
+
+      if (visible) {
+        setActiveSection(visible.target.id);
+        return;
+      }
+
+      // Clear stale section state when the active section leaves the
+      // reading area; otherwise "Sobre" can remain selected over the hero.
+      setActiveSection((current) => (
+        entries.some((entry) => entry.target.id === current && !entry.isIntersecting)
+          ? ""
+          : current
+      ));
+    }, { rootMargin: "-25% 0px -60% 0px", threshold: [0, .15, .35, .6] });
 
     const observeSections = () => {
       ["about", "contact"].forEach((id) => {
