@@ -86,3 +86,29 @@
 7. Definir retenção/exclusão de mensagens, backup operacional, rotação/recuperação de MFA e monitoramento.
 
 Nenhuma migration no Neon principal, provisionamento de infraestrutura paga, exposição da Admin API ou alteração de billing foi executada nesta continuidade.
+
+
+## Continuidade — contrato completo do catálogo (13/12/2026)
+
+- PR #121 integrada: https://github.com/Lvc4br/LV_Portfolio/pull/121.
+- Merge commit atual: `45f90a0e8b8881f3d5357606b236649eb1fad92a`.
+- Backend/Frontend CI da PR passaram. Backend: migrations em SQLite e PostgreSQL, consistência ORM/Alembic, grants, testes API, downgrade/reapply e build Docker. Frontend: auditorias, lint, Vitest, build e GitHub Pages subpath.
+- Migration `0010_project_catalog_content` foi criada e validada em bancos efêmeros do CI, mas não foi aplicada ao Neon principal.
+- Contrato de projetos agora cobre área, status, número, disciplinas, especialidades, ferramentas, galeria, estudos de caso, vídeo, código, imagem e links. O frontend mescla metadados remotos, preserva o catálogo local como fallback e acrescenta novos slugs publicados.
+- O pré-renderizador consulta a API em build quando `VITE_API_BASE_URL` está configurada e inclui rotas publicadas no sitemap. O Vercel usa fallback SPA para `/work/:area/:id`; páginas estáticas conhecidas mantêm seu HTML/SEO específico.
+- Vercel Production foi atualizado para o merge SHA acima. Revalidação HTTP: todas as 33 URLs do sitemap responderam HTTP 200; aliases legados e fallback de slug dinâmico também responderam HTTP 200. O projeto conhecido manteve título pré-renderizado específico.
+- O workflow GitHub Pages #128 teve build e upload do artefato concluídos; o deploy ainda estava em execução na última consulta.
+
+### Pendências atualizadas
+
+Concluídos nesta continuidade: recuperação das quatro rotas institucionais, aliases legados, fallback de rota para novos projetos, expansão do contrato do catálogo e documentação associada.
+
+Ainda pendentes para V1.0.0:
+1. QA visual/funcional real em navegador desktop/mobile, WebGL, teclado, leitor de tela básico e reduced motion.
+2. Backend FastAPI sem deploy de produção; definir hosting, DNS/TLS, Redis, Object Storage, monitoramento e configurar `VITE_API_BASE_URL`/CORS/secrets.
+3. Aplicar migrations no banco de destino somente após backup/restore comprovados, revisão de grants/rollback e autorização explícita.
+4. Validar o fluxo completo de ingestão/revisão/versionamento/publicação de GLB no Object Storage.
+5. Painel administrativo privado com MFA provisionada e fluxos de recuperação testados.
+6. Definir retenção/exclusão de mensagens, backups operacionais, monitoramento e recuperação de incidentes.
+
+Não houve provisionamento pago, alteração de billing, exposição da Admin API ou aplicação de migration no banco principal.
