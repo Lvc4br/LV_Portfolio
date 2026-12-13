@@ -40,7 +40,13 @@ vi.mock("gsap", () => {
 vi.mock("gsap/ScrollTrigger", () => ({ ScrollTrigger: {} }));
 vi.mock("@gsap/react", async () => {
   const React = await import("react");
-  return { useGSAP: (callback) => React.useEffect(callback, []) };
+  return {
+    useGSAP: (callback) => {
+      const callbackRef = React.useRef(callback);
+      callbackRef.current = callback;
+      React.useEffect(() => callbackRef.current(), []);
+    },
+  };
 });
 
 beforeEach(() => {
