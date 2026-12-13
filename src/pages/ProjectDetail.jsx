@@ -108,7 +108,9 @@ function ProjectGallery({ title, images, imageLabel }) {
 function resolveProjectAsset(value) {
   if (typeof value !== "string" || !value) return "";
   if (/^https:\/\//i.test(value)) return value;
-  return `${import.meta.env.BASE_URL}${value.replace(/^\/+/, "")}`;
+  const basePath = import.meta.env.BASE_URL;
+  if (value.startsWith(basePath)) return value;
+  return `${basePath}${value.replace(/^\/+/, "")}`;
 }
 
 function ProjectVideo({ title, video, poster }) {
