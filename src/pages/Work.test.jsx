@@ -40,7 +40,7 @@ describe("work index", () => {
     expect(screen.getByRole("link", { name: /fundamentos de java/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Todos", exact: true }));
-    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
   });
 
   it("combines area and status filters without losing the selected state", async () => {
@@ -72,7 +72,7 @@ describe("work index", () => {
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
-    expect(screen.getByText("15 PROJETOS")).toBeInTheDocument();
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Todas as áreas" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
