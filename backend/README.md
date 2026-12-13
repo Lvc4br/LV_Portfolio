@@ -10,7 +10,7 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 - `redis`: rate limiting em rede interna, sem porta publicada.
 - Nginx termina TLS e encaminha somente para `127.0.0.1:8000`. A rede `proxy_ingress` usa gateway fixo `172.30.0.1`; o Uvicorn da API pública só confia nesse proxy para interpretar `X-Forwarded-For`. O Nginx sobrescreve esse cabeçalho com `$remote_addr`, impedindo que o visitante injete um IP arbitrário.
 
-Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
+Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
 ## Neon — último estado registrado (não revalidado em conexão)
 
