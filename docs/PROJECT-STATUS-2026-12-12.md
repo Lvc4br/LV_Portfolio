@@ -1,9 +1,9 @@
 # Relatório de estado — LV_Portfolio
 
-**Data:** 12 de dezembro de 2026  
+**Data:** 13 de dezembro de 2026  
 **Repositório:** [Lvc4br/LV_Portfolio](https://github.com/Lvc4br/LV_Portfolio)  
 **Branch principal:** `main`  
-**SHA consultado após etapa 24:** `03f0fd9b4627816adeb84c3c53c2623392505085`  
+**SHA da main consultada:** `42117e3eb8bf5ab6160a2e8abe301da501f0b49f`  
 **Produção oficial declarada:** [luca-toniolo.vercel.app](https://luca-toniolo.vercel.app)
 
 ## 1. Resumo executivo
@@ -51,9 +51,9 @@ Execuções de CI concluídas com sucesso:
 
 Os checks do Vercel nas PRs foram **success** e referem-se a Previews. O merge da etapa 19 também gerou check de deploy GitHub Pages bem-sucedido.
 
-**Inspeção Vercel Production (13/12/2026):** o deployment Production READY mais recente é `dpl_Af1PWe8MH3ENF6fdKSD7Q6EC9sGn`, commit `82913bd8e601bd15a007727aa6e2075bb202c5fd` (`test: cover secure contact API submission`), com alias `luca-toniolo.vercel.app`. A `main` atual está em `c39eb54183c6f3e1d1d41b2c8ccbc3a2e7503b9f`; a consulta por esse SHA não encontrou deployment Production. Portanto, a etapa 23 (hardening do contato) e atualizações documentais posteriores ainda não foram confirmadas em Production. Nenhum deploy/promoção foi acionado nesta revisão.
+**Inspeção Vercel Production (13/12/2026):** o deployment Production READY mais recente é `dpl_Af1PWe8MH3ENF6fdKSD7Q6EC9sGn`, commit `82913bd8e601bd15a007727aa6e2075bb202c5fd` (`test: cover secure contact API submission`), com alias `luca-toniolo.vercel.app`. A `main` atual está em `42117e3eb8bf5ab6160a2e8abe301da501f0b49f`; a consulta por esse SHA não encontrou deployment Production. Portanto, a etapa 23 (hardening do contato) e atualizações documentais posteriores ainda não foram confirmadas em Production. Nenhum deploy/promoção foi acionado nesta revisão.
 
-**Não foi confirmado neste relatório que a Production do Vercel já publicou o novo SHA da main.** O check de Preview não deve ser confundido com deployment de produção. Ainda é necessário verificar o deployment Production e executar smoke tests nas rotas reais.
+**Não foi confirmado que a Production do Vercel já publicou o SHA atual da main.** O check de Preview não deve ser confundido com deployment de produção. Ainda é necessário verificar o deployment Production e executar smoke tests nas rotas reais.
 
 Não foi realizada inspeção visual manual completa em navegador/dispositivos nesta atualização. CI verde não substitui QA visual.
 
@@ -121,3 +121,36 @@ O backend FastAPI permanece no repositório, mas **não está implantado em prod
 
 ---
 *Fotografia do estado do repositório em 12/12/2026, após a etapa 21. Atualizar após QA, confirmação do deployment Production e próximas integrações.*
+
+
+## 9. Atualização de continuidade — 13/12/2026
+
+A revisão da PR #84 confirmou o merge efetivo em 12/12/2026 (merge commit `49455b97c72154dd1cd7b3a1e55a42090fef64d1`). A PR consolida a cadeia acumulada das etapas 2–18; essas entregas fazem parte da main e não devem ser contabilizadas como pendentes. A main verificada nesta atualização é `42117e3eb8bf5ab6160a2e8abe301da501f0b49f`, após a PR #98.
+
+### Preflight estático adicional das migrations 0004–0009
+
+Foi feita leitura estática dos seis arquivos Alembic em `backend/alembic/versions`; nenhuma conexão com Neon e nenhuma migration foram executadas.
+
+- `0004`: acrescenta metadados e índices de slug/status; faz backfill de slug e timestamp antes de impor NOT NULL.
+- `0005`: cria versões imutáveis, constraints de formato/status/tamanho e índice parcial para uma versão ativa por asset.
+- `0006`: concede permissões de runtime somente se a role `portfolio_admin` existir; não altera roles ausentes.
+- `0007`: cria sessões revogáveis e eventos de auditoria e concede grants condicionais à role administrativa.
+- `0008`: adiciona referência opcional de entidade aos eventos de auditoria.
+- `0009`: cria credenciais MFA cifradas e digests de códigos de recuperação, restringindo grants de PUBLIC e da role pública.
+
+**Pontos que ainda exigem verificação em ambiente isolado antes de qualquer aplicação:** confirmar nomes reais das sequences PostgreSQL usados em #0009; validar grants efetivos e ownership de tabelas/sequences para as roles reais; testar upgrade e downgrade da cadeia completa em cópia restaurada de Neon; verificar a compatibilidade do índice parcial em todos os dialetos usados nos testes; e conferir que a role administrativa tem somente os privilégios necessários. A inspeção de arquivos não comprova o estado real do banco.
+
+### Estado de publicação
+
+- Vercel Production mais recente conhecido: deployment `dpl_Af1PWe8MH3ENF6fdKSD7Q6EC9sGn`, estado READY, mas baseado em commit anterior à etapa 23.
+- Alias oficial: `https://luca-toniolo.vercel.app`.
+- A main atual ainda não tem deployment Production confirmado nesta auditoria.
+- Nenhum deploy, promoção, migration, provisionamento ou alteração de billing foi executado.
+
+### Próxima ordem de execução
+
+1. QA visual e funcional local/Preview (desktop, mobile, teclado, reduced motion, fallback WebGL e `assets/cubo.glb`).
+2. Preflight isolado das migrations e runbook de backup/restore/rollback.
+3. Resolver contrato completo de projetos e fluxo de assets, sem ativar migrations em produção.
+4. Definir hosting e controles operacionais antes de provisionar backend.
+5. Solicitar autorização específica antes de deploy Production, migrations ou recursos pagos.
