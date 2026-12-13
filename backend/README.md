@@ -18,9 +18,9 @@ Compose oficial: `backend/compose.yaml`. A configuração Compose antiga e dupli
 - Database: `portfolio`
 - Branch: `main` (`br-still-queen-b6c41rus`)
 - Região: São Paulo; PostgreSQL 16
-- Alembic aplicado no Neon principal: `0003_autoincrement_ids`; migrations `0004` a `0009` existem somente nesta branch e ainda não foram aplicadas ao Neon
+- Alembic aplicado no Neon principal: `0003_autoincrement_ids`; migrations `0004` a `0010` existem no repositório e ainda não foram aplicadas ao Neon principal; a cadeia `0004`–`0010` passou por validações isoladas de CI, sem execução no banco de produção
 
-Migrations aplicadas no Neon principal: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. Migrations `0004_model_asset_metadata` a `0009_admin_mfa_credentials` são exclusivas do branch até revisão e autorização de aplicação.
+Migrations aplicadas no Neon principal: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. Migrations `0004_model_asset_metadata` a `0010_project_catalog_content` existem no repositório e ainda não foram aplicadas ao Neon principal. A migration `0010_project_catalog_content` foi validada em bancos efêmeros SQLite/PostgreSQL pelo CI; isso não autoriza aplicação no banco principal.
 
 Roles:
 - `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
@@ -116,7 +116,7 @@ O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de
 
 Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
-Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004–0009 foi aplicada ao Neon principal. A migration 0009 concede à role portfolio_admin somente SELECT/INSERT/UPDATE nas tabelas MFA e sequences necessárias, e revoga acesso de PUBLIC/portfolio_public.
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004–0010 foi aplicada ao Neon principal. A migration 0009 concede à role portfolio_admin somente SELECT/INSERT/UPDATE nas tabelas MFA e sequences necessárias, e revoga acesso de PUBLIC/portfolio_public.
 
 ## Testes
 
