@@ -45,6 +45,39 @@ export const architectureByProject = {
     ],
   },
 
+  "tcc-etec": {
+    title: "Ecossistema acadêmico",
+    status: "Proposta de TCC · Aprovação pendente",
+    note: "Visão conceitual dos dois produtos. Não representa integração oficial nem implantação institucional.",
+    nodes: [
+      { title: "NSA 2.0", detail: "Protótipo acadêmico com dados simulados" },
+      { title: "Portal CPS", detail: "Protótipo web público independente" },
+      { title: "Contratos de API", detail: "Integração futura documentada" },
+      { title: "Governança", detail: "Aprovação, privacidade e autorização pendentes" }
+    ]
+  },
+  "nsa-2": {
+    title: "Protótipo NSA 2.0",
+    status: "Frontend demonstrativo",
+    note: "Arquitetura observada no repositório. Backend, autenticação real e banco de dados não estão implementados.",
+    nodes: [
+      { title: "React + Vite", detail: "Interface SPA demonstrativa" },
+      { title: "AuthContext", detail: "Sessão simulada" },
+      { title: "Mock data", detail: "Dados locais de demonstração" },
+      { title: "sessionStorage", detail: "Estado local, não autenticação real" }
+    ]
+  },
+  "portal-cps-web": {
+    title: "Arquitetura Portal CPS",
+    status: "Protótipo em desenvolvimento",
+    note: "Arquitetura documentada no blueprint. Dados fictícios, API somente leitura e sem autenticação editorial.",
+    nodes: [
+      { title: "React + Vite", detail: "Interface pública" },
+      { title: "FastAPI", detail: "API HTTP de leitura" },
+      { title: "SQLAlchemy / Alembic", detail: "Acesso e evolução de dados" },
+      { title: "SQLite / PostgreSQL", detail: "SQLite local; PostgreSQL configurável" }
+    ]
+  },
   "engineering-platform": {
     title: "Marcos de engenharia",
     status: "M3 aceito · M4/M5 em desenvolvimento",
