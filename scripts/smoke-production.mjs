@@ -8,25 +8,25 @@ async function request(path, expectedStatus = 200) {
   const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "follow" });
   const ok = response.status === expectedStatus;
   checks.push({ path, status: response.status, expectedStatus, ok });
-  if (!ok) failures.push(`${path}: expected HTTP ${expectedStatus}, received ${response.status}`);
+  if (!ok) failures.push(path + ": expected HTTP " + expectedStatus + ", received " + response.status);
   return response;
 }
 
 const root = await request("/");
 const rootHtml = await root.text();
 if (!root.headers.get("content-type")?.includes("text/html")) failures.push("/: expected HTML content-type");
-if (!/<title>[^<]+<\\/title>/i.test(rootHtml)) failures.push("/: missing document title");
+if (!/<title>[^<]+<\/title>/i.test(rootHtml)) failures.push("/: missing document title");
 
 const assetPaths = [
-  ...[...rootHtml.matchAll(/(?:src|href)="([^"]+\\.(?:js|css)(?:\\?[^"]*)?)"/g)].map((match) => match[1]),
+  ...[...rootHtml.matchAll(/(?:src|href)="([^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map((match) => match[1]),
 ];
 if (assetPaths.length === 0) failures.push("/: no JS/CSS entry assets found");
 for (const asset of [...new Set(assetPaths)]) {
   const response = await request(asset);
   if (!response.ok) continue;
   const type = response.headers.get("content-type") || "";
-  if (asset.endsWith(".js") && !type.includes("javascript")) failures.push(`${asset}: unexpected content-type ${type}`);
-  if (asset.endsWith(".css") && !type.includes("text/css")) failures.push(`${asset}: unexpected content-type ${type}`);
+  if (asset.endsWith(".js") && !type.includes("javascript")) failures.push(asset + ": unexpected content-type " + type);
+  if (asset.endsWith(".css") && !type.includes("text/css")) failures.push(asset + ": unexpected content-type " + type);
 }
 
 const robots = await request("/robots.txt");
@@ -35,17 +35,17 @@ if (!robotsText.toLowerCase().includes("sitemap:")) failures.push("/robots.txt: 
 
 const sitemap = await request("/sitemap.xml");
 const sitemapText = await sitemap.text();
-const sitemapUrls = [...sitemapText.matchAll(/<loc>(.*?)<\\/loc>/g)].map((match) => match[1].trim());
+const sitemapUrls = [...sitemapText.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].trim());
 if (sitemapUrls.length === 0) failures.push("/sitemap.xml: no <loc> entries found");
 const sitemapOrigin = new URL(baseUrl).origin;
 for (const value of sitemapUrls) {
   let parsed;
-  try { parsed = new URL(value); } catch { failures.push(`sitemap: invalid URL ${value}`); continue; }
+  try { parsed = new URL(value); } catch { failures.push("sitemap: invalid URL " + value); continue; }
   if (parsed.origin !== sitemapOrigin) {
-    failures.push(`sitemap: URL outside production origin: ${value}`);
+    failures.push("sitemap: URL outside production origin: " + value);
     continue;
   }
-  await request(`${parsed.pathname}${parsed.search}`);
+  await request(parsed.pathname + parsed.search);
 }
 
 for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
