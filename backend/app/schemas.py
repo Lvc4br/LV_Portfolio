@@ -1,6 +1,7 @@
 import re
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -8,6 +9,9 @@ def validate_asset_reference(value: str) -> str:
     if not value:
         return value
     if value.startswith("https://"):
+        parsed = urlsplit(value)
+        if not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("URL de asset HTTPS inválida")
         return value
     if value.startswith("//") or ".." in value.split("/") or "\\" in value:
         raise ValueError("Referência de asset inválida")
@@ -103,8 +107,10 @@ class ProjectIn(BaseModel):
     @field_validator("image_url", "repository_url")
     @classmethod
     def validate_public_https_urls(cls, value: str) -> str:
-        if value and not value.startswith("https://"):
-            raise ValueError("URLs públicas devem usar HTTPS")
+        if value:
+            parsed = urlsplit(value)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("URLs públicas devem usar HTTPS sem credenciais")
         return value
 
     @field_validator("prototype_file", "model_url")
