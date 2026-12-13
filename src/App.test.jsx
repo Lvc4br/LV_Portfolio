@@ -102,7 +102,7 @@ describe("portfolio navigation", () => {
     await renderAppAt(path);
 
     expect(screen.getByRole("heading", { name: project })).toBeInTheDocument();
-    const diagram = screen.getByRole("region", { name: new RegExp("diagrama de arquitetura do projeto " + project, "i") });
+    const diagram = screen.getByRole("region", { name: "Diagrama de arquitetura do projeto " + project });
     expect(diagram).toBeInTheDocument();
     expect(within(diagram).getByRole("heading", { name: heading })).toBeInTheDocument();
     expect(within(diagram).getByText(node)).toBeInTheDocument();
