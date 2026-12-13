@@ -16,6 +16,22 @@ const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   });
 
 const pageMetadata = {
+  "/academic": {
+    title: "Formação e projetos acadêmicos — Luca Toniolo",
+    description: "Projetos e experiências do curso Técnico em Desenvolvimento de Sistemas na ETEC de Itaquera.",
+  },
+  "/academic/tcc": {
+    title: "TCC — Luca Toniolo",
+    description: "Acompanhamento transparente da etapa preparatória do Trabalho de Conclusão de Curso.",
+  },
+  "/experience": {
+    title: "Experiência profissional — Luca Toniolo",
+    description: "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.",
+  },
+  "/lab": {
+    title: "Laboratório interativo — Luca Toniolo",
+    description: "Laboratório de materiais 3D com propriedades físicas interativas renderizadas em Three.js.",
+  },
   "/biblioteca-3d": {
     title: "Biblioteca 3D — Atelier Silver | Luca Toniolo",
     description: "Biblioteca experimental de modelos 3D, catálogo documental e visualização de arquivos GLB no portfólio de Luca Toniolo.",
