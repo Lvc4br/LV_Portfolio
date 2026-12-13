@@ -223,3 +223,13 @@ main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 
 - Testes do smoke cobrem site saudável, assets JS/CSS, robots, sitemap, aliases, GLB, 404 esperado, asset ausente e conexão interrompida.
 - Production `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF` (SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`) difere da main apenas em docs/scripts/testes, não no bundle da aplicação.
 - A próxima melhoria é expor o comando de smoke via npm e documentar seu uso; isso não substitui browser QA.
+
+
+## Atualização após PRs #137–#140 — 13/12/2026
+
+- Main atual: `5983ece92f603b7e664f1d02090bfddecc7dd0e4`. PR #137: testes locais para o smoke HTTP; PR #138: tratamento estruturado de rede/timeouts; PR #139: `npm run smoke:production` e instruções no README; PR #140: trigger automático após deployment Production bem-sucedido.
+- CI pós-merge #49173398398 e #49173584234 passaram. Pages #49173398370 passou; Pages pós-PR #140 aguardava conclusão na data desta atualização.
+- Production `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF` (SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`) não contém mudanças no bundle da aplicação em relação à main; diferenças estão em docs, workflow, scripts e package script.
+- Smoke HTTP manual: 33/33 rotas de sitemap + assets/aliases/robots/sitemap/GLB com 200; rota inexistente 404. Testes automatizados cobrem site saudável, asset ausente e falha de rede.
+- Workflow de smoke agora agenda diariamente, permite dispatch manual e escuta `deployment_status` bem-sucedido no ambiente Production. A execução real pós-deploy ainda depende de o provedor emitir esse evento.
+- QA visual, acessibilidade e WebGL real permanecem pendentes; Neon segue arquivado/compute suspenso; `VITE_API_BASE_URL` ausente; backend/OCI/MFA não operacionais; `main` sem proteção.
