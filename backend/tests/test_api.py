@@ -157,6 +157,74 @@ def test_admin_project_slug_matches_public_catalog_contract():
     assert valid.json()["slug"] in {project["slug"] for project in published}
 
 
+def test_admin_project_full_catalog_content_roundtrips_to_public_api():
+    slug = f"full-catalog-project-{uuid.uuid4().hex[:8]}"
+    payload = {
+        "slug": slug,
+        "title": "Full catalog project",
+        "description": "A complete editorial and technical project record.",
+        "category": "3D",
+        "image_url": "https://cdn.example.com/projects/full-catalog.webp",
+        "published": True,
+        "number": "23",
+        "area": "3d",
+        "status": "In progress",
+        "image_alt": "Render principal do projeto",
+        "disciplines": ["modeling", "visualization"],
+        "specialties": ["product-visualization"],
+        "tools": ["Blender", "Python"],
+        "gallery": [
+            {"src": "https://cdn.example.com/projects/detail.webp", "alt": "Detalhe do modelo", "kind": "render"}
+        ],
+        "case_study": [
+            {"title": "Objetivo", "description": "Documentar o processo de desenvolvimento."}
+        ],
+        "video": {"src": "videos/project-turntable.mp4", "title": "Visualização 360"},
+        "code_sample": {"title": "Script", "language": "Python", "note": "Exemplo", "code": "print('ok')"},
+        "visual": "visual--product",
+        "visual_label": "PROJETO COMPLETO",
+        "gallery_label": "Render 3D",
+        "gallery_notice": "Imagens documentais.",
+        "source_notice": "Conteúdo de demonstração.",
+        "repository_url": "https://github.com/example/full-catalog-project",
+        "repository_label": "Repositório",
+        "prototype_file": "prototypes/project/index.html",
+        "model_url": "models/project.glb",
+    }
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json=payload,
+    )
+    assert created.status_code == 200, created.text
+    result = created.json()
+    assert result["area"] == "3d"
+    assert result["status"] == "In progress"
+    assert result["tools"] == ["Blender", "Python"]
+    assert result["gallery"][0]["alt"] == "Detalhe do modelo"
+    assert result["case_study"][0]["title"] == "Objetivo"
+    assert result["video"]["src"] == "videos/project-turntable.mp4"
+    assert result["code_sample"]["language"] == "Python"
+    assert result["repository_url"] == payload["repository_url"]
+
+    public = client.get("/api/v1/projects").json()
+    published = next(project for project in public if project["slug"] == slug)
+    assert published["area"] == "3d"
+    assert published["case_study"] == payload["case_study"]
+
+
+def test_project_catalog_rejects_insecure_urls_and_invalid_media_references():
+    from app.schemas import ProjectIn
+
+    base = {"slug": "safe-project", "title": "Safe project"}
+    with pytest.raises(ValueError):
+        ProjectIn(**{**base, "repository_url": "http://example.com/repo"})
+    with pytest.raises(ValueError):
+        ProjectIn(**{**base, "gallery": [{"src": "javascript:alert(1)", "alt": "unsafe"}]})
+    with pytest.raises(ValueError):
+        ProjectIn(**{**base, "model_url": "../private/model.glb"})
+
+
 def test_contact_requires_privacy_consent_and_known_notice_version():
     payload = {
         "name": "Visitante",
