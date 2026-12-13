@@ -196,3 +196,14 @@ Foi feita leitura estática dos seis arquivos Alembic em `backend/alembic/versio
 7. Configurar proteção de branch e required checks em `main`.
 
 Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md).
+
+
+## 11. Verificação operacional adicional — 13/12/2026 (após PR #133)
+
+- `main` consultada: `c5a754dc5dfb19b90aa25002a29ae9906f7140ab`.
+- CI frontend #1225 (`49170532811`), Backend CI #669 (`49170532897`) e GitHub Pages #140 (`49170532770`) concluíram com sucesso nesse SHA. O Backend CI passou nos jobs de testes/build Docker e integração PostgreSQL, incluindo migrations em banco efêmero, grants, downgrade e reaplicação.
+- Vercel Production está `READY` no deployment `dpl_BcLBiwVBzxSb5HzVo9TT4dMzAcg8`, SHA `87e5736f46165eb04a4018f7fb381454e3f292e3`. A comparação entre esse SHA e a main atual mostra uma única diferença: `.github/workflows/backend-ci.yml` (inclusão de `workflow_dispatch`). Portanto, o código da aplicação publicado corresponde ao mesmo código-fonte da main; o commit de produção apenas não contém essa alteração de workflow.
+- Smoke HTTP independente via Vercel: raiz, robots.txt, sitemap.xml, as 33 rotas listadas no sitemap, três aliases (`/3d`, `/programacao`, `/work/ux-ui`), rota dinâmica de catálogo e asset GLB público `/models/inbox/gameboy.glb` responderam HTTP 200; rota inexistente de teste respondeu HTTP 404. O GLB público informou `model/gltf-binary`.
+- A raiz entregou HTML com title, description, canonical e metadados Open Graph/Twitter. O sitemap e robots foram obtidos com HTTP 200.
+- Observação: o arquivo-fonte `assets/cubo.glb` é importado pelo Vite com `?url` em `src/pages/Home.jsx` e `src/lib/assetLibrary.js`; `/assets/cubo.glb` não é um endpoint público estável e respondeu 404. Não usar esse caminho literal como smoke test; validar o URL gerado pelo build e o render real no navegador. Isso não substitui QA WebGL.
+- Nenhuma alteração em Production, banco, secrets, infraestrutura ou billing foi feita nesta etapa.
