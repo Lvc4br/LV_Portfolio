@@ -1,0 +1,28 @@
+name: Registrar tarefa técnica
+description: Registre trabalho técnico, documentação, pesquisa ou manutenção.
+title: "[TASK] "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Escopo e entregáveis
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de conclusão
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependências, riscos ou bloqueios
+    validations:
+      required: false
