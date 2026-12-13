@@ -3,7 +3,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 from .admin_core import admin_settings
@@ -31,7 +31,7 @@ def token_payload(token: str) -> dict:
                 or len(payload["jti"]) < 32 or not isinstance(payload.get("iat"), int)):
             raise ValueError("invalid claims")
         return payload
-    except (JWTError, ValueError, TypeError):
+    except (jwt.InvalidTokenError, ValueError, TypeError):
         raise _unauthorized()
 
 def create_token(username: str, db: Session) -> str:
