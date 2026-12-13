@@ -15,18 +15,20 @@
 - Backend FastAPI não está implantado em produção; `VITE_API_BASE_URL` não está configurada no projeto Vercel. Nenhuma migration foi aplicada no Neon nesta continuidade.
 - QA visual real em desktop/mobile, WebGL, teclado, reduced motion e rotas continua pendente. Não declarar V1.0.0 concluída.
 
-## Triagem de pull requests ainda abertas
+## Retriagem das PRs históricas — 13/12/2026
 
-| PR | Tema | Situação verificada | Próxima ação segura |
+As PRs antigas abaixo estão encerradas sem merge. A verificação foi feita contra a árvore atual da `main`, não apenas pelo estado da PR:
+
+| PR | Proposta original | Estado atual na main | Conclusão |
 |---|---|---|---|
-| [#62](https://github.com/Lvc4br/LV_Portfolio/pull/62) | Enquadramento do viewer GLB em telas verticais | O código de `getCameraFitDistance` e o ajuste de resize ainda não estão na `main`. O check de build da branch passou em 06/12, mas a base da PR é anterior ao catálogo atual. | Portar a correção para uma branch nova baseada na `main`, revisar os limites de zoom e executar CI completo no novo HEAD antes do merge. |
-| [#74](https://github.com/Lvc4br/LV_Portfolio/pull/74) | Formulários de Issues | Preview Vercel passou; o conteúdo não aparece na árvore `.github/ISSUE_TEMPLATE` da `main`. A branch está baseada em revisão anterior. | Reaplicar os três formulários e `config.yml` em branch atual, validar YAML e verificar a prévia antes de integrar. |
-| [#60](https://github.com/Lvc4br/LV_Portfolio/pull/60) | Dependências de desenvolvimento | Build GitHub Actions e Preview passaram no SHA da PR em 12/12; a branch é anterior à atualização do catálogo. | Atualizar/recriar a proposta sobre a `main` atual, revisar lockfile e avisos de auditoria e exigir CI completo no HEAD atualizado. |
-| [#57](https://github.com/Lvc4br/LV_Portfolio/pull/57) | `hashicorp/setup-terraform@v4` | Mudança pontual para v4; branch antiga. | Conferir runtime Node 24 e todos os workflows que usam Terraform antes de reaplicar. |
-| [#56](https://github.com/Lvc4br/LV_Portfolio/pull/56) | `actions/setup-python@v7` | Mudança pontual para v7; branch antiga. | Conferir compatibilidade com Python 3.12 e workflows backend/OCI; revalidar CI. |
-| [#8](https://github.com/Lvc4br/LV_Portfolio/pull/8) | Fundação multipágina | PR antiga de novembro; seu escopo está amplamente incorporado nas etapas consolidadas e na `main`. | Comparar os arquivos restantes e fechar como supersedida somente após confirmar que não há mudanças únicas úteis. |
+| #62 | Enquadramento do viewer GLB em telas verticais | `getCameraFitDistance` está em `threeViewerEngine.js`, aplicado no enquadramento inicial e no resize; testes cobrem viewport portrait, landscape e dimensões inválidas. | Implementação presente e coberta por testes; PR antiga supersedida. |
+| #74 | Formulários de Issues | `.github/ISSUE_TEMPLATE/01-bug.yml`, `02-feature.yml`, `03-task.yml` e `config.yml` estão presentes; blank issues desabilitadas. | Formulários já incorporados por alterações posteriores; PR antiga supersedida. |
+| #60 | Atualização de dependências de desenvolvimento | `package.json` e `package-lock.json` atuais já contêm as versões propostas (Testing Library, types React, Vite, Vitest, ESLint, Sharp, globals). CI executa `npm ci` e auditorias npm. | Atualizações presentes; PR antiga supersedida. |
+| #57 | `hashicorp/setup-terraform@v4` | `.github/workflows/terraform-oci-validation.yml` usa v4. | Atualização presente; PR antiga supersedida. |
+| #56 | `actions/setup-python@v7` | `.github/workflows/backend-ci.yml` usa v7 nos jobs Python. | Atualização presente; PR antiga supersedida. |
+| #8 | Fundação multipágina | Rotas, páginas, navegação, contato e testes da fundação estão na main; a PR original continua fechada sem merge. | Escopo substituído pela implementação consolidada; não reabrir PR histórica. |
 
-**Importante:** checks verdes em commits antigos não aprovam automaticamente uma branch atualizada. Nenhuma dessas PRs foi mesclada nesta triagem.
+Não há PR aberta dessas séries históricas. Não reabrir nem mesclar branches antigas; mudanças futuras devem partir da main atual.
 
 ## Bloqueadores de V1.0.0
 
@@ -41,12 +43,13 @@
 
 ## Próxima sequência técnica recomendada
 
-1. Portar a correção responsiva do viewer da PR #62 para uma branch baseada na `main` atual e executar CI completo.
-2. Atualizar a PR de dependências #60 sobre a base atual e revisar a auditoria.
-3. Reaplicar os formulários de Issues da PR #74 e validar YAML.
-4. Revisar as atualizações de Actions #56/#57.
-5. Fazer QA manual e registrar evidências antes de marcar qualquer gate visual como concluído.
-6. Reavaliar o deploy Vercel depois que o limite diário expirar.
+1. Completar QA visual e funcional em browser real (desktop/mobile, teclado, foco, reduced motion, contraste, console/network e WebGL).
+2. Resolver autorização/custo para reativar Neon e validar backup/restore antes de qualquer migration.
+3. Definir e aprovar hosting do FastAPI, depois implantar e validar health/readiness, CORS, rate limit e contato.
+4. Configurar `VITE_API_BASE_URL` somente após endpoint HTTPS validado.
+5. Validar OCI/Object Storage, ingestão/publicação GLB, checksum e carregamento no viewer.
+6. Provisionar admin privado com MFA, recuperação, sessão e auditoria.
+7. Configurar branch protection e required checks com permissão administrativa.
 
 ## Restrições mantidas
 
