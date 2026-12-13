@@ -49,7 +49,7 @@ Backend CI integral validado também no commit integrado à `main` (`90628f69b60
 1. Concluir revisão de segurança e privacidade da API, incluindo retenção e exclusão auditada de mensagens.
 2. Adicionar procedimento auditado de rotação/recuperação MFA e gestão de identidade administrativa.
 3. Validar rate limiting Redis e limites do proxy em ambiente real controlado.
-4. Fazer revisão de compatibilidade e plano de rollback das migrations 0004–0009; qualquer aplicação no Neon principal exige autorização explícita.
+4. Fazer revisão de compatibilidade e plano de rollback das migrations 0004–0010; qualquer aplicação no Neon principal exige autorização explícita.
 5. Integrar o frontend somente depois de API e armazenamento publicados e validados, mantendo Getform como fallback até lá.
 6. Executar teste ponta a ponta com OCI real e carregamento de GLB no Three.js; upload simulado em CI não valida IAM, CORS ou infraestrutura real.
 7. Provisionar OCI, HTTPS, backups, monitoramento e recuperação somente após aprovação explícita.
