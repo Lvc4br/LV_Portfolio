@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { describe, expect, it, vi } from "vitest";
 import { importCatalogFile, validateGlbFile } from "./assetLibrary.js";
 
@@ -23,6 +24,20 @@ describe("asset library file validation", () => {
     const bytes = readFileSync(resolve(process.cwd(), "assets/cubo.glb"));
     const fixture = new Blob([bytes], { type: "model/gltf-binary" });
     await expect(validateGlbFile(fixture)).resolves.toBe(true);
+  });
+
+  it("loads the canonical cubo.glb fixture with Three.js GLTFLoader", async () => {
+    const bytes = readFileSync(resolve(process.cwd(), "assets/cubo.glb"));
+    const arrayBuffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(arrayBuffer).set(bytes);
+    const gltf = await new GLTFLoader().parseAsync(arrayBuffer, "");
+
+    expect(gltf.scene).toBeTruthy();
+    let meshCount = 0;
+    gltf.scene.traverse((object) => {
+      if (object.isMesh) meshCount += 1;
+    });
+    expect(meshCount).toBeGreaterThan(0);
   });
 
   it("accepts a valid GLB 2.0 header, chunk table and glTF document", async () => {
