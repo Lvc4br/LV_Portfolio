@@ -221,3 +221,14 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - PR #57: Terraform action v4 presente. PR #56: setup-python v7 presente. Ambas encerradas sem merge, alterações incorporadas posteriormente.
 - PR #8: fundação multipágina já está consolidada na main; PR antiga encerrada sem merge.
 - Nenhuma dessas branches antigas deve ser mesclada. Toda manutenção deve partir da `main` atual.
+
+
+## 15. Segurança e baseline pós-PR #145 — 13/12/2026
+
+- **Baseline atual:** main `42dd770e9caf4fd0bd6156c4895f4a4549f12e3b` (13/12/2026). Frontend CI #49176323431, Backend CI #49176323427 (test, PostgreSQL integration and dependency-audit jobs) and GitHub Pages #49176323390 all passed. Vercel Production READY: deployment `dpl_DFuFrhnHn9WmrJEYwoiEiApQRxBF`, source SHA `aa897d544b653f702a87813ffe2b7549eb4d5598`; comparison to main shows only backend, dependency, workflow and documentation changes, with no frontend app/runtime changes. Automated Production HTTP smoke after deployment_status passed 44/44 checks. The smoke suite blocks cross-origin redirects. Backend CI: 90 passed/2 skipped in SQLite, 92 passed against PostgreSQL; migrations 0001–0010 upgrade/downgrade/reapply and alembic check passed; Docker image builds as non-root `app`; pip-audit reports no known vulnerabilities; pytest warnings-as-errors passes. Main remains unprotected. Backend is not deployed: `VITE_API_BASE_URL` absent. Neon default branch `main` is archived and compute suspended; no SQL revalidation or migrations. OCI/Object Storage and admin MFA production remain unverified. Browser visual/WebGL QA remains pending.
+- PR #142 removeu avisos de React Hooks e tornou lint `--max-warnings=0`; PR #143 atualizou checkout do Backend CI para v7; PR #144 bloqueou redirects cross-origin no smoke; PR #145 corrigiu 10 advisories Python, adicionou pip-audit/Dependabot, separou dependências dev e executa container como usuário não-root.
+- A revisão de segurança encontrou inicialmente 10 advisories em `cryptography 46.0.7`, `python-jose 3.5.0` e `ecdsa 0.19.2`. Após remediação, `pip-audit` retornou `No known vulnerabilities found`.
+- JWT usa PyJWT 2.15.1 com HS256 fixo; `cryptography` 50.0.2 compatível com OCI SDK 2.194.0; `httpx2` removeu warning de Starlette TestClient.
+- Runtime requirements não incluem pytest/httpx2; estes estão em `backend/requirements-dev.txt`.
+- PRs abertas: nenhuma na última consulta. `main` continua sem proteção (`protected=false`).
+- Nenhuma migration, alteração de secrets, provisionamento, billing ou deploy de backend foi executado.
