@@ -52,6 +52,8 @@ for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
   await request(alias);
 }
 
+await request("/work/3d/__dynamic-catalog-fallback__");
+
 const model = await request("/models/inbox/gameboy.glb");
 if (model.ok && !model.headers.get("content-type")?.includes("model/gltf-binary")) {
   failures.push("/models/inbox/gameboy.glb: expected model/gltf-binary content-type");

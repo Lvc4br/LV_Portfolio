@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import useProjectCatalog from "../hooks/useProjectCatalog.js";
+import { useProjectCatalogState } from "../hooks/useProjectCatalog.js";
 import { planetarySceneBreakdown } from "../data/planetaryBreakdown.js";
 import { laserStudyBreakdown } from "../data/laserStudyBreakdown.js";
 import { atemMiniProBreakdown } from "../data/atemMiniProBreakdown.js";
@@ -105,6 +105,14 @@ function ProjectGallery({ title, images, imageLabel }) {
   );
 }
 
+function resolveProjectAsset(value) {
+  if (typeof value !== "string" || !value) return "";
+  if (/^https:\/\//i.test(value)) return value;
+  const basePath = import.meta.env.BASE_URL;
+  if (value.startsWith(basePath)) return value;
+  return `${basePath}${value.replace(/^\/+/, "")}`;
+}
+
 function ProjectVideo({ title, video, poster }) {
   return (
     <section id="project-video" className="project-detail__video" aria-label={`Vídeo de ${title}`}>
@@ -113,11 +121,11 @@ function ProjectVideo({ title, video, poster }) {
         controls
         playsInline
         preload="metadata"
-        poster={poster}
+        poster={resolveProjectAsset(poster)}
         aria-label={video.title}
       >
         <source
-          src={`${import.meta.env.BASE_URL}${video.src}`}
+          src={resolveProjectAsset(video.src)}
           type="video/mp4"
         />
         Seu navegador não oferece suporte a vídeo HTML.
@@ -128,7 +136,7 @@ function ProjectVideo({ title, video, poster }) {
 
 export default function ProjectDetail({ area }) {
   const { id } = useParams();
-  const catalog = useProjectCatalog();
+  const { catalog, loading: catalogLoading } = useProjectCatalogState();
   const projectData = catalog.find((item) => item.id === id);
   const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
   const project = projectData ? {
@@ -138,8 +146,9 @@ export default function ProjectDetail({ area }) {
     description: projectData.apiDescription || localizedContent?.description || projectData.description,
     category: projectData.apiCategory || projectData.category,
     image: projectData.apiImage || projectData.image,
-    imageAlt: projectData.apiImage ? `Imagem publicada do projeto ${projectData.apiTitle || projectData.title}` : (localizedContent?.imageAlt || projectData.imageAlt),
-    gallery: projectData.gallery?.map((image, index) => ({ ...image, ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
+    modelUrl: projectData.modelUrl ? resolveProjectAsset(projectData.modelUrl) : projectData.modelUrl,
+    imageAlt: projectData.apiImage ? (projectData.imageAlt || `Imagem publicada do projeto ${projectData.apiTitle || projectData.title}`) : (localizedContent?.imageAlt || projectData.imageAlt),
+    gallery: projectData.gallery?.map((image, index) => ({ ...image, src: resolveProjectAsset(image.src), ...localizedContent?.gallery?.[index] })) ?? projectData.gallery,
     video: projectData.video ? { ...projectData.video, ...localizedContent?.video } : projectData.video,
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
@@ -164,6 +173,9 @@ export default function ProjectDetail({ area }) {
   }, [projectId]);
 
   if (!projectId) {
+    if (catalogLoading) {
+      return <div className="container section" role="status" aria-live="polite">Carregando projeto publicado…</div>;
+    }
     const routeByArea = {
       "3d": "/work/3d",
       code: "/work/code",
@@ -179,7 +191,7 @@ export default function ProjectDetail({ area }) {
   const galleryImages = project.gallery?.length
     ? project.gallery
     : project.image
-      ? [{ src: project.image, alt: project.imageAlt }]
+      ? [{ src: resolveProjectAsset(project.image), alt: project.imageAlt }]
       : [];
   const sectionNavigation = [
     project.prototypeFile && { id: "project-prototype", label: "Protótipo" },
@@ -226,7 +238,7 @@ export default function ProjectDetail({ area }) {
               {project.prototypeFile && (
                 <a
                   className="button button--solid"
-                  href={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                  href={resolveProjectAsset(project.prototypeFile)}
                   onClick={() => tracker.track("prototype_open")}
                   target="_blank"
                   rel="noreferrer"
@@ -263,7 +275,7 @@ export default function ProjectDetail({ area }) {
               </div>
               <iframe
                 title={`Protótipo interativo de ${project.title}`}
-                src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                src={resolveProjectAsset(project.prototypeFile)}
                 loading="lazy"
                 sandbox="allow-scripts"
                 referrerPolicy="no-referrer"

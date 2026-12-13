@@ -1,16 +1,91 @@
 import re
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def validate_asset_reference(value: str) -> str:
+    if not value:
+        return value
+    if value.startswith("https://"):
+        parsed = urlsplit(value)
+        if not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("URL de asset HTTPS inválida")
+        return value
+    if value.startswith("//") or ".." in value.split("/") or "\\" in value:
+        raise ValueError("Referência de asset inválida")
+    if not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
+        raise ValueError("Referência de asset inválida")
+    return value
+
+
+class ProjectGalleryItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    src: str = Field(min_length=1, max_length=1000)
+    alt: str = Field(min_length=1, max_length=500)
+    kind: Literal["render", "reference", "concept", "material", "wireframe", "screenshot", "interface"] = "render"
+
+    @field_validator("src")
+    @classmethod
+    def validate_src(cls, value: str) -> str:
+        return validate_asset_reference(value)
+
+
+class ProjectCaseStudyItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=10000)
+
+
+class ProjectVideo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    src: str = Field(min_length=1, max_length=1000)
+    title: str = Field(min_length=1, max_length=200)
+    poster: str = Field(default="", max_length=1000)
+
+    @field_validator("src", "poster")
+    @classmethod
+    def validate_video_assets(cls, value: str) -> str:
+        return validate_asset_reference(value)
+
+
+class ProjectCodeSample(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=200)
+    language: str = Field(min_length=1, max_length=40)
+    note: str = Field(default="", max_length=2000)
+    code: str = Field(min_length=1, max_length=30000)
+
+
 class ProjectIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     slug: str = Field(min_length=1, max_length=160)
     title: str = Field(min_length=1, max_length=240)
     description: str = Field(default="", max_length=10000)
     category: str = Field(default="", max_length=100)
     image_url: str = Field(default="", max_length=500)
     published: bool = False
+    number: str = Field(default="", max_length=10)
+    area: Literal["3d", "code"] = "code"
+    status: Literal["Complete", "In progress", "Planned", "Archive", "Unspecified"] = "Unspecified"
+    image_alt: str = Field(default="", max_length=500)
+    disciplines: list[str] = Field(default_factory=list, max_length=20)
+    specialties: list[str] = Field(default_factory=list, max_length=30)
+    tools: list[str] = Field(default_factory=list, max_length=30)
+    gallery: list[ProjectGalleryItem] = Field(default_factory=list, max_length=40)
+    case_study: list[ProjectCaseStudyItem] = Field(default_factory=list, max_length=20)
+    video: ProjectVideo | None = None
+    code_sample: ProjectCodeSample | None = None
+    visual: str = Field(default="", max_length=100)
+    visual_label: str = Field(default="", max_length=100)
+    gallery_label: str = Field(default="", max_length=100)
+    gallery_notice: str = Field(default="", max_length=3000)
+    source_notice: str = Field(default="", max_length=3000)
+    repository_url: str = Field(default="", max_length=1000)
+    repository_label: str = Field(default="", max_length=200)
+    prototype_file: str = Field(default="", max_length=1000)
+    model_url: str = Field(default="", max_length=1000)
 
     @field_validator("slug")
     @classmethod
@@ -18,6 +93,32 @@ class ProjectIn(BaseModel):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
             raise ValueError("Slug deve conter apenas letras minúsculas, números e hífens entre segmentos")
         return slug
+
+    @field_validator("disciplines", "specialties", "tools")
+    @classmethod
+    def validate_project_labels(cls, values: list[str]) -> list[str]:
+        cleaned = [value.strip() for value in values]
+        if any(not value or len(value) > 80 for value in cleaned):
+            raise ValueError("Itens de catálogo devem ter entre 1 e 80 caracteres")
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("Itens duplicados não são permitidos")
+        return cleaned
+
+    @field_validator("image_url", "repository_url")
+    @classmethod
+    def validate_public_https_urls(cls, value: str) -> str:
+        if value:
+            parsed = urlsplit(value)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("URLs públicas devem usar HTTPS sem credenciais")
+        return value
+
+    @field_validator("prototype_file", "model_url")
+    @classmethod
+    def validate_asset_references(cls, value: str) -> str:
+        if not value:
+            return value
+        return validate_asset_reference(value)
 
 
 class ProjectOut(ProjectIn):

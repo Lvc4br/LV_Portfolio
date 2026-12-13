@@ -7,13 +7,52 @@ const basePath = (process.env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "");
 const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 const template = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
-const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+const staticPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(([, url]) => new URL(url).pathname)
   .map((path) => {
     if (!publicBasePath) return path;
     if (path === publicBasePath || path === publicBasePath + "/") return "/";
     return path.startsWith(publicBasePath + "/") ? path.slice(publicBasePath.length) : path;
   });
+
+const remoteProjectMetadata = new Map();
+const remotePaths = [];
+const apiBaseUrl = (process.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+if (apiBaseUrl) {
+  try {
+    const apiUrl = new URL(apiBaseUrl);
+    const localDevelopment = apiUrl.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(apiUrl.hostname);
+    if (apiUrl.protocol !== "https:" && !localDevelopment) {
+      throw new Error("VITE_API_BASE_URL deve usar HTTPS fora do desenvolvimento local.");
+    }
+    const response = await fetch(apiUrl.origin + "/api/v1/projects", {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("API retornou HTTP " + response.status);
+    const remoteProjects = await response.json();
+    if (!Array.isArray(remoteProjects)) throw new Error("API retornou catálogo inválido.");
+    for (const project of remoteProjects) {
+      if (
+        project?.published !== true ||
+        !["3d", "code"].includes(project.area) ||
+        typeof project.slug !== "string" ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug) ||
+        typeof project.title !== "string" ||
+        !project.title.trim()
+      ) continue;
+      const path = "/work/" + project.area + "/" + project.slug;
+      remoteProjectMetadata.set(path, {
+        title: project.title.trim(),
+        description: typeof project.description === "string" ? project.description.trim() : "",
+      });
+      remotePaths.push(path);
+    }
+  } catch (error) {
+    console.warn("Catálogo remoto indisponível durante pré-renderização; mantendo rotas estáticas locais:", error.message);
+  }
+}
+const paths = [...staticPaths, ...remotePaths];
 
 const pageMetadata = {
   "/academic": {
@@ -80,9 +119,9 @@ function replaceMeta(html, attribute, key, content) {
 
 function renderMetadata(path) {
   const projectMatch = path.match(/^\/work\/(3d|code)\/([^/]+)$/);
-  let metadata = pageMetadata[path];
+  let metadata = remoteProjectMetadata.get(path) || pageMetadata[path];
 
-  if (projectMatch) {
+  if (projectMatch && !remoteProjectMetadata.has(path)) {
     const id = projectMatch[2];
     const project = ptBRProjectContent[id];
     if (!project?.title || !project?.description) {

@@ -15,5 +15,11 @@
       "destination": "/work/code",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/work/:area/:id",
+      "destination": "/index.html"
+    }
   ]
 }

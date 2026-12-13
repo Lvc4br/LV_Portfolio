@@ -45,6 +45,19 @@ export function normalizePublishedModel(model, baseUrl) {
   };
 }
 
+function safeAssetReference(value, baseUrl) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const reference = value.trim();
+  if (reference.startsWith("https://")) return safeModelUrl(reference, baseUrl);
+  if (reference.startsWith("/") && !reference.startsWith("//") && !reference.split("/").includes("..") && !reference.includes("\\")) {
+    return reference;
+  }
+  if (/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(reference) && !reference.split("/").includes("..")) {
+    return reference;
+  }
+  return null;
+}
+
 function validateApiBaseUrl(value) {
   let url;
   try {
@@ -88,6 +101,45 @@ export function normalizePublishedProject(project, baseUrl) {
   if (project.published !== true || typeof project.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) return null;
   if (typeof project.title !== "string" || !project.title.trim()) return null;
 
+  const labels = (value) => Array.isArray(value)
+    ? [...new Set(value.filter((item) => typeof item === "string").map((item) => item.trim()).filter(Boolean))]
+    : [];
+  const gallery = Array.isArray(project.gallery)
+    ? project.gallery.flatMap((item) => {
+      if (!item || typeof item !== "object" || typeof item.alt !== "string" || !item.alt.trim()) return [];
+      const src = safeAssetReference(item.src, baseUrl);
+      if (!src) return [];
+      const kinds = ["render", "reference", "concept", "material", "wireframe", "screenshot", "interface"];
+      return [{ src, alt: item.alt.trim(), kind: kinds.includes(item.kind) ? item.kind : "render" }];
+    })
+    : [];
+  const caseStudy = Array.isArray(project.case_study)
+    ? project.case_study.filter((item) =>
+      item && typeof item.title === "string" && item.title.trim() &&
+      typeof item.description === "string" && item.description.trim()
+    ).map((item) => ({ title: item.title.trim(), description: item.description.trim() }))
+    : [];
+  const videoSrc = safeAssetReference(project.video?.src, baseUrl);
+  const video = videoSrc && typeof project.video?.title === "string" && project.video.title.trim()
+    ? {
+      src: videoSrc,
+      title: project.video.title.trim(),
+      poster: safeAssetReference(project.video.poster, baseUrl) || "",
+    }
+    : null;
+  const codeSample = project.code_sample &&
+    typeof project.code_sample.title === "string" &&
+    typeof project.code_sample.language === "string" &&
+    typeof project.code_sample.code === "string"
+    ? {
+      title: project.code_sample.title,
+      language: project.code_sample.language,
+      note: typeof project.code_sample.note === "string" ? project.code_sample.note : "",
+      code: project.code_sample.code,
+    }
+    : null;
+  const validStatuses = ["Complete", "In progress", "Planned", "Archive", "Unspecified"];
+
   return {
     remoteId: project.id,
     slug: project.slug,
@@ -95,13 +147,34 @@ export function normalizePublishedProject(project, baseUrl) {
     apiDescription: typeof project.description === "string" ? project.description.trim() : "",
     apiCategory: typeof project.category === "string" ? project.category.trim() : "",
     apiImage: safeModelUrl(project.image_url, baseUrl),
+    number: typeof project.number === "string" ? project.number : "",
+    area: ["3d", "code"].includes(project.area) ? project.area : null,
+    status: validStatuses.includes(project.status) ? project.status : null,
+    imageAlt: typeof project.image_alt === "string" ? project.image_alt : "",
+    disciplines: labels(project.disciplines),
+    specialties: labels(project.specialties),
+    tools: labels(project.tools),
+    gallery,
+    caseStudy,
+    video,
+    codeSample,
+    visual: typeof project.visual === "string" ? project.visual : "",
+    visualLabel: typeof project.visual_label === "string" ? project.visual_label : "",
+    galleryLabel: typeof project.gallery_label === "string" ? project.gallery_label : "",
+    galleryNotice: typeof project.gallery_notice === "string" ? project.gallery_notice : "",
+    sourceNotice: typeof project.source_notice === "string" ? project.source_notice : "",
+    repositoryUrl: safeModelUrl(project.repository_url, baseUrl) || "",
+    repositoryLabel: typeof project.repository_label === "string" ? project.repository_label : "",
+    prototypeFile: safeAssetReference(project.prototype_file, baseUrl) || "",
+    modelUrl: safeAssetReference(project.model_url, baseUrl) || "",
     source: "backend",
   };
 }
 
 export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
+  const localIds = new Set(localProjects.map((project) => project.id));
   const remoteBySlug = new Map(remoteProjects.map((project) => [project.slug, project]));
-  return localProjects.map((project) => {
+  const mergedLocal = localProjects.map((project) => {
     const remote = remoteBySlug.get(project.id);
     if (!remote) return project;
     return {
@@ -110,9 +183,67 @@ export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
       apiDescription: remote.apiDescription || null,
       apiCategory: remote.apiCategory || null,
       apiImage: remote.apiImage || null,
+      number: remote.number || project.number,
+      area: remote.area || project.area,
+      status: remote.status && remote.status !== "Unspecified" ? remote.status : project.status,
+      imageAlt: remote.imageAlt || project.imageAlt,
+      disciplines: remote.disciplines.length ? remote.disciplines : project.disciplines,
+      specialties: remote.specialties.length ? remote.specialties : project.specialties,
+      tools: remote.tools.length ? remote.tools : project.tools,
+      gallery: remote.gallery.length ? remote.gallery : project.gallery,
+      caseStudy: remote.caseStudy.length ? remote.caseStudy : project.caseStudy,
+      video: remote.video || project.video,
+      codeSample: remote.codeSample || project.codeSample,
+      visual: remote.visual || project.visual,
+      visualLabel: remote.visualLabel || project.visualLabel,
+      galleryLabel: remote.galleryLabel || project.galleryLabel,
+      galleryNotice: remote.galleryNotice || project.galleryNotice,
+      sourceNotice: remote.sourceNotice || project.sourceNotice,
+      repositoryUrl: remote.repositoryUrl || project.repositoryUrl,
+      repositoryLabel: remote.repositoryLabel || project.repositoryLabel,
+      prototypeFile: remote.prototypeFile || project.prototypeFile,
+      modelUrl: remote.modelUrl || project.modelUrl,
       apiSource: "backend",
     };
   });
+
+  const newProjects = remoteProjects
+    .filter((project) => !localIds.has(project.slug) && project.area)
+    .map((project) => ({
+      id: project.slug,
+      number: project.number,
+      title: project.apiTitle,
+      category: project.apiCategory || (project.area === "3d" ? "3D" : "Code"),
+      area: project.area,
+      status: project.status || "Unspecified",
+      description: project.apiDescription,
+      image: project.apiImage,
+      imageAlt: project.imageAlt,
+      disciplines: project.disciplines,
+      specialties: project.specialties,
+      tools: project.tools,
+      gallery: project.gallery,
+      caseStudy: project.caseStudy,
+      video: project.video,
+      codeSample: project.codeSample,
+      visual: project.visual,
+      visualLabel: project.visualLabel,
+      galleryLabel: project.galleryLabel,
+      galleryNotice: project.galleryNotice,
+      sourceNotice: project.sourceNotice,
+      repositoryUrl: project.repositoryUrl,
+      repositoryLabel: project.repositoryLabel,
+      prototypeFile: project.prototypeFile,
+      modelUrl: project.modelUrl,
+      apiTitle: project.apiTitle,
+      apiDescription: project.apiDescription,
+      apiCategory: project.apiCategory,
+      apiImage: project.apiImage,
+      apiSource: "backend",
+      source: "backend",
+    }));
+
+  return [...mergedLocal, ...newProjects];
 }
 
 export async function fetchPublishedProjects(baseUrl = getApiBaseUrl()) {
