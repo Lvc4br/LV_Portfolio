@@ -99,6 +99,23 @@ npm run optimize:images
 
 O servidor Vite usa a porta `4173` e exige que ela esteja disponível. A otimização de imagens regenera assets WebP e a imagem social. O CI executa lint, testes e build, incluindo uma verificação para o subpath do GitHub Pages.
 
+### Smoke HTTP de produção
+
+Para conferir rotas, assets JS/CSS, `robots.txt`, sitemap, aliases e o GLB público sem executar ações de escrita:
+
+```bash
+SMOKE_BASE_URL=https://luca-toniolo.vercel.app npm run smoke:production
+```
+
+No PowerShell:
+
+```powershell
+$env:SMOKE_BASE_URL = "https://luca-toniolo.vercel.app"
+npm run smoke:production
+```
+
+`SMOKE_BASE_URL` é opcional e, por padrão, aponta para o domínio oficial. `SMOKE_TIMEOUT_MS` permite ajustar o timeout por requisição (padrão: 15000 ms). O comando retorna um relatório JSON e código diferente de zero quando encontra falhas. É um smoke HTTP, não substitui QA visual, teclado, acessibilidade ou WebGL em navegador real.
+
 Os testes incluem navegação por rotas, componentes, normalização de analytics, comportamento do loader com movimento reduzido e integridade do catálogo. Eles não substituem verificação visual em navegadores reais, dispositivos móveis ou teste do formulário publicado.
 
 ## Analytics
