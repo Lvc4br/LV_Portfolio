@@ -1,0 +1,19 @@
+{
+  "redirects": [
+    {
+      "source": "/3d",
+      "destination": "/work/3d",
+      "permanent": true
+    },
+    {
+      "source": "/programacao",
+      "destination": "/work/code",
+      "permanent": true
+    },
+    {
+      "source": "/work/ux-ui",
+      "destination": "/work/code",
+      "permanent": true
+    }
+  ]
+}
