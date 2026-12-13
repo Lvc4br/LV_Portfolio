@@ -49,7 +49,9 @@ Execuções de CI concluídas com sucesso:
 - Etapa 22 / PR #92: [run 49042530775](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49042530775) — auditorias, lint, testes e os dois builds aprovados.
 - Etapa 23 / PR #94: [run 49042866540](https://github.com/Lvc4br/LV_Portfolio/actions/runs/49042866540) — auditorias, lint, testes e os dois builds aprovados.
 
-Os checks do Vercel nos commits das PRs foram **success** e referem-se a Previews. O merge da etapa 19 também gerou check de deploy GitHub Pages bem-sucedido. Isso não confirma, por si só, que a Production do domínio Vercel oficial está servindo o SHA mais recente.
+Os checks do Vercel nas PRs foram **success** e referem-se a Previews. O merge da etapa 19 também gerou check de deploy GitHub Pages bem-sucedido.
+
+**Inspeção Vercel Production (13/12/2026):** o deployment Production READY mais recente é `dpl_Af1PWe8MH3ENF6fdKSD7Q6EC9sGn`, commit `82913bd8e601bd15a007727aa6e2075bb202c5fd` (`test: cover secure contact API submission`), com alias `luca-toniolo.vercel.app`. A `main` atual está em `c39eb54183c6f3e1d1d41b2c8ccbc3a2e7503b9f`; a consulta por esse SHA não encontrou deployment Production. Portanto, a etapa 23 (hardening do contato) e atualizações documentais posteriores ainda não foram confirmadas em Production. Nenhum deploy/promoção foi acionado nesta revisão.
 
 **Não foi confirmado neste relatório que a Production do Vercel já publicou o novo SHA da main.** O check de Preview não deve ser confundido com deployment de produção. Ainda é necessário verificar o deployment Production e executar smoke tests nas rotas reais.
 
