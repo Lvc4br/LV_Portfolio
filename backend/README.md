@@ -103,7 +103,7 @@ API privada (somente túnel SSH; Bearer obrigatório nas operações administrat
 
 ## Armazenamento de modelos 3D
 
-Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004_model_asset_metadata` e `0005_model_asset_versions` estão no branch e passaram pela CI SQLite/PostgreSQL, mas ainda não foram aplicadas ao Neon principal.
+Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004`–`0010` estão no repositório e passaram pelas validações isoladas de CI SQLite/PostgreSQL, mas ainda não foram aplicadas ao Neon principal. A validação automatizada não substitui backup recuperável, ensaio de restauração, revisão de privilégios e autorização explícita antes de qualquer execução no banco persistente.
 
 O adapter OCI usa Instance Principals e UploadManager. O fluxo de upload administrativo está implementado:
 1. Criar metadados em `POST /api/v1/admin/models` (estado inicial `pending`).
