@@ -157,7 +157,7 @@ executar:
 7. Confirmar que uma nova versão não substitui o objeto anterior e que rollback para versão anterior funciona.
 8. Registrar os resultados e custos estimados.
 
-## 11. Rollback e resposta a falhas
+## 12. Rollback e resposta a falhas
 
 - Se o acesso público estiver incorreto, voltar o bucket para `NoPublicAccess` até corrigir a configuração.
 - Se o upload falhar, manter a versão fora de `ready`; não ativar manualmente.
@@ -174,7 +174,7 @@ executar:
 - Teste real com OCI e carregamento do PlayDate.glb: pendentes.
 
 
-## 12. Acesso administrativo exclusivamente por túnel SSH
+## 13. Acesso administrativo exclusivamente por túnel SSH
 
 A configuração atual do Compose mantém `admin-api` em `127.0.0.1:8001` no host e somente na rede interna `backend_services`. Não adicionar essa porta ao proxy público, balanceador, firewall de entrada ou DNS público.
 
@@ -198,7 +198,7 @@ Verificações obrigatórias antes de considerar o acesso pronto:
 Não abrir a porta 8001 para facilitar testes. Não usar encaminhamento reverso ou proxy público como alternativa ao túnel SSH.
 
 
-## 13. Reconciliação de objetos e versões não ativas
+## 14. Reconciliação de objetos e versões não ativas
 
 O upload grava primeiro no bucket privado, valida o tamanho e só então marca a versão como `ready` no banco. A ativação publica uma cópia no bucket público e valida tamanho/SHA-256 antes de atualizar a versão ativa. Falhas conhecidas antes do início do commit permitem limpeza compensatória; depois que o commit começa, tanto no upload quanto na ativação, o serviço preserva o objeto em caso de resultado ambíguo para evitar apagar bytes que talvez já estejam referenciados no banco.
 
