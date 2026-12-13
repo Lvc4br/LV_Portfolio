@@ -105,6 +105,12 @@ function ProjectGallery({ title, images, imageLabel }) {
   );
 }
 
+function resolveProjectAsset(value) {
+  if (typeof value !== "string" || !value) return "";
+  if (/^https:\/\//i.test(value)) return value;
+  return `${import.meta.env.BASE_URL}${value.replace(/^\/+/, "")}`;
+}
+
 function ProjectVideo({ title, video, poster }) {
   return (
     <section id="project-video" className="project-detail__video" aria-label={`Vídeo de ${title}`}>
@@ -113,11 +119,11 @@ function ProjectVideo({ title, video, poster }) {
         controls
         playsInline
         preload="metadata"
-        poster={poster}
+        poster={resolveProjectAsset(poster)}
         aria-label={video.title}
       >
         <source
-          src={`${import.meta.env.BASE_URL}${video.src}`}
+          src={resolveProjectAsset(video.src)}
           type="video/mp4"
         />
         Seu navegador não oferece suporte a vídeo HTML.
@@ -226,7 +232,7 @@ export default function ProjectDetail({ area }) {
               {project.prototypeFile && (
                 <a
                   className="button button--solid"
-                  href={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                  href={resolveProjectAsset(project.prototypeFile)}
                   onClick={() => tracker.track("prototype_open")}
                   target="_blank"
                   rel="noreferrer"
@@ -263,7 +269,7 @@ export default function ProjectDetail({ area }) {
               </div>
               <iframe
                 title={`Protótipo interativo de ${project.title}`}
-                src={`${import.meta.env.BASE_URL}${project.prototypeFile}`}
+                src={resolveProjectAsset(project.prototypeFile)}
                 loading="lazy"
                 sandbox="allow-scripts"
                 referrerPolicy="no-referrer"
