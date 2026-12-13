@@ -146,13 +146,13 @@ export const ptBRProjectContent = {
   },
   "sfi": {
     title: "SFI — Sistema Financeiro Inteligente",
-    description: "Plataforma em desenvolvimento para educação e gestão financeira, com escopo de contas, orçamento, dívidas, objetivos e relatórios. A stack planejada é Python/FastAPI, PostgreSQL e React.",
+    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX/XLSX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
     visualLabel: "Finanças · Em desenvolvimento",
     caseStudy: [
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
-      { title: "Escopo funcional", description: "O escopo registrado contempla organização de contas, planejamento orçamentário, acompanhamento de dívidas, definição de objetivos e consulta de relatórios. A experiência deve priorizar clareza dos dados e compreensão das decisões, sem substituir orientação financeira profissional." },
-      { title: "Arquitetura planejada", description: "A stack prevista combina uma API em Python com FastAPI, persistência em PostgreSQL e interface em React. Esses itens descrevem a arquitetura planejada; não devem ser confundidos com integrações ou módulos já validados em produção." },
-      { title: "Resultado e estágio atual", description: "O projeto está em desenvolvimento. A próxima etapa de documentação deve incluir fluxos reais, decisões de modelagem de dados, capturas da interface e testes do caminho completo antes de apresentar uma demonstração funcional." }
+      { title: "Núcleo integrado", description: "A main contém contas, categorias, movimentações, saldos, resumo, orçamentos, transferências, estornos, recorrências, previsão de fluxo de caixa, cartões de crédito, compras parceladas, faturas, pagamentos e listas de compras." },
+      { title: "Importação e segurança", description: "A aplicação integra importação CSV, OFX e XLSX com revisão humana, além de ingestão de NF-e/NFC-e em XML. A arquitetura utiliza React/TypeScript, FastAPI e PostgreSQL/Neon, com RLS e isolamento multiusuário documentados e testados em CI." },
+      { title: "Limites e prontidão", description: "O projeto não possui instância pública de homologação e ainda não está pronto para beta público ou produção. Permanecem pendentes staging hospedado, SMTP real, backup/restauração operacional, retenção/exclusão de dados, PDF/OCR fiscal e clientes Desktop/Mobile homologados. Não executar migrations pendentes no banco principal sem backup e autorização." }
     ]
   },
   "universal-cicd": {
