@@ -1,0 +1,36 @@
+name: Production HTTP smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Production origin to check"
+        required: false
+        default: "https://luca-toniolo.vercel.app"
+        type: string
+  schedule:
+    - cron: "17 12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-http-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check production HTTP routes and assets
+        env:
+          SMOKE_BASE_URL: ${{ inputs.base_url || 'https://luca-toniolo.vercel.app' }}
+        run: node scripts/smoke-production.mjs
