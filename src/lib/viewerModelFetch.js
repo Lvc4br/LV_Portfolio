@@ -35,9 +35,8 @@ async function readBoundedResponse(response, maxBytes) {
     return result.buffer;
   }
 
-  const buffer = await response.arrayBuffer();
-  if (buffer.byteLength > maxBytes) throw createSizeLimitError();
-  return buffer;
+  throw new Error("Não foi possível impor o limite de tamanho do modelo neste navegador.");
+
 }
 
 export async function fetchViewerModelBuffer(
