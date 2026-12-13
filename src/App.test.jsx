@@ -89,7 +89,14 @@ describe("portfolio navigation", () => {
   it.each([
     ["/work/code/nexo-analytics", "Nexo Analytics", "Fluxo de telemetria", "API FastAPI"],
     ["/work/code/java-lab", "Java Lab", "Fluxo de execução Java", "Judge0 CE"],
-    ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura planejada", "PostgreSQL"],
+    ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura do núcleo financeiro", "PostgreSQL / Neon"],
+    ["/work/code/tcc-etec", "Ecossistema Digital NSA 2.0 + Portal CPS", "Ecossistema acadêmico", "NSA 2.0"],
+    ["/work/code/nsa-2", "NSA 2.0 — Protótipo Acadêmico", "Protótipo NSA 2.0", "AuthContext"],
+    ["/work/code/portal-cps-web", "Portal CPS Web", "Arquitetura Portal CPS", "FastAPI"],
+    ["/work/code/engineering-platform", "Engineering Platform", "Marcos de engenharia", "M3"],
+    ["/work/code/collaboration-platform", "Collaboration Platform", "Fundação de colaboração", "Protocolo"],
+    ["/work/code/ged-engineering-documents", "GED — Gerenciador de Engenharia e Documentos", "Arquitetura proposta", "Explorer"],
+    ["/work/code/diagnostics", "Diagnostics", "Arquitetura conceitual", "Runtime / SDK"],
     ["/work/code/universal-cicd", "Universal CI/CD", "Pipeline de automação", "Relatório JSON"],
   ])("shows an evidence-labeled architecture diagram for %s", async (path, project, heading, node) => {
     await renderAppAt(path);
