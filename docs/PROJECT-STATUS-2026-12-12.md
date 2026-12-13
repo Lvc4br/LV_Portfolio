@@ -167,7 +167,7 @@ Foi feita leitura estática dos seis arquivos Alembic em `backend/alembic/versio
 - PR #128: testes de regressão confirmam o limite de upload e que a API administrativa permanece somente em loopback/não é encaminhada pelo proxy público; README corrigido sobre migrations 0004–0010.
 - PR #129: checklist formal de aceite V1.0.0 em `docs/V1-RELEASE-QA-ACCEPTANCE-CHECKLIST.md`.
 - CI frontend #1215: sucesso no SHA da main.
-- GitHub Pages #136: build concluído com sucesso; job de deploy ainda estava em execução na última consulta. Não registrar publicação concluída até o job finalizar.
+- GitHub Pages #136: build e deploy concluídos com sucesso.
 - Nenhuma PR aberta referente a essas três entregas; a PR #129 foi integrada por squash.
 
 ### Publicação
