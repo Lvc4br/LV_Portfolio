@@ -4,11 +4,28 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def validate_asset_reference(value: str) -> str:
+    if not value:
+        return value
+    if value.startswith("https://"):
+        return value
+    if value.startswith("//") or ".." in value.split("/") or "\\" in value:
+        raise ValueError("Referência de asset inválida")
+    if not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
+        raise ValueError("Referência de asset inválida")
+    return value
+
+
 class ProjectGalleryItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
     src: str = Field(min_length=1, max_length=1000)
     alt: str = Field(min_length=1, max_length=500)
     kind: Literal["render", "reference", "concept", "material", "wireframe", "screenshot", "interface"] = "render"
+
+    @field_validator("src")
+    @classmethod
+    def validate_src(cls, value: str) -> str:
+        return validate_asset_reference(value)
 
 
 class ProjectCaseStudyItem(BaseModel):
@@ -22,6 +39,11 @@ class ProjectVideo(BaseModel):
     src: str = Field(min_length=1, max_length=1000)
     title: str = Field(min_length=1, max_length=200)
     poster: str = Field(default="", max_length=1000)
+
+    @field_validator("src", "poster")
+    @classmethod
+    def validate_video_assets(cls, value: str) -> str:
+        return validate_asset_reference(value)
 
 
 class ProjectCodeSample(BaseModel):
@@ -90,11 +112,7 @@ class ProjectIn(BaseModel):
     def validate_asset_references(cls, value: str) -> str:
         if not value:
             return value
-        if value.startswith("https://"):
-            return value
-        if value.startswith("//") or ".." in value.split("/") or not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
-            raise ValueError("Referência de asset inválida")
-        return value
+        return validate_asset_reference(value)
 
 
 class ProjectOut(ProjectIn):
