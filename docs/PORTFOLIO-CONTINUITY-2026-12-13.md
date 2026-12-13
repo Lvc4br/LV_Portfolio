@@ -1,7 +1,7 @@
 # Relatório de continuidade — LV_Portfolio
 
 **Data:** 13/12/2026  
-**Base auditada:** `main` em `abf4e92279c8ee8cb7661bb720145fb1e5ae5307`  
+**Base auditada:** `e972579993f96800756ff19e12445a572be876ae` (13/12/2026)
 **Escopo:** estado pós-catálogo de 22 projetos, triagem de pull requests antigas e publicação.
 
 ## Estado confirmado
@@ -198,3 +198,19 @@ Nenhum deploy Production, migration, provisionamento pago, alteração de secret
 - Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Error/fatal runtime-log query returned no entries in the last 30 minutes. This is limited to the available Hobby-plan retention and does not replace browser console/network QA.
 - Vercel Security Review findings endpoint returned HTTP 404 for this project; no conclusion of zero security findings can be made from that endpoint.
 - No production resources were resumed or modified. The archived Neon branch must not be unarchived or have compute awakened until cost/operational impact is reviewed and explicitly approved.
+
+
+## Baseline atual — 13/12/2026 (substitui estados históricos acima)
+
+main `e972579993f96800756ff19e12445a572be876ae` (13/12/2026). Frontend CI #1231 (`49172081631`) e GitHub Pages #143 (`49172081716`) passaram nesse SHA. Vercel Production READY: deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, source SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; comparação com main indica que as únicas diferenças são documentação, sem alteração no código da aplicação. Smoke HTTP independente: 33/33 URLs do sitemap, raiz, robots, sitemap, aliases, fallback dinâmico e GLB público responderam 200; rota inexistente respondeu 404. Isso não é QA visual/browser/WebGL. Backend FastAPI ainda não está conectado: `VITE_API_BASE_URL` ausente em Production. Neon branch `main` arquivada e compute suspenso; nenhuma reativação, query SQL ou migration foi feita.
+
+### Estado operacional confirmado
+- Main CI #1231 e GitHub Pages #143 passaram no SHA atual. Não há PR aberta na última consulta.
+- Vercel Production READY no deployment `dpl_3UhmuBj2TFdJyDwozaxomy5vTCRF`, SHA `09c6fad1a3f9f799fb7779a9d5284510f7c82be2`; o diff até main contém somente documentação.
+- 33/33 URLs do sitemap e rotas/recursos de smoke responderam corretamente via HTTP. QA visual, acessibilidade e WebGL real continuam pendentes.
+- Neon `main` está arquivada; compute suspenso. Nenhuma ação de reativação ou migration foi executada.
+- `VITE_API_BASE_URL` não está configurada em Production; API FastAPI não está conectada.
+- `main` continua desprotegida. Requer ação administrativa no GitHub.
+
+### Próxima tarefa técnica independente
+- Adicionar testes de regressão automatizados ao script `scripts/smoke-production.mjs`, para validar resposta de rotas, assets, sitemap, content-types e comportamento de falha sem depender do domínio real. Em paralelo, manter os bloqueios externos documentados.
