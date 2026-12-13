@@ -1,0 +1,104 @@
+# Backend security and production-readiness review
+
+**Date:** 12 December 2026  
+**Repository snapshot:** `7b571190a388a2b63c439fa4c87bdcd9b1b7739a`  
+**Review type:** static source/configuration review; no live infrastructure access, migration execution, penetration test or production deployment.
+
+## Executive summary
+
+The backend source has a meaningful separation between the public API and the private Admin API, production configuration guards, role-specific database URLs, shared Redis rate limiting, revocable JWT sessions, TOTP MFA with one-time recovery codes, audit events and a private-ingest/public-publish model for GLB assets.
+
+**It is not production-operational yet.** The backend is not deployed, OCI resources are not provisioned, and migrations `0004`–`0009` are not applied to the primary Neon database. No production backup/restore, OCI upload round-trip, public HTTPS contact test or admin SSH-tunnel test has been performed. Do not expose the Admin API or execute migrations as part of an ordinary deployment.
+
+## 1. Controls confirmed in source/configuration
+
+### Network and trust boundaries
+
+- Public API and private Admin API are separate FastAPI applications/processes.
+- Compose binds public API to host loopback `127.0.0.1:8000` and Admin API to `127.0.0.1:8001`.
+- The Nginx example forwards only to port 8000; it has no Admin API upstream.
+- Redis has no published host port and requires a password on the internal Compose network.
+- Private Admin API disables docs, ReDoc and OpenAPI endpoints.
+- The documented operator path for the Admin API is an SSH tunnel, not public DNS/firewall access.
+
+### Database and runtime configuration
+
+- Public API, Admin API and migration service receive separate database URLs.
+- Production validation requires PostgreSQL, HTTPS-only explicit CORS origins, shared Redis and a direct non-pooler migration URL.
+- Production AdminSettings rejects default username, missing Argon2 hash, development JWT secret, weak secret length, disabled MFA, invalid Fernet key and non-independent MFA/recovery secrets.
+- The public API does not instantiate the AdminSettings object.
+- Migration service is an explicit optional Compose profile; ordinary `docker compose up` does not run `alembic upgrade head`.
+
+### Authentication and audit
+
+- Password verification uses Argon2.
+- JWT sessions have short expiry, persisted JTI digests and revocation checks.
+- Logout revokes the persisted session.
+- TOTP verification consumes a time step atomically to prevent replay.
+- Recovery codes are HMAC-digested with a separate pepper and consumed once.
+- Production requires MFA; a password-only login is rejected when MFA is required.
+- Successful mutations create audit events in the same database transaction.
+- Login and public contact have IP-based rate limits; model upload also has a rate limit.
+
+### GLB and object storage
+
+- Uploads stream to a temporary file with a configurable byte cap.
+- The GLB parser checks the GLB 2.0 signature, JSON chunk, document version, chunk boundaries, embedded buffer and rejects external resource URIs.
+- New versions remain in the private ingest bucket until an explicit activation step.
+- Activation copies to the separate public bucket and verifies stored size and SHA-256 before updating the active DB record.
+- Object inventory reconciliation is read-only and does not delete objects.
+
+## 2. Operational blockers — must be resolved before production
+
+| Priority | Blocker | Required evidence before closure |
+|---|---|---|
+| Critical | Backend has no confirmed production deployment | Public API HTTPS health/readiness, private Admin API reachable only by SSH tunnel, and firewall/proxy inspection |
+| Critical | Migrations 0004–0009 are not applied to primary Neon | Reviewed SQL, verified backup, tested restore, migration plan and explicit approval for exact Neon branch/database |
+| High | OCI VM, IAM, buckets, DNS, TLS, Nginx and firewall are not provisioned/verified | Infrastructure inventory, IAM policy review, bucket access tests and HTTPS smoke tests |
+| High | Backup and restore are not proven | Encrypted backup artifact, restore into isolated database and documented RPO/RTO |
+| High | Contact-message retention/deletion is not automated or operationally verified | Approved retention period, deletion workflow, audit evidence and privacy notice consistency |
+| High | Legacy `portfolio_app` role still exists according to backend documentation | Confirm no legacy runtime uses it, inspect grants, then revoke/retire with rollback plan |
+| High | Production MFA provisioning and recovery are not performed | Private admin environment configured, enrollment tested, recovery-code custody and rotation/recovery runbook |
+| Medium | No end-to-end OCI upload/publish/render test | Upload a test GLB, verify private ingest, activate, verify checksum/public URL and load with Three.js |
+| Medium | No GLB complexity budget beyond file-size/container checks | Define limits for meshes, vertices/triangles, texture dimensions/count and material count before public activation |
+| Medium | IP-only anti-abuse controls may be insufficient for contact/login | Observe real traffic; consider CAPTCHA or additional abuse controls without collecting unnecessary personal data |
+| Medium | Admin session/audit retention and cleanup policy are not defined | Retention schedule, cleanup job and audit immutability/backup policy |
+| Medium | Admin identity is single-account/environment configured | Documented account recovery and key rotation; multi-user support only if required |
+
+## 3. Migration chain review status
+
+The repository documents the following primary Neon state:
+
+- Applied: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`.
+- Not applied: `0004_model_asset_metadata`, `0005_model_asset_versions`, `0006_model_asset_version_grants`, `0007_admin_sessions_and_audit`, `0008_admin_audit_entity`, `0009_admin_mfa_credentials`.
+
+Static inspection confirms a linear Alembic dependency chain. Migration 0003 repairs missing PostgreSQL ID sequence defaults without replacing existing IDs. Migration 0004 adds model metadata; 0005 creates immutable version records and a single-active-version partial unique index; 0006 grants the private admin role access to version rows; 0007 adds revocable sessions and audit events; 0008 adds entity references; 0009 adds encrypted MFA credentials and one-time recovery-code digests with restricted grants.
+
+This is not a migration approval. Before applying:
+1. Inspect the actual Neon `alembic_version` and schema using read-only credentials.
+2. Generate and verify a backup from the exact target branch/database.
+3. Restore that backup into an isolated database and rehearse the upgrade.
+4. Review role grants, sequence defaults and the 0009 MFA table/sequence permissions.
+5. Prepare rollback/recovery instructions and maintenance window.
+6. Obtain explicit authorization for the exact target and migration head.
+
+No migration was run during this review.
+
+## 4. Known safe operating sequence
+
+1. Complete the infrastructure prerequisites in `backend/README.md` and the OCI deploy runbook.
+2. Configure a private `.env` with mode `0600`; never place secrets in Vite variables, GitHub issues or frontend bundles.
+3. Verify `portfolio_public`, `portfolio_admin`, `portfolio_owner` grants and retire the legacy role only after confirming no consumers.
+4. Complete backup/restore rehearsal and obtain explicit approval for migrations 0004–0009.
+5. Provision OCI buckets with private ingest and public read-only publication; do not enable public listing or public ingest.
+6. Deploy only the public API through Nginx; keep Admin API bound to loopback and reachable through SSH tunnel.
+7. Provision MFA privately and verify login, replay rejection, recovery-code consumption and logout revocation.
+8. Test contact submission, data retention/deletion and public project/model reads over HTTPS.
+9. Run an end-to-end GLB upload → private verification → activation → public URL → Three.js load.
+10. Only then configure `VITE_API_BASE_URL` in the frontend production build.
+
+## 5. Scope and limitations
+
+This review inspected source files and committed configuration. It did not connect to Neon, OCI, Redis, Vercel production or any server. It did not inspect live role grants, secrets, firewall state, bucket policies, TLS certificates, backups or production logs. A static review cannot certify security or operational readiness.
+
+No backend code, database schema, migrations, secrets, cloud resources, billing or deployment settings were changed.
