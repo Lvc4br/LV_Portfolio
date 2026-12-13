@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** **Current baseline:** main `c5a754dc5dfb19b90aa25002a29ae9906f7140ab` (13 Dec 2026; PR #133 integrated). Frontend CI #1225 (`49170532811`), Backend CI #669 (`49170532897`) and GitHub Pages #140 (`49170532770`) all passed on this exact SHA. Vercel Production is READY on `87e5736f46165eb04a4018f7fb381454e3f292e3`; comparison shows the only difference from current main is the backend workflow's `workflow_dispatch` trigger, so application source is equivalent. HTTP smoke: all 33 sitemap URLs, root, robots, sitemap, aliases, dynamic catalog fallback and public Gameboy GLB returned 200; a deliberately unknown route returned 404. This does not constitute browser/WebGL QA. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
+**Current baseline:** main `c5a754dc5dfb19b90aa25002a29ae9906f7140ab` (13 Dec 2026; PR #133 integrated). Frontend CI #1225 (`49170532811`), Backend CI #669 (`49170532897`) and GitHub Pages #140 (`49170532770`) all passed on this exact SHA. Vercel Production is READY on `87e5736f46165eb04a4018f7fb381454e3f292e3`; comparison shows the only difference from current main is the backend workflow's `workflow_dispatch` trigger, so application source is equivalent. HTTP smoke: all 33 sitemap URLs, root, robots, sitemap, aliases, dynamic catalog fallback and public Gameboy GLB returned 200; a deliberately unknown route returned 404. This does not constitute browser/WebGL QA. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
 
 ## 1. Release evidence rules
 
@@ -86,3 +86,10 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Root HTML contains title, description, canonical and Open Graph/Twitter metadata. robots and sitemap both returned HTTP 200.
 - The canonical cube source `assets/cubo.glb` is imported by Vite using `?url`; the literal URL `/assets/cubo.glb` is not a stable public endpoint and returns 404. The app uses the Vite-generated asset reference. Browser verification of the actual loaded model and WebGL render remains BLOCKED.
 - No browser/device visual QA was performed. All FE/3D browser and operational checks remain blocked or partial as shown above.
+
+
+## 9. Documentation merge follow-up — 13 Dec 2026
+
+- PR #134 was merged as `143bd8a81262a6de1a632f2c7c32b72c1b107ea3` (documentation-only).
+- Post-merge main CI #1226 (`49171562925`) and GitHub Pages #141 (`49171562936`) both completed successfully on the merge SHA.
+- This documentation-only merge does not change the application source validated against the Production deployment SHA recorded in section 8.
