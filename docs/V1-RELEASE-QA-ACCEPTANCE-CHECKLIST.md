@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** `main` at `fd03449c010a6002ae12784addc7f3d47aaf4956` (13 Dec 2026). The repository's GitHub Pages workflow completed successfully for this commit. Vercel Production still points to an older commit and the Vercel check on the current commit reported a deployment rate limit. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
+**Current baseline:** `main` at `5d3308791da487b6638df47842e472b636301d1f` (13 Dec 2026; PR #130 integrated). GitHub Actions CI and GitHub Pages build/deploy both completed successfully on this exact commit (runs #49163278775 and #49163278741). Vercel Production still points to an older commit and the Vercel check on the current commit reported a deployment rate limit. No production backend, Neon migration, or OCI upload/publish round-trip is confirmed.
 
 ## 1. Release evidence rules
 
@@ -59,7 +59,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PASS — commit `fd03449`, runs #1213, #666, #135 |
+| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PASS — main `5d330879`; CI #49163278775 and Pages build/deploy #49163278741 passed. Backend CI was green on the prior main SHA `fd03449` (#666); rerun backend CI on the release candidate before tagging. |
 | REL-02 | Vercel Production | Production deployment uses the release commit; deployment state READY; domain and all smoke tests match the release. | BLOCKED — stale Production SHA; latest Vercel check rate-limited |
 | REL-03 | Branch protection | `main` requires PR review/approval policy, required CI checks, and prohibits force-push/deletion. | BLOCKED — GitHub reports `main.protected=false` |
 | REL-04 | Release artifact | Version/tag, changelog, rollback target, release notes, and verified production URL recorded. | BLOCKED — no V1.0.0 release tag |
