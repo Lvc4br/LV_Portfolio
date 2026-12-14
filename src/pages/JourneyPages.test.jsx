@@ -26,15 +26,20 @@ vi.mock("../components/sections/MaterialLabPreview.jsx", () => ({
 describe("portfolio journey pages", () => {
   it("describes academic work and links to the professional journey", () => {
     render(<MemoryRouter><Academic /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
-    expect(screen.getByText("Ainda não iniciado")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
+    expect(screen.queryByRole("heading", { name: "Estufa Inteligente" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Engineering Platform/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /SFI — Sistema Financeiro Inteligente/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nexo Analytics" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Novo NSA/i })).toBeInTheDocument();
+    expect(screen.getByText(/não um nome oficial do produto/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /acessar meu currículo/i })).toHaveAttribute("href", "/curriculo");
   });
 
   it("does not present the TCC as started or approved", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
-    expect(screen.getByText(/ainda não iniciado/i)).toBeInTheDocument();
-    expect(screen.getByText(/não apresenta um tema fictício/i)).toBeInTheDocument();
+    expect(screen.getByText(/proposta da equipe em preparação/i)).toBeInTheDocument();
+    expect(screen.getByText(/não um nome oficial definido/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /portal cps web/i })).toHaveAttribute("href", "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web");
   });
 
   it("shows the EGT role and confirmed start date without inventing duties", () => {
