@@ -206,3 +206,6 @@ O registro separa defeitos, vulnerabilidades, riscos, limitações e incidentes.
 ### Auditoria de evolução e maturidade
 
 A página **Experiência** também apresenta uma auditoria de seis trilhas de mudança dos módulos M3 e M4, conectando commits observáveis a problemas, correções, testes escritos e lacunas de validação. A auditoria não inventa datas de descoberta nem trata commit como prova de execução. Ela distingue correção versionada, implementação, teste escrito e validação pendente. O recorte não representa uma auditoria exaustiva de todos os commits. Dataset: [engineeringPlatformMaturityAudit.json](src/data/engineeringPlatformMaturityAudit.json).
+
+
+A auditoria foi ampliada para **16 trilhas** cobrindo M3–M12. Para M5/M6 e M7/M10/M11/M12, os eventos foram vinculados a hashes e arquivos específicos consultados no Git. Para M8 e M9, a documentação de estado sustenta a classificação de maturidade, mas o recorte consultado não permite atribuir commits específicos sem inferência; por isso, os campos de commits permanecem vazios. As lacunas continuam visíveis como abertas, e a ausência de evidência não é convertida em conclusão.
