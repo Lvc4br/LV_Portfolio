@@ -77,6 +77,17 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/ordem recomendada ou qualificação de release/i)).toBeInTheDocument();
   });
 
+  it("renders commit-backed evolution tracks with before/after maturity and evidence links", async () => {
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /a evolução registrada, etapa por etapa/i })).toBeInTheDocument();
+    expect(screen.getByText("16 trilhas · 25 commits")).toBeInTheDocument();
+    expect(screen.getByText(/AUD-M3-001/)).toBeInTheDocument();
+    expect(screen.getByText(/O que foi versionado/)).toBeInTheDocument();
+    expect(screen.getByText(/O que ainda precisa ser provado/)).toBeInTheDocument();
+    expect(screen.getByText(/A auditoria começa em M3 porque as trilhas M1\/M2/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /f26d2c5490df/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490dfbc3fb8f2b254df3ca6042a6c32ec"));
+  });
+
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
