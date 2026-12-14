@@ -82,6 +82,8 @@ describe("portfolio journey pages", () => {
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
     expect(screen.getByText(/Importação, exportação e round-trip IFC/i)).toBeInTheDocument();
     expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
+    expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
+    expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
   });
 
