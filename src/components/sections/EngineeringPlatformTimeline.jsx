@@ -96,6 +96,7 @@ export default function EngineeringPlatformTimeline() {
             ))}
           </div>
           <p className="ep-module-explorer__note">{moduleRegistry.note}</p>
+          <div className="ep-module-sources"><strong>Fontes de acompanhamento</strong>{moduleRegistry.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
         </section>
 
         <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
