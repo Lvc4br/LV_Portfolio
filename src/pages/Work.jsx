@@ -9,7 +9,14 @@ const areaFilters = [
   { id: "code", label: "Programação" },
 ];
 
-const tierFilters = [\n  { id: "all", label: "Todos os tipos" },\n  { id: "flagship", label: "Projetos principais" },\n  { id: "tool", label: "Ferramentas" },\n  { id: "study", label: "Estudos" },\n];\n\nconst statusFilters = [
+const tierFilters = [
+  { id: "all", label: "Todos os tipos" },
+  { id: "flagship", label: "Projetos principais" },
+  { id: "tool", label: "Ferramentas" },
+  { id: "study", label: "Estudos" },
+];
+
+const statusFilters = [
   { id: "all", label: "Todos" },
   { id: "complete", label: "Concluídos" },
   { id: "progress", label: "Em andamento" },
@@ -26,7 +33,8 @@ function matchesStatus(project, status) {
 export default function Work() {
   const catalog = useProjectCatalog();
   const [activeArea, setActiveArea] = useState("all");
-  const [activeStatus, setActiveStatus] = useState("all");\n  const [activeTier, setActiveTier] = useState("all");
+  const [activeStatus, setActiveStatus] = useState("all");
+  const [activeTier, setActiveTier] = useState("all");
 
   const visibleProjects = useMemo(() => {
     const matchingProjects = catalog.filter((project) =>
@@ -39,7 +47,8 @@ export default function Work() {
 
   const resetFilters = () => {
     setActiveArea("all");
-    setActiveStatus("all");\n    setActiveTier("all");
+    setActiveStatus("all");
+    setActiveTier("all");
   };
 
   return (
