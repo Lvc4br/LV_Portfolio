@@ -26,6 +26,6 @@ describe("project card technical previews", () => {
     render(<MemoryRouter><ProjectGrid projects={[atem]} /></MemoryRouter>);
 
     expect(screen.getByRole("img", { name: /renderização 3d de um switcher de vídeo atem mini pro/i })).toBeInTheDocument();
-    expect(screen.queryByText("MAPA TÉCNICO")).not.toBeInTheDocument();
+    expect(screen.queryByText(/MAPA TÉCNICO/)).not.toBeInTheDocument();
   });
 });
