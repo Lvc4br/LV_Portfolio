@@ -283,7 +283,13 @@
       "to": "m1-acceptance",
       "kind": "direção e rastreabilidade",
       "confidence": "documental",
-      "description": "O manifesto e os princípios orientam o escopo e os critérios de aceite formalizados em M1."
+      "description": "O manifesto e os princípios orientam o escopo e os critérios de aceite formalizados em M1.",
+      "evidenceCommits": [
+        "f25daf6a64",
+        "c4ec97733e",
+        "ce8748c83b",
+        "f95074c8da"
+      ]
     },
     {
       "id": "requirements-to-poc",
@@ -291,7 +297,13 @@
       "to": "m2-foundations",
       "kind": "gate de projeto",
       "confidence": "documental",
-      "description": "M1 estabelece requisitos e critérios que orientam as provas de conceito de M2."
+      "description": "M1 estabelece requisitos e critérios que orientam as provas de conceito de M2.",
+      "evidenceCommits": [
+        "ce8748c83b",
+        "f95074c8da",
+        "d46327fd22",
+        "311775cb63"
+      ]
     },
     {
       "id": "poc-to-core",
@@ -299,7 +311,13 @@
       "to": "m3-core",
       "kind": "decisão arquitetural",
       "confidence": "documental",
-      "description": "As provas de conceito e decisões técnicas alimentam a construção do núcleo compartilhado."
+      "description": "As provas de conceito e decisões técnicas alimentam a construção do núcleo compartilhado.",
+      "evidenceCommits": [
+        "d46327fd22",
+        "311775cb63",
+        "8a53112dea",
+        "94a40e2436"
+      ]
     },
     {
       "id": "core-to-cad2d",
@@ -307,7 +325,13 @@
       "to": "m4-cad2d",
       "kind": "fundação compartilhada",
       "confidence": "documental",
-      "description": "Sessão, comandos, eventos, domínio e persistência dão suporte às operações do CAD 2D."
+      "description": "Sessão, comandos, eventos, domínio e persistência dão suporte às operações do CAD 2D.",
+      "evidenceCommits": [
+        "8a53112dea",
+        "94a40e2436",
+        "b51f977b41",
+        "53c3194598"
+      ]
     },
     {
       "id": "core-to-cad3d",
@@ -315,7 +339,13 @@
       "to": "m5-cad3d",
       "kind": "fundação compartilhada",
       "confidence": "documental",
-      "description": "O núcleo de projeto e os serviços compartilhados dão suporte à evolução das capacidades 3D."
+      "description": "O núcleo de projeto e os serviços compartilhados dão suporte à evolução das capacidades 3D.",
+      "evidenceCommits": [
+        "8a53112dea",
+        "94a40e2436",
+        "d5730b1fcb",
+        "81fd758046"
+      ]
     },
     {
       "id": "core-to-bim",
@@ -323,7 +353,13 @@
       "to": "m6-bim-bridge",
       "kind": "fundação compartilhada",
       "confidence": "documental",
-      "description": "Modelo de projeto, persistência e infraestrutura de domínio sustentam a integração BIM."
+      "description": "Modelo de projeto, persistência e infraestrutura de domínio sustentam a integração BIM.",
+      "evidenceCommits": [
+        "8a53112dea",
+        "94a40e2436",
+        "41a4f3e367",
+        "d5730b1fcb"
+      ]
     },
     {
       "id": "cad2d-to-bim",
@@ -331,7 +367,13 @@
       "to": "m6-bim-bridge",
       "kind": "integração de domínio",
       "confidence": "documental",
-      "description": "Vínculos persistentes relacionam entidades CAD e elementos BIM, preservando proveniência."
+      "description": "Vínculos persistentes relacionam entidades CAD e elementos BIM, preservando proveniência.",
+      "evidenceCommits": [
+        "b51f977b41",
+        "53c3194598",
+        "41a4f3e367",
+        "d5730b1fcb"
+      ]
     },
     {
       "id": "cad3d-to-bim",
@@ -339,7 +381,12 @@
       "to": "m6-bim-bridge",
       "kind": "integração geométrica",
       "confidence": "documental",
-      "description": "Geometria e medições 3D alimentam capacidades BIM e quantitativos, ainda com lacunas de interoperabilidade."
+      "description": "Geometria e medições 3D alimentam capacidades BIM e quantitativos, ainda com lacunas de interoperabilidade.",
+      "evidenceCommits": [
+        "d5730b1fcb",
+        "81fd758046",
+        "41a4f3e367"
+      ]
     },
     {
       "id": "quality-crosscutting",
@@ -347,7 +394,13 @@
       "to": "m7-m12",
       "kind": "qualidade transversal",
       "confidence": "interpretativa",
-      "description": "As práticas de robustez e validação do núcleo informam as capacidades transversais; esta relação representa orientação de engenharia, não uma dependência de execução."
+      "description": "As práticas de robustez e validação do núcleo informam as capacidades transversais; esta relação representa orientação de engenharia, não uma dependência de execução.",
+      "evidenceCommits": [
+        "db6a19cc57",
+        "298d4aed0e",
+        "e5398466d0",
+        "3df400c8f6"
+      ]
     },
     {
       "id": "security-to-release",
@@ -355,7 +408,13 @@
       "to": "timeline-chronicle",
       "kind": "aprendizado e governança",
       "confidence": "interpretativa",
-      "description": "O registro de riscos e a documentação histórica ajudam a explicar decisões e limites de maturidade do projeto."
+      "description": "O registro de riscos e a documentação histórica ajudam a explicar decisões e limites de maturidade do projeto.",
+      "evidenceCommits": [
+        "969506d468",
+        "b8c9b7b00c",
+        "55691d26ec",
+        "5db69c6348"
+      ]
     }
   ]
 }
