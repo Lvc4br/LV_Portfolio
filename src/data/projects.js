@@ -872,7 +872,6 @@ public class A1 {
       { title: "Escopo", description: "Material de estudo em evolução; não é uma aplicação web ou serviço de produção." }
     ]
   },
-,
   {
     id: "sorveteria-etec",
     number: "28",
