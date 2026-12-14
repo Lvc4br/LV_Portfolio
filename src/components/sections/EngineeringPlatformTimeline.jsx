@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import timeline from "../data/engineeringPlatformTimeline.json";
+import moduleRegistry from "../data/engineeringPlatformModules.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -13,6 +14,7 @@ const BRANCHES = [
 export default function EngineeringPlatformTimeline() {
   const [area, setArea] = useState("Todas");
   const [query, setQuery] = useState("");
+  const [moduleFilter, setModuleFilter] = useState("Todos");
   const areas = useMemo(() => [...new Set(timeline.events.map((event) => event.area))], []);
   const events = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
@@ -50,6 +52,40 @@ export default function EngineeringPlatformTimeline() {
           <label className="ep-timeline__search"><span>Buscar na árvore</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Ex.: CAD, BIM, segurança…" /></label>
           <p className="ep-timeline__result" role="status">{events.length} de {timeline.events.length} marcos</p>
         </div>
+        <section className="ep-module-explorer" aria-labelledby="ep-module-title">
+          <div className="ep-module-explorer__heading">
+            <div><p className="eyebrow">Raio-X de produto</p><h3 id="ep-module-title">Evolução módulo a módulo.</h3></div>
+            <span>{moduleRegistry.modules.length.toString().padStart(2, "0")} módulos mapeados</span>
+          </div>
+          <p className="ep-module-explorer__intro">Abra cada módulo para consultar objetivo, entregas registradas, lacunas conhecidas e commits de referência. O estado é descrito com cautela: código versionado, teste executado e produto validado são evidências diferentes.</p>
+          <div className="ep-module-explorer__filters">
+            <label htmlFor="ep-module-filter">Selecionar módulo</label>
+            <select id="ep-module-filter" value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value)}>
+              <option>Todos</option>{moduleRegistry.modules.map((module) => <option key={module.id} value={module.id}>{module.id} · {module.name}</option>)}
+            </select>
+          </div>
+          <div className="ep-module-explorer__grid">
+            {moduleRegistry.modules.filter((module) => moduleFilter === "Todos" || module.id === moduleFilter).map((module) => (
+              <article className="ep-module-card" key={module.id}>
+                <div className="ep-module-card__top"><span>{module.id}</span><small>{module.maturity}</small></div>
+                <h4>{module.name}</h4>
+                <p className="ep-module-card__status">{module.status}</p>
+                <p className="ep-module-card__objective">{module.objective}</p>
+                <details>
+                  <summary>Ver escopo, pendências e evidências <span aria-hidden="true">＋</span></summary>
+                  <div className="ep-module-card__detail">
+                    <div><h5>Registrado / entregue</h5><ul>{module.delivered.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                    <div><h5>Próximas lacunas</h5><ul>{module.pending.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                    <p className="ep-module-card__caveat"><strong>Limite de interpretação:</strong> {module.caveat}</p>
+                    <div className="ep-module-card__commits"><h5>Commits de referência</h5>{module.commits.map((commit) => <a key={commit} href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>↗</span></a>)}</div>
+                  </div>
+                </details>
+              </article>
+            ))}
+          </div>
+          <p className="ep-module-explorer__note">{moduleRegistry.note}</p>
+        </section>
+
         <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
           <div className="ep-dependencies__heading">
             <div><p className="eyebrow">Arquitetura e relações</p><h3 id="ep-dependencies-title">Como os módulos se conectam.</h3></div>
