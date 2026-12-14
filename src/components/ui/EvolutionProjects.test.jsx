@@ -17,7 +17,7 @@ describe("EvolutionProjects", () => {
     expect(within(section).getByRole("heading", { name: /sfi — sistema financeiro inteligente/i })).toBeInTheDocument();
     expect(within(section).getByRole("heading", { name: "Nexo Analytics" })).toBeInTheDocument();
     expect(within(section).getByRole("heading", { name: "Java Lab" })).toBeInTheDocument();
-    expect(within(section).getByText(/make_demo_document/i)).toBeInTheDocument();
+    expect(within(section).getByText(/make_new_document/i)).toBeInTheDocument();
     expect(within(section).getByText(/formatMoney/i)).toBeInTheDocument();
     expect(within(section).getByText(/EVENT_NAME_PATTERN/i)).toBeInTheDocument();
     expect(within(section).getByText(/loadCatalog/i)).toBeInTheDocument();
