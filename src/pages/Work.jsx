@@ -9,6 +9,13 @@ const areaFilters = [
   { id: "code", label: "Programação" },
 ];
 
+const tierFilters = [
+  { id: "all", label: "Todos os tipos" },
+  { id: "flagship", label: "Projetos principais" },
+  { id: "tool", label: "Ferramentas" },
+  { id: "study", label: "Estudos" },
+];
+
 const statusFilters = [
   { id: "all", label: "Todos" },
   { id: "complete", label: "Concluídos" },
@@ -27,19 +34,22 @@ export default function Work() {
   const catalog = useProjectCatalog();
   const [activeArea, setActiveArea] = useState("all");
   const [activeStatus, setActiveStatus] = useState("all");
+  const [activeTier, setActiveTier] = useState("all");
 
   const visibleProjects = useMemo(() => {
     const matchingProjects = catalog.filter((project) =>
       (activeArea === "all" || project.area === activeArea) &&
+      (activeTier === "all" || project.portfolioTier === activeTier) &&
       matchesStatus(project, activeStatus)
     );
 
     return sortProjects(matchingProjects);
-  }, [catalog, activeArea, activeStatus]);
+  }, [catalog, activeArea, activeStatus, activeTier]);
 
   const resetFilters = () => {
     setActiveArea("all");
     setActiveStatus("all");
+    setActiveTier("all");
   };
 
   return (
@@ -74,6 +84,22 @@ export default function Work() {
                 ))}
               </div>
             </div>
+            <div className="work-index__filter-group" role="group" aria-label="Filtrar projetos por tipo">
+              <span className="work-index__filter-label">TIPO DE PROJETO</span>
+              <div className="work-index__filters">
+                {tierFilters.map((filter) => (
+                  <button
+                    key={filter.id}
+                    className="work-index__filter"
+                    type="button"
+                    aria-pressed={activeTier === filter.id}
+                    onClick={() => setActiveTier(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="work-index__filter-group" role="group" aria-label="Filtrar projetos por situação">
               <span className="work-index__filter-label">SITUAÇÃO</span>
               <div className="work-index__filters">
@@ -95,7 +121,7 @@ export default function Work() {
             <p className="work-index__count" aria-live="polite" aria-atomic="true">
               {String(visibleProjects.length).padStart(2, "0")} PROJETOS
             </p>
-            {(activeArea !== "all" || activeStatus !== "all") && (
+            {(activeArea !== "all" || activeStatus !== "all" || activeTier !== "all") && (
               <button className="work-index__reset" type="button" onClick={resetFilters}>
                 Limpar filtros
               </button>

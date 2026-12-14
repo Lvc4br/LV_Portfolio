@@ -1,4 +1,56 @@
 export const ptBRProjectContent = {
+
+  "mouse-target": {
+    title: "MouseTarget — Experimentos de interação",
+    description: "Estudo de front-end sobre eventos de mouse, coordenadas relativas e efeitos visuais controlados pelo cursor.",
+    visualLabel: "Estudo de interação",
+    caseStudy: [
+      { title: "Objetivo", description: "Praticar eventos de ponteiro, cálculo de coordenadas relativas e comunicação entre JavaScript e propriedades CSS." },
+      { title: "Implementação", description: "A experiência principal atualiza a posição de um destaque radial dentro de cartões conforme o cursor se move. O repositório também mantém um experimento independente de partículas." },
+      { title: "Resultado e limites", description: "O estudo demonstra fundamentos de DOM, CSS e JavaScript nativo. Não é uma biblioteca de produção e não possui framework, build ou backend." }
+    ]
+  },
+  "galeria-fotos": {
+    title: "Galeria de Fotos",
+    description: "Galeria responsiva com busca, filtros, modal de imagens, navegação por teclado e alternância de tema.",
+    visualLabel: "Galeria web",
+    caseStudy: [
+      { title: "Objetivo", description: "Construir uma galeria de imagens responsiva para praticar organização de conteúdo, filtros e interações acessíveis." },
+      { title: "Funcionalidades", description: "O repositório documenta 12 fotos, busca por título/categoria/descrição, filtros, modal ampliado, navegação por setas e fechamento por Escape." },
+      { title: "Resultado e limites", description: "A atividade demonstra uma experiência web estática com alternância de tema persistida no navegador; não há backend ou serviço próprio de armazenamento." }
+    ]
+  },
+  "game-tabuada": {
+    title: "Game da Tabuada",
+    description: "Jogo educativo de multiplicação com interface retrô e recorde local.",
+    visualLabel: "Jogo educativo",
+    caseStudy: [
+      { title: "Objetivo", description: "Transformar exercícios de multiplicação em uma experiência interativa e simples de jogar no navegador." },
+      { title: "Mecânica", description: "O jogador responde às multiplicações, confere o resultado e tenta superar seu recorde. A sessão termina ao atingir o limite de erros definido no jogo." },
+      { title: "Resultado e persistência", description: "O jogo pode ser executado no navegador e mantém o recorde em localStorage; não há conta, backend ou ranking online." }
+    ]
+  },
+  "aprendizado-escolar-2025": {
+    title: "Aprendizado Escolar — 2025",
+    description: "Exercício acadêmico de front-end com menu, navegação sticky e carrossel.",
+    visualLabel: "Estudo de front-end",
+    caseStudy: [
+      { title: "Objetivo", description: "Praticar estruturação de páginas, estilos responsivos e interações de navegação com tecnologias web nativas." },
+      { title: "Implementação", description: "O repositório documenta uma página HTML com CSS e JavaScript para menu, efeito sticky e carrossel de imagens." },
+      { title: "Resultado e limites", description: "Exercício acadêmico estático, sem API, backend ou persistência, e sem vínculo oficial com uma concessionária." }
+    ]
+  },
+  "csharp-learning": {
+    title: "Estudos de C# — MicroSoftLearn",
+    description: "Exercícios de C# e .NET em aplicativo de console.",
+    visualLabel: "Estudos C#",
+    caseStudy: [
+      { title: "Objetivo", description: "Registrar exercícios progressivos de C# e fundamentos da plataforma .NET." },
+      { title: "Estrutura", description: "O README descreve uma solução .NET 10 com projeto de console e exemplos comentados em Program.cs." },
+      { title: "Evolução e limites", description: "Material de estudo em evolução; não é uma aplicação web ou serviço de produção." }
+    ]
+  },
+
   "atem-mini-pro": {
     title: "Visualização ATEM Mini Pro",
     imageAlt: "Renderização 3D de um switcher de vídeo ATEM Mini Pro", gallery: [{ alt: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro" }, { alt: "Renderização do ATEM Mini Pro por um ângulo alternativo" }, { alt: "Renderização do ATEM Mini Pro em ângulo baixo" }, { alt: "Vista superior dos controles do ATEM Mini Pro" }, { alt: "Portas e conexões traseiras do ATEM Mini Pro" }],

@@ -232,3 +232,31 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - Runtime requirements não incluem pytest/httpx2; estes estão em `backend/requirements-dev.txt`.
 - PRs abertas: nenhuma na última consulta. `main` continua sem proteção (`protected=false`).
 - Nenhuma migration, alteração de secrets, provisionamento, billing ou deploy de backend foi executado.
+
+
+## 16. Baseline pós-PR #145 e curadoria de repositórios — 14/12/2026
+
+- **Baseline consultado antes desta PR:** `main` `819a252a598a380405a9c4ceec8d5a910032a2da`.
+- PR #145 está integrada. A execução Backend CI #49175726636 concluiu com sucesso: testes backend, integração PostgreSQL, downgrade/reaplicação de migrations, auditoria `pip-audit` e build da imagem Docker passaram.
+- A auditoria Python reportou `No known vulnerabilities found` na revisão validada. Isso é evidência do conjunto de dependências auditado naquele commit, não garantia permanente contra vulnerabilidades futuras.
+- Consulta da conta `Lvc4br` encontrou 24 repositórios. O inventário e a curadoria por categoria foram registrados em [PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md](PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md).
+- A branch `portfolio/catalog-repository-audit` adiciona classificação de projeto principal/ferramenta/estudo, filtros no catálogo e cinco estudos recentes (MouseTarget, Galeria, Game da Tabuada, Aprendizado Escolar 2025 e MicroSoftLearn).
+- O Cadastro Índice Obras (repositório `ponte`) não foi exposto automaticamente na vitrine: a documentação do próprio repositório indica escopo específico da EGT. Exige revisão de confidencialidade/propriedade intelectual antes de divulgação pública.
+- Repositórios vazios, apenas documentais, privados sem assets e protótipos históricos foram mantidos fora da vitrine. A lista completa e os motivos estão no inventário.
+- O catálogo local permanece como fallback. A integração com API/backend em produção ainda não está confirmada; adicionar entradas no catálogo não sincroniza os demais repositórios automaticamente.
+- Bloqueadores V1.0.0 continuam: QA visual/browser/WebGL/acessibilidade, backend publicado e ligado ao frontend, estado live do Neon (branch arquivada/compute suspenso), armazenamento OCI e round-trip GLB, MFA/admin em produção, proteção de `main` e publicação/validação da revisão aprovada na Vercel.
+- Nenhuma migration no Neon principal, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.
+
+
+## 16. Baseline pós-PR #145 e curadoria de repositórios — 14/12/2026
+
+- **Baseline consultado antes desta PR:** `main` `819a252a598a380405a9c4ceec8d5a910032a2da`.
+- PR #145 está integrada. A execução Backend CI #49175726636 concluiu com sucesso: testes backend, integração PostgreSQL, downgrade/reaplicação de migrations, auditoria `pip-audit` e build da imagem Docker passaram.
+- A auditoria Python reportou `No known vulnerabilities found` na revisão validada. Isso é evidência do conjunto de dependências auditado naquele commit, não garantia permanente contra vulnerabilidades futuras.
+- Consulta da conta `Lvc4br` encontrou 24 repositórios. O inventário e a curadoria por categoria foram registrados em [PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md](PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md).
+- A branch `portfolio/catalog-repository-audit` adiciona classificação de projeto principal/ferramenta/estudo, filtros no catálogo e cinco estudos recentes (MouseTarget, Galeria, Game da Tabuada, Aprendizado Escolar 2025 e MicroSoftLearn).
+- O Cadastro Índice Obras (repositório `ponte`) não foi exposto automaticamente na vitrine: a documentação do próprio repositório indica escopo específico da EGT. Exige revisão de confidencialidade/propriedade intelectual antes de divulgação pública.
+- Repositórios vazios, apenas documentais, privados sem assets e protótipos históricos foram mantidos fora da vitrine. A lista completa e os motivos estão no inventário.
+- O catálogo local permanece como fallback. A integração com API/backend em produção ainda não está confirmada; adicionar entradas no catálogo não sincroniza os demais repositórios automaticamente.
+- Bloqueadores V1.0.0 continuam: QA visual/browser/WebGL/acessibilidade, backend publicado e ligado ao frontend, estado live do Neon (branch arquivada/compute suspenso), armazenamento OCI e round-trip GLB, MFA/admin em produção, proteção de `main` e publicação/validação da revisão aprovada na Vercel.
+- Nenhuma migration no Neon principal, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
 
+const portfolioTierLabels = { flagship: "Projeto principal", tool: "Ferramenta", study: "Estudo" };
+
 const specialtyLabels = {
   "product-visualization": "Visualização de produto",
   animation: "Animação",
@@ -34,7 +36,7 @@ export default function ProjectGrid({ projects }) {
           </div>
           <div className="project-card__body">
             <div>
-              <p className="mono">{({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.apiCategory || project.category] ?? (project.apiCategory || project.category))} · {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
+              <p className="mono">{({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.apiCategory || project.category] ?? (project.apiCategory || project.category))} · {portfolioTierLabels[project.portfolioTier] || "Estudo"} · {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
               <h3>{project.apiTitle || ptBRProjectContent[project.id]?.title || project.title}</h3>
             </div>
             <span className="project-card__arrow" aria-hidden="true">↗</span>
