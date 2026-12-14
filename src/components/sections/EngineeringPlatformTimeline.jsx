@@ -7,6 +7,7 @@ import maturityAudit from "../../data/engineeringPlatformMaturityAudit.json";
 import dependencyGraph from "../../data/engineeringPlatformDependencyGraph.json";
 import commitJourney from "../../data/engineeringPlatformCommitJourney.json";
 import criticalReview from "../../data/engineeringPlatformCriticalReview.json";
+import deepAnalysis from "../../data/engineeringPlatformDeepAnalysis.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -202,6 +203,36 @@ export default function EngineeringPlatformTimeline() {
             ))}
           </div>
           <p className="ep-critical-review__caveat">{criticalReview.competitorCaveat}</p>
+        </section>
+
+        <section className="ep-deep-analysis" aria-labelledby="ep-deep-analysis-title">
+          <div className="ep-critical-review__heading">
+            <div><p className="eyebrow">Diagnóstico de produto · prioridade por evidência</p><h3 id="ep-deep-analysis-title">Da ambição à entrega demonstrável.</h3></div>
+            <span>{deepAnalysis.priorities.length} prioridades · {deepAnalysis.dimensions.length} dimensões</span>
+          </div>
+          <p className="ep-deep-analysis__verdict">{deepAnalysis.verdict}</p>
+          <p className="ep-critical-review__policy">{deepAnalysis.method}</p>
+          <div className="ep-deep-analysis__links">{deepAnalysis.documents.map((doc) => <a key={doc.title} href={doc.url} target="_blank" rel="noreferrer"><strong>{doc.title}</strong><small>Commit {doc.commit.slice(0,12)}</small></a>)}</div>
+          <div className="ep-deep-analysis__matrix">
+            <h4>Matriz de riscos e desbloqueios</h4>
+            {deepAnalysis.priorities.map((item) => <article key={item.id}>
+              <div className="ep-deep-analysis__priority"><span>{item.id}</span><b>{item.priority}</b><small>{item.module}</small></div>
+              <div className="ep-deep-analysis__risk"><h5>{item.title}</h5><p>{item.area}</p><div className="ep-deep-analysis__scores"><span>Impacto {item.impact}/5</span><span>Exposição {item.exposure}/5</span><span>Dificuldade {item.difficulty}/5</span><span>Triagem {item.score}</span></div><p><strong>Evidência:</strong> {item.evidence}</p><p><strong>Critério de saída:</strong> {item.exit}</p></div>
+            </article>)}
+          </div>
+          <div className="ep-deep-analysis__dimensions">
+            <h4>Análise por dimensão</h4>
+            {deepAnalysis.dimensions.map((item) => <article key={item.name}><h5>{item.name}</h5><p>{item.assessment}</p><small>Direção: {item.recommendation}</small></article>)}
+          </div>
+          <div className="ep-deep-analysis__waves">
+            <h4>Ondas recomendadas</h4>
+            {deepAnalysis.waves.map((item,index) => <article key={item.title}><span>0{index+1}</span><div><h5>{item.title}</h5><p>{item.goal}</p><small>{item.exit}</small></div></article>)}
+          </div>
+          <div className="ep-deep-analysis__decisions">
+            <article><h4>Manter</h4>{deepAnalysis.recommendations.keep.map(x=><p key={x}>+ {x}</p>)}</article>
+            <article><h4>Mudar</h4>{deepAnalysis.recommendations.change.map(x=><p key={x}>↗ {x}</p>)}</article>
+            <article><h4>Pausar temporariamente</h4>{deepAnalysis.recommendations.pause.map(x=><p key={x}>– {x}</p>)}</article>
+          </div>
         </section>
 
         <section className="ep-decision-history" aria-labelledby="ep-decision-history-title">
