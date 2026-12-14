@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Registro resumido de módulos com base no histórico e nas informações de engenharia registradas. Status não substitui validação de build, testes ou release.",
+  "modules": [
+    {
+      "id": "M1",
+      "name": "Requisitos e rastreabilidade",
+      "status": "Aceito no escopo registrado",
+      "maturity": "baseline documental",
+      "objective": "Definir o que a plataforma precisa entregar, como os requisitos se relacionam e quais critérios autorizam a passagem entre etapas.",
+      "delivered": [
+        "Baseline de requisitos e matriz rastreável CAD/BIM.",
+        "Critérios de aceite, auditoria de fechamento e registro de autorização para M2."
+      ],
+      "pending": [
+        "Revalidar requisitos quando os módulos de produto amadurecerem.",
+        "Manter rastreabilidade entre requisito, implementação, teste e evidência de release."
+      ],
+      "caveat": "O aceite registrado confirma o escopo documental de M1; não certifica o produto completo.",
+      "commits": [
+        "ce8748c83b",
+        "f95074c8da",
+        "923f50a9d2",
+        "88ffbd3eb3"
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Provas de conceito e decisões técnicas",
+      "status": "Encerramento condicional",
+      "maturity": "POCs versionadas; riscos transferidos",
+      "objective": "Reduzir incertezas técnicas antes da implementação do núcleo compartilhado.",
+      "delivered": [
+        "Corpus geométrico determinístico com manifesto SHA-256.",
+        "POCs para modelo de projeto, persistência, OCCT, grafo, intercâmbio, permissões e viewport.",
+        "Revisão de saída condicional e transferência explícita de riscos."
+      ],
+      "pending": [
+        "Converter POCs selecionadas em componentes integrados e testados.",
+        "Fechar riscos transferidos com evidências reproduzíveis."
+      ],
+      "caveat": "POCs possuem escopos e níveis de maturidade diferentes; não equivalem a subsistemas prontos.",
+      "commits": [
+        "d8d203bda2",
+        "0d1602d287",
+        "d46327fd22",
+        "311775cb63",
+        "c169540647",
+        "4681662947"
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Núcleo compartilhado C++20",
+      "status": "Aceito; incrementos e hardening registrados",
+      "maturity": "núcleo implementado; validação integrada pendente",
+      "objective": "Fornecer modelo de domínio e serviços comuns para sessões, comandos, eventos e persistência.",
+      "delivered": [
+        "Modelo de domínio e validações.",
+        "Command bus, undo/redo e unidades.",
+        "Sessão, EventBus e persistência.",
+        "Incrementos de integridade, limites de parser, checksums, proteção de caminhos, recuperação e concorrência."
+      ],
+      "pending": [
+        "Executar validação integrada em ambiente de build compatível.",
+        "Consolidar testes de regressão e evidência de execução contínua."
+      ],
+      "caveat": "O aceite de M3 não deve ser confundido com prova de build integrado ou certificação de todos os módulos consumidores.",
+      "commits": [
+        "8a53112dea",
+        "94a40e2436",
+        "cc5c3939ba",
+        "b7e8721ce8",
+        "db6a19cc57",
+        "298d4aed0e"
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "CAD 2D",
+      "status": "Parcial em evolução",
+      "maturity": "implementação incremental",
+      "objective": "Construir edição CAD 2D precisa, com geometria, seleção, snapping, viewport e intercâmbio.",
+      "delivered": [
+        "Geometria e operações iniciais de edição.",
+        "Snapping e índice espacial.",
+        "Documento transacional, viewport Qt, anotações e grips.",
+        "Comandos de curva e suporte DXF parcial."
+      ],
+      "pending": [
+        "BLOCK/INSERT, HATCH, SPLINE, TEXT e DIMENSION.",
+        "Layouts, UCS, XREF, estilos e plot/PDF.",
+        "Aprimorar snaps tangentes/quadrantes, dock de propriedades e acessibilidade.",
+        "Ampliar corpus de interoperabilidade e smoke tests."
+      ],
+      "caveat": "O suporte DXF é parcial; não declarar compatibilidade CAD ampla sem corpus e round-trips validados.",
+      "commits": [
+        "b51f977b41",
+        "53c3194598",
+        "b49016d2bf",
+        "77835d9ffa",
+        "dbeb154cc9"
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "CAD 3D e kernel geométrico",
+      "status": "Experimental parcial",
+      "maturity": "provas geométricas iniciais",
+      "objective": "Evoluir modelagem 3D baseada em geometria B-Rep e operações de kernel.",
+      "delivered": [
+        "POCs de B-Rep e primitivas.",
+        "Operações booleanas e transformações.",
+        "Tesselação, inspeção e intercâmbio STEP experimental.",
+        "Arquivo multiobjeto em estágio inicial."
+      ],
+      "pending": [
+        "Viewport integrado e fluxo de edição completo.",
+        "Montagens, histórico paramétrico e nomes topológicos estáveis.",
+        "Materiais, camadas e interoperabilidade STEP qualificada."
+      ],
+      "caveat": "STEP experimental e operações isoladas não representam interoperabilidade de produção.",
+      "commits": [
+        "d5730b1fcb",
+        "81fd758046",
+        "a890b959b4"
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "BIM e ponte CAD–BIM",
+      "status": "Parcial; IFC e topologia em aberto",
+      "maturity": "modelo e persistência iniciais",
+      "objective": "Relacionar elementos BIM à geometria CAD, preservar proveniência e calcular quantitativos.",
+      "delivered": [
+        "Schema BIM 0.4.0 e persistência v3 com leitura v1/v2.",
+        "Quantitativos associados a revisões e proveniência.",
+        "Vínculos CAD–BIM persistentes.",
+        "Projeção para M3 e medidores analíticos/OCCT iniciais."
+      ],
+      "pending": [
+        "Importação, exportação e round-trip IFC.",
+        "Reidratação/sincronização com M3 e vínculos automáticos.",
+        "Soldagem topológica da tesselação OCCT e suporte geral a malhas/múltiplos shells.",
+        "Quantitativos completos, famílias, MEP, fases, zonas e classificações."
+      ],
+      "caveat": "O modelo BIM inicial não equivale a IFC interoperável nem a cobertura completa de disciplinas.",
+      "commits": [
+        "41a4f3e367",
+        "d5730b1fcb",
+        "a890b959b4",
+        "3971df2426",
+        "778e8a5fe5"
+      ]
+    },
+    {
+      "id": "M7",
+      "name": "Grafo, impacto e recomputação",
+      "status": "Protótipo parcial",
+      "maturity": "mecanismos iniciais",
+      "objective": "Representar dependências, avaliar impacto e coordenar recomputações.",
+      "delivered": [
+        "Grafo de dependências e avaliação inicial de impacto/frescor.",
+        "Executor com cancelamento cooperativo e rollback por callback."
+      ],
+      "pending": [
+        "Agendador durável e concorrente.",
+        "Checkpoints e políticas de falha.",
+        "Integração real com fluxos CAD/BIM."
+      ],
+      "caveat": "Não há evidência suficiente para afirmar execução distribuída ou scheduler de produção.",
+      "commits": [
+        "e5398466d0"
+      ]
+    },
+    {
+      "id": "M8",
+      "name": "Análise estrutural",
+      "status": "Experimental; não profissional",
+      "maturity": "solver inicial",
+      "objective": "Investigar análise estrutural integrada com unidades e rastreabilidade.",
+      "delivered": [
+        "Solver experimental de treliças 2D com elasticidade linear."
+      ],
+      "pending": [
+        "Outros elementos e solvers.",
+        "Referências independentes, convergência e validação numérica.",
+        "Unidades, combinações e revisão especializada."
+      ],
+      "caveat": "Não utilizar como ferramenta de engenharia profissional nem para decisões de segurança.",
+      "commits": [
+        "3df400c8f6"
+      ]
+    },
+    {
+      "id": "M9",
+      "name": "Colaboração e sincronização",
+      "status": "Protótipo parcial",
+      "maturity": "mecanismos locais",
+      "objective": "Investigar journal append-only e resolução de divergências.",
+      "delivered": [
+        "Journal local append-only e merge de três vias inicial."
+      ],
+      "pending": [
+        "Protocolo de rede, autenticação e ACL.",
+        "Lock interprocesso e durabilidade fsync.",
+        "Sincronização remota e tratamento de conflitos."
+      ],
+      "caveat": "Não há colaboração multiusuário em rede comprovada.",
+      "commits": [
+        "74c8948fa2"
+      ]
+    },
+    {
+      "id": "M10",
+      "name": "Extensões e confiança",
+      "status": "Protótipo parcial",
+      "maturity": "manifesto e política iniciais",
+      "objective": "Definir manifesto canônico e políticas para extensões.",
+      "delivered": [
+        "Manifesto canônico e política inicial.",
+        "Suporte opcional a assinatura Ed25519 em estágio inicial."
+      ],
+      "pending": [
+        "Cadeia de confiança, identidade do publicador e revogação.",
+        "Integridade de pacotes, sandbox e isolamento de runtime."
+      ],
+      "caveat": "Assinatura opcional não significa ecossistema seguro ou sandbox implementado.",
+      "commits": [
+        "c2d66cf9bc"
+      ]
+    },
+    {
+      "id": "M11",
+      "name": "Aprovações e execução controlada",
+      "status": "Protótipo parcial",
+      "maturity": "controles locais iniciais",
+      "objective": "Restringir ações sensíveis por política e aprovação explícita.",
+      "delivered": [
+        "Política, aprovações de uso único e executor local por callback."
+      ],
+      "pending": [
+        "Identidade e ACL completas.",
+        "Sandbox, auditoria persistente e execução remota segura.",
+        "Integrações controladas."
+      ],
+      "caveat": "Os controles iniciais não comprovam isolamento de processos nem autorização corporativa completa.",
+      "commits": [
+        "c2d66cf9bc"
+      ]
+    },
+    {
+      "id": "M12",
+      "name": "Release, distribuição e atualização",
+      "status": "Preparação incompleta",
+      "maturity": "gates de elegibilidade iniciais",
+      "objective": "Estabelecer critérios verificáveis para empacotamento, assinatura, publicação e atualização.",
+      "delivered": [
+        "Gate de elegibilidade e validação de URI.",
+        "Atestado opcional em estágio inicial."
+      ],
+      "pending": [
+        "Pipeline de release, SBOM, assinatura e publicação.",
+        "Instaladores, atualizações e rollback.",
+        "Verificação dos artefatos distribuídos."
+      ],
+      "caveat": "Não existe evidência de release instalável e verificável V1.0.0 neste registro.",
+      "commits": [
+        "c2d66cf9bc"
+      ]
+    }
+  ]
+}
