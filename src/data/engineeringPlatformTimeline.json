@@ -275,5 +275,87 @@
         "0f57e7280be9"
       ]
     }
+  ],
+  "dependencies": [
+    {
+      "id": "vision-to-requirements",
+      "from": "founding-manifesto",
+      "to": "m1-acceptance",
+      "kind": "direção e rastreabilidade",
+      "confidence": "documental",
+      "description": "O manifesto e os princípios orientam o escopo e os critérios de aceite formalizados em M1."
+    },
+    {
+      "id": "requirements-to-poc",
+      "from": "m1-acceptance",
+      "to": "m2-foundations",
+      "kind": "gate de projeto",
+      "confidence": "documental",
+      "description": "M1 estabelece requisitos e critérios que orientam as provas de conceito de M2."
+    },
+    {
+      "id": "poc-to-core",
+      "from": "m2-foundations",
+      "to": "m3-core",
+      "kind": "decisão arquitetural",
+      "confidence": "documental",
+      "description": "As provas de conceito e decisões técnicas alimentam a construção do núcleo compartilhado."
+    },
+    {
+      "id": "core-to-cad2d",
+      "from": "m3-core",
+      "to": "m4-cad2d",
+      "kind": "fundação compartilhada",
+      "confidence": "documental",
+      "description": "Sessão, comandos, eventos, domínio e persistência dão suporte às operações do CAD 2D."
+    },
+    {
+      "id": "core-to-cad3d",
+      "from": "m3-core",
+      "to": "m5-cad3d",
+      "kind": "fundação compartilhada",
+      "confidence": "documental",
+      "description": "O núcleo de projeto e os serviços compartilhados dão suporte à evolução das capacidades 3D."
+    },
+    {
+      "id": "core-to-bim",
+      "from": "m3-core",
+      "to": "m6-bim-bridge",
+      "kind": "fundação compartilhada",
+      "confidence": "documental",
+      "description": "Modelo de projeto, persistência e infraestrutura de domínio sustentam a integração BIM."
+    },
+    {
+      "id": "cad2d-to-bim",
+      "from": "m4-cad2d",
+      "to": "m6-bim-bridge",
+      "kind": "integração de domínio",
+      "confidence": "documental",
+      "description": "Vínculos persistentes relacionam entidades CAD e elementos BIM, preservando proveniência."
+    },
+    {
+      "id": "cad3d-to-bim",
+      "from": "m5-cad3d",
+      "to": "m6-bim-bridge",
+      "kind": "integração geométrica",
+      "confidence": "documental",
+      "description": "Geometria e medições 3D alimentam capacidades BIM e quantitativos, ainda com lacunas de interoperabilidade."
+    },
+    {
+      "id": "quality-crosscutting",
+      "from": "m3-hardening",
+      "to": "m7-m12",
+      "kind": "qualidade transversal",
+      "confidence": "interpretativa",
+      "description": "As práticas de robustez e validação do núcleo informam as capacidades transversais; esta relação representa orientação de engenharia, não uma dependência de execução."
+    },
+    {
+      "id": "security-to-release",
+      "from": "failure-learning",
+      "to": "timeline-chronicle",
+      "kind": "aprendizado e governança",
+      "confidence": "interpretativa",
+      "description": "O registro de riscos e a documentação histórica ajudam a explicar decisões e limites de maturidade do projeto."
+    }
   ]
 }
