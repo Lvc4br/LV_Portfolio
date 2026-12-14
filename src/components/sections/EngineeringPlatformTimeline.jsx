@@ -76,6 +76,18 @@ export default function EngineeringPlatformTimeline() {
                   <div className="ep-module-card__detail">
                     <div><h5>Registrado / entregue</h5><ul>{module.delivered.map((item) => <li key={item}>{item}</li>)}</ul></div>
                     <div><h5>Próximas lacunas</h5><ul>{module.pending.map((item) => <li key={item}>{item}</li>)}</ul></div>
+                    <div className="ep-module-work" aria-label={`Plano de conclusão de ${module.id}`}>
+                      <h5>Plano de conclusão · {module.workItems?.length || 0} itens</h5>
+                      <ol>
+                        {(module.workItems || []).map((item) => (
+                          <li key={item.id} className="ep-module-work__item">
+                            <div className="ep-module-work__meta"><code>{item.id}</code><span>{item.priority}</span><small>{item.state}</small></div>
+                            <strong>{item.title}</strong>
+                            <p><b>Critério de saída:</b> {item.exitCriteria}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
                     <p className="ep-module-card__caveat"><strong>Limite de interpretação:</strong> {module.caveat}</p>
                     <div className="ep-module-card__commits"><h5>Commits de referência</h5>{module.commits.map((commit) => <a key={commit} href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>↗</span></a>)}</div>
                   </div>
