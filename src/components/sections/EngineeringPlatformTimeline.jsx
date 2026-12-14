@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import timeline from "../../data/engineeringPlatformTimeline.json";
 import moduleRegistry from "../../data/engineeringPlatformModules.json";
 import decisionHistory from "../../data/engineeringPlatformDecisionHistory.json";
+import failureLearning from "../../data/engineeringPlatformFailureLearning.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -128,6 +129,61 @@ export default function EngineeringPlatformTimeline() {
             ))}
           </div>
           <p className="ep-decision-history__footnote">A ausência de alternativas registradas não prova que nenhuma foi considerada. Nenhuma decisão nesta seção é apresentada como teste executado ou release sem evidência específica.</p>
+        </section>
+
+        <section className="ep-failure-history" aria-labelledby="ep-failure-history-title">
+          <div className="ep-failure-history__heading">
+            <div><p className="eyebrow">Registro de qualidade · segurança · melhoria contínua</p><h3 id="ep-failure-history-title">O que deu errado — e o que aprendemos.</h3></div>
+            <span>{failureLearning.internalFindings.length} registros internos · {failureLearning.competitiveLessons.length} lições externas</span>
+          </div>
+          <p className="ep-failure-history__intro">{failureLearning.evidencePolicy}</p>
+          <div className="ep-failure-history__summary">
+            <span><strong>{failureLearning.internalFindings.filter((item) => item.severity === "Crítica").length}</strong> riscos/itens críticos registrados</span>
+            <span><strong>{failureLearning.internalFindings.filter((item) => item.status.startsWith("Aberto")).length}</strong> itens ainda abertos</span>
+            <span><strong>{failureLearning.competitiveLessons.length}</strong> lições competitivas</span>
+          </div>
+          <h4 className="ep-failure-history__subheading">Registro interno · Engineering Platform</h4>
+          <div className="ep-failure-history__list">
+            {failureLearning.internalFindings.filter((item) => moduleFilter === "Todos" || item.moduleId === moduleFilter).map((item) => (
+              <article className="ep-failure-card" key={item.id}>
+                <div className="ep-failure-card__meta"><span>{item.id}</span><span>{item.moduleId}</span><span>{item.category}</span><span className={item.severity === "Crítica" ? "is-critical" : ""}>{item.severity}</span><small>{item.evidence}</small></div>
+                <h5>{item.title}</h5>
+                <p className="ep-failure-card__status">{item.status}</p>
+                <details>
+                  <summary>Ver causa, correção e prevenção <span aria-hidden="true">＋</span></summary>
+                  <div className="ep-failure-card__detail">
+                    <div><strong>Problema</strong><p>{item.problem}</p></div>
+                    <div><strong>Causa / contexto</strong><p>{item.cause}</p></div>
+                    <div><strong>Correção ou mitigação</strong><p>{item.correction}</p></div>
+                    <div><strong>Teste de regressão / critério de saída</strong><p>{item.regression}</p></div>
+                    <div><strong>Aprendizado</strong><p>{item.learning}</p></div>
+                    <div className="ep-failure-card__source"><a href={`https://github.com/Lvc4br/engineering-platform/blob/main/${item.source}`} target="_blank" rel="noreferrer">Abrir registro-fonte ↗</a>{item.commit ? <a href={`https://github.com/Lvc4br/engineering-platform/commit/${item.commit}`} target="_blank" rel="noreferrer">Correção versionada · {item.commit} ↗</a> : null}</div>
+                  </div>
+                </details>
+              </article>
+            ))}
+          </div>
+          <h4 className="ep-failure-history__subheading">Aprendizado competitivo · evidências públicas</h4>
+          <div className="ep-failure-history__list ep-failure-history__list--competitive">
+            {failureLearning.competitiveLessons.map((item) => (
+              <article className="ep-failure-card ep-failure-card--competitive" key={item.id}>
+                <div className="ep-failure-card__meta"><span>{item.id}</span><span>{item.category}</span><small>{item.evidence}</small></div>
+                <h5>{item.title}</h5>
+                <details>
+                  <summary>Ver observação e aplicação <span aria-hidden="true">＋</span></summary>
+                  <div className="ep-failure-card__detail">
+                    <div><strong>O que a fonte pública registra</strong><p>{item.observation}</p></div>
+                    <div><strong>Lição aplicada</strong><p>{item.lesson}</p></div>
+                    <div><strong>Onde isso influencia nosso projeto</strong><p>{item.application}</p></div>
+                    <div className="ep-failure-card__source"><a href={item.source} target="_blank" rel="noreferrer">Fonte pública original ↗</a></div>
+                  </div>
+                </details>
+              </article>
+            ))}
+          </div>
+          <h4 className="ep-failure-history__subheading">Regras de prevenção incorporadas ao processo</h4>
+          <ul className="ep-failure-history__rules">{failureLearning.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+          <p className="ep-failure-history__footnote">Risco, limitação, defeito, vulnerabilidade e incidente não são sinônimos. Os registros não afirmam exploração externa. Correção registrada não equivale a validação executada.</p>
         </section>
 
         <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
