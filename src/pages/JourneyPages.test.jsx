@@ -32,7 +32,15 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
   });
 
-  it("highlights the TCC ecosystem in the academic journey without presenting it as approved", () => {\n    render(<MemoryRouter><Academic /></MemoryRouter>);\n    expect(screen.getByRole("heading", { name: /um ecossistema digital para conectar gestão escolar/i })).toBeInTheDocument();\n    expect(screen.getByRole("heading", { name: "NSA 2.0" })).toBeInTheDocument();\n    expect(screen.getByRole("heading", { name: "Portal CPS" })).toBeInTheDocument();\n    expect(screen.getByText(/aprovação da ETEC\/orientador, escopo final, cronograma e entregas ainda precisam ser confirmados/i)).toBeInTheDocument();\n  });\n\n  it("does not present the TCC as started or approved", () => {
+  it("highlights the TCC ecosystem in the academic journey without presenting it as approved", () => {
+    render(<MemoryRouter><Academic /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /um ecossistema digital para conectar gestão escolar/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "NSA 2.0" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Portal CPS" })).toBeInTheDocument();
+    expect(screen.getByText(/aprovação da ETEC\/orientador, escopo final, cronograma e entregas ainda precisam ser confirmados/i)).toBeInTheDocument();
+  });
+
+  it("does not present the TCC as started or approved", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
     expect(screen.getByText(/ainda não iniciado/i)).toBeInTheDocument();
     expect(screen.getByText(/não apresenta um tema fictício/i)).toBeInTheDocument();
