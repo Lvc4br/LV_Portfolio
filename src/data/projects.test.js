@@ -35,6 +35,31 @@ describe("project catalogue integrity", () => {
     });
   });
 
+  it("assigns every project to a curated portfolio tier", () => {
+    const allowedTiers = new Set(["flagship", "tool", "study"]);
+    projects.forEach((project) => {
+      expect(allowedTiers.has(project.portfolioTier), project.id).toBe(true);
+    });
+    expect(projects.find(({ id }) => id === "engineering-platform")?.portfolioTier).toBe("flagship");
+    expect(projects.find(({ id }) => id === "universal-cicd")?.portfolioTier).toBe("tool");
+    expect(projects.find(({ id }) => id === "mouse-target")?.portfolioTier).toBe("study");
+  });
+
+  it("includes the recently audited GitHub studies with source links", () => {
+    const repositories = {
+      "mouse-target": "https://github.com/Lvc4br/MouseTarget",
+      "galeria-fotos": "https://github.com/Lvc4br/Galeria",
+      "game-tabuada": "https://github.com/Lvc4br/Game-da-Tabuada",
+      "aprendizado-escolar-2025": "https://github.com/Lvc4br/Aprendizado-Escolar-2025",
+      "csharp-learning": "https://github.com/Lvc4br/MicroSoftLearn",
+    };
+    Object.entries(repositories).forEach(([id, url]) => {
+      const project = projects.find((item) => item.id === id);
+      expect(project?.repositoryUrl).toBe(url);
+      expect(project?.portfolioTier).toBe("study");
+    });
+  });
+
   it("does not promote concept-only work into unsupported technical specialties", () => {
     const jewelry = projects.find(({ id }) => id === "jewelry");
     const colosseum = projects.find(({ id }) => id === "colosseum");
