@@ -1,4 +1,30 @@
-export const ptBRProjectContent = {
+export const ptBRProjectContent = {\n
+  "mouse-target": {
+    title: "MouseTarget — Experimentos de interação",
+    description: "Estudo de front-end sobre eventos de mouse, coordenadas relativas e efeitos visuais controlados pelo cursor.",
+    visualLabel: "Estudo de interação"
+  },
+  "galeria-fotos": {
+    title: "Galeria de Fotos",
+    description: "Galeria responsiva com busca, filtros, modal de imagens, navegação por teclado e alternância de tema.",
+    visualLabel: "Galeria web"
+  },
+  "game-tabuada": {
+    title: "Game da Tabuada",
+    description: "Jogo educativo de multiplicação com interface retrô e recorde local.",
+    visualLabel: "Jogo educativo"
+  },
+  "aprendizado-escolar-2025": {
+    title: "Aprendizado Escolar — 2025",
+    description: "Exercício acadêmico de front-end com menu, navegação sticky e carrossel.",
+    visualLabel: "Estudo de front-end"
+  },
+  "csharp-learning": {
+    title: "Estudos de C# — MicroSoftLearn",
+    description: "Exercícios de C# e .NET em aplicativo de console.",
+    visualLabel: "Estudos C#"
+  },
+
   "atem-mini-pro": {
     title: "Visualização ATEM Mini Pro",
     imageAlt: "Renderização 3D de um switcher de vídeo ATEM Mini Pro", gallery: [{ alt: "Renderização em três quartos de um switcher de vídeo ATEM Mini Pro" }, { alt: "Renderização do ATEM Mini Pro por um ângulo alternativo" }, { alt: "Renderização do ATEM Mini Pro em ângulo baixo" }, { alt: "Vista superior dos controles do ATEM Mini Pro" }, { alt: "Portas e conexões traseiras do ATEM Mini Pro" }],
