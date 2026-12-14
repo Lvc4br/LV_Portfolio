@@ -40,7 +40,7 @@ const featured = [
     sourceUrl: "https://github.com/Lvc4br/nexo-analytics/blob/main/packages/tracker-sdk/src/index.js",
     excerpt: `const EVENT_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_.:-]{0,79}$/;
 const SESSION_STORAGE_KEY = "nexo:session-id";
-const RESERVED_EVENT_NAMES = new Set(["page_view", "page_duration"]);`
+const RESERVED_EVENT_NAMES = new Set(["page_view", "page_duration"]);`,
     focus: "React · Python · FastAPI · SDK",
     note: "Telemetria própria · Produção não publicada",
   },
@@ -56,7 +56,7 @@ import { run } from './runner.js';
 
 const $ = (id) => document.getElementById(id);
 
-const editor = createEditor($('code'));`
+const editor = createEditor($('code'));`,
     focus: "Java · JavaScript · Vite · Judge0",
     note: "Editor e execução via serviço externo",
   },
