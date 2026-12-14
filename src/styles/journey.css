@@ -651,3 +651,35 @@
 .ep-critical-review__decisions h5 { margin:8px 0; font-size:14px; }
 .ep-critical-review__caveat { margin-top:22px; padding:14px 16px; border:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
 @media(max-width:700px) { .ep-critical-review__heading { align-items:flex-start; flex-direction:column; } .ep-critical-review__insights, .ep-critical-review__columns, .ep-critical-review__decisions { grid-template-columns:1fr; } .ep-critical-review__findings summary { grid-template-columns:1fr; gap:5px; } .ep-critical-review__findings details > div { padding-left:12px; } }
+
+
+/* Engineering Platform — análise profunda e matriz de desbloqueios. */
+.ep-deep-analysis { margin-top:76px; padding-top:44px; border-top:1px solid var(--line); }
+.ep-deep-analysis__verdict { margin:22px 0 8px; padding:18px; border-left:2px solid var(--accent); background:var(--surface); color:var(--text); font-size:15px; line-height:1.7; }
+.ep-deep-analysis__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:24px 0 36px; }
+.ep-deep-analysis__links a { display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--line); color:var(--text); text-decoration:none; }
+.ep-deep-analysis__links a:hover { border-color:var(--accent); }
+.ep-deep-analysis__links strong { font-size:12px; }
+.ep-deep-analysis__links small { color:var(--muted); font:10px var(--mono); }
+.ep-deep-analysis__matrix, .ep-deep-analysis__dimensions, .ep-deep-analysis__waves { margin-top:34px; }
+.ep-deep-analysis__matrix > h4, .ep-deep-analysis__dimensions > h4, .ep-deep-analysis__waves > h4 { margin-bottom:14px; font-size:17px; }
+.ep-deep-analysis__matrix > article { display:grid; grid-template-columns:150px minmax(0,1fr); gap:18px; padding:18px 4px; border-top:1px solid var(--line); }
+.ep-deep-analysis__priority { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.ep-deep-analysis__priority > span, .ep-deep-analysis__priority small { color:var(--muted); font:10px var(--mono); }
+.ep-deep-analysis__priority b { padding:4px 8px; border:1px solid var(--line); font:11px var(--mono); }
+.ep-deep-analysis__risk h5, .ep-deep-analysis__dimensions h5, .ep-deep-analysis__waves h5 { margin:0 0 6px; font-size:14px; }
+.ep-deep-analysis__risk > p, .ep-deep-analysis__dimensions p, .ep-deep-analysis__waves p, .ep-deep-analysis__decisions p { color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-deep-analysis__risk > p:first-of-type { margin-bottom:10px; }
+.ep-deep-analysis__scores { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.ep-deep-analysis__scores span { padding:5px 7px; border:1px solid var(--line); color:var(--muted); font:10px var(--mono); }
+.ep-deep-analysis__risk > p strong { color:var(--text); }
+.ep-deep-analysis__dimensions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+.ep-deep-analysis__dimensions > h4 { grid-column:1/-1; }
+.ep-deep-analysis__dimensions article { padding:14px 0; border-top:1px solid var(--line); }
+.ep-deep-analysis__dimensions small, .ep-deep-analysis__waves small { color:var(--muted); font-size:11px; line-height:1.6; }
+.ep-deep-analysis__waves article { display:grid; grid-template-columns:50px minmax(0,1fr); gap:12px; padding:15px 4px; border-top:1px solid var(--line); }
+.ep-deep-analysis__waves article > span { color:var(--accent); font:12px var(--mono); }
+.ep-deep-analysis__decisions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:34px; }
+.ep-deep-analysis__decisions article { padding:16px; border:1px solid var(--line); }
+.ep-deep-analysis__decisions h4 { margin-bottom:10px; font-size:14px; }
+@media(max-width:700px) { .ep-deep-analysis__links, .ep-deep-analysis__dimensions, .ep-deep-analysis__decisions { grid-template-columns:1fr; } .ep-deep-analysis__matrix > article { grid-template-columns:1fr; gap:10px; } }
