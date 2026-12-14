@@ -19,7 +19,7 @@ describe("work index", () => {
       "/work/3d/atem-mini-pro"
     );
     expect(screen.getByRole("group", { name: /filtrar projetos por área/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();\n    expect(screen.getByRole("group", { name: /filtrar projetos por tipo/i })).toBeInTheDocument();
   });
 
   it("filters projects by progress stage and updates the live count", async () => {
@@ -61,6 +61,29 @@ describe("work index", () => {
     const matching = projects.filter((project) => project.area === "3d" && project.status === "Complete");
     expect(screen.getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Limpar filtros" })).toBeInTheDocument();
+  });
+
+  it("filters projects by portfolio tier and combines tier with area and status", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Work /></MemoryRouter>);
+    const tierGroup = screen.getByRole("group", { name: /filtrar projetos por tipo/i });
+    const areaGroup = screen.getByRole("group", { name: /filtrar projetos por área/i });
+    const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
+
+    await user.click(within(tierGroup).getByRole("button", { name: "Ferramentas" }));
+    const tools = projects.filter((project) => project.portfolioTier === "tool");
+    expect(screen.getByText(`${String(tools.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /universal ci\/cd/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /mouseTarget/i })).not.toBeInTheDocument();
+
+    await user.click(within(areaGroup).getByRole("button", { name: "Programação" }));
+    await user.click(within(statusGroup).getByRole("button", { name: "Em andamento" }));
+    const matching = projects.filter((project) => project.portfolioTier === "tool" && project.area === "code" && project.status === "In progress");
+    expect(screen.getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getByText(countLabel())).toBeInTheDocument();
+    expect(within(tierGroup).getByRole("button", { name: "Todos os tipos" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("filters programming projects and clears both filter dimensions", async () => {
