@@ -903,6 +903,27 @@ public class A1 {
       { title: "Evidências, colaboração e limites", description: "É um trabalho acadêmico colaborativo. O README lista Bianca2804 e Csx-Santosz como colaboradores; a autoria de arquivos específicos deve ser confirmada pelo histórico de commits. Não há backend ou banco de dados de pedidos documentado, portanto o projeto não é apresentado como e-commerce de produção." }
     ]
   },
+  {
+    id: "web-portfolio-2025",
+    number: "29",
+    portfolioTier: "study",
+    title: "Web Portfolio — 2025",
+    category: "Web / Front-end",
+    area: "code",
+    status: "Archive",
+    tools: ["HTML5", "CSS3", "JavaScript", "DOM"],
+    repositoryUrl: "https://github.com/Lvc4br/Web-Portfolio-2025",
+    repositoryLabel: "Explorar versão histórica no GitHub",
+    description: "Versão histórica de portfólio pessoal desenvolvida com HTML, CSS e JavaScript nativos. Preservada como registro da evolução de interface e organização de projetos; não é a versão oficial atual.",
+    visualLabel: "Arquivo histórico · Portfólio 2025",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Contexto", description: "Este repositório preserva uma etapa anterior do portfólio pessoal, construída antes da versão atual em React, Vite e Three.js." },
+      { title: "Implementação documentada", description: "A estrutura registrada inclui páginas estáticas, folhas de estilo, scripts de interação e efeito de partículas, sem framework, backend ou processo de build." },
+      { title: "Valor como registro de evolução", description: "O projeto permite comparar decisões antigas de navegação, apresentação e organização de conteúdo com a arquitetura atual. É apresentado como arquivo histórico, não como produto mantido." },
+      { title: "Estado e limites", description: "Não há testes automatizados ou pipeline de build documentados. Links, recursos e compatibilidade atuais não são presumidos; o repositório deve ser consultado como material de referência." }
+    ]
+  },
 
 ];
 
