@@ -58,7 +58,7 @@ function RouteMetadata() {
       description = "Projetos e experiências do curso Técnico em Desenvolvimento de Sistemas na ETEC de Itaquera.";
     } else if (path === "/academic/tcc") {
       title = "TCC — Luca Toniolo";
-      description = "Acompanhamento transparente da etapa preparatória do Trabalho de Conclusão de Curso.";
+      description = "Proposta de TCC NSA 2.0 + Portal CPS em etapa de planejamento, ainda sujeita à validação acadêmica.";
     } else if (path === "/experience") {
       title = "Experiência profissional — Luca Toniolo";
       description = "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.";
