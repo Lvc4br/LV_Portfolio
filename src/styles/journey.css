@@ -613,3 +613,41 @@
 .ep-commit-journey__source { display:inline-block; margin-top:13px; color:var(--text); font-size:11px; text-underline-offset:3px; }
 .ep-commit-journey__footnote { margin-top:12px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
 @media(max-width:600px) { .ep-commit-journey__heading { align-items:flex-start; flex-direction:column; } .ep-commit-journey__item { grid-template-columns:48px minmax(0,1fr); gap:12px; } .ep-commit-journey__maturity { grid-template-columns:1fr; } }
+
+
+/* Engineering Platform — retrospectiva crítica e lições de engenharia. */
+.ep-critical-review { margin-top:76px; padding-top:44px; border-top:1px solid var(--line); }
+.ep-critical-review__heading { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; }
+.ep-critical-review__heading h3 { max-width:720px; margin-top:12px; font-size:clamp(25px,3vw,38px); letter-spacing:-.045em; }
+.ep-critical-review__heading > span { color:var(--accent); font:11px var(--mono); }
+.ep-critical-review__policy { max-width:950px; margin:18px 0 28px; color:var(--muted); font-size:12px; line-height:1.75; }
+.ep-critical-review__insights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.ep-critical-review__insights article { padding:18px; border:1px solid var(--line); background:var(--surface); }
+.ep-critical-review__insights article > span, .ep-critical-review__decisions article > span { color:var(--accent); font:10px var(--mono); }
+.ep-critical-review__insights h4 { margin:10px 0; font-size:16px; }
+.ep-critical-review__insights p, .ep-critical-review__columns p, .ep-critical-review__findings details p, .ep-critical-review__decisions p { color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-critical-review__insights article > div { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.ep-critical-review__insights article > div strong { font-size:10px; text-transform:uppercase; letter-spacing:.06em; }
+.ep-critical-review__insights article > small { display:block; margin-top:12px; color:var(--muted); font:10px var(--mono); line-height:1.6; }
+.ep-critical-review__columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-top:38px; }
+.ep-critical-review__columns h4, .ep-critical-review__findings h4, .ep-critical-review__decisions h4 { margin-bottom:14px; font-size:17px; }
+.ep-critical-review__columns article { padding:14px 0; border-top:1px solid var(--line); }
+.ep-critical-review__columns article > strong { font-size:13px; }
+.ep-critical-review__columns article > div { display:flex; justify-content:space-between; gap:12px; }
+.ep-critical-review__columns article > div span { color:var(--accent); font:10px var(--mono); }
+.ep-critical-review__columns article small { color:var(--muted); font:10px var(--mono); }
+.ep-critical-review__findings, .ep-critical-review__decisions { margin-top:38px; }
+.ep-critical-review__findings details { border-top:1px solid var(--line); }
+.ep-critical-review__findings summary { display:grid; grid-template-columns:130px minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px 4px; cursor:pointer; list-style:none; }
+.ep-critical-review__findings summary::-webkit-details-marker { display:none; }
+.ep-critical-review__findings summary span, .ep-critical-review__findings summary small { color:var(--muted); font:10px var(--mono); }
+.ep-critical-review__findings summary strong { font-size:12px; }
+.ep-critical-review__findings details > div { padding:0 12px 18px 142px; }
+.ep-critical-review__findings details > div > small { color:var(--muted); font-size:10px; line-height:1.6; }
+.ep-critical-review__findings details a { margin-left:8px; color:var(--text); }
+.ep-critical-review__decisions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+.ep-critical-review__decisions h4 { grid-column:1/-1; }
+.ep-critical-review__decisions article { padding:16px 0; border-top:1px solid var(--line); }
+.ep-critical-review__decisions h5 { margin:8px 0; font-size:14px; }
+.ep-critical-review__caveat { margin-top:22px; padding:14px 16px; border:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
+@media(max-width:700px) { .ep-critical-review__heading { align-items:flex-start; flex-direction:column; } .ep-critical-review__insights, .ep-critical-review__columns, .ep-critical-review__decisions { grid-template-columns:1fr; } .ep-critical-review__findings summary { grid-template-columns:1fr; gap:5px; } .ep-critical-review__findings details > div { padding-left:12px; } }
