@@ -61,7 +61,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Ver commits relacionados").length).toBe(10);
     expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/não necessariamente execução ou validação/i).length).toBeGreaterThan(0);
   });
 
   it("filters timeline milestones by area and search term", async () => {
