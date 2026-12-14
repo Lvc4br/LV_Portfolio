@@ -755,8 +755,21 @@ public class A1 {
     tools: ["Arduino UNO", "Arduino", "Proteus", "DHT11", "Sensor de umidade do solo"],
     repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
     repositoryLabel: "Ver projeto colaborativo no GitHub",
-    description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
-    visualLabel: "Protótipo concluído · Arduino · Equipe",
+    description: "Projeto educacional colaborativo do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar a irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica e os ensaios quantitativos seguem em consolidação.",
+    image: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg",
+    imageAlt: "Registro fotográfico original do protótipo da Estufa Inteligente",
+    galleryLabel: "Registros do protótipo",
+    galleryNotice: "Fotografias originais versionadas no repositório da equipe. Elas documentam a montagem física e os componentes; não são renders nem comprovam, isoladamente, desempenho quantitativo.",
+    gallery: [
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg", alt: "Protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18.jpeg", alt: "Montagem da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.45.33.jpeg", alt: "Detalhes do projeto", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03%20%281%29.jpeg", alt: "Protótipo em montagem", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03.jpeg", alt: "Componentes do protótipo", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04%20%281%29.jpeg", alt: "Sistema de irrigação", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04.jpeg", alt: "Visão geral da Estufa Inteligente", kind: "photo" }
+    ],
+    visualLabel: "Protótipo · Arduino · Projeto colaborativo",
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
