@@ -201,3 +201,8 @@ A seção distingue decisão documentada, implementação e teste escrito. Teste
 A árvore de desenvolvimento inclui um registro estruturado de 12 itens internos e 4 lições competitivas. Cada ocorrência interna diferencia categoria, severidade, evidência, causa/contexto, correção ou mitigação, teste de regressão, aprendizado e estado atual. As lições externas apontam para advisories e notas públicas de Autodesk, Bentley e Graphisoft; são usadas para aprender sobre classes de risco, nunca como prova de que a Engineering Platform tenha as mesmas vulnerabilidades.
 
 O registro separa defeitos, vulnerabilidades, riscos, limitações e incidentes. Correção registrada não significa validação executada; teste escrito não significa teste aprovado. Dataset: [engineeringPlatformFailureLearning.json](src/data/engineeringPlatformFailureLearning.json).
+
+
+### Auditoria de evolução e maturidade
+
+A página **Experiência** também apresenta uma auditoria de seis trilhas de mudança dos módulos M3 e M4, conectando commits observáveis a problemas, correções, testes escritos e lacunas de validação. A auditoria não inventa datas de descoberta nem trata commit como prova de execução. Ela distingue correção versionada, implementação, teste escrito e validação pendente. O recorte não representa uma auditoria exaustiva de todos os commits. Dataset: [engineeringPlatformMaturityAudit.json](src/data/engineeringPlatformMaturityAudit.json).
