@@ -233,7 +233,7 @@ export default function ProjectDetail({ area }) {
             <p className="project-detail__notice">{project.galleryNotice}</p>
           )}
 
-          {(project.prototypeFile || project.repositoryUrl) && (
+          {(project.prototypeFile || project.demoUrl || project.repositoryUrl) && (
             <div className="project-detail__actions">
               {project.prototypeFile && (
                 <a
