@@ -3,6 +3,7 @@ import timeline from "../../data/engineeringPlatformTimeline.json";
 import moduleRegistry from "../../data/engineeringPlatformModules.json";
 import decisionHistory from "../../data/engineeringPlatformDecisionHistory.json";
 import failureLearning from "../../data/engineeringPlatformFailureLearning.json";
+import maturityAudit from "../../data/engineeringPlatformMaturityAudit.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -184,6 +185,42 @@ export default function EngineeringPlatformTimeline() {
           <h4 className="ep-failure-history__subheading">Regras de prevenção incorporadas ao processo</h4>
           <ul className="ep-failure-history__rules">{failureLearning.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
           <p className="ep-failure-history__footnote">Risco, limitação, defeito, vulnerabilidade e incidente não são sinônimos. Os registros não afirmam exploração externa. Correção registrada não equivale a validação executada.</p>
+        </section>
+
+        <section className="ep-maturity-audit" aria-labelledby="ep-maturity-audit-title">
+          <div className="ep-maturity-audit__heading">
+            <div><p className="eyebrow">Auditoria de evolução · evidência por commit</p><h3 id="ep-maturity-audit-title">O que mudou — e o que ainda precisa ser provado.</h3></div>
+            <span>{maturityAudit.entries.length.toString().padStart(2, "0")} trilhas auditadas</span>
+          </div>
+          <p className="ep-maturity-audit__intro">{maturityAudit.evidencePolicy}</p>
+          <div className="ep-maturity-audit__summary">
+            <span><strong>{maturityAudit.entries.filter((item) => item.status === "corrected-unverified").length}</strong> correções versionadas</span>
+            <span><strong>{maturityAudit.entries.filter((item) => item.status === "test-written").length}</strong> testes escritos / validação pendente</span>
+            <span><strong>{maturityAudit.entries.filter((item) => item.status === "implemented-unverified").length}</strong> implementações sem qualificação</span>
+          </div>
+          <div className="ep-maturity-audit__list">
+            {maturityAudit.entries.filter((item) => moduleFilter === "Todos" || item.moduleId === moduleFilter).map((item) => (
+              <article className="ep-maturity-audit__card" key={item.id}>
+                <div className="ep-maturity-audit__meta"><span>{item.id}</span><span>{item.moduleId}</span><span>{item.category}</span><small>{maturityAudit.statuses.find((status) => status.id === item.status)?.label || item.status}</small></div>
+                <h4>{item.title}</h4>
+                <p>{item.context}</p>
+                <details>
+                  <summary>Ver evolução, commits e o que falta provar <span aria-hidden="true">＋</span></summary>
+                  <div className="ep-maturity-audit__detail">
+                    <div><strong>Estado anterior documentado</strong><p>{item.maturityBefore}</p></div>
+                    <div><strong>Alteração e resultado versionado</strong><p>{item.outcome}</p></div>
+                    <div><strong>Estado posterior — sem extrapolar evidências</strong><p>{item.maturityAfter}</p></div>
+                    <div><strong>O que ainda falta</strong><p>{item.remaining}</p></div>
+                    <div><strong>Identificação da ocorrência</strong><p>{item.identifiedNote}</p></div>
+                    <div className="ep-maturity-audit__commits"><strong>Commits de mudança</strong>{item.changeCommits.map((commit) => <a key={commit} href={`https://github.com/Lvc4br/engineering-platform/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit.slice(0, 10)}</code><span>↗</span></a>)}</div>
+                    <div className="ep-maturity-audit__source"><span>Evidência: {item.evidenceLevel}</span><a href={item.source} target="_blank" rel="noreferrer">Abrir documento-fonte ↗</a></div>
+                  </div>
+                </details>
+              </article>
+            ))}
+          </div>
+          <ul className="ep-maturity-audit__rules">{maturityAudit.interpretationRules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+          <p className="ep-maturity-audit__footnote">Datas de descoberta não são inferidas a partir da data de correção. Quando não há commit de origem identificado, a auditoria declara essa lacuna. A auditoria cobre um recorte de mudanças com documentação suficiente, não todos os commits do repositório.</p>
         </section>
 
         <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
