@@ -100,4 +100,33 @@ describe("work index", () => {
     expect(screen.getByRole("button", { name: "Todas as áreas" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
+  it("groups the complete catalogue into editorial project tiers", () => {
+    render(<MemoryRouter><Work /></MemoryRouter>);
+
+    const flagship = screen.getByRole("region", { name: "Projetos principais" });
+    const tools = screen.getByRole("region", { name: "Ferramentas e sistemas" });
+    const studies = screen.getByRole("region", { name: "Estudos e experimentos" });
+
+    expect(within(flagship).getAllByRole("link")).toHaveLength(
+      projects.filter((project) => project.portfolioTier === "flagship").length
+    );
+    expect(within(tools).getAllByRole("link")).toHaveLength(
+      projects.filter((project) => project.portfolioTier === "tool").length
+    );
+    expect(within(studies).getAllByRole("link")).toHaveLength(
+      projects.filter((project) => project.portfolioTier === "study").length
+    );
+  });
+
+  it("shows only the selected editorial group when filtering by project type", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Work /></MemoryRouter>);
+
+    await user.click(screen.getByRole("button", { name: "Ferramentas" }));
+
+    expect(screen.getByRole("region", { name: "Ferramentas e sistemas" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Projetos principais" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Estudos e experimentos" })).not.toBeInTheDocument();
+  });
+
 });

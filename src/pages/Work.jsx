@@ -16,6 +16,24 @@ const tierFilters = [
   { id: "study", label: "Estudos" },
 ];
 
+const catalogSections = [
+  {
+    id: "flagship",
+    title: "Projetos principais",
+    description: "Trabalhos que melhor representam minha capacidade de projetar e desenvolver soluções completas.",
+  },
+  {
+    id: "tool",
+    title: "Ferramentas e sistemas",
+    description: "Utilitários, plataformas e componentes técnicos. O estado de cada iniciativa é informado individualmente.",
+  },
+  {
+    id: "study",
+    title: "Estudos e experimentos",
+    description: "Exercícios, pesquisas e projetos acadêmicos que registram aprendizado, exploração e evolução técnica.",
+  },
+];
+
 const statusFilters = [
   { id: "all", label: "Todos" },
   { id: "complete", label: "Concluídos" },
@@ -46,6 +64,14 @@ export default function Work() {
     return sortProjects(matchingProjects);
   }, [catalog, activeArea, activeStatus, activeTier]);
 
+  const visibleGroups = useMemo(() => catalogSections
+    .filter((section) => activeTier === "all" || section.id === activeTier)
+    .map((section) => ({
+      ...section,
+      projects: visibleProjects.filter((project) => project.portfolioTier === section.id),
+    }))
+    .filter((section) => section.projects.length > 0), [visibleProjects, activeTier]);
+
   const resetFilters = () => {
     setActiveArea("all");
     setActiveStatus("all");
@@ -72,13 +98,8 @@ export default function Work() {
               <span className="work-index__filter-label">ÁREA</span>
               <div className="work-index__filters">
                 {areaFilters.map((filter) => (
-                  <button
-                    key={filter.id}
-                    className="work-index__filter"
-                    type="button"
-                    aria-pressed={activeArea === filter.id}
-                    onClick={() => setActiveArea(filter.id)}
-                  >
+                  <button key={filter.id} className="work-index__filter" type="button"
+                    aria-pressed={activeArea === filter.id} onClick={() => setActiveArea(filter.id)}>
                     {filter.label}
                   </button>
                 ))}
@@ -88,13 +109,8 @@ export default function Work() {
               <span className="work-index__filter-label">TIPO DE PROJETO</span>
               <div className="work-index__filters">
                 {tierFilters.map((filter) => (
-                  <button
-                    key={filter.id}
-                    className="work-index__filter"
-                    type="button"
-                    aria-pressed={activeTier === filter.id}
-                    onClick={() => setActiveTier(filter.id)}
-                  >
+                  <button key={filter.id} className="work-index__filter" type="button"
+                    aria-pressed={activeTier === filter.id} onClick={() => setActiveTier(filter.id)}>
                     {filter.label}
                   </button>
                 ))}
@@ -104,13 +120,8 @@ export default function Work() {
               <span className="work-index__filter-label">SITUAÇÃO</span>
               <div className="work-index__filters">
                 {statusFilters.map((filter) => (
-                  <button
-                    key={filter.id}
-                    className="work-index__filter"
-                    type="button"
-                    aria-pressed={activeStatus === filter.id}
-                    onClick={() => setActiveStatus(filter.id)}
-                  >
+                  <button key={filter.id} className="work-index__filter" type="button"
+                    aria-pressed={activeStatus === filter.id} onClick={() => setActiveStatus(filter.id)}>
                     {filter.label}
                   </button>
                 ))}
@@ -130,11 +141,27 @@ export default function Work() {
         </div>
 
         {visibleProjects.length > 0 ? (
-          <ProjectGrid projects={visibleProjects} />
+          <div className="work-index__groups" aria-label="Projetos organizados por categoria">
+            {visibleGroups.map((group) => (
+              <section className="work-index__group" key={group.id} aria-labelledby={`work-group-${group.id}`}>
+                <header className="work-index__group-heading">
+                  <div>
+                    <span className="eyebrow">{String(group.projects.length).padStart(2, "0")} / CATEGORIA</span>
+                    <h2 id={`work-group-${group.id}`}>{group.title}</h2>
+                    <p>{group.description}</p>
+                  </div>
+                  <span className="work-index__group-count" aria-label={`${group.projects.length} projetos nesta categoria`}>
+                    {String(group.projects.length).padStart(2, "0")}
+                  </span>
+                </header>
+                <ProjectGrid projects={group.projects} />
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="work-index__empty" role="status">
             <h2>Nenhum projeto encontrado.</h2>
-            <p>Não há projetos nesta combinação de área e situação.</p>
+            <p>Não há projetos nesta combinação de área, tipo e situação.</p>
             <button className="button" type="button" onClick={resetFilters}>Mostrar todos os projetos</button>
           </div>
         )}
