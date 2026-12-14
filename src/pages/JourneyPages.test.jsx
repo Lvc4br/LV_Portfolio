@@ -57,7 +57,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Ver commits relacionados").length).toBe(10);
     expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/não necessariamente execução ou validação/i).length).toBeGreaterThan(0);
   });
 
   it("distinguishes module prerequisites, integrations and release gates", async () => {
@@ -65,7 +65,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /o que precisa existir para cada módulo avançar/i })).toBeInTheDocument();
     expect(screen.getByText("14 relações · 9 gates abertos")).toBeInTheDocument();
-    expect(screen.getByText(/M3 → M4/)).toBeInTheDocument();
+    expect(screen.getAllByText(/M3 → M4/).length).toBeGreaterThan(0);
     expect(screen.getByText(/M5 → M6/)).toBeInTheDocument();
     expect(screen.getByText(/não é bloqueio para todo o protótipo BIM/i)).toBeInTheDocument();
     expect(screen.getByText(/não é pré-requisito para o solver isolado/i)).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /a evolução registrada, etapa por etapa/i })).toBeInTheDocument();
     expect(screen.getByText("16 trilhas · 25 commits")).toBeInTheDocument();
-    expect(screen.getByText(/AUD-M3-001/)).toBeInTheDocument();
+    expect(screen.getAllByText(/AUD-M3-001/).length).toBeGreaterThan(0);
     expect(screen.getByText(/O que foi versionado/)).toBeInTheDocument();
     expect(screen.getByText(/O que ainda precisa ser provado/)).toBeInTheDocument();
     expect(screen.getByText(/A auditoria começa em M3 porque as trilhas M1\/M2/)).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("12 registros · 10 decisões")).toBeInTheDocument();
     expect(screen.getByText(/A maturidade cresceu de forma desigual/i)).toBeInTheDocument();
     expect(screen.getByText(/A principal dívida transversal é a validação executável/i)).toBeInTheDocument();
-    expect(screen.getByText(/Não executar código não confiável no processo principal/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Não executar código não confiável no processo principal/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Ausência de sandbox real para extensões e ações automatizadas/i)).toBeInTheDocument();
     expect(screen.getByText(/As quatro lições competitivas são referências/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M8");
@@ -119,7 +119,7 @@ describe("portfolio journey pages", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "M4");
-    expect(screen.getByText("CAD 2D e viewport interativo")).toBeInTheDocument();
+    expect(screen.getAllByText("CAD 2D e viewport interativo").length).toBeGreaterThan(0);
     expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "Todas");
     await user.type(screen.getByRole("searchbox", { name: /buscar na árvore/i }), "BIM");
@@ -147,7 +147,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /por que o projeto tomou este caminho/i })).toBeInTheDocument();
     expect(screen.getByText("10 decisões reconstruídas")).toBeInTheDocument();
-    expect(screen.getByText("Manter as fundações técnicas substituíveis")).toBeInTheDocument();
+    expect(screen.getAllByText("Manter as fundações técnicas substituíveis").length).toBeGreaterThan(0);
     await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[1]);
     expect(screen.getByText(/sem aprová-los como fundações definitivas de produção/i)).toBeInTheDocument();
     expect(screen.getByText(/deliberadamente adiado/i)).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /o que deu errado — e o que aprendemos/i })).toBeInTheDocument();
     expect(screen.getByText("12 registros internos · 4 lições externas")).toBeInTheDocument();
-    expect(screen.getByText("Handlers e implementações duplicados no viewport Qt")).toBeInTheDocument();
+    expect(screen.getAllByText("Handlers e implementações duplicados no viewport Qt").length).toBeGreaterThan(0);
     await user.click(screen.getAllByText(/ver causa, correção e prevenção/i)[1]);
     expect(screen.getByText(/bloco antigo duplicado removido no commit 7b82447/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
@@ -217,7 +217,7 @@ describe("portfolio journey pages", () => {
   it("shows the Engineering Platform maturity audit with commit evidence and validation caveats", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /o que mudou — e o que ainda precisa ser provado/i })).toBeInTheDocument();
-    expect(screen.getByText(/recuperação após interrupção na rotação do backup/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/recuperação após interrupção na rotação do backup/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText(/ver evolução, commits e o que falta provar/i)[0]);
     expect(screen.getByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
@@ -225,7 +225,7 @@ describe("portfolio journey pages", () => {
 
   it("extends the maturity audit through modules M5 to M12 without inventing commit evidence", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
-    expect(screen.getByText(/inspeção de sólidos OCCT e medição de área de superfície/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/inspeção de sólidos OCCT e medição de área de superfície/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/solver de treliças 2D permanece experimental e sem validação profissional/i)).toBeInTheDocument();
     expect(screen.getByText(/merge local e journal append-only não equivalem a colaboração em rede/i)).toBeInTheDocument();
     expect(screen.getByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)).toBeInTheDocument();
