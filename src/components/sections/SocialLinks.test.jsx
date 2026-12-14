@@ -6,6 +6,12 @@ import Hero from "./Hero.jsx";
 import CodeTeaser from "./CodeTeaser.jsx";
 import tracker from "../../lib/analytics.js";
 
+vi.mock("../../lib/motion.js", () => ({
+  createMotionMedia: vi.fn(),
+  gsap: { set: vi.fn(), timeline: vi.fn() },
+  useGSAP: vi.fn(),
+}));
+
 vi.mock("../../data/useTypewriter", () => ({
   useTypewriter: () => "project snippet",
 }));
