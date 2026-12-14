@@ -41,6 +41,7 @@ describe("portfolio journey pages", () => {
   it("shows the EGT role and confirmed start date without inventing duties", () => {
     render(<MemoryRouter><Experience /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "EGT Engenharia" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
     expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
     expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
