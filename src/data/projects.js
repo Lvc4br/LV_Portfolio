@@ -822,7 +822,7 @@ public class A1 {
     demoUrl: "https://lvc4br.github.io/Game-da-Tabuada/",
     demoLabel: "Jogar online ↗",
     repositoryUrl: "https://github.com/Lvc4br/Game-da-Tabuada",
-    repositoryLabel: "Jogar online e ver o código",
+    repositoryLabel: "Ver código no GitHub",
     description: "Jogo educativo de multiplicação desenvolvido como desafio da ETEC, com interface retrô, validação de respostas e recorde salvo localmente no navegador.",
     visualLabel: "Estudo acadêmico · Jogo web",
     visual: "visual--tool",
