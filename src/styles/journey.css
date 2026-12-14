@@ -318,3 +318,30 @@
 @media (prefers-reduced-motion: reduce) {
   .ep-timeline * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+
+/* Estrutura hierárquica: raiz → ramificações → marcos → evidências. */
+.ep-timeline__root { position: relative; width: min(520px, 100%); display: grid; gap: 8px; margin: 0 auto 54px; padding: 26px; border: 1px solid var(--accent1); background: var(--surface); text-align: center; }
+.ep-timeline__root::after { position: absolute; top: 100%; left: 50%; width: 1px; height: 28px; background: var(--accent1); content: ""; }
+.ep-timeline__root > span { color: var(--accent1); font: 9px var(--mono); letter-spacing: .14em; }
+.ep-timeline__root strong { font-size: clamp(22px, 3vw, 30px); letter-spacing: -.04em; }
+.ep-timeline__root small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.ep-timeline__branches { position: relative; display: grid; gap: 34px; }
+.ep-timeline__branch { position: relative; padding-left: 28px; }
+.ep-timeline__branch::before { position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--line); content: ""; }
+.ep-timeline__branch-heading { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; margin: 0 0 18px; padding: 20px 22px; border: 1px solid var(--line); background: var(--surface); }
+.ep-timeline__branch-stem { position: absolute; top: 50%; right: 100%; width: 28px; height: 1px; background: var(--line); }
+.ep-timeline__branch-heading h3 { font-size: 16px; letter-spacing: -.025em; }
+.ep-timeline__branch-heading p { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.ep-timeline__branch-count { color: var(--accent1); font: 9px var(--mono); white-space: nowrap; }
+.ep-timeline__list { padding-left: 18px; }
+.ep-timeline__list::before { left: 21px; }
+.ep-timeline__card h4 { margin: 14px 0 10px; font-size: clamp(18px, 2vw, 24px); letter-spacing: -.035em; }
+@media (max-width: 760px) {
+  .ep-timeline__root { margin-bottom: 42px; }
+  .ep-timeline__branch { padding-left: 14px; }
+  .ep-timeline__branch-stem { width: 14px; }
+  .ep-timeline__branch-heading { padding: 16px; }
+  .ep-timeline__branch-heading h3 { font-size: 14px; }
+  .ep-timeline__list { padding-left: 6px; }
+}
