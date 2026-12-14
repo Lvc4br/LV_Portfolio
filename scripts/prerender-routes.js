@@ -62,7 +62,7 @@ const pageMetadata = {
   },
   "/academic/tcc": {
     title: "TCC — Luca Toniolo",
-    description: "Acompanhamento transparente da etapa preparatória do Trabalho de Conclusão de Curso.",
+    description: "Proposta de TCC NSA 2.0 + Portal CPS em etapa de planejamento, ainda sujeita à validação acadêmica.",
   },
   "/experience": {
     title: "Experiência profissional — Luca Toniolo",
