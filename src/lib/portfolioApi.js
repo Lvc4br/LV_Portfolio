@@ -211,6 +211,7 @@ export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
     .filter((project) => !localIds.has(project.slug) && project.area)
     .map((project) => ({
       id: project.slug,
+      portfolioTier: "study",
       number: project.number,
       title: project.apiTitle,
       category: project.apiCategory || (project.area === "3d" ? "3D" : "Code"),
