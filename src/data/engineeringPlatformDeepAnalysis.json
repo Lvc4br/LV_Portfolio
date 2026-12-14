@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.0.0",
+  "reviewedAt": "2026-12-14",
+  "sourceRepository": "Lvc4br/engineering-platform",
+  "sourceSnapshot": "8e837ce96da8a27702922edb2f475bac96d3334a",
+  "documents": [
+    {
+      "title": "Matriz de priorização de riscos e desbloqueios",
+      "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/matriz-priorizacao-riscos-e-desbloqueios-2026-12-14.md",
+      "commit": "b937bd01bf1415d329ce4ee436b6eec412ae0773"
+    },
+    {
+      "title": "Análise crítica profunda da Engineering Platform",
+      "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/analise-critica-profunda-2026-12-14.md",
+      "commit": "33c5d907bb6e96b8bb2112020528bca6523ae930"
+    }
+  ],
+  "verdict": "Fundação C++ modular em evolução; M3 formalmente aceito pelo responsável; CAD2D em desenvolvimento; CAD3D/BIM experimentais; M7–M12 parciais. O principal gap é transformar implementação registrada em fluxos integrados, executados e reproduzíveis.",
+  "method": "Análise documental e estática do snapshot indicado. Sem checkout local, build, CTest, Qt runtime, fuzzing, benchmark ou pentest nesta revisão. Escores I×P são triagem qualitativa, não probabilidades estatísticas.",
+  "priorities": [
+    {
+      "id": "PRI-01",
+      "priority": "P0",
+      "area": "Validação integrada",
+      "module": "M3–M12",
+      "title": "Build e CTest não executados no HEAD",
+      "impact": 5,
+      "exposure": 5,
+      "difficulty": 3,
+      "score": 25,
+      "evidence": "Presets e alvos CTest versionados; logs de execução ausentes.",
+      "exit": "Checkout limpo, configure/build/CTest por perfil, logs e versões arquivados."
+    },
+    {
+      "id": "PRI-02",
+      "priority": "P0",
+      "area": "CAD2D desktop",
+      "module": "M4",
+      "title": "Qt e smoke test ainda sem validação runtime",
+      "impact": 5,
+      "exposure": 4,
+      "difficulty": 3,
+      "score": 20,
+      "evidence": "Viewport, grips e operações registrados; Qt 6.8+ não compilado.",
+      "exit": "Build desktop, smoke completo e revisão visual/manual."
+    },
+    {
+      "id": "PRI-03",
+      "priority": "P0",
+      "area": "Importação DXF",
+      "module": "M4",
+      "title": "Parser parcial sem corpus adversarial executado",
+      "impact": 5,
+      "exposure": 4,
+      "difficulty": 4,
+      "score": 20,
+      "evidence": "Limites e parsing defensivo registrados; subconjunto ASCII.",
+      "exit": "Corpus benigno/adversarial, fuzzing, sanitizers, rejeição segura e relatório de perdas."
+    },
+    {
+      "id": "PRI-04",
+      "priority": "P0",
+      "area": "Persistência",
+      "module": "M3",
+      "title": "Hardening ainda sem execução cross-platform",
+      "impact": 5,
+      "exposure": 4,
+      "difficulty": 4,
+      "score": 20,
+      "evidence": "Backup, I/O nativo, lock cooperativo, RAII e testes multiprocesso escritos.",
+      "exit": "CTest real, falhas injetadas, multiprocesso e qualificação Windows/Linux/macOS."
+    },
+    {
+      "id": "PRI-05",
+      "priority": "P0",
+      "area": "Foco de produto",
+      "module": "M4",
+      "title": "Amplitude compete com fechamento de uma fatia utilizável",
+      "impact": 4,
+      "exposure": 5,
+      "difficulty": 2,
+      "score": 20,
+      "evidence": "Backlog amplo de comandos, UX e frentes futuras.",
+      "exit": "Congelar frentes e fechar criar/editar/undo-redo/salvar/reabrir/exportar."
+    },
+    {
+      "id": "PRI-06",
+      "priority": "P1",
+      "area": "CAD3D",
+      "module": "M5",
+      "title": "Kernel experimental sem viewport e topologia persistente",
+      "impact": 5,
+      "exposure": 3,
+      "difficulty": 5,
+      "score": 15,
+      "evidence": "OCCT/B-Rep/STEP experimental; viewport e histórico paramétrico ausentes.",
+      "exit": "Build OCCT, corpus externo, viewport, seleção persistente e STEP com perdas documentadas."
+    },
+    {
+      "id": "PRI-07",
+      "priority": "P1",
+      "area": "BIM",
+      "module": "M6",
+      "title": "Vínculos e quantitativos sem ciclo de vida totalmente integrado",
+      "impact": 5,
+      "exposure": 4,
+      "difficulty": 5,
+      "score": 20,
+      "evidence": "Schema 0.4.0, persistência v3, links e medidores iniciais.",
+      "exit": "Eventos CAD atualizam vínculos; stale invalidado; reabertura e corpus IFC round-trip."
+    },
+    {
+      "id": "PRI-08",
+      "priority": "P1",
+      "area": "Dependências e licenças",
+      "module": "M2",
+      "title": "SBOM e revisão de distribuição pendentes",
+      "impact": 5,
+      "exposure": 3,
+      "difficulty": 4,
+      "score": 15,
+      "evidence": "Inventário estático sem versões resolvidas/transitivas nem parecer final.",
+      "exit": "SBOM por perfil, notices, linking e revisão jurídica."
+    },
+    {
+      "id": "PRI-09",
+      "priority": "P1",
+      "area": "Segurança",
+      "module": "M9–M11",
+      "title": "Journal/policy/callback não equivalem a colaboração ou sandbox",
+      "impact": 5,
+      "exposure": 3,
+      "difficulty": 5,
+      "score": 15,
+      "evidence": "Threat model e controles declarativos; isolamento operacional ausente.",
+      "exit": "Identidade/ACL, sandbox, anti-replay, auditoria durável e testes adversariais."
+    },
+    {
+      "id": "PRI-10",
+      "priority": "P1",
+      "area": "Release",
+      "module": "M12",
+      "title": "Gate declarativo não prova integridade do artefato",
+      "impact": 5,
+      "exposure": 3,
+      "difficulty": 4,
+      "score": 15,
+      "evidence": "Elegibilidade/URI/atestado opcional; pipeline pendente.",
+      "exit": "Build reproduzível, SBOM, assinatura, provenance, instalador, update e rollback."
+    },
+    {
+      "id": "PRI-11",
+      "priority": "P1",
+      "area": "Solver",
+      "module": "M8",
+      "title": "Solver estrutural sem validação independente",
+      "impact": 5,
+      "exposure": 2,
+      "difficulty": 5,
+      "score": 10,
+      "evidence": "Protótipo experimental sem benchmarks/revisão profissional.",
+      "exit": "Benchmarks, unidades, convergência, sensibilidade e revisão habilitada."
+    },
+    {
+      "id": "PRI-12",
+      "priority": "P2",
+      "area": "Experiência de uso",
+      "module": "M4",
+      "title": "Docks, propriedades, layouts e acessibilidade pendentes",
+      "impact": 3,
+      "exposure": 4,
+      "difficulty": 3,
+      "score": 12,
+      "evidence": "Itens secundários no registro vivo.",
+      "exit": "Testes de tarefa com usuários-alvo e acessibilidade verificada."
+    },
+    {
+      "id": "PRI-13",
+      "priority": "P2",
+      "area": "Performance",
+      "module": "M4–M6",
+      "title": "Sem baseline com projetos representativos",
+      "impact": 4,
+      "exposure": 3,
+      "difficulty": 4,
+      "score": 12,
+      "evidence": "Harness e planos sem resultados comparáveis publicados.",
+      "exit": "Hardware/workloads fixos, repetições, métricas brutas e baseline."
+    },
+    {
+      "id": "PRI-14",
+      "priority": "P2",
+      "area": "Governança documental",
+      "module": "M1–M12",
+      "title": "Risco de divergência entre documentos",
+      "impact": 3,
+      "exposure": 4,
+      "difficulty": 2,
+      "score": 12,
+      "evidence": "Divergência já registrada; consolidação existe.",
+      "exit": "Fonte canônica, data/commit e checagem de links/status a cada fechamento."
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "Produto e estratégia",
+      "assessment": "Visão coerente, mas amplitude excessiva para execução paralela.",
+      "recommendation": "Construction como primeiro produto; CAD2D como primeira fatia vertical."
+    },
+    {
+      "name": "Arquitetura",
+      "assessment": "Modularidade e adapters promissores, contratos ainda não provados por integração.",
+      "recommendation": "Testar identidade, unidade, revisão e proveniência entre módulos."
+    },
+    {
+      "name": "CAD2D",
+      "assessment": "Maior oportunidade de entrega concreta; build, smoke, DXF e UX ainda bloqueiam confiança.",
+      "recommendation": "Fechar ciclo criar/editar/undo-redo/salvar/reabrir/exportar."
+    },
+    {
+      "name": "CAD3D",
+      "assessment": "OCCT/B-Rep/STEP experimental; não equivale a produto CAD 3D.",
+      "recommendation": "Adiar expansão até CAD2D qualificado; provar uma fatia 3D integrada."
+    },
+    {
+      "name": "BIM",
+      "assessment": "Schema, persistência e quantitativos evoluíram; IFC e sincronização ainda incompletos.",
+      "recommendation": "Fechar ciclo CAD revisão → vínculo BIM → stale → recomputação → persistência."
+    },
+    {
+      "name": "M7–M8",
+      "assessment": "Grafo e solver requerem freshness, unidades, benchmarks e responsabilidade técnica.",
+      "recommendation": "Manter M8 experimental e M7 restrito a entradas versionadas."
+    },
+    {
+      "name": "M9–M11",
+      "assessment": "Políticas e journal local não substituem identidade, ACL e sandbox.",
+      "recommendation": "Manter execução de terceiros e automações não confiáveis desabilitadas."
+    },
+    {
+      "name": "M12 e distribuição",
+      "assessment": "Gate declarativo não comprova integridade, instalabilidade ou rollback.",
+      "recommendation": "SBOM, assinatura, provenance, instaladores e atualização antes do release."
+    },
+    {
+      "name": "UX e mercado",
+      "assessment": "Pouca evidência de tarefas observadas, adoção, usabilidade e desempenho real.",
+      "recommendation": "Testar tarefas com profissionais/estudantes e workloads reais."
+    }
+  ],
+  "waves": [
+    {
+      "title": "Onda 1 — confiança técnica",
+      "goal": "Build integrado, CTest, persistência M3 e smoke Qt.",
+      "exit": "Saber exatamente o que compila e falha no commit."
+    },
+    {
+      "title": "Onda 2 — CAD2D utilizável",
+      "goal": "Ciclo completo e DXF delimitado com corpus.",
+      "exit": "Demonstração honesta e repetível de CAD2D inicial."
+    },
+    {
+      "title": "Onda 3 — ligação CAD/BIM",
+      "goal": "Identidade/revisões, vínculos, invalidação, recomputação e IFC por corpus.",
+      "exit": "Cadeia de dados técnicos rastreável."
+    },
+    {
+      "title": "Onda 4 — qualificação de produto",
+      "goal": "Licenças, segurança, UX, performance e distribuição.",
+      "exit": "Piloto controlado; ainda separado de uso profissional certificado."
+    }
+  ],
+  "recommendations": {
+    "keep": [
+      "Requisitos rastreáveis, ADRs e threat model",
+      "Persistência transacional e proveniência",
+      "Adapters substituíveis",
+      "Construction como primeiro produto"
+    ],
+    "change": [
+      "Backlog por fluxo completo, não por quantidade de módulos",
+      "Integração CAD/BIM por cenários ponta a ponta",
+      "SBOM por perfil",
+      "Métricas de UX e performance com workloads fixos"
+    ],
+    "pause": [
+      "Implementação paralela de Creative e Industrial",
+      "Expansão ampla de M7–M12 antes dos gates",
+      "Novos comandos CAD2D sem regressão e smoke",
+      "Alegações de solver profissional, sandbox ou release pronto"
+    ]
+  }
+}
