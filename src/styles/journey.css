@@ -374,3 +374,10 @@
   .ep-dependencies__node { min-height: 112px; padding: 8px; }
   .ep-dependencies__connector span:first-child { font-size: 7px; }
 }
+
+.ep-dependencies__evidence { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+.ep-dependencies__evidence summary { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: var(--text); font: 9px var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.ep-dependencies__evidence ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.ep-dependencies__evidence a { display: inline-flex; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); color: var(--muted); font: 9px var(--mono); }
+.ep-dependencies__evidence a:hover { border-color: var(--accent1); color: var(--text); }
+.ep-dependencies__evidence a:focus-visible { outline: 2px solid var(--accent1); outline-offset: 3px; }
