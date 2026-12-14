@@ -16,7 +16,7 @@ describe("project card technical previews", () => {
     expect(screen.getByText("Arquitetura do núcleo financeiro")).toBeInTheDocument();
     expect(screen.getByText("Fluxo de telemetria")).toBeInTheDocument();
     expect(screen.getByText("M3")).toBeInTheDocument();
-    expect(screen.getByText("API FastAPI")).toBeInTheDocument();
+    expect(screen.getAllByText("API FastAPI")).toHaveLength(2);
     expect(screen.getByText("SDK de eventos")).toBeInTheDocument();
   });
 
