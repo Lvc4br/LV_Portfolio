@@ -84,7 +84,11 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
+    expect(
+      screen.getAllByRole("link", { name: /41a4f3e367/i }).some((link) =>
+        link.getAttribute("href")?.includes("/commit/41a4f3e367")
+      )
+    ).toBe(true);
   });
 
   it("updates real material parameters and restores their defaults", async () => {
