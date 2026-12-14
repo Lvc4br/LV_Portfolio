@@ -3,11 +3,16 @@ import { projects } from "../../data/projects.js";
 import ProjectGrid from "../ui/ProjectGrid.jsx";
 
 export default function Highlights() {
-  const highlights = [
-    projects.find((project) => project.id === "atem-mini-pro"),
-    projects.find((project) => project.id === "jewelry"),
-    projects.find((project) => project.id === "ice-cream-panda"),
-  ].filter(Boolean);
+  // Balance the two core pillars of the portfolio instead of repeating only 3D studies.
+  const featuredIds = [
+    "engineering-platform",
+    "sfi",
+    "atem-mini-pro",
+    "planetary-scene",
+  ];
+  const highlights = featuredIds
+    .map((id) => projects.find((project) => project.id === id))
+    .filter(Boolean);
 
   return (
     <section id="work" className="section work">
@@ -15,10 +20,10 @@ export default function Highlights() {
         <div className="section-head">
           <span className="eyebrow">01 / Projetos</span>
           <div>
-            <h2 className="section-title">Projetos selecionados que mostram como penso, projeto e desenvolvo.</h2>
+            <h2 className="section-title">Software e computação gráfica, apresentados pelo trabalho real.</h2>
             <p className="section-copy">
-              Uma seleção de projetos que destaca raciocínio visual, organização técnica
-              e o equilíbrio entre produção 3D e desenvolvimento front-end.
+              Uma seleção equilibrada entre sistemas em desenvolvimento e estudos 3D concluídos.
+              Cada projeto informa seu estágio atual e leva aos registros técnicos e visuais disponíveis.
             </p>
           </div>
         </div>
