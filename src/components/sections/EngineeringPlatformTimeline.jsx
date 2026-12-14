@@ -22,6 +22,7 @@ export default function EngineeringPlatformTimeline() {
       return matchesArea && (!normalizedQuery || searchable.includes(normalizedQuery));
     });
   }, [area, query]);
+  const eventById = useMemo(() => Object.fromEntries(timeline.events.map((event) => [event.id, event])), []);
   const visibleBranches = BRANCHES.map((branch) => ({
     ...branch,
     events: events.filter((event) => branch.ids.includes(event.id))
@@ -49,6 +50,30 @@ export default function EngineeringPlatformTimeline() {
           <label className="ep-timeline__search"><span>Buscar na árvore</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Ex.: CAD, BIM, segurança…" /></label>
           <p className="ep-timeline__result" role="status">{events.length} de {timeline.events.length} marcos</p>
         </div>
+        <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
+          <div className="ep-dependencies__heading">
+            <div><p className="eyebrow">Arquitetura e relações</p><h3 id="ep-dependencies-title">Como os módulos se conectam.</h3></div>
+            <span>{timeline.dependencies.length.toString().padStart(2, "0")} relações mapeadas</span>
+          </div>
+          <p className="ep-dependencies__intro">As relações abaixo explicam a evolução e o compartilhamento de fundamentos entre os módulos. Elas não significam que todos os fluxos estejam integrados ou validados em execução.</p>
+          <ol className="ep-dependencies__list">
+            {timeline.dependencies.map((relation) => {
+              const source = eventById[relation.from];
+              const target = eventById[relation.to];
+              if (!source || !target) return null;
+              return (
+                <li key={relation.id} className="ep-dependencies__item">
+                  <div className="ep-dependencies__node"><span>ORIGEM</span><strong>{source.area}</strong><small>{source.title}</small></div>
+                  <div className="ep-dependencies__connector" aria-label={`Relação: ${relation.kind}`}><span>{relation.kind}</span><span aria-hidden="true">→</span></div>
+                  <div className="ep-dependencies__node"><span>DESTINO</span><strong>{target.area}</strong><small>{target.title}</small></div>
+                  <p className="ep-dependencies__description">{relation.description}</p>
+                  <span className={`ep-dependencies__confidence ep-dependencies__confidence--${relation.confidence}`}>{relation.confidence === "documental" ? "Relação documentada" : "Interpretação arquitetural"}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
         {visibleBranches.length ? (
           <div className="ep-timeline__branches">
             {visibleBranches.map((branch) => (
