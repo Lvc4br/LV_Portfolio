@@ -504,3 +504,39 @@
  .ep-failure-history__heading { align-items:flex-start; flex-direction:column; }
  .ep-failure-history__list,.ep-failure-history__rules { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Auditoria de maturidade: evolução ligada a commits e limites de evidência. */
+.ep-maturity-audit { margin: 76px 0; padding-top: 42px; border-top: 1px solid var(--line); }
+.ep-maturity-audit__heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; }
+.ep-maturity-audit__heading h3 { margin-top:12px; font-size:clamp(25px,3vw,38px); letter-spacing:-.045em; }
+.ep-maturity-audit__heading > span { color:var(--accent); font:10px var(--mono); text-transform:uppercase; }
+.ep-maturity-audit__intro, .ep-maturity-audit__footnote { max-width:940px; margin-top:18px; color:var(--muted); font-size:12px; line-height:1.75; }
+.ep-maturity-audit__summary { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+.ep-maturity-audit__summary span { padding:12px 14px; border:1px solid var(--line); color:var(--muted); font:10px var(--mono); }
+.ep-maturity-audit__summary strong { margin-right:6px; color:var(--text); font-size:16px; }
+.ep-maturity-audit__list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.ep-maturity-audit__card { min-width:0; padding:20px; border:1px solid var(--line); background:var(--surface); }
+.ep-maturity-audit__meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
+.ep-maturity-audit__meta span { color:var(--muted); font:9px var(--mono); }
+.ep-maturity-audit__meta span:first-child { color:var(--accent); }
+.ep-maturity-audit__meta small { width:100%; color:var(--muted); font:9px var(--mono); }
+.ep-maturity-audit__card h4 { margin-bottom:9px; font-size:16px; line-height:1.4; }
+.ep-maturity-audit__card > p { color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-maturity-audit__card details { margin-top:16px; border-top:1px solid var(--line); }
+.ep-maturity-audit__card summary { display:flex; justify-content:space-between; gap:12px; padding:13px 0 2px; cursor:pointer; color:var(--muted); font:10px var(--mono); }
+.ep-maturity-audit__detail { display:grid; gap:15px; padding-top:17px; }
+.ep-maturity-audit__detail strong { display:block; margin-bottom:6px; color:var(--accent); font:10px var(--mono); text-transform:uppercase; }
+.ep-maturity-audit__detail p { color:var(--muted); font-size:11px; line-height:1.7; }
+.ep-maturity-audit__commits { display:flex; flex-wrap:wrap; gap:7px; }
+.ep-maturity-audit__commits strong { flex-basis:100%; }
+.ep-maturity-audit__commits a { display:inline-flex; align-items:center; gap:7px; padding:6px 8px; border:1px solid var(--line); color:var(--muted); font:9px var(--mono); }
+.ep-maturity-audit__commits a:hover, .ep-maturity-audit__source a:hover { border-color:var(--accent); color:var(--text); }
+.ep-maturity-audit__source { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font:9px var(--mono); }
+.ep-maturity-audit__source a { color:var(--text); text-decoration:underline; text-underline-offset:4px; }
+.ep-maturity-audit__rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 22px; margin-top:24px; padding-left:18px; }
+.ep-maturity-audit__rules li { color:var(--muted); font-size:11px; line-height:1.7; }
+@media (max-width:760px) {
+  .ep-maturity-audit__heading { align-items:flex-start; flex-direction:column; }
+  .ep-maturity-audit__list, .ep-maturity-audit__rules { grid-template-columns:minmax(0,1fr); }
+}
