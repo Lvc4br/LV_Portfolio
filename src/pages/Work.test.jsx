@@ -19,7 +19,8 @@ describe("work index", () => {
       "/work/3d/atem-mini-pro"
     );
     expect(screen.getByRole("group", { name: /filtrar projetos por área/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();\n    expect(screen.getByRole("group", { name: /filtrar projetos por tipo/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /filtrar projetos por tipo/i })).toBeInTheDocument();
   });
 
   it("filters projects by progress stage and updates the live count", async () => {
