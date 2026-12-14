@@ -323,5 +323,16 @@ export const ptBRProjectContent = {
       { title: "Evidências, colaboração e limites", description: "É um trabalho acadêmico colaborativo. O README lista Bianca2804 e Csx-Santosz como colaboradores; a autoria de arquivos específicos deve ser confirmada pelo histórico de commits. Não há backend ou banco de dados de pedidos documentado, portanto o projeto não é apresentado como e-commerce de produção." }
     ]
   },
+  "web-portfolio-2025": {
+    title: "Web Portfolio — 2025",
+    description: "Versão histórica do portfólio pessoal, construída com HTML, CSS e JavaScript nativos e preservada como registro de evolução.",
+    visualLabel: "Arquivo histórico · Portfólio 2025",
+    caseStudy: [
+      { title: "Contexto", description: "Este repositório preserva uma etapa anterior do portfólio pessoal, construída antes da versão atual em React, Vite e Three.js." },
+      { title: "Implementação documentada", description: "A estrutura registrada inclui páginas estáticas, folhas de estilo, scripts de interação e efeito de partículas, sem framework, backend ou processo de build." },
+      { title: "Evolução", description: "O projeto permite comparar decisões antigas de navegação, apresentação e organização de conteúdo com a arquitetura atual. É apresentado como arquivo histórico, não como produto mantido." },
+      { title: "Estado e limites", description: "Não há testes automatizados ou pipeline de build documentados. Links, recursos e compatibilidade atuais não são presumidos; o repositório deve ser consultado como material de referência." }
+    ]
+  },
 
 };
