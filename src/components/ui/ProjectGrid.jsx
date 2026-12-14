@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
 
-const portfolioTierLabels = { flagship: "Projeto principal", tool: "Ferramenta", study: "Estudo" };\n\nconst specialtyLabels = {
+const portfolioTierLabels = { flagship: "Projeto principal", tool: "Ferramenta", study: "Estudo" };
+
+const specialtyLabels = {
   "product-visualization": "Visualização de produto",
   animation: "Animação",
   "technical-visualization": "Visualização técnica",
