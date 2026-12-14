@@ -25,7 +25,7 @@ export default function Academic() {
               <span className="journey-tcc-feature__status">Planejamento · aprovação pendente</span>
             </div>
             <div className="journey-tcc-feature__intro">
-              <p className="journey-tcc-feature__index">TCC / 2027</p>
+              <p className="journey-tcc-feature__index">TCC / PROPOSTA</p>
               <h2 id="journey-tcc-title">Um ecossistema digital para conectar gestão escolar, projetos e oportunidades.</h2>
               <p>Proposta de Trabalho de Conclusão de Curso: <strong>Ecossistema Digital de Gestão, Inovação e Conexão Educacional — NSA 2.0 + Portal CPS.</strong> A ideia é desenvolver dois produtos com responsabilidades distintas, conectados por contratos explícitos e sem misturar dados privados com conteúdo público.</p>
             </div>
@@ -45,7 +45,10 @@ export default function Academic() {
             </div>
             <div className="journey-tcc-feature__footer">
               <p><strong>Estado real:</strong> tema escolhido pela equipe como proposta e documentação de planejamento existente. Aprovação da ETEC/orientador, escopo final, cronograma e entregas ainda precisam ser confirmados. Protótipos e documentos não equivalem a um produto institucional concluído.</p>
-              <a className="button button--solid" href={tccDocsUrl} target="_blank" rel="noreferrer">Explorar a documentação do TCC ↗</a>
+              <div className="journey-tcc-feature__actions">
+                <Link className="button button--solid" to="/academic/tcc">Acompanhar o TCC ↗</Link>
+                <a className="button" href={tccDocsUrl} target="_blank" rel="noreferrer">Documentação compartilhada ↗</a>
+              </div>
             </div>
           </article>
         </div>
