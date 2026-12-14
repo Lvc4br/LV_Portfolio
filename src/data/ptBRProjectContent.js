@@ -1,4 +1,5 @@
-export const ptBRProjectContent = {\n
+export const ptBRProjectContent = {
+
   "mouse-target": {
     title: "MouseTarget — Experimentos de interação",
     description: "Estudo de front-end sobre eventos de mouse, coordenadas relativas e efeitos visuais controlados pelo cursor.",
