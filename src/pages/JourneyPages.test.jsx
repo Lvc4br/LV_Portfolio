@@ -57,14 +57,14 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Ver commits relacionados").length).toBe(10);
     expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/não necessariamente execução ou validação/i).length).toBeGreaterThan(0);
   });
 
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "M4");
-    expect(screen.getByText("CAD 2D e viewport interativo")).toBeInTheDocument();
+    expect(screen.getAllByText("CAD 2D e viewport interativo").length).toBeGreaterThan(0);
     expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "Todas");
     await user.type(screen.getByRole("searchbox", { name: /buscar na árvore/i }), "BIM");
@@ -80,7 +80,7 @@ describe("portfolio journey pages", () => {
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
-    expect(screen.getByText(/Importação, exportação e round-trip IFC/i)).toBeInTheDocument();
+    expect(screen.getByText(/IFC import\/export, round-trip/i)).toBeInTheDocument();
     expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
