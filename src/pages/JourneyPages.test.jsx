@@ -60,6 +60,23 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
   });
 
+  it("distinguishes module prerequisites, integrations and release gates", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /o que precisa existir para cada módulo avançar/i })).toBeInTheDocument();
+    expect(screen.getByText("15 relações · 9 gates abertos")).toBeInTheDocument();
+    expect(screen.getByText(/M3 → M4/)).toBeInTheDocument();
+    expect(screen.getByText(/M5 → M6/)).toBeInTheDocument();
+    expect(screen.getByText(/não é bloqueio para todo o protótipo BIM/i)).toBeInTheDocument();
+    expect(screen.getByText(/não é pré-requisito para o solver isolado/i)).toBeInTheDocument();
+    expect(screen.getByText(/M12 só pode qualificar capacidades efetivamente implementadas/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M8");
+    expect(screen.getByText("M8 · Análise não profissional")).toBeInTheDocument();
+    expect(screen.queryByText("M4 · CAD 2D ainda não qualificado")).not.toBeInTheDocument();
+    expect(screen.getByText(/M7 → M8/)).toBeInTheDocument();
+    expect(screen.getByText(/ordem recomendada ou qualificação de release/i)).toBeInTheDocument();
+  });
+
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
