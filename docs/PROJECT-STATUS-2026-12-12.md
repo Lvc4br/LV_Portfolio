@@ -273,3 +273,16 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - Permanecem abertas PRs Dependabot #147–#151; os checks reportados para seus respectivos HEADs passaram, mas as PRs ainda precisam de revisão de base/compatibilidade antes de merge.
 - `main` continua sem proteção confirmada. QA visual/browser/WebGL, backend real conectado, Neon live, OCI/Object Storage e MFA/admin de produção continuam pendentes.
 - A publicação do frontend está confirmada; isso não equivale à conclusão full-stack do produto.
+
+
+## 18. Baseline final pós-PR #155 — 14/12/2026
+
+- **Main atual:** `e5d8bb31958bdf44327cf4686ae3255f194735df`.
+- PR #155 alinhou a classificação dos 27 projetos (5 principais, 5 ferramentas, 17 estudos), colocou Collaboration Platform como ferramenta, manteve o macroprojeto TCC como principal planejado e definiu `study` como tier padrão para novos itens remotos da API.
+- CI pós-merge #49308862739 passou; GitHub Pages #49308864064 passou (build e deploy).
+- Vercel Production deployment `dpl_YpPuRGQSrYrBCJjVPhZHKTr8SMK6` está `READY` no SHA atual; alias oficial `luca-toniolo.vercel.app` associado.
+- Production HTTP smoke #49308897961: **44/44 checks**, 0 falhas, no domínio oficial.
+- Consulta Vercel de runtime errors nas últimas 24 horas: nenhum erro encontrado.
+- Permanecem abertas PRs Dependabot #147–#151. Seus checks nos HEADs observados passaram, mas os commits-base estão defasados em relação à main atual; revisar/atualizar a base e repetir CI antes de qualquer merge.
+- A branch `main` ainda não tem proteção confirmada. O frontend está publicado; o produto full-stack não está concluído: backend real não está implantado/conectado, Neon segue arquivado/suspenso, OCI Object Storage/round-trip GLB e admin/MFA em produção não foram validados, e QA visual/browser/WebGL/acessibilidade ainda requer execução.
+- Nenhuma migration de produção, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.
