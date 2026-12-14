@@ -40,7 +40,7 @@ describe("project catalogue integrity", () => {
     projects.forEach((project) => {
       expect(allowedTiers.has(project.portfolioTier), project.id).toBe(true);
     });
-    expect(projects.find(({ id }) => id === "engineering-platform")?.portfolioTier).toBe("flagship");
+    expect(projects.find(({ id }) => id === "engineering-platform")?.portfolioTier).toBe("flagship");\n    expect(projects.find(({ id }) => id === "tcc-etec")?.portfolioTier).toBe("flagship");\n    expect(projects.find(({ id }) => id === "collaboration-platform")?.portfolioTier).toBe("tool");
     expect(projects.find(({ id }) => id === "universal-cicd")?.portfolioTier).toBe("tool");
     expect(projects.find(({ id }) => id === "mouse-target")?.portfolioTier).toBe("study");
   });
