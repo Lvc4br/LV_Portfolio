@@ -187,3 +187,10 @@ A página **Experiência** inclui uma árvore cronológica, relações arquitetu
 ### Acompanhamento de conclusão M1–M12
 
 O explorador da página **Experiência** inclui um plano de conclusão por módulo, com prioridade, estado do item e critério de saída. O registro é um snapshot revisável, baseado no [plano executivo M1–M12](https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md), no [registro vivo de pendências](https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md) e no [relatório de estado de 14/12/2026](https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-estado-atual-2026-12-14.md). Os estados não se atualizam automaticamente: cada revisão deve confrontar novamente as fontes do repositório Engineering Platform.
+
+
+### Histórico de decisões e aprendizados
+
+A árvore também apresenta um histórico de decisões técnicas por módulo, com problema, decisão, justificativa, implementação registrada, correções, impactos e documentos-fonte. O primeiro recorte reúne 10 decisões de M1, M2, M4, M5, M6, M9 e M10–M12. Alternativas só aparecem quando a documentação consultada as registra; ausência de registro não é tratada como prova de que não foram avaliadas.
+
+A seção distingue decisão documentada, implementação e teste escrito. Testes escritos não são apresentados como executados, e decisões provisórias — especialmente as fundações tecnológicas do M2 — continuam explicitamente provisórias. Dataset: [engineeringPlatformDecisionHistory.json](src/data/engineeringPlatformDecisionHistory.json).
