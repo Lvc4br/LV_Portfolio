@@ -103,6 +103,18 @@ describe("portfolio journey pages", () => {
     expect(screen.queryByText(/Handlers e implementações duplicados no viewport Qt/i)).not.toBeInTheDocument();
   });
 
+  it("renders deep project analysis, risk priorities and staged recommendations", () => {
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /da ambição à entrega demonstrável/i })).toBeInTheDocument();
+    expect(screen.getByText("14 prioridades · 9 dimensões")).toBeInTheDocument();
+    expect(screen.getByText(/Build e CTest não executados no HEAD/i)).toBeInTheDocument();
+    expect(screen.getByText(/Parser parcial sem corpus adversarial executado/i)).toBeInTheDocument();
+    expect(screen.getByText(/Onda 1 — confiança técnica/i)).toBeInTheDocument();
+    expect(screen.getByText(/Onda 4 — qualificação de produto/i)).toBeInTheDocument();
+    expect(screen.getByText(/Implementação paralela de Creative e Industrial/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Análise crítica profunda da Engineering Platform/i })).toHaveAttribute("href", expect.stringContaining("analise-critica-profunda"));
+  });
+
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
