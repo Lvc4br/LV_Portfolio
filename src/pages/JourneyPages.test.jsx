@@ -158,4 +158,12 @@ describe("portfolio journey pages", () => {
     await user.click(screen.getByRole("button", { name: /restaurar geometria/i }));
     expect(screen.getByRole("img", { name: /64 radiais, 24 tubo, amplitude 0.16, torção 0.35/i })).toBeInTheDocument();
   });
+
+  it("shows the Engineering Platform maturity audit with commit evidence and validation caveats", () => {
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /o que mudou — e o que ainda precisa ser provado/i })).toBeInTheDocument();
+    expect(screen.getByText(/recuperação após interrupção na rotação do backup/i)).toBeInTheDocument();
+    expect(screen.getByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
+  });
 });
