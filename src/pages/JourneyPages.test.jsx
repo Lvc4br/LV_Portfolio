@@ -72,6 +72,19 @@ describe("portfolio journey pages", () => {
     expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
   });
 
+
+  it("explores module status, delivered scope, pending work and evidence", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByText("12 módulos mapeados")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
+    expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
+    await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
+    expect(screen.getByText(/Importação, exportação e round-trip IFC/i)).toBeInTheDocument();
+    expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
+  });
+
   it("updates real material parameters and restores their defaults", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><InteractiveLab /></MemoryRouter>);
