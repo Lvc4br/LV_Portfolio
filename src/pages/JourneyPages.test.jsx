@@ -139,7 +139,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/Schema BIM 0\.4\.0 e persistência nativa v3 com leitura v1\/v2/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico da tesselação OCCT para o medidor de malha/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
+    expect(screen.getAllByRole("link", { name: /41a4f3e367/i }).some((link) => link.getAttribute("href")?.includes("/commit/41a4f3e367"))).toBe(true);
   });
 
   it("explains documented technical decisions and their evidence limits", async () => {
@@ -162,7 +162,8 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /o que deu errado — e o que aprendemos/i })).toBeInTheDocument();
     expect(screen.getByText("12 registros internos · 4 lições externas")).toBeInTheDocument();
     expect(screen.getAllByText("Handlers e implementações duplicados no viewport Qt").length).toBeGreaterThan(0);
-    const duplicateHandlerCard = screen.getByText("Handlers e implementações duplicados no viewport Qt").closest("article");
+    const duplicateHandlerTitle = screen.getAllByText("Handlers e implementações duplicados no viewport Qt").find((element) => element.tagName === "H5");
+    const duplicateHandlerCard = duplicateHandlerTitle?.closest("article");
     expect(duplicateHandlerCard).not.toBeNull();
     await user.click(within(duplicateHandlerCard).getByText(/ver causa, correção e prevenção/i));
     expect(within(duplicateHandlerCard).getByText(/bloco antigo duplicado removido no commit 7b82447/i)).toBeInTheDocument();
