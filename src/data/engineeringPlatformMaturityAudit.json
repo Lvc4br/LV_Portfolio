@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "1.0.0",
+  "reviewedAt": "2026-12-14",
+  "sourceRepository": "Lvc4br/engineering-platform",
+  "sourceBranch": "main",
+  "sourceSnapshot": "8e837ce96da8a27702922edb2f475bac96d3334a",
+  "title": "Auditoria de evolução e maturidade",
+  "evidencePolicy": "Esta auditoria conecta alterações observáveis no Git ao estado documentado dos módulos. Commit prova que uma alteração foi versionada; não prova que o código compila, que o teste passou ou que a capacidade foi validada em uso real. Datas são datas do commit em UTC. Quando não há commit de descoberta identificável, isso é declarado, não inferido.",
+  "statuses": [
+    {
+      "id": "implemented-unverified",
+      "label": "Implementado · validação pendente"
+    },
+    {
+      "id": "corrected-unverified",
+      "label": "Correção versionada · validação pendente"
+    },
+    {
+      "id": "test-written",
+      "label": "Teste escrito · execução pendente"
+    },
+    {
+      "id": "open",
+      "label": "Aberto"
+    }
+  ],
+  "entries": [
+    {
+      "id": "AUD-M3-001",
+      "moduleId": "M3",
+      "category": "Recuperação de persistência",
+      "status": "test-written",
+      "title": "Recuperação após interrupção na rotação do backup",
+      "context": "Foi registrado um cenário de interrupção entre a rotação do backup e a publicação do novo snapshot primário. A regressão exige recuperar a revisão mais recente e continuar salvando.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "A fonte de acompanhamento descreve o cenário de falha, mas não identifica um commit original de descoberta.",
+      "changeCommits": [
+        "f26d2c5490dfbc3fb8f2b254df3ca6042a6c32ec"
+      ],
+      "outcome": "Teste de recuperação adicionado ao conjunto de testes do FileProjectStore.",
+      "remaining": "Executar build/CTest em checkout limpo e qualificar comportamento nos sistemas operacionais suportados.",
+      "maturityBefore": "Cenário de recuperação documentado como risco de persistência.",
+      "maturityAfter": "Regressão reproduzível descrita em código de teste; resultado de execução ainda desconhecido.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "id": "AUD-M3-002",
+      "moduleId": "M3",
+      "category": "Concorrência e identidade do lock",
+      "status": "corrected-unverified",
+      "title": "Canonicalização da raiz para identidade consistente do lock",
+      "context": "Instâncias cooperantes poderiam apontar para o mesmo diretório por aliases de symlink e acabar usando caminhos diferentes para o arquivo de lock.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "O registro explica a motivação, mas não associa a identificação inicial a um commit específico.",
+      "changeCommits": [
+        "f973fde80568778e984cafe59d5b71a527dd32cc",
+        "19bf1c693e9ee1cb39589320bcdb4043f080ea75"
+      ],
+      "outcome": "Raiz do FileProjectStore canonicalizada e teste condicional de aliases incluído.",
+      "remaining": "Executar teste e qualificar as garantias de lock entre processos e plataformas; o lock continua cooperativo.",
+      "maturityBefore": "Risco de identidade divergente de lock por alias de caminho.",
+      "maturityAfter": "Mitigação implementada e teste escrito; não equivale a garantia contra escritores externos não cooperativos.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "id": "AUD-M3-003",
+      "moduleId": "M3",
+      "category": "Tratamento de erros nativos",
+      "status": "corrected-unverified",
+      "title": "Diagnósticos determinísticos na validação de arquivos nativos",
+      "context": "Falhas ao inspecionar handles/descritores precisavam ser distinguidas de casos em que o arquivo foi inspecionado com sucesso, mas possui tipo ou atributos proibidos.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "A documentação registra a correção, mas não identifica o commit inicial em que o comportamento incorreto foi introduzido.",
+      "changeCommits": [
+        "1584c10d43d423bcc0c21550d36488ce132ca246",
+        "656b614857803aaca74d5df520cd8221454589a1"
+      ],
+      "outcome": "Tratamento de erro corrigido nos caminhos nativos POSIX/Win32.",
+      "remaining": "Executar testes e revisar comportamento em Windows e POSIX com toolchains reais.",
+      "maturityBefore": "Diagnósticos potencialmente ambíguos em falhas de inspeção.",
+      "maturityAfter": "Correção versionada; validação integrada ainda pendente.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "id": "AUD-M4-001",
+      "moduleId": "M4",
+      "category": "Edição CAD 2D",
+      "status": "implemented-unverified",
+      "title": "Grips de anotações passam do domínio para o viewport",
+      "context": "A edição de âncoras de texto e pontos de cotas foi construída em camadas: operação transacional, histórico Undo/Redo, testes de domínio, renderização e arraste no viewport Qt.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "A documentação não registra um commit de descoberta separado; a sequência abaixo representa implementação e cobertura, não a origem do problema.",
+      "changeCommits": [
+        "95020ec07db85f8dcb165eb19b2eba0669497db0",
+        "889af4a2a5fd89e2c1f221478442355c5763f718",
+        "3131b49b082597ef46e86c5414fb558c141c5c3d",
+        "228f2e7dce11b088437e0ec620d6eee9b6dd7d7d",
+        "a327328f6f5ecd226826f978ecf63d0f3e41d28b",
+        "03279af423d1066634cb76d8c432378b1e59dc7f",
+        "d4cb478e4554c641cc161ab5c481f40ab732ab62",
+        "8cc84be81e6e6087d98be41d7def629d7717ed4c"
+      ],
+      "outcome": "Domínio/histórico, testes, visualização, arraste e preview com snap estão versionados. Fixtures foram isoladas após ajustes nos testes.",
+      "remaining": "Compilar Qt 6.8+, executar smoke e validar visualmente grips de texto e cotas, seleção, snap, Undo/Redo e persistência.",
+      "maturityBefore": "Grips de anotações sem fluxo completo de edição na interface.",
+      "maturityAfter": "Fluxo implementado em código do domínio e viewport; runtime ainda não qualificado.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "id": "AUD-M4-002",
+      "moduleId": "M4",
+      "category": "Qualidade de testes UI",
+      "status": "test-written",
+      "title": "Smoke de arraste e Undo/Redo adicionado, mas não executado",
+      "context": "O smoke automatizado foi ampliado para selecionar uma anotação, arrastar o grip de âncora e verificar Undo/Redo.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "Não há commit de descoberta de falha; trata-se de cobertura adicionada para um fluxo novo.",
+      "changeCommits": [
+        "c3bd5740550503d2642b831ebe41ebead023e064"
+      ],
+      "outcome": "Cenário de smoke versionado.",
+      "remaining": "Executar em ambiente com Qt 6.8+; confirmar enquadramento inicial e coordenadas do viewport; ampliar para cotas e demais operações.",
+      "maturityBefore": "Fluxo de interação sem smoke automatizado específico.",
+      "maturityAfter": "Teste escrito; nenhuma aprovação de runtime pode ser inferida.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "id": "AUD-M4-003",
+      "moduleId": "M4",
+      "category": "Defeito de integração UI",
+      "status": "corrected-unverified",
+      "title": "Handlers duplicados removidos do viewport Qt",
+      "context": "A revisão estática encontrou handlers de eventos duplicados no viewport. O bloco antigo foi removido.",
+      "identifiedAt": null,
+      "identifiedCommit": null,
+      "identifiedNote": "A fonte registra a descoberta em revisão estática, mas não informa um commit de introdução do código duplicado.",
+      "changeCommits": [
+        "7b8244740e0afc5e34f59efdbc69af3449e3a079"
+      ],
+      "outcome": "Bloco duplicado removido em commit dedicado.",
+      "remaining": "Executar build e smoke Qt para confirmar que a classe compila e os eventos mantêm o comportamento esperado.",
+      "maturityBefore": "Implementação duplicada detectada por revisão estática.",
+      "maturityAfter": "Correção versionada; confirmação em runtime pendente.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    }
+  ],
+  "interpretationRules": [
+    "Não atribuir uma data de descoberta quando a fonte não a registra.",
+    "Não chamar um teste escrito de teste aprovado.",
+    "Não promover um módulo de experimental para validado apenas porque houve commits.",
+    "Correção versionada e mitigação documental devem permanecer estados distintos.",
+    "Uma sequência de commits de implementação não prova que a capacidade já existia antes ou que foi usada em produção."
+  ]
+}
