@@ -13,6 +13,7 @@
 | [SFI](https://github.com/Lvc4br/SFI) | Plataforma principal de educação e gestão financeira | Em desenvolvimento; não pronta para beta público/produção |
 | [nexo-analytics](https://github.com/Lvc4br/nexo-analytics) | Plataforma de analytics e telemetria | Em desenvolvimento; implantação pública não confirmada |
 | [Portal-CPS-Web](https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web) | Projeto acadêmico colaborativo de portal | Protótipo independente; sem autenticação editorial ou integração institucional |
+| [NSA 2.0 + Portal CPS](https://github.com/Lvc4br/NSA-teste) / [Portal-CPS-Web](https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web) | Macroprojeto acadêmico de TCC | Planejado/protótipos separados; não é um sistema institucional integrado |
 
 ## 2. Ferramentas e produtos especializados
 
