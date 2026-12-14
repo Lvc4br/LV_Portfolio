@@ -286,3 +286,18 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - Permanecem abertas PRs Dependabot #147–#151. Seus checks nos HEADs observados passaram, mas os commits-base estão defasados em relação à main atual; revisar/atualizar a base e repetir CI antes de qualquer merge.
 - A branch `main` ainda não tem proteção confirmada. O frontend está publicado; o produto full-stack não está concluído: backend real não está implantado/conectado, Neon segue arquivado/suspenso, OCI Object Storage/round-trip GLB e admin/MFA em produção não foram validados, e QA visual/browser/WebGL/acessibilidade ainda requer execução.
 - Nenhuma migration de produção, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.
+
+
+## 19. Baseline após reconciliação de dependências — 14/12/2026
+
+- **Main atual:** `9813dce03f599d8c05c7b9044e143e9b92428211`.
+- PR #158 integrada: atualizou SQLAlchemy, Alembic, email-validator e pyotp a partir da main atual. Backend CI da PR #158 passou: 90 testes passaram e 2 foram ignorados no conjunto SQLite; PostgreSQL integration, upgrade/downgrade/reapply das migrations 0001–0010, Docker image build e pip-audit passaram. A auditoria retornou `No known vulnerabilities found`.
+- PR #159 integrada: atualizou `@testing-library/user-event` para 14.6.15 e `jsdom` para 31.1.0, lockfile e testes associados. CI passou com 212 testes Vitest em 32 arquivos, lint, auditorias, build de produção e build GitHub Pages.
+- PRs Dependabot antigas #147, #148, #150 e #151 foram encerradas como supersedidas pela PR #158; #149 foi encerrada como supersedida pela PR #159. Na última consulta não havia PRs abertas.
+- CI pós-merge #49310889554 passou; GitHub Pages #49310889558 passou (build e deploy).
+- Vercel Production deployment `dpl_3CTM9Rfn5iRMvjjaDhNDDuHPCYqn` está `READY` no SHA atual e o alias oficial `luca-toniolo.vercel.app` está associado.
+- Production HTTP smoke #49310934830: **44/44 checks**, 0 falhas, no domínio oficial.
+- Consulta de runtime errors Vercel nas últimas 24 horas: nenhum erro encontrado.
+- Curadoria do portfólio: 27 entradas, 5 principais, 5 ferramentas e 17 estudos; inventário dos 24 repositórios em [PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md](PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md). PR #157 adicionou links de demonstração documentados nos READMEs da Galeria e do Game da Tabuada; a disponibilidade dessas URLs não foi confirmada independentemente.
+- **Ainda não é V1.0.0 concluído:** backend real não está implantado/conectado; Neon segue arquivado/suspenso e sem revalidação SQL live; OCI Object Storage e fluxo upload→publicação→viewer GLB não foram testados; MFA/admin de produção não foi validado; QA visual/browser/WebGL/acessibilidade requer execução; branch protection de `main` não está confirmada.
+- Nenhuma migration no Neon principal, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.
