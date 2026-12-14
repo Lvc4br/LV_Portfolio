@@ -52,6 +52,9 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
     expect(screen.getByText("Nascimento do repositório")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /01 \/ visão e concepção/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /como os módulos se conectam/i })).toBeInTheDocument();
+    expect(screen.getByText("10 relações mapeadas")).toBeInTheDocument();
+    expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
     expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
   });
