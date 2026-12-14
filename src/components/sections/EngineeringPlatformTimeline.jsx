@@ -1,0 +1,83 @@
+import { useMemo, useState } from "react";
+import timeline from "../data/engineeringPlatformTimeline.json";
+
+const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
+
+export default function EngineeringPlatformTimeline() {
+  const [area, setArea] = useState("Todas");
+  const [query, setQuery] = useState("");
+  const areas = useMemo(() => [...new Set(timeline.events.map((event) => event.area))], []);
+  const events = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
+    return timeline.events.filter((event) => {
+      const matchesArea = area === "Todas" || event.area === area;
+      const searchable = [event.title, event.summary, event.phase, event.area, event.status].join(" ").toLocaleLowerCase("pt-BR");
+      return matchesArea && (!normalizedQuery || searchable.includes(normalizedQuery));
+    });
+  }, [area, query]);
+
+  return (
+    <section className="section ep-timeline" aria-labelledby="ep-timeline-title">
+      <div className="container">
+        <div className="ep-timeline__heading">
+          <div>
+            <p className="eyebrow">Estudo de caso · Engenharia de software</p>
+            <h2 id="ep-timeline-title" className="section-title">Da visão à plataforma.</h2>
+            <p className="section-copy">Uma árvore cronológica da evolução do Engineering Platform, reconstruída a partir do histórico versionado e dos documentos do projeto.</p>
+          </div>
+          <a className="ep-timeline__repo" href={REPOSITORY_URL} target="_blank" rel="noreferrer">Repositório no GitHub ↗</a>
+        </div>
+
+        <div className="ep-timeline__metrics" aria-label="Resumo do histórico">
+          <div><strong>{timeline.events.length}</strong><span>marcos agrupados</span></div>
+          <div><strong>{timeline.sourceScope.observedCommitCount.toLocaleString("pt-BR")}</strong><span>commits observados*</span></div>
+          <div><strong>{areas.length}</strong><span>áreas representadas</span></div>
+        </div>
+
+        <div className="ep-timeline__filters">
+          <label>
+            <span>Filtrar por área</span>
+            <select value={area} onChange={(event) => setArea(event.target.value)}>
+              <option>Todas</option>
+              {areas.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="ep-timeline__search">
+            <span>Buscar na árvore</span>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Ex.: CAD, BIM, segurança…" />
+          </label>
+          <p className="ep-timeline__result" role="status">{events.length} de {timeline.events.length} marcos</p>
+        </div>
+
+        {events.length ? (
+          <ol className="ep-timeline__list">
+            {events.map((event, index) => (
+              <li className="ep-timeline__item" key={event.id}>
+                <span className="ep-timeline__node" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <article className="ep-timeline__card">
+                  <div className="ep-timeline__meta"><time>{event.date}</time><span>{event.phase}</span></div>
+                  <h3>{event.title}</h3>
+                  <p>{event.summary}</p>
+                  <div className="ep-timeline__tags"><span>{event.area}</span><span>{event.status}</span></div>
+                  <details>
+                    <summary>Explorar evidências e commits <span aria-hidden="true">＋</span></summary>
+                    <p className="ep-timeline__evidence-note">Os links abaixo apontam para registros no Git. Eles comprovam alterações versionadas, não necessariamente execução ou validação em ambiente real.</p>
+                    <ul className="ep-timeline__commits">
+                      {event.commits.map((commit) => (
+                        <li key={commit}><a href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>Ver commit ↗</span></a></li>
+                      ))}
+                    </ul>
+                  </details>
+                </article>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="ep-timeline__empty">Nenhum marco corresponde a esse filtro. Ajuste a área ou a busca.</p>
+        )}
+
+        <p className="ep-timeline__disclaimer">* Fotografia da branch <code>{timeline.branch}</code> consultada em {timeline.snapshotDate}. Os {timeline.sourceScope.observedCommitCount.toLocaleString("pt-BR")} commits são uma contagem do histórico observado, não uma contagem de funcionalidades prontas. A origem da ideia antecede o primeiro commit e não recebe uma data presumida aqui.</p>
+      </div>
+    </section>
+  );
+}
