@@ -135,7 +135,7 @@ describe("portfolio journey pages", () => {
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
-    expect(screen.getByText(/IFC import/export, round-trip, migrações e fixtures reais/i)).toBeInTheDocument();
+    expect(screen.getByText(/IFC import\/export, round-trip, migrações e fixtures reais/i)).toBeInTheDocument();
     expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico da tesselação OCCT para o medidor de malha/i)).toBeInTheDocument();
