@@ -12,14 +12,14 @@ async function request(target, expectedStatus = 200) {
   } catch (error) {
     const detail = error?.name === "TimeoutError" || error?.name === "AbortError"
       ? "request timed out"
-      : \`network request failed (\${error?.name || "Error"})\`;
+      : "network request failed (" + (error?.name || "Error") + ")";
     checks.push({ url: url.href, status: null, expectedStatus, ok: false, error: detail });
     failures.push(url.pathname + ": " + detail);
     return null;
   }
   const ok = response.status === expectedStatus;
   checks.push({ url: url.href, status: response.status, expectedStatus, ok });
-  if (!ok) failures.push(url.pathname + \`: expected HTTP \${expectedStatus}, received \${response.status}\`);
+  if (!ok) failures.push(url.pathname + ": expected HTTP " + expectedStatus + ", received " + response.status);
   return response;
 }
 
