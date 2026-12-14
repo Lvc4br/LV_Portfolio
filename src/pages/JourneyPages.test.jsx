@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -136,7 +136,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
     expect(screen.getByText(/IFC import\/export, round-trip, migrações e fixtures reais/i)).toBeInTheDocument();
-    expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
+    expect(screen.getByText(/Schema BIM 0\.4\.0 e persistência nativa v3 com leitura v1\/v2/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico da tesselação OCCT para o medidor de malha/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
@@ -162,8 +162,10 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /o que deu errado — e o que aprendemos/i })).toBeInTheDocument();
     expect(screen.getByText("12 registros internos · 4 lições externas")).toBeInTheDocument();
     expect(screen.getAllByText("Handlers e implementações duplicados no viewport Qt").length).toBeGreaterThan(0);
-    await user.click(screen.getByText(/ver observação e aplicação/i));
-    expect(screen.getAllByText(/bloco antigo duplicado removido no commit 7b82447/i).length).toBeGreaterThan(0);
+    const duplicateHandlerCard = screen.getByText("Handlers e implementações duplicados no viewport Qt").closest("article");
+    expect(duplicateHandlerCard).not.toBeNull();
+    await user.click(within(duplicateHandlerCard).getByText(/ver causa, correção e prevenção/i));
+    expect(within(duplicateHandlerCard).getByText(/bloco antigo duplicado removido no commit 7b82447/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getAllByText("IFC não qualificado e ponte BIM–M3 unidirecional").length).toBeGreaterThan(0);
     expect(screen.queryByText("Handlers e implementações duplicados no viewport Qt")).not.toBeInTheDocument();
