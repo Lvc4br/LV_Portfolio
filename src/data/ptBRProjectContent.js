@@ -310,7 +310,6 @@ export const ptBRProjectContent = {
       { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem áudio ainda está pendente de geração e verificação; por isso, o portfólio não incorpora nem promete esse vídeo." }
     ]
   },
-,
 
   "sorveteria-etec": {
     title: "Sorveteria — Site acadêmico",
