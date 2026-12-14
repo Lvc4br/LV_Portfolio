@@ -123,6 +123,20 @@ describe("dynamic project prerendering", () => {
       const sitemap = await readFile(join(cwd, "dist", "sitemap.xml"), "utf8");
       expect(sitemap).toContain("https://portfolio.example.test/");
       expect(sitemap).not.toContain("/work/code/ci-dynamic-project");
+
+      const publishedStudyIds = [
+        "mouse-target",
+        "galeria-fotos",
+        "game-tabuada",
+        "aprendizado-escolar-2025",
+        "csharp-learning",
+        "sorveteria-etec",
+      ];
+      for (const id of publishedStudyIds) {
+        expect(sitemap).toContain(`https://portfolio.example.test/work/code/${id}`);
+        const routeHtml = await readFile(join(cwd, "dist", "work", "code", id, "index.html"), "utf8");
+        expect(routeHtml).toContain("<title>");
+      }
       await expect(readFile(join(cwd, "dist", "index.html"), "utf8")).resolves.toContain("<title>Luca Toniolo — 3D × Código</title>");
     } finally {
       await new Promise((resolve) => server.close(resolve));

@@ -61,3 +61,18 @@ jobs:
       - name: Deploy preview to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Checkout preview smoke checks
+        uses: actions/checkout@v7
+        with:
+          ref: preview/github-pages
+
+      - name: Setup Node.js for HTTP smoke checks
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Verify published routes and assets
+        run: node scripts/smoke-pages-preview.mjs
+        env:
+          SMOKE_BASE_URL: ${{ steps.deployment.outputs.page_url }}
