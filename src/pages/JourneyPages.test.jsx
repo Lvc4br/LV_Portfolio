@@ -117,7 +117,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("IFC não qualificado e ponte BIM–M3 unidirecional")).toBeInTheDocument();
     expect(screen.queryByText("Handlers e implementações duplicados no viewport Qt")).not.toBeInTheDocument();
     expect(screen.getByText(/advisories Bentley demonstram o peso de dependências transitivas/i)).toBeInTheDocument();
-    expect(screen.getByText(/não prova que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
+    expect(screen.getByText(/não prova que todas as versões\/clientes foram afetados nem que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
   });
 
   it("updates real material parameters and restores their defaults", async () => {
