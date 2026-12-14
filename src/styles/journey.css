@@ -540,3 +540,41 @@
   .ep-maturity-audit__heading { align-items:flex-start; flex-direction:column; }
   .ep-maturity-audit__list, .ep-maturity-audit__rules { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Engineering Platform — grafo de dependências entre módulos M1–M12. */
+.ep-dependency-graph { margin-top: 76px; padding-top: 44px; border-top: 1px solid var(--line); }
+.ep-dependency-graph__heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.ep-dependency-graph__heading h3 { max-width: 720px; margin-top: 12px; font-size: clamp(25px, 3vw, 38px); letter-spacing: -.045em; }
+.ep-dependency-graph__heading > span { color: var(--accent); font: 11px var(--mono); }
+.ep-dependency-graph__intro { max-width: 850px; margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+.ep-dependency-graph__legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.ep-dependency-graph__legend span, .ep-dependency-graph__type { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--line); font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.ep-dependency-graph__legend .is-required, .ep-dependency-graph__type.is-required { border-color: rgba(225,170,95,.55); color: #d9a86a; }
+.ep-dependency-graph__legend .is-integration, .ep-dependency-graph__type.is-integration { border-color: rgba(103,166,190,.55); color: #78b5ca; }
+.ep-dependency-graph__legend .is-governance, .ep-dependency-graph__type.is-governance { border-color: rgba(177,145,205,.55); color: #b99bd0; }
+.ep-dependency-graph__legend .is-sequence, .ep-dependency-graph__type.is-sequence { border-color: rgba(150,160,170,.5); color: var(--muted); }
+.ep-dependency-graph__nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ep-dependency-graph__node { min-width: 0; padding: 18px; border: 1px solid var(--line); background: var(--surface); }
+.ep-dependency-graph__node > div { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.ep-dependency-graph__node > div > span { color: var(--accent); font: 12px var(--mono); }
+.ep-dependency-graph__node > div > small, .ep-dependency-graph__node > p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.ep-dependency-graph__node h4 { margin: 14px 0 8px; font-size: 16px; }
+.ep-dependency-graph__node ul { display: grid; gap: 7px; margin-top: 14px; padding: 0; list-style: none; }
+.ep-dependency-graph__node li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
+.ep-dependency-graph__node li strong { font: 11px var(--mono); }
+.ep-dependency-graph__node li small { overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.ep-dependency-graph__type { padding: 3px 5px; font-size: 8px; }
+.ep-dependency-graph__relations, .ep-dependency-graph__blockers { margin-top: 34px; }
+.ep-dependency-graph__relations h4, .ep-dependency-graph__blockers h4 { margin-bottom: 14px; font-size: 17px; }
+.ep-dependency-graph__relations article, .ep-dependency-graph__blockers article { padding: 16px 0; border-top: 1px solid var(--line); }
+.ep-dependency-graph__relations article > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ep-dependency-graph__relations article > div > strong { font: 13px var(--mono); }
+.ep-dependency-graph__relations article > div > small, .ep-dependency-graph__relations article > small { color: var(--muted); font-size: 11px; }
+.ep-dependency-graph__relations article p, .ep-dependency-graph__blockers article p { max-width: 950px; margin: 9px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ep-dependency-graph__blockers article > strong { font-size: 13px; }
+.ep-dependency-graph__semantics { display: grid; gap: 7px; margin: 26px 0; padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.ep-dependency-graph__source { padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.ep-dependency-graph__source a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .ep-dependency-graph__nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .ep-dependency-graph__heading { align-items: flex-start; flex-direction: column; } .ep-dependency-graph__nodes { grid-template-columns: minmax(0, 1fr); } .ep-dependency-graph__node li { grid-template-columns: auto auto minmax(0, 1fr); } }
