@@ -179,3 +179,7 @@ Este repositório e seus conteúdos originais estão sob licença proprietária 
 ## Uso de IA
 
 Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código incorporado.
+
+## Engineering Platform — árvore de evolução
+
+A página **Experiência** inclui uma árvore cronológica, relações arquiteturais e um explorador dos módulos **M1–M12**. Cada módulo apresenta objetivo, escopo versionado, lacunas conhecidas e commits de referência. Os estados distinguem documentação, implementação parcial e validação; commits não são tratados como prova automática de execução ou qualidade. A base estruturada está em [`src/data/engineeringPlatformTimeline.json`](src/data/engineeringPlatformTimeline.json) e [`src/data/engineeringPlatformModules.json`](src/data/engineeringPlatformModules.json).
