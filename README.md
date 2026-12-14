@@ -194,3 +194,10 @@ O explorador da página **Experiência** inclui um plano de conclusão por módu
 A árvore também apresenta um histórico de decisões técnicas por módulo, com problema, decisão, justificativa, implementação registrada, correções, impactos e documentos-fonte. O primeiro recorte reúne 10 decisões de M1, M2, M4, M5, M6, M9 e M10–M12. Alternativas só aparecem quando a documentação consultada as registra; ausência de registro não é tratada como prova de que não foram avaliadas.
 
 A seção distingue decisão documentada, implementação e teste escrito. Testes escritos não são apresentados como executados, e decisões provisórias — especialmente as fundações tecnológicas do M2 — continuam explicitamente provisórias. Dataset: [engineeringPlatformDecisionHistory.json](src/data/engineeringPlatformDecisionHistory.json).
+
+
+### Registro de falhas, vulnerabilidades e aprendizado competitivo
+
+A árvore de desenvolvimento inclui um registro estruturado de 12 itens internos e 4 lições competitivas. Cada ocorrência interna diferencia categoria, severidade, evidência, causa/contexto, correção ou mitigação, teste de regressão, aprendizado e estado atual. As lições externas apontam para advisories e notas públicas de Autodesk, Bentley e Graphisoft; são usadas para aprender sobre classes de risco, nunca como prova de que a Engineering Platform tenha as mesmas vulnerabilidades.
+
+O registro separa defeitos, vulnerabilidades, riscos, limitações e incidentes. Correção registrada não significa validação executada; teste escrito não significa teste aprovado. Dataset: [engineeringPlatformFailureLearning.json](src/data/engineeringPlatformFailure.json).
