@@ -35,6 +35,15 @@ export function handleViewerKeyboardShortcut(event, controls) {
   return true;
 }
 
+export function isPointerInsideViewerBounds(event, element) {
+  if (!element || !Number.isFinite(event?.clientX) || !Number.isFinite(event?.clientY)) return false;
+  const bounds = element.getBoundingClientRect();
+  return event.clientX >= bounds.left
+    && event.clientX <= bounds.right
+    && event.clientY >= bounds.top
+    && event.clientY <= bounds.bottom;
+}
+
 export function getViewerPixelRatio(devicePixelRatio = 1, viewportWidth = 1024) {
   const safeRatio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   return Math.min(safeRatio, viewportWidth <= 760 ? 1.25 : 1.5);
@@ -81,7 +90,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
   let benchmarkFrame = null, benchmarkActive = false, benchmarkResolve = null;
   let isInViewport = true, pageVisible = !document.hidden, visibilityHandler = null;
   let pmrem = null, environmentTarget = null, environmentScene = null, floor = null;
-  let controlChangeHandler = null, contextLostHandler = null, keyboardHandler = null;
+  let controlChangeHandler = null, contextLostHandler = null, keyboardHandler = null, wheelBoundaryHandler = null;
   const lights = [];
   const animationActions = [];
   const animations = [];
@@ -114,6 +123,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     if (visibilityHandler) document.removeEventListener("visibilitychange", visibilityHandler);
     if (controls && controlChangeHandler) controls.removeEventListener("change", controlChangeHandler);
     if (keyboardHandler) renderer?.domElement?.removeEventListener("keydown", keyboardHandler);
+    if (wheelBoundaryHandler) renderer?.domElement?.removeEventListener("wheel", wheelBoundaryHandler, true);
     controls?.dispose?.();
     disposeSceneResources(root);
     if (grid) { grid.geometry?.dispose?.(); (Array.isArray(grid.material) ? grid.material : [grid.material]).filter(Boolean).forEach(m => m.dispose?.()); }
@@ -233,6 +243,15 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     camera.updateProjectionMatrix();
     camera.position.set(distance*0.72,distance*0.52,distance);
     camera.near = Math.max(radius/100,0.001); camera.far = radius*100; camera.updateProjectionMatrix();
+    // OrbitControls may retain pointer capture after a drag. In that case a
+    // wheel event can still target the canvas even after the pointer leaves it.
+    // Let the browser scroll the page instead of zooming the model in that case.
+    wheelBoundaryHandler = (event) => {
+      if (!isPointerInsideViewerBounds(event, renderer.domElement)) {
+        event.stopImmediatePropagation();
+      }
+    };
+    renderer.domElement.addEventListener("wheel", wheelBoundaryHandler, { capture: true, passive: true });
     controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.dampingFactor = 0.06; controls.screenSpacePanning = true;
     controls.minDistance = Math.max(radius*1.05,camera.near*10); controls.maxDistance = Math.max(controls.minDistance*2,radius*12);
     controls.target.copy(bounds.getCenter(new THREE.Vector3())); controls.update(); controls.saveState();
