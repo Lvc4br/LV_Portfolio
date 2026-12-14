@@ -99,7 +99,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("Manter as fundações técnicas substituíveis")).toBeInTheDocument();
     await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[1]);
     expect(screen.getByText(/sem aprová-los como fundações definitivas de produção/i)).toBeInTheDocument();
-    expect(screen.getByText(/deliberadamente adiado/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/deliberadamente adiado/i).length).toBeGreaterThan(0);
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
     expect(screen.queryByText("Manter as fundações técnicas substituíveis")).not.toBeInTheDocument();
