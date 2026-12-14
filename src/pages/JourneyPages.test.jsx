@@ -28,7 +28,7 @@ describe("portfolio journey pages", () => {
   it("describes academic work and links to the professional journey", () => {
     render(<MemoryRouter><Academic /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
-    expect(screen.getByText("Ainda não iniciado")).toBeInTheDocument();
+    expect(screen.getByText("Planejamento · aprovação pendente")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
   });
 
