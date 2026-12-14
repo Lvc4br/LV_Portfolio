@@ -209,3 +209,18 @@ A página **Experiência** também apresenta uma auditoria de seis trilhas de mu
 
 
 A auditoria foi ampliada para **16 trilhas** cobrindo M3–M12. Para M5/M6 e M7/M10/M11/M12, os eventos foram vinculados a hashes e arquivos específicos consultados no Git. Para M8 e M9, a documentação de estado sustenta a classificação de maturidade, mas o recorte consultado não permite atribuir commits específicos sem inferência; por isso, os campos de commits permanecem vazios. As lacunas continuam visíveis como abertas, e a ausência de evidência não é convertida em conclusão.
+
+
+## Engineering Platform — árvore de dependências M1–M12
+
+A página **Experiência** inclui uma segunda camada de leitura da árvore do Engineering Platform: o grafo de dependências técnicas e gates de conclusão entre os doze módulos. Ele complementa a timeline histórica (que registra eventos e commits) sem confundir cronologia com dependência.
+
+- **Pré-condição:** requisito para a capacidade completa descrita.
+- **Integração:** relação de consumo/integração entre domínios; pode haver protótipos parciais sem integração concluída.
+- **Governança:** gate de segurança, confiança ou autorização.
+- **Sequência recomendada:** ordem de qualificação, não bloqueio técnico absoluto.
+- Os nove gates listados para M4–M12 resumem os critérios ainda pendentes no roadmap de 14/12/2026; não são prova de falha em execução.
+- O grafo explica explicitamente que M5 amplia a geometria/quantitativos de M6 sem bloquear todo o protótipo BIM, e que M7 pode orquestrar análises M8 sem ser requisito para o solver experimental isolado.
+- Fonte de dados: `src/data/engineeringPlatformDependencyGraph.json`; fontes de estado: [roadmap M1–M12](https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md) e [registro vivo de pendências](https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md).
+
+O grafo é uma interpretação documentada do roadmap. Não declara integração, build, teste aprovado, validação profissional ou release que não tenham evidência própria.
