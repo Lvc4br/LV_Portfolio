@@ -1,0 +1,336 @@
+{
+  "schemaVersion": "1.0.0",
+  "reviewedAt": "2026-12-14",
+  "sourceRepository": "Lvc4br/engineering-platform",
+  "sourceCommit": "8e837ce96da8a27702922edb2f475bac96d3334a",
+  "note": "Histórico reconstruído de documentos versionados. Alternativas só são listadas quando a fonte as registra. Ausência de alternativa registrada não significa que nenhuma tenha sido considerada. Níveis de evidência distinguem decisão documental, implementação, teste escrito e validação executada.",
+  "evidenceLevels": [
+    {
+      "id": "documented",
+      "label": "Decisão/documentação registrada"
+    },
+    {
+      "id": "implemented",
+      "label": "Implementação registrada"
+    },
+    {
+      "id": "tested-written",
+      "label": "Teste escrito; execução pendente"
+    },
+    {
+      "id": "tested-executed",
+      "label": "Teste executado"
+    },
+    {
+      "id": "validated",
+      "label": "Validado em ambiente representativo"
+    },
+    {
+      "id": "released",
+      "label": "Liberado"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision-m1-requirements-traceability",
+      "moduleId": "M1",
+      "date": "2026-12-12",
+      "title": "Transformar a visão em requisitos rastreáveis",
+      "problem": "A ambição de uma plataforma para Construction, Creative e Industrial precisava ser convertida em escopo verificável, sem confundir visão de longo prazo com capacidade entregue.",
+      "decision": "Estabelecer M1 como baseline documental de descoberta, requisitos, cenários, riscos, normas, licenças, segurança e interoperabilidade, com rastreabilidade entre necessidades e trabalho técnico.",
+      "rationale": "Um escopo rastreável permite priorizar, revisar mudanças e impedir que objetivos amplos sejam apresentados como funcionalidades prontas.",
+      "alternatives": [],
+      "implementation": "Pesquisa, requisitos, cenários e matriz de rastreabilidade registrados; M1 consta como concluído e aceito no relatório consolidado.",
+      "corrections": "O histórico posterior reforça a separação entre visão, estado documentado, implementação e validação.",
+      "impacts": [
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "evidenceLevel": "documented",
+      "sources": [
+        {
+          "label": "Relatório de mudanças M1–M4",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-mudancas-e-opcoes-m1-a-m4-2026-12-12.md"
+        },
+        {
+          "label": "Registro de decisões iniciais",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/decisions/registro-de-decisoes-iniciais.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m2-replaceable-foundations",
+      "moduleId": "M2",
+      "date": "2026-12-12",
+      "title": "Manter as fundações técnicas substituíveis",
+      "problem": "Escolher cedo bibliotecas para geometria, interface, renderização, persistência, intercâmbio e extensões poderia criar dependências irreversíveis antes de haver evidência suficiente.",
+      "decision": "Usar contratos explícitos e adapters; manter OCCT, Qt, renderer, storage e runtime de extensões como candidatos substituíveis, sem aprová-los como fundações definitivas de produção.",
+      "rationale": "As POCs tinham escopo, datasets e ambientes limitados. O ADR exige provas mais amplas, comparação, revisão de licença e testes representativos antes de promover candidatos.",
+      "alternatives": [
+        "Aprovar imediatamente um kernel geométrico como núcleo de produção — deliberadamente adiado.",
+        "Selecionar um backend gráfico definitivo — deliberadamente adiado.",
+        "Congelar o schema experimental ou snapshot de persistência como formato final — deliberadamente adiado."
+      ],
+      "implementation": "O ADR-0001 registra oito direções provisórias e as condições necessárias para aprovação final. A revisão de 14/12 mantém C++20 como base atual, mas preserva a substituibilidade dos demais componentes.",
+      "corrections": "A revisão de evidências corrigiu a rastreabilidade da versão Qt: a matriz citava Qt 6.12 LTS como candidato de investigação, enquanto o perfil desktop exigia Qt 6.8+; isso não comprova qualificação uniforme.",
+      "impacts": [
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "evidenceLevel": "documented",
+      "sources": [
+        {
+          "label": "ADR-0001 — fundações provisórias",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/decisions/ADR-0001-fundacoes-provisorias-m2.md"
+        },
+        {
+          "label": "Diretrizes arquiteturais",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/architecture/diretrizes-arquiteturais.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m2-hybrid-technology",
+      "moduleId": "M2",
+      "date": "2026-12-12",
+      "title": "Adotar liberdade tecnológica com arquitetura híbrida",
+      "problem": "A plataforma precisava evitar tanto a dependência rígida de um fornecedor quanto o custo injustificado de desenvolver tudo do zero.",
+      "decision": "Permitir adotar, adaptar, integrar, substituir ou desenvolver tecnologias próprias por subsistema, com base em requisitos, evidências, custo total, manutenção, licença e compatibilidade.",
+      "rationale": "A escolha deve ser específica para cada domínio e preservar a possibilidade real de substituição por contratos, interfaces e testes de conformidade.",
+      "alternatives": [],
+      "implementation": "A diretriz foi registrada no histórico de decisões e nas diretrizes arquiteturais; a stack listada permanece proposta de avaliação, não seleção final.",
+      "corrections": "O registro explicita que liberdade tecnológica não significa desenvolver todos os componentes internamente.",
+      "impacts": [
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "evidenceLevel": "documented",
+      "sources": [
+        {
+          "label": "Registro de decisões iniciais",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/decisions/registro-de-decisoes-iniciais.md"
+        },
+        {
+          "label": "Diretrizes arquiteturais",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/architecture/diretrizes-arquiteturais.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m4-command-history",
+      "moduleId": "M4",
+      "date": "2026-12-13",
+      "title": "Criar histórico CAD2D com semântica própria",
+      "problem": "Reutilizar diretamente o CommandBus M3 poderia tratar o modelo genérico de objetos como se já representasse todas as semânticas específicas do documento CAD2D.",
+      "decision": "Implementar uma fachada Cad2DHistory com operações nomeadas, snapshots antes/depois, detecção explícita de conflito, revisões monotônicas e regra de no-op sem histórico.",
+      "rationale": "A fachada impede mutações fora do registro de histórico. Snapshots priorizam clareza e reversibilidade na primeira versão, apesar do custo de memória reconhecido.",
+      "alternatives": [
+        "Reutilizar diretamente o CommandBus M3 antes de existir contrato semântico CAD2D completo — não adotado nesta etapa."
+      ],
+      "implementation": "Foram registrados undo/redo em memória, operações para camadas e entidades, testes para conflitos e sequências de undo/redo, e documentação das limitações.",
+      "corrections": "O próprio registro identifica que snapshots completos podem consumir RAM proporcional ao documento; agrupamento de comandos, persistência e integração multi-domínio continuam pendentes.",
+      "impacts": [
+        "M3",
+        "M4",
+        "M9"
+      ],
+      "evidenceLevel": "tested-written",
+      "sources": [
+        {
+          "label": "Relatório — histórico de comandos CAD2D",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m4-historico-cad2d-2026-12-13.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m4-noop-revisions",
+      "moduleId": "M4",
+      "date": "2026-12-13",
+      "title": "Não incrementar revisão em mutação sem efeito",
+      "problem": "replace_entity_geometry incrementava revisões mesmo quando a geometria recebida era idêntica à geometria armazenada.",
+      "decision": "Validar a geometria e comparar os valores por tipo; se não houver mudança efetiva, retornar sem alterar entidade, documento ou revisões.",
+      "rationale": "Revisões devem representar mudanças reais. Uma operação no-op não deve gerar estado novo nem consumir a sequência de revisão.",
+      "alternatives": [],
+      "implementation": "O relatório registra comparação explícita para segmento, círculo, arco e polilinha, além de teste de regressão.",
+      "corrections": "A comparação é exata, não fuzzy. O documento alerta que tolerância geométrica não deve definir no-op sem política explícita de normalização.",
+      "impacts": [
+        "M3",
+        "M4",
+        "M6",
+        "M7"
+      ],
+      "evidenceLevel": "tested-written",
+      "sources": [
+        {
+          "label": "Continuidade técnica M4/M5",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m4-m5-2026-12-13.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m5-occt-experimental-adapter",
+      "moduleId": "M5",
+      "date": "2026-12-13",
+      "title": "Manter tesselação OCCT como adapter experimental",
+      "problem": "A documentação do M5 continha afirmações contraditórias sobre a existência de tesselação real a partir de OCCT, além do risco de confundir índices transitórios de faces com identidade topológica persistente.",
+      "decision": "Documentar a tesselação OCCT como experimental e manter face-index:N como referência transitória, sem tratá-la como ID persistente ou interoperabilidade qualificada.",
+      "rationale": "A presença de um adapter no código não comprova compilação, execução, integração com viewport nem estabilidade de identidade topológica.",
+      "alternatives": [],
+      "implementation": "O README M5 foi corrigido para separar o adapter experimental do que continua ausente: viewport integrado, seleção topológica persistente, histórico paramétrico, assemblies e STEP qualificado.",
+      "corrections": "A correção documental removeu a contradição, mas não substitui build ou validação de runtime.",
+      "impacts": [
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "evidenceLevel": "implemented",
+      "sources": [
+        {
+          "label": "Continuidade técnica M4/M5",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m4-m5-2026-12-13.md"
+        },
+        {
+          "label": "README M5",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/m5/cad3d/README.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m6-semantic-bridge",
+      "moduleId": "M6",
+      "date": "2026-12-13",
+      "title": "Projetar BIM no modelo genérico M3 por adapter explícito",
+      "problem": "Era necessário conectar elementos BIM ao núcleo M3 sem afirmar que o modelo genérico já era uma serialização BIM nativa ou garantia de round-trip.",
+      "decision": "Criar make_m3_project_document com IDs namespaced, tipos semânticos preservados, relações explícitas, propriedades tipadas codificadas e unidade do projeto mapeada.",
+      "rationale": "O adapter reduz colisões por separadores e preserva tipos de propriedades, mantendo os limites da projeção explícitos.",
+      "alternatives": [],
+      "implementation": "O relatório registra o adapter, testes para elementos/relações/unidades/IDs/propriedades e inclusão condicional do núcleo M3 no CMake.",
+      "corrections": "A documentação ressalva que não há reidratação, migração de schema, IFC, sincronização incremental, round-trip ou preservação semântica além dos campos projetados.",
+      "impacts": [
+        "M3",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "evidenceLevel": "tested-written",
+      "sources": [
+        {
+          "label": "Continuidade M6 — ponte BIM/M3",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m6-bridge-m3-2026-12-13.md"
+        },
+        {
+          "label": "README M6",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/m6/bim/README.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m6-iterative-cycle-validation",
+      "moduleId": "M6",
+      "date": "2026-12-14",
+      "title": "Validar ciclos de grafos profundos sem recursão",
+      "problem": "A validação recursiva de ciclos estruturais poderia consumir a pilha de chamadas em hierarquias/agregações profundas.",
+      "decision": "Substituir DFS recursiva por ordenação topológica iterativa baseada em Kahn, preservando a rejeição de ciclos.",
+      "rationale": "A abordagem iterativa reduz dependência da profundidade da pilha e permite exercitar cadeias extensas.",
+      "alternatives": [
+        "Manter DFS recursiva — substituída para reduzir risco de estouro de pilha em grafos profundos."
+      ],
+      "implementation": "Foi registrado teste de regressão com cadeia de 50.000 elementos e uma aresta que fecha ciclo; a atualização posterior também elevou schema BIM para 0.3.0 e persistência para v2 com leitura v1.",
+      "corrections": "O teste e a alteração estão registrados no branch main, mas build e execução permanecem pendentes.",
+      "impacts": [
+        "M6",
+        "M7"
+      ],
+      "evidenceLevel": "tested-written",
+      "sources": [
+        {
+          "label": "Continuidade M6 — ponte BIM/M3",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m6-bridge-m3-2026-12-13.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m9-local-first-journal",
+      "moduleId": "M9",
+      "date": null,
+      "title": "Manter colaboração como evolução local-first com journal e merge",
+      "problem": "A colaboração precisa preservar edição local e evitar que conectividade permanente seja requisito para fluxos essenciais, sem ocultar conflitos.",
+      "decision": "A diretriz arquitetural define investigação de colaboração local-first, sincronização, concorrência, consistência, conflitos, locks quando necessários, versões e auditoria. O M9 atual é apenas protótipo de journal append-only e merge local.",
+      "rationale": "A arquitetura deve evitar sobrescritas silenciosas e distinguir protótipo local de colaboração distribuída real.",
+      "alternatives": [],
+      "implementation": "O registro de estado identifica journal append-only e merge local como protótipo; rede, autenticação, ACL, fsync e sincronização permanecem pendentes.",
+      "corrections": "Data específica da decisão M9 não localizada nos documentos consultados; registro mantido sem data inventada.",
+      "impacts": [
+        "M3",
+        "M7",
+        "M9",
+        "M10",
+        "M11"
+      ],
+      "evidenceLevel": "documented",
+      "sources": [
+        {
+          "label": "Diretrizes arquiteturais",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/architecture/diretrizes-arquiteturais.md"
+        },
+        {
+          "label": "Plano de conclusão M1–M12",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md"
+        }
+      ]
+    },
+    {
+      "id": "decision-m10-m12-fail-closed",
+      "moduleId": "M10",
+      "date": "2026-12-13",
+      "title": "Tratar confiança e elegibilidade com política fail-closed",
+      "problem": "Manifestos, permissões, aprovações e atestados podem ser interpretados indevidamente como isolamento ou segurança completa quando ainda faltam controles operacionais.",
+      "decision": "Manter políticas de confiança e elegibilidade restritivas por padrão; não inferir sandbox, revogação, isolamento ou release seguro a partir de manifesto e gate isolados.",
+      "rationale": "As fronteiras de segurança devem negar capacidades não comprovadas e exigir evidências específicas para promoção de maturidade.",
+      "alternatives": [],
+      "implementation": "O estado atual registra manifesto/policy e assinatura Ed25519 opcional em M10, aprovações one-use e callback local em M11, e gate/URI/atestado opcional em M12.",
+      "corrections": "Sandbox, trust chain, revogação, isolamento, ACL, auditoria persistente e pipeline de release continuam pendentes; esta decisão não significa que tais proteções estejam prontas.",
+      "impacts": [
+        "M9",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "evidenceLevel": "documented",
+      "sources": [
+        {
+          "label": "Continuidade M10–M12 — políticas fail-closed",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/continuidade-m10-m12-politicas-fail-closed-2026-12-13.md"
+        },
+        {
+          "label": "Threat model da plataforma",
+          "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/security/threat-model-engineering-platform-v1.md"
+        }
+      ]
+    }
+  ]
+}
