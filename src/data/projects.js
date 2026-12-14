@@ -526,7 +526,7 @@ public class A1 {
   },
   {
     id: "tcc-etec",
-    portfolioTier: "study",
+    portfolioTier: "flagship",
     number: "10",
     title: "Ecossistema Digital NSA 2.0 + Portal CPS",
     category: "Code",
@@ -695,7 +695,7 @@ public class A1 {
   },
   {
     id: "collaboration-platform",
-    portfolioTier: "flagship",
+    portfolioTier: "tool",
     number: "17",
     title: "Collaboration Platform",
     category: "Code",

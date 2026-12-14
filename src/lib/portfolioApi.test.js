@@ -150,6 +150,7 @@ describe("public portfolio project API", () => {
     expect(merged).toHaveLength(1);
     expect(merged[0]).toMatchObject({
       id: "new-3d-study",
+      portfolioTier: "study",
       title: "ATEM Mini Pro — revisão",
       area: "3d",
       status: "In progress",

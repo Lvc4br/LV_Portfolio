@@ -236,11 +236,11 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 
 ## 16. Baseline pós-PR #145 e curadoria de repositórios — 14/12/2026
 
-- **Baseline consultado antes desta PR:** `main` `819a252a598a380405a9c4ceec8d5a910032a2da`.
+- **Baseline atualizado após PR #154:** `main` `8a0547414dfb63f25f256c879f96f55073f44399`.
 - PR #145 está integrada. A execução Backend CI #49175726636 concluiu com sucesso: testes backend, integração PostgreSQL, downgrade/reaplicação de migrations, auditoria `pip-audit` e build da imagem Docker passaram.
 - A auditoria Python reportou `No known vulnerabilities found` na revisão validada. Isso é evidência do conjunto de dependências auditado naquele commit, não garantia permanente contra vulnerabilidades futuras.
 - Consulta da conta `Lvc4br` encontrou 24 repositórios. O inventário e a curadoria por categoria foram registrados em [PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md](PORTFOLIO-REPOSITORY-INVENTORY-2026-12-14.md).
-- A branch `portfolio/catalog-repository-audit` adiciona classificação de projeto principal/ferramenta/estudo, filtros no catálogo e cinco estudos recentes (MouseTarget, Galeria, Game da Tabuada, Aprendizado Escolar 2025 e MicroSoftLearn).
+- PR #154 está integrada. O catálogo contém 27 projetos classificados: 5 principais, 5 ferramentas e 17 estudos; inclui filtros combináveis por tipo, área e situação e cinco estudos recentes (MouseTarget, Galeria, Game da Tabuada, Aprendizado Escolar 2025 e MicroSoftLearn).
 - O Cadastro Índice Obras (repositório `ponte`) não foi exposto automaticamente na vitrine: a documentação do próprio repositório indica escopo específico da EGT. Exige revisão de confidencialidade/propriedade intelectual antes de divulgação pública.
 - Repositórios vazios, apenas documentais, privados sem assets e protótipos históricos foram mantidos fora da vitrine. A lista completa e os motivos estão no inventário.
 - O catálogo local permanece como fallback. A integração com API/backend em produção ainda não está confirmada; adicionar entradas no catálogo não sincroniza os demais repositórios automaticamente.
@@ -260,3 +260,16 @@ Checklist detalhado e estados por item: [V1.0.0 QA acceptance checklist](V1-RELE
 - O catálogo local permanece como fallback. A integração com API/backend em produção ainda não está confirmada; adicionar entradas no catálogo não sincroniza os demais repositórios automaticamente.
 - Bloqueadores V1.0.0 continuam: QA visual/browser/WebGL/acessibilidade, backend publicado e ligado ao frontend, estado live do Neon (branch arquivada/compute suspenso), armazenamento OCI e round-trip GLB, MFA/admin em produção, proteção de `main` e publicação/validação da revisão aprovada na Vercel.
 - Nenhuma migration no Neon principal, reativação de compute, alteração de secrets, provisionamento pago ou deploy de backend foi executado.
+
+
+## 17. Verificação pós-merge e produção — 14/12/2026
+
+- PR #154 foi integrada em `main` no commit `8a0547414dfb63f25f256c879f96f55073f44399`.
+- CI da PR #154 (#49307291244): lint, auditorias de dependências, **211 testes Vitest em 32 arquivos**, build de produção e build GitHub Pages passaram.
+- CI pós-merge #49307501062 passou; deploy GitHub Pages #49307500742 passou.
+- Vercel Production está `READY` no deployment `dpl_75eBNNkifHW5ZawKULPBhz3NuGWt`, source SHA `8a0547414dfb63f25f256c879f96f55073f44399`. O alias `luca-toniolo.vercel.app` está associado ao deployment.
+- Production HTTP smoke #49307545153 passou **44/44 checks**, 0 falhas, no domínio `https://luca-toniolo.vercel.app`.
+- Consulta de runtime errors da Vercel nas últimas 24 horas não encontrou erros.
+- Permanecem abertas PRs Dependabot #147–#151; os checks reportados para seus respectivos HEADs passaram, mas as PRs ainda precisam de revisão de base/compatibilidade antes de merge.
+- `main` continua sem proteção confirmada. QA visual/browser/WebGL, backend real conectado, Neon live, OCI/Object Storage e MFA/admin de produção continuam pendentes.
+- A publicação do frontend está confirmada; isso não equivale à conclusão full-stack do produto.
