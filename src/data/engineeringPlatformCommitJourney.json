@@ -1,0 +1,580 @@
+{
+  "schemaVersion": "1.0.0",
+  "reviewedAt": "2026-12-14",
+  "sourceSnapshot": "8e837ce96da8a27702922edb2f475bac96d3334a",
+  "policy": "A sequência abaixo agrupa alterações por trilha auditada, não inventa data de descoberta. Commit comprova versionamento, não execução ou validação. Commits sem entrada na auditoria não são apresentados como evidência de maturidade.",
+  "summary": {
+    "tracks": 16,
+    "commitReferences": 25,
+    "modules": [
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12"
+    ]
+  },
+  "tracks": [
+    {
+      "id": "AUD-M3-001",
+      "moduleId": "M3",
+      "title": "Recuperação após interrupção na rotação do backup",
+      "status": "test-written",
+      "context": "Foi registrado um cenário de interrupção entre a rotação do backup e a publicação do novo snapshot primário. A regressão exige recuperar a revisão mais recente e continuar salvando.",
+      "outcome": "Teste de recuperação adicionado ao conjunto de testes do FileProjectStore.",
+      "remaining": "Executar build/CTest em checkout limpo e qualificar comportamento nos sistemas operacionais suportados.",
+      "maturityBefore": "Cenário de recuperação documentado como risco de persistência.",
+      "maturityAfter": "Regressão reproduzível descrita em código de teste; resultado de execução ainda desconhecido.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "A fonte de acompanhamento descreve o cenário de falha, mas não identifica um commit original de descoberta.",
+      "commits": [
+        "f26d2c5490dfbc3fb8f2b254df3ca6042a6c32ec"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m2-m3",
+        "m3-m4",
+        "m3-m5",
+        "m3-m6",
+        "m3-m9",
+        "m3-m10"
+      ]
+    },
+    {
+      "id": "AUD-M3-002",
+      "moduleId": "M3",
+      "title": "Canonicalização da raiz para identidade consistente do lock",
+      "status": "corrected-unverified",
+      "context": "Instâncias cooperantes poderiam apontar para o mesmo diretório por aliases de symlink e acabar usando caminhos diferentes para o arquivo de lock.",
+      "outcome": "Raiz do FileProjectStore canonicalizada e teste condicional de aliases incluído.",
+      "remaining": "Executar teste e qualificar as garantias de lock entre processos e plataformas; o lock continua cooperativo.",
+      "maturityBefore": "Risco de identidade divergente de lock por alias de caminho.",
+      "maturityAfter": "Mitigação implementada e teste escrito; não equivale a garantia contra escritores externos não cooperativos.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "O registro explica a motivação, mas não associa a identificação inicial a um commit específico.",
+      "commits": [
+        "f973fde80568778e984cafe59d5b71a527dd32cc",
+        "19bf1c693e9ee1cb39589320bcdb4043f080ea75"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m2-m3",
+        "m3-m4",
+        "m3-m5",
+        "m3-m6",
+        "m3-m9",
+        "m3-m10"
+      ]
+    },
+    {
+      "id": "AUD-M3-003",
+      "moduleId": "M3",
+      "title": "Diagnósticos determinísticos na validação de arquivos nativos",
+      "status": "corrected-unverified",
+      "context": "Falhas ao inspecionar handles/descritores precisavam ser distinguidas de casos em que o arquivo foi inspecionado com sucesso, mas possui tipo ou atributos proibidos.",
+      "outcome": "Tratamento de erro corrigido nos caminhos nativos POSIX/Win32.",
+      "remaining": "Executar testes e revisar comportamento em Windows e POSIX com toolchains reais.",
+      "maturityBefore": "Diagnósticos potencialmente ambíguos em falhas de inspeção.",
+      "maturityAfter": "Correção versionada; validação integrada ainda pendente.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "A documentação registra a correção, mas não identifica o commit inicial em que o comportamento incorreto foi introduzido.",
+      "commits": [
+        "1584c10d43d423bcc0c21550d36488ce132ca246",
+        "656b614857803aaca74d5df520cd8221454589a1"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m2-m3",
+        "m3-m4",
+        "m3-m5",
+        "m3-m6",
+        "m3-m9",
+        "m3-m10"
+      ]
+    },
+    {
+      "id": "AUD-M4-001",
+      "moduleId": "M4",
+      "title": "Grips de anotações passam do domínio para o viewport",
+      "status": "implemented-unverified",
+      "context": "A edição de âncoras de texto e pontos de cotas foi construída em camadas: operação transacional, histórico Undo/Redo, testes de domínio, renderização e arraste no viewport Qt.",
+      "outcome": "Domínio/histórico, testes, visualização, arraste e preview com snap estão versionados. Fixtures foram isoladas após ajustes nos testes.",
+      "remaining": "Compilar Qt 6.8+, executar smoke e validar visualmente grips de texto e cotas, seleção, snap, Undo/Redo e persistência.",
+      "maturityBefore": "Grips de anotações sem fluxo completo de edição na interface.",
+      "maturityAfter": "Fluxo implementado em código do domínio e viewport; runtime ainda não qualificado.",
+      "evidenceLevel": "commits + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "A documentação não registra um commit de descoberta separado; a sequência abaixo representa implementação e cobertura, não a origem do problema.",
+      "commits": [
+        "95020ec07db85f8dcb165eb19b2eba0669497db0",
+        "889af4a2a5fd89e2c1f221478442355c5763f718",
+        "3131b49b082597ef46e86c5414fb558c141c5c3d",
+        "228f2e7dce11b088437e0ec620d6eee9b6dd7d7d",
+        "a327328f6f5ecd226826f978ecf63d0f3e41d28b",
+        "03279af423d1066634cb76d8c432378b1e59dc7f",
+        "d4cb478e4554c641cc161ab5c481f40ab732ab62",
+        "8cc84be81e6e6087d98be41d7def629d7717ed4c"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m4",
+        "m4-m6",
+        "m4-m12"
+      ]
+    },
+    {
+      "id": "AUD-M4-002",
+      "moduleId": "M4",
+      "title": "Smoke de arraste e Undo/Redo adicionado, mas não executado",
+      "status": "test-written",
+      "context": "O smoke automatizado foi ampliado para selecionar uma anotação, arrastar o grip de âncora e verificar Undo/Redo.",
+      "outcome": "Cenário de smoke versionado.",
+      "remaining": "Executar em ambiente com Qt 6.8+; confirmar enquadramento inicial e coordenadas do viewport; ampliar para cotas e demais operações.",
+      "maturityBefore": "Fluxo de interação sem smoke automatizado específico.",
+      "maturityAfter": "Teste escrito; nenhuma aprovação de runtime pode ser inferida.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "Não há commit de descoberta de falha; trata-se de cobertura adicionada para um fluxo novo.",
+      "commits": [
+        "c3bd5740550503d2642b831ebe41ebead023e064"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m4",
+        "m4-m6",
+        "m4-m12"
+      ]
+    },
+    {
+      "id": "AUD-M4-003",
+      "moduleId": "M4",
+      "title": "Handlers duplicados removidos do viewport Qt",
+      "status": "corrected-unverified",
+      "context": "A revisão estática encontrou handlers de eventos duplicados no viewport. O bloco antigo foi removido.",
+      "outcome": "Bloco duplicado removido em commit dedicado.",
+      "remaining": "Executar build e smoke Qt para confirmar que a classe compila e os eventos mantêm o comportamento esperado.",
+      "maturityBefore": "Implementação duplicada detectada por revisão estática.",
+      "maturityAfter": "Correção versionada; confirmação em runtime pendente.",
+      "evidenceLevel": "commit + documentação de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "A fonte registra a descoberta em revisão estática, mas não informa um commit de introdução do código duplicado.",
+      "commits": [
+        "7b8244740e0afc5e34f59efdbc69af3449e3a079"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m4",
+        "m4-m6",
+        "m4-m12"
+      ]
+    },
+    {
+      "id": "AUD-M5-001",
+      "moduleId": "M5",
+      "title": "Inspeção de sólidos OCCT e medição de área de superfície",
+      "status": "implemented-unverified",
+      "context": "O adapter OCCT passou a expor inspeção de sólidos e cálculo de área de superfície B-Rep. A alteração é um incremento localizado no kernel, não um CAD 3D integrado.",
+      "outcome": "API e implementação de inspeção/medição B-Rep versionadas.",
+      "remaining": "Compilar com versões OCCT suportadas; validar sólidos degenerados, booleanas, orientação e resultados contra corpus independente; integrar viewport 3D, persistência e histórico paramétrico.",
+      "maturityBefore": "Adapter geométrico OCCT em estágio experimental, sem evidência de qualificação da medição.",
+      "maturityAfter": "Medição de área B-Rep implementada no adapter; execução e precisão independente não comprovadas.",
+      "evidenceLevel": "commits + relatório de estado + registro de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "Não há registro de um defeito original associado; estes commits representam a implementação da capacidade.",
+      "commits": [
+        "81fd7580464d28c30e51d16ff390575670040855",
+        "d5730b1fcb7909b7bd1602f57bfeb0296340a29a"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-pendencias-m1-m12-2026-12-13.md",
+      "relatedEdges": [
+        "m3-m5",
+        "m5-m6"
+      ]
+    },
+    {
+      "id": "AUD-M6-001",
+      "moduleId": "M6",
+      "title": "Quantitativos passam a verificar a revisão da geometria CAD",
+      "status": "corrected-unverified",
+      "context": "A validade de um quantitativo BIM depende da revisão geométrica que originou sua medição. O modelo passou a comparar a revisão registrada com a revisão CAD atual.",
+      "outcome": "Verificação de revisão CAD para quantitativos BIM versionada.",
+      "remaining": "Executar testes e validar cenários de alteração, remoção e reidratação de geometria; assegurar transações consistentes entre BIM e M3.",
+      "maturityBefore": "Risco de quantitativo permanecer associado a uma revisão geométrica antiga.",
+      "maturityAfter": "Verificação de frescor implementada; comportamento integrado ainda sem execução comprovada.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "A documentação descreve a regra de frescor, mas não aponta um commit específico de introdução de resultado obsoleto.",
+      "commits": [
+        "41a4f3e367def3648c45ae4e553c6f8e8182509c"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m6",
+        "m4-m6",
+        "m5-m6",
+        "m6-m7"
+      ]
+    },
+    {
+      "id": "AUD-M6-002",
+      "moduleId": "M6",
+      "title": "Vínculos geométricos CAD-BIM persistidos e sincronizados por revisão",
+      "status": "implemented-unverified",
+      "context": "Vínculos entre objetos BIM e geometria CAD passaram a ser gravados no formato de persistência BIM v3 e sincronizados com revisões CAD.",
+      "outcome": "Persistência de vínculos e sincronização com revisão CAD versionadas.",
+      "remaining": "Validar migração v1/v2, round-trip, restauração após falha, IDs ausentes e consistência transacional com M3; IFC import/export e sincronização bidirecional continuam pendentes.",
+      "maturityBefore": "Vínculos CAD-BIM com persistência e sincronização ainda incompletas.",
+      "maturityAfter": "Vínculos persistentes e sincronização por revisão presentes no código; interoperabilidade IFC não entregue.",
+      "evidenceLevel": "commits + relatório de estado",
+      "identifiedAt": null,
+      "identifiedNote": "Não há commit de descoberta de falha associado; são entregas incrementais documentadas.",
+      "commits": [
+        "3971df242605ebff39ef589d374fbc81bfa33a3b",
+        "778e8a5fe53b54b10f1268575b46219e6d5b74f7"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-estado-atual-2026-12-14.md",
+      "relatedEdges": [
+        "m3-m6",
+        "m4-m6",
+        "m5-m6",
+        "m6-m7"
+      ]
+    },
+    {
+      "id": "AUD-M6-003",
+      "moduleId": "M6",
+      "title": "Ponte de medição de malha fechada tem restrições topológicas",
+      "status": "open",
+      "context": "Foi adicionada uma ponte de medição BIM para malhas triangulares fechadas. A própria documentação alerta que a tesselação OCCT duplica vértices por face e que o medidor não deve assumir topologia compartilhada.",
+      "outcome": "Ponte inicial para malha fechada versionada, com restrições conhecidas.",
+      "remaining": "Integrar welding/topologia compartilhada de forma robusta; tratar múltiplas cascas, cavidades, auto-interseções e malhas gerais; validar quantitativos contra referência independente.",
+      "maturityBefore": "Sem ponte de medição de malha no BIM.",
+      "maturityAfter": "Protótipo restrito; não equivale a medição geral nem a quantitativos BIM profissionais.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "Limitação explicitada no relatório; não há commit de correção completa nem evidência de suporte geral.",
+      "commits": [
+        "a890b959b4ae23ddf9cdc6f90aad463875262d5e"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m6",
+        "m4-m6",
+        "m5-m6",
+        "m6-m7"
+      ]
+    },
+    {
+      "id": "AUD-M7-001",
+      "moduleId": "M7",
+      "title": "Executor de recomputação recebe cancelamento cooperativo",
+      "status": "implemented-unverified",
+      "context": "Um commit identificado como M7 adiciona cancelamento cooperativo ao executor de recomputação. O estado geral ainda descreve executor sequencial por callbacks.",
+      "outcome": "Contrato/caminho de cancelamento cooperativo versionado.",
+      "remaining": "Implementar scheduler determinístico e concorrente, limites de recursos, checkpoints, persistência/retomada, cache, observabilidade e integração CAD/BIM; testar cancelamento em falhas e concorrência.",
+      "maturityBefore": "Executor sequencial inicial com callbacks e rollback por callbacks.",
+      "maturityAfter": "Cancelamento cooperativo adicionado; scheduler durável/concorrente permanece ausente.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "Não há evento de defeito inicial associado; o commit documenta a introdução de uma capacidade.",
+      "commits": [
+        "e5398466d0623a5b68848289d8322bb396a623a3"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-pendencias-m1-m12-2026-12-13.md",
+      "relatedEdges": [
+        "m6-m7",
+        "m7-m8"
+      ]
+    },
+    {
+      "id": "AUD-M8-001",
+      "moduleId": "M8",
+      "title": "Solver de treliças 2D permanece experimental e sem validação profissional",
+      "status": "open",
+      "context": "A documentação descreve solver linear-elástico restrito a treliças 2D. Não há evidência documental suficiente no recorte de commits consultado para atribuir uma sequência de implementação ou correção a hashes específicos.",
+      "outcome": "Capacidade experimental e limites de uso documentados.",
+      "remaining": "Definir unidades, materiais, vínculos, cargas e combinações; verificar estabilidade/singularidade/convergência; comparar com datasets e ferramentas independentes; registrar hipóteses/proveniência e obter revisão profissional. Não usar para projeto executivo.",
+      "maturityBefore": "Não reconstruído com granularidade suficiente nesta auditoria.",
+      "maturityAfter": "Solver restrito documentado como experimental; não é ferramenta de cálculo profissional.",
+      "evidenceLevel": "relatório de pendências + registro de estado",
+      "identifiedAt": null,
+      "identifiedNote": "Data/commit de origem não determinado neste recorte. A maturidade abaixo é documental, não uma reconstrução completa do histórico Git.",
+      "commits": [],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-pendencias-m1-m12-2026-12-13.md",
+      "relatedEdges": [
+        "m7-m8"
+      ]
+    },
+    {
+      "id": "AUD-M9-001",
+      "moduleId": "M9",
+      "title": "Merge local e journal append-only não equivalem a colaboração em rede",
+      "status": "open",
+      "context": "O estado documentado inclui merge local de três vias e journal append-only com limites de recuperação. Autenticação, autorização, protocolo de rede e sincronização multiusuário continuam ausentes.",
+      "outcome": "Capacidades locais e limites de recuperação documentados.",
+      "remaining": "Adicionar identidade, autenticação, autorização, transporte, sincronização offline, locks interprocesso, durabilidade fsync, resolução de conflitos, auditoria e testes em rede instável.",
+      "maturityBefore": "Não reconstruído com granularidade suficiente neste recorte.",
+      "maturityAfter": "Protótipo local; nenhuma colaboração em rede pode ser anunciada.",
+      "evidenceLevel": "relatório de pendências + registro de estado",
+      "identifiedAt": null,
+      "identifiedNote": "O evento histórico agrupa M7–M12; não foi possível atribuir hashes específicos ao M9 sem inferir a associação.",
+      "commits": [],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m9"
+      ]
+    },
+    {
+      "id": "AUD-M10-001",
+      "moduleId": "M10",
+      "title": "Manifestos assinados vazios tratados com segurança",
+      "status": "corrected-unverified",
+      "context": "Um commit de correção trata manifestos assinados vazios no código de assinatura de extensões.",
+      "outcome": "Tratamento de manifestos vazios alterado no verificador de assinatura.",
+      "remaining": "Adicionar/confirmar regressões executadas; completar cadeia de confiança, publisher, assinatura de pacote, revogação e sandbox/runtime isolation. Não executar extensões não confiáveis no processo principal.",
+      "maturityBefore": "Tratamento de manifesto vazio não descrito em detalhe no relatório.",
+      "maturityAfter": "Correção localizada versionada; segurança de extensões continua sem sandbox e sem cadeia de confiança completa.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "O commit identifica a correção, mas não registra quando ou em qual commit o caso incorreto foi introduzido.",
+      "commits": [
+        "c2d66cf9bc364d22490fc8f210cb62d0a38c6fc8"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m3-m10",
+        "m10-m11"
+      ]
+    },
+    {
+      "id": "AUD-M11-001",
+      "moduleId": "M11",
+      "title": "Política declarativa de ações auditáveis adicionada",
+      "status": "implemented-unverified",
+      "context": "Foi introduzida uma política de ações de automação com allowlist. O registro de pendências também descreve aprovações one-use e executor local por callback.",
+      "outcome": "Contrato de política de ação auditável versionado.",
+      "remaining": "Vincular hash ao conteúdo canônico efetivamente aprovado, identidade/ACL, expiração, anti-replay, isolamento, limites de recursos, auditoria persistente e testes adversariais. Integrações reais somente após hardening.",
+      "maturityBefore": "Política e executor de automação ainda em formação.",
+      "maturityAfter": "Política declarativa presente; não há runtime isolado nem execução remota segura.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "O commit representa a definição da política; não há registro de incidente ou descoberta de vulnerabilidade específico.",
+      "commits": [
+        "3df400c8f63435400400525b844c83372238ce68"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-pendencias-m1-m12-2026-12-13.md",
+      "relatedEdges": [
+        "m10-m11",
+        "m11-m12"
+      ]
+    },
+    {
+      "id": "AUD-M12-001",
+      "moduleId": "M12",
+      "title": "Qualificação passa a exigir OpenSSL com suporte Ed25519",
+      "status": "implemented-unverified",
+      "context": "A configuração CMake do módulo de qualificação passou a exigir OpenSSL capaz de oferecer Ed25519. Isso é um requisito de build/configuração, não uma pipeline de release assinada.",
+      "outcome": "Dependência Ed25519-capable OpenSSL explicitada no CMake de M12.",
+      "remaining": "Construir pipeline real, SBOM, assinatura/publicação, instaladores, atualização, rollback, verificação de artefatos e evidência de provenance; executar em matriz de plataformas.",
+      "maturityBefore": "Gate declarativo e atestação opcional sem pipeline de distribuição.",
+      "maturityAfter": "Requisito de dependência mais explícito; distribuição e release continuam não implementadas.",
+      "evidenceLevel": "commit + relatório de pendências",
+      "identifiedAt": null,
+      "identifiedNote": "Não há commit de falha original associado; o commit documenta uma alteração de requisito de build.",
+      "commits": [
+        "74c8948fa2ccbd5d5fdf9c63ca337d9748b53e62"
+      ],
+      "source": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md",
+      "relatedEdges": [
+        "m11-m12",
+        "m4-m12"
+      ]
+    }
+  ],
+  "edgeTrace": [
+    {
+      "edgeId": "m1-m2",
+      "from": "M1",
+      "to": "M2",
+      "type": "required",
+      "relatedTracks": [],
+      "note": "Sem trilha de maturidade diretamente associada neste recorte."
+    },
+    {
+      "edgeId": "m2-m3",
+      "from": "M2",
+      "to": "M3",
+      "type": "required",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m3-m4",
+      "from": "M3",
+      "to": "M4",
+      "type": "required",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003",
+        "AUD-M4-001",
+        "AUD-M4-002",
+        "AUD-M4-003"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m3-m5",
+      "from": "M3",
+      "to": "M5",
+      "type": "required",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003",
+        "AUD-M5-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m3-m6",
+      "from": "M3",
+      "to": "M6",
+      "type": "required",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003",
+        "AUD-M6-001",
+        "AUD-M6-002",
+        "AUD-M6-003"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m4-m6",
+      "from": "M4",
+      "to": "M6",
+      "type": "integration",
+      "relatedTracks": [
+        "AUD-M4-001",
+        "AUD-M4-002",
+        "AUD-M4-003",
+        "AUD-M6-001",
+        "AUD-M6-002",
+        "AUD-M6-003"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m5-m6",
+      "from": "M5",
+      "to": "M6",
+      "type": "integration",
+      "relatedTracks": [
+        "AUD-M5-001",
+        "AUD-M6-001",
+        "AUD-M6-002",
+        "AUD-M6-003"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m6-m7",
+      "from": "M6",
+      "to": "M7",
+      "type": "integration",
+      "relatedTracks": [
+        "AUD-M6-001",
+        "AUD-M6-002",
+        "AUD-M6-003",
+        "AUD-M7-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m7-m8",
+      "from": "M7",
+      "to": "M8",
+      "type": "integration",
+      "relatedTracks": [
+        "AUD-M7-001",
+        "AUD-M8-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m3-m9",
+      "from": "M3",
+      "to": "M9",
+      "type": "required",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003",
+        "AUD-M9-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m3-m10",
+      "from": "M3",
+      "to": "M10",
+      "type": "governance",
+      "relatedTracks": [
+        "AUD-M3-001",
+        "AUD-M3-002",
+        "AUD-M3-003",
+        "AUD-M10-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m10-m11",
+      "from": "M10",
+      "to": "M11",
+      "type": "governance",
+      "relatedTracks": [
+        "AUD-M10-001",
+        "AUD-M11-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m11-m12",
+      "from": "M11",
+      "to": "M12",
+      "type": "sequence",
+      "relatedTracks": [
+        "AUD-M11-001",
+        "AUD-M12-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    },
+    {
+      "edgeId": "m4-m12",
+      "from": "M4",
+      "to": "M12",
+      "type": "sequence",
+      "relatedTracks": [
+        "AUD-M4-001",
+        "AUD-M4-002",
+        "AUD-M4-003",
+        "AUD-M12-001"
+      ],
+      "note": "Trilhas relacionadas disponíveis; associação não prova integração executada."
+    }
+  ]
+}
