@@ -67,6 +67,10 @@ export default function EngineeringPlatformTimeline() {
                   <div className="ep-dependencies__connector" aria-label={`Relação: ${relation.kind}`}><span>{relation.kind}</span><span aria-hidden="true">→</span></div>
                   <div className="ep-dependencies__node"><span>DESTINO</span><strong>{target.area}</strong><small>{target.title}</small></div>
                   <p className="ep-dependencies__description">{relation.description}</p>
+                  <details className="ep-dependencies__evidence">
+                    <summary>Ver commits relacionados <span aria-hidden="true">＋</span></summary>
+                    <ul>{relation.evidenceCommits.map((commit) => <li key={commit}><a href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>↗</span></a></li>)}</ul>
+                  </details>
                   <span className={`ep-dependencies__confidence ep-dependencies__confidence--${relation.confidence}`}>{relation.confidence === "documental" ? "Relação documentada" : "Interpretação arquitetural"}</span>
                 </li>
               );
