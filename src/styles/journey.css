@@ -578,3 +578,38 @@
 .ep-dependency-graph__source a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) { .ep-dependency-graph__nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .ep-dependency-graph__heading { align-items: flex-start; flex-direction: column; } .ep-dependency-graph__nodes { grid-template-columns: minmax(0, 1fr); } .ep-dependency-graph__node li { grid-template-columns: auto auto minmax(0, 1fr); } }
+
+
+/* Engineering Platform — narrativa cronológica por trilha de commits. */
+.ep-commit-journey { margin-top: 76px; padding-top: 44px; border-top: 1px solid var(--line); }
+.ep-commit-journey__heading { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; }
+.ep-commit-journey__heading h3 { max-width:720px; margin-top:12px; font-size:clamp(25px,3vw,38px); letter-spacing:-.045em; }
+.ep-commit-journey__heading > span { color:var(--accent); font:11px var(--mono); }
+.ep-commit-journey__intro { max-width:900px; margin:18px 0 32px; color:var(--muted); font-size:13px; line-height:1.75; }
+.ep-commit-journey__list { display:grid; gap:0; }
+.ep-commit-journey__item { display:grid; grid-template-columns:82px minmax(0,1fr); gap:20px; }
+.ep-commit-journey__rail { position:relative; display:flex; justify-content:center; }
+.ep-commit-journey__rail:before { position:absolute; top:0; bottom:-1px; left:50%; width:1px; background:var(--line); content:""; }
+.ep-commit-journey__rail span { z-index:1; display:grid; place-items:center; width:48px; height:30px; border:1px solid var(--line); background:var(--surface); color:var(--accent); font:12px var(--mono); }
+.ep-commit-journey__rail i { position:absolute; top:40px; left:calc(50% - 3px); width:7px; height:7px; border-radius:50%; background:var(--accent); }
+.ep-commit-journey__body { min-width:0; padding:0 0 38px; }
+.ep-commit-journey__meta { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font:10px var(--mono); text-transform:uppercase; }
+.ep-commit-journey__meta span:last-child { color:var(--accent); }
+.ep-commit-journey__meta .is-open { color:#d9a86a; }
+.ep-commit-journey__body h4 { margin:10px 0; font-size:19px; letter-spacing:-.02em; }
+.ep-commit-journey__body > p, .ep-commit-journey__change p, .ep-commit-journey__remaining p, .ep-commit-journey__maturity p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-commit-journey__change, .ep-commit-journey__remaining { margin-top:16px; padding:13px 15px; border-left:2px solid var(--line); background:var(--surface); }
+.ep-commit-journey__change strong, .ep-commit-journey__remaining strong, .ep-commit-journey__commits > strong { display:block; margin-bottom:6px; font-size:11px; }
+.ep-commit-journey__maturity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.ep-commit-journey__maturity > div { padding:12px; border:1px solid var(--line); }
+.ep-commit-journey__maturity span, .ep-commit-journey__relations > span:first-child { display:block; margin-bottom:6px; color:var(--accent); font:10px var(--mono); text-transform:uppercase; }
+.ep-commit-journey__commits { margin-top:16px; }
+.ep-commit-journey__commits ul { display:flex; flex-wrap:wrap; gap:7px; margin:8px 0 0; padding:0; list-style:none; }
+.ep-commit-journey__commits li a { display:inline-flex; gap:8px; padding:7px 9px; border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:10px; }
+.ep-commit-journey__commits li a:hover { border-color:var(--accent); }
+.ep-commit-journey__relations { display:flex; flex-wrap:wrap; gap:7px; margin-top:15px; }
+.ep-commit-journey__relations > span:first-child { flex-basis:100%; }
+.ep-commit-journey__relations > span:not(:first-child) { padding:5px 7px; border:1px solid var(--line); color:var(--muted); font:10px var(--mono); }
+.ep-commit-journey__source { display:inline-block; margin-top:13px; color:var(--text); font-size:11px; text-underline-offset:3px; }
+.ep-commit-journey__footnote { margin-top:12px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
+@media(max-width:600px) { .ep-commit-journey__heading { align-items:flex-start; flex-direction:column; } .ep-commit-journey__item { grid-template-columns:48px minmax(0,1fr); gap:12px; } .ep-commit-journey__maturity { grid-template-columns:1fr; } }
