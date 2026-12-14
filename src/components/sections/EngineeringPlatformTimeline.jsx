@@ -1,0 +1,114 @@
+import { useMemo, useState } from "react";
+import timeline from "../data/engineeringPlatformTimeline.json";
+
+const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
+const BRANCHES = [
+  { id: "vision", title: "01 / Visão e concepção", description: "A ideia ganha identidade, princípios, escopo e direção de produto.", ids: ["origin-repository", "founding-manifesto", "project-roadmap", "product-family", "construction-research"] },
+  { id: "foundation", title: "02 / Fundação técnica", description: "Requisitos, provas de conceito e núcleo compartilhado da plataforma.", ids: ["m1-acceptance", "m2-corpus", "m2-foundations", "m2-conditional-closure", "m3-core", "m3-hardening"] },
+  { id: "product", title: "03 / Núcleo de produto", description: "Capacidades de CAD 2D, CAD 3D e integração BIM.", ids: ["m4-cad2d", "m5-cad3d", "m6-bim-bridge"] },
+  { id: "cross-cutting", title: "04 / Capacidades transversais", description: "Automação, análise, colaboração, extensões e preparação de release.", ids: ["m7-m12"] },
+  { id: "maturity", title: "05 / Qualidade e memória", description: "Segurança, aprendizado com falhas e preservação da história do desenvolvimento.", ids: ["failure-learning", "timeline-chronicle"] }
+];
+
+export default function EngineeringPlatformTimeline() {
+  const [area, setArea] = useState("Todas");
+  const [query, setQuery] = useState("");
+  const areas = useMemo(() => [...new Set(timeline.events.map((event) => event.area))], []);
+  const events = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
+    return timeline.events.filter((event) => {
+      const matchesArea = area === "Todas" || event.area === area;
+      const searchable = [event.title, event.summary, event.phase, event.area, event.status].join(" ").toLocaleLowerCase("pt-BR");
+      return matchesArea && (!normalizedQuery || searchable.includes(normalizedQuery));
+    });
+  }, [area, query]);
+  const eventById = useMemo(() => Object.fromEntries(timeline.events.map((event) => [event.id, event])), []);
+  const visibleBranches = BRANCHES.map((branch) => ({
+    ...branch,
+    events: events.filter((event) => branch.ids.includes(event.id))
+  })).filter((branch) => branch.events.length > 0);
+
+  return (
+    <section className="section ep-timeline" aria-labelledby="ep-timeline-title">
+      <div className="container">
+        <div className="ep-timeline__heading">
+          <div>
+            <p className="eyebrow">Estudo de caso · Engenharia de software</p>
+            <h2 id="ep-timeline-title" className="section-title">Da visão à plataforma.</h2>
+            <p className="section-copy">Uma árvore de processos em cinco ramificações, reconstruída a partir do histórico versionado e dos documentos do Engineering Platform.</p>
+          </div>
+          <a className="ep-timeline__repo" href={REPOSITORY_URL} target="_blank" rel="noreferrer">Repositório no GitHub ↗</a>
+        </div>
+        <div className="ep-timeline__root"><span>RAIZ DO PROJETO</span><strong>Engineering Platform</strong><small>Uma plataforma modular para engenharia, criação e indústria</small></div>
+        <div className="ep-timeline__metrics" aria-label="Resumo do histórico">
+          <div><strong>{timeline.events.length}</strong><span>marcos agrupados</span></div>
+          <div><strong>{timeline.sourceScope.observedCommitCount.toLocaleString("pt-BR")}</strong><span>commits observados*</span></div>
+          <div><strong>{BRANCHES.length}</strong><span>ramificações do processo</span></div>
+        </div>
+        <div className="ep-timeline__filters">
+          <label><span>Filtrar por área</span><select value={area} onChange={(event) => setArea(event.target.value)}><option>Todas</option>{areas.map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label className="ep-timeline__search"><span>Buscar na árvore</span><input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Ex.: CAD, BIM, segurança…" /></label>
+          <p className="ep-timeline__result" role="status">{events.length} de {timeline.events.length} marcos</p>
+        </div>
+        <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
+          <div className="ep-dependencies__heading">
+            <div><p className="eyebrow">Arquitetura e relações</p><h3 id="ep-dependencies-title">Como os módulos se conectam.</h3></div>
+            <span>{timeline.dependencies.length.toString().padStart(2, "0")} relações mapeadas</span>
+          </div>
+          <p className="ep-dependencies__intro">As relações abaixo explicam a evolução e o compartilhamento de fundamentos entre os módulos. Elas não significam que todos os fluxos estejam integrados ou validados em execução.</p>
+          <ol className="ep-dependencies__list">
+            {timeline.dependencies.map((relation) => {
+              const source = eventById[relation.from];
+              const target = eventById[relation.to];
+              if (!source || !target) return null;
+              return (
+                <li key={relation.id} className="ep-dependencies__item">
+                  <div className="ep-dependencies__node"><span>ORIGEM</span><strong>{source.area}</strong><small>{source.title}</small></div>
+                  <div className="ep-dependencies__connector" aria-label={`Relação: ${relation.kind}`}><span>{relation.kind}</span><span aria-hidden="true">→</span></div>
+                  <div className="ep-dependencies__node"><span>DESTINO</span><strong>{target.area}</strong><small>{target.title}</small></div>
+                  <p className="ep-dependencies__description">{relation.description}</p>
+                  <details className="ep-dependencies__evidence">
+                    <summary>Ver commits relacionados <span aria-hidden="true">＋</span></summary>
+                    <ul>{relation.evidenceCommits.map((commit) => <li key={commit}><a href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>↗</span></a></li>)}</ul>
+                  </details>
+                  <span className={`ep-dependencies__confidence ep-dependencies__confidence--${relation.confidence}`}>{relation.confidence === "documental" ? "Relação documentada" : "Interpretação arquitetural"}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {visibleBranches.length ? (
+          <div className="ep-timeline__branches">
+            {visibleBranches.map((branch) => (
+              <section className="ep-timeline__branch" key={branch.id} aria-labelledby={`ep-branch-${branch.id}`}>
+                <header className="ep-timeline__branch-heading">
+                  <span className="ep-timeline__branch-stem" aria-hidden="true" />
+                  <div><h3 id={`ep-branch-${branch.id}`}>{branch.title}</h3><p>{branch.description}</p></div>
+                  <span className="ep-timeline__branch-count">{branch.events.length.toString().padStart(2, "0")} nós</span>
+                </header>
+                <ol className="ep-timeline__list">
+                  {branch.events.map((event) => (
+                    <li className="ep-timeline__item" key={event.id}>
+                      <span className="ep-timeline__node" aria-hidden="true">{String(timeline.events.findIndex((item) => item.id === event.id) + 1).padStart(2, "0")}</span>
+                      <article className="ep-timeline__card">
+                        <div className="ep-timeline__meta"><time>{event.date}</time><span>{event.phase}</span></div>
+                        <h4>{event.title}</h4><p>{event.summary}</p>
+                        <div className="ep-timeline__tags"><span>{event.area}</span><span>{event.status}</span></div>
+                        <details><summary>Explorar evidências e commits <span aria-hidden="true">＋</span></summary>
+                          <p className="ep-timeline__evidence-note">Os links abaixo apontam para registros no Git. Eles comprovam alterações versionadas, não necessariamente execução ou validação em ambiente real.</p>
+                          <ul className="ep-timeline__commits">{event.commits.map((commit) => <li key={commit}><a href={`${REPOSITORY_URL}/commit/${commit}`} target="_blank" rel="noreferrer"><code>{commit}</code><span>Ver commit ↗</span></a></li>)}</ul>
+                        </details>
+                      </article>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        ) : <p className="ep-timeline__empty">Nenhum marco corresponde a esse filtro. Ajuste a área ou a busca.</p>}
+        <p className="ep-timeline__disclaimer">* Fotografia da branch <code>{timeline.branch}</code> consultada em {timeline.snapshotDate}. Os {timeline.sourceScope.observedCommitCount.toLocaleString("pt-BR")} commits são uma contagem do histórico observado, não uma contagem de funcionalidades prontas. A origem da ideia antecede o primeiro commit e não recebe uma data presumida aqui.</p>
+      </div>
+    </section>
+  );
+}
