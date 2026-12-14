@@ -163,6 +163,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /o que mudou — e o que ainda precisa ser provado/i })).toBeInTheDocument();
     expect(screen.getByText(/recuperação após interrupção na rotação do backup/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/ver evolução, commits e o que falta provar/i));
     expect(screen.getByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
   });
