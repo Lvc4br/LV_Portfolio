@@ -167,4 +167,12 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
   });
+
+  it("extends the maturity audit through modules M5 to M12 without inventing commit evidence", () => {
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByText(/inspeção de sólidos OCCT e medição de área de superfície/i)).toBeInTheDocument();
+    expect(screen.getByText(/solver de treliças 2D permanece experimental e sem validação profissional/i)).toBeInTheDocument();
+    expect(screen.getByText(/merge local e journal append-only não equivalem a colaboração em rede/i)).toBeInTheDocument();
+    expect(screen.getByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)).toBeInTheDocument();
+  });
 });
