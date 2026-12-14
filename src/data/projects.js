@@ -62,7 +62,7 @@ export function sortProjects(projectList) {
 export const projects = [
   {
     id: "atem-mini-pro",
-    portfolioTier: "flagship",
+    portfolioTier: "study",
     number: "01",
     title: "ATEM Mini Pro",
     category: "3D",
@@ -526,7 +526,7 @@ public class A1 {
   },
   {
     id: "tcc-etec",
-    portfolioTier: "study",
+    portfolioTier: "flagship",
     number: "10",
     title: "Ecossistema Digital NSA 2.0 + Portal CPS",
     category: "Code",
@@ -548,7 +548,7 @@ public class A1 {
 
   {
     id: "nexo-analytics",
-    portfolioTier: "tool",
+    portfolioTier: "flagship",
     number: "12",
     title: "Nexo Analytics",
     category: "Code",
@@ -695,7 +695,7 @@ public class A1 {
   },
   {
     id: "collaboration-platform",
-    portfolioTier: "flagship",
+    portfolioTier: "tool",
     number: "17",
     title: "Collaboration Platform",
     category: "Code",
