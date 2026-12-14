@@ -93,8 +93,8 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /por que o projeto tomou este caminho/i })).toBeInTheDocument();
     expect(screen.getByText("10 decisões reconstruídas")).toBeInTheDocument();
     expect(screen.getByText("Manter as fundações técnicas substituíveis")).toBeInTheDocument();
-    await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[0]);
-    expect(screen.getByText(/não aprová-los como fundações definitivas/i)).toBeInTheDocument();
+    await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[1]);
+    expect(screen.getByText(/sem aprová-los como fundações definitivas de produção/i)).toBeInTheDocument();
     expect(screen.getByText(/deliberadamente adiado/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
