@@ -219,6 +219,23 @@ describe("project detail case study", () => {
     expect(screen.queryByRole("link", { name: /view source/i })).not.toBeInTheDocument();
   });
 
+  it("presents the original collaborative greenhouse prototype photo gallery", () => {
+    renderProject("/work/code/estufa-inteligente");
+
+    expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
+    expect(screen.getByText("07 IMAGENS")).toBeInTheDocument();
+    expect(screen.getByText("Registros do protótipo")).toBeInTheDocument();
+    expect(screen.getByText(/fotografias originais versionadas no repositório da equipe/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Protótipo da Estufa Inteligente" })).toHaveAttribute(
+      "src",
+      expect.stringContaining("evidencias/fotos/WhatsApp%20Image%202026-12-03")
+    );
+    expect(screen.getByRole("link", { name: /ver projeto colaborativo no github/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente"
+    );
+  });
+
   it("keeps the process and return navigation available", () => {
     renderProject();
 
