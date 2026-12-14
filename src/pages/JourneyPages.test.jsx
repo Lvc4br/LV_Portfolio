@@ -30,6 +30,10 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
     expect(screen.getByText("Ainda não iniciado")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
+    expect(screen.getByRole("heading", { name: /um ecossistema digital para conectar gestão, inovação e educação/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "NSA 2.0" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Portal CPS" })).toBeInTheDocument();
+    expect(screen.getByText(/não significa que o TCC esteja iniciado ou concluído/i)).toBeInTheDocument();
   });
 
   it("does not present the TCC as started or approved", () => {
