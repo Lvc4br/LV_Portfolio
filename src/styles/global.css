@@ -2120,3 +2120,81 @@ body.is-3d-fullscreen {
 @media (prefers-reduced-motion: reduce) {
   .work-index__group { scroll-behavior: auto; }
 }
+
+/* Evidence-backed technical previews for software cards without verified screenshots. */
+.project-card__architecture {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  padding: clamp(16px, 2.5vw, 26px);
+  background:
+    radial-gradient(ellipse at 85% 8%, color-mix(in srgb, var(--accent1) 12%, transparent), transparent 48%),
+    linear-gradient(145deg, var(--surface), var(--bg));
+}
+.project-card__architecture-heading {
+  display: grid;
+  gap: 7px;
+}
+.project-card__architecture-heading > span {
+  color: var(--accent1);
+  font: 9px/1.5 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.project-card__architecture-heading strong {
+  color: var(--text);
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: -.035em;
+}
+.project-card__architecture ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-card__architecture li {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 90px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent1);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+.project-card__architecture li > span {
+  color: var(--accent1);
+  font: 9px var(--mono);
+}
+.project-card__architecture li strong {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.project-card__architecture li small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.project-card__architecture-more {
+  margin-top: auto;
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@media(max-width:760px) {
+  .project-card__architecture { gap: 12px; padding: 16px; }
+  .project-card__architecture li { min-height: 82px; padding: 9px; }
+}
