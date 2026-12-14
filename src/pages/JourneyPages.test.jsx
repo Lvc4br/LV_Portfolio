@@ -88,6 +88,21 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("link", { name: /f26d2c5490df/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490dfbc3fb8f2b254df3ca6042a6c32ec"));
   });
 
+  it("renders critical retrospective with evidence, trade-offs and module filtering", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /o que a engenharia ensinou até aqui/i })).toBeInTheDocument();
+    expect(screen.getByText("12 registros · 10 decisões")).toBeInTheDocument();
+    expect(screen.getByText(/A maturidade cresceu de forma desigual/i)).toBeInTheDocument();
+    expect(screen.getByText(/A principal dívida transversal é a validação executável/i)).toBeInTheDocument();
+    expect(screen.getByText(/Não executar código não confiável no processo principal/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ausência de sandbox real para extensões e ações automatizadas/i)).toBeInTheDocument();
+    expect(screen.getByText(/As quatro lições competitivas são referências/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M8");
+    expect(screen.getByText(/Solver estrutural 2D experimental não qualificado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Handlers e implementações duplicados no viewport Qt/i)).not.toBeInTheDocument();
+  });
+
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
