@@ -62,7 +62,7 @@ export function sortProjects(projectList) {
 export const projects = [
   {
     id: "atem-mini-pro",
-    portfolioTier: "study",
+    portfolioTier: "flagship",
     number: "01",
     title: "ATEM Mini Pro",
     category: "3D",
@@ -548,7 +548,7 @@ public class A1 {
 
   {
     id: "nexo-analytics",
-    portfolioTier: "flagship",
+    portfolioTier: "tool",
     number: "12",
     title: "Nexo Analytics",
     category: "Code",
