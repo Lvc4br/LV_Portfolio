@@ -18,6 +18,7 @@ export default function Hero() {
   const heroRef = useRef(null);
   const carouselRef = useRef(null);
   const [activeImage, setActiveImage] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useGSAP(() => {
     const hero = heroRef.current;
@@ -52,7 +53,7 @@ export default function Hero() {
     const syncTimer = () => {
       window.clearInterval(timer);
       timer = null;
-      if (!motionPreference?.matches && isInView && document.visibilityState === "visible") {
+      if (!isPaused && !motionPreference?.matches && isInView && document.visibilityState === "visible") {
         timer = window.setInterval(() => setActiveImage((current) => (current + 1) % featuredProjects.length), 6500);
       }
     };
@@ -69,7 +70,7 @@ export default function Hero() {
       document.removeEventListener("visibilitychange", syncTimer);
       motionPreference?.removeEventListener?.("change", syncTimer);
     };
-  }, []);
+  }, [isPaused]);
 
   const activeProject = featuredProjects[activeImage] || featuredProjects[0];
 
@@ -117,6 +118,15 @@ export default function Hero() {
             {featuredProjects.map((project, index) => (
               <button key={project.id} type="button" aria-label={`Mostrar projeto ${project.title}`} aria-pressed={activeImage === index} onClick={() => setActiveImage(index)} />
             ))}
+            <button
+              className="hero__showcase-control"
+              type="button"
+              aria-label={isPaused ? "Retomar rotação automática" : "Pausar rotação automática"}
+              aria-pressed={isPaused}
+              onClick={() => setIsPaused((paused) => !paused)}
+            >
+              {isPaused ? "Retomar" : "Pausar"}
+            </button>
           </div>
         </div>
         <div className="hero__bottom">
