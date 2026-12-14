@@ -50,26 +50,26 @@ describe("portfolio journey pages", () => {
   it("renders the evidence-based Engineering Platform process tree", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
-    expect(screen.getByText("Nascimento do repositório")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nascimento do repositório" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /01 \/ visão e concepção/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /como os módulos se conectam/i })).toBeInTheDocument();
     expect(screen.getByText("10 relações mapeadas")).toBeInTheDocument();
     expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Ver commits relacionados").length).toBe(10);
     expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText(/não necessariamente execução ou validação/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/não necessariamente execução ou validação/i).length).toBeGreaterThan(0);
   });
 
   it("filters timeline milestones by area and search term", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "M4");
-    expect(screen.getByText("CAD 2D e viewport interativo")).toBeInTheDocument();
-    expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "CAD 2D e viewport interativo" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Nascimento do repositório" })).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "Todas");
     await user.type(screen.getByRole("searchbox", { name: /buscar na árvore/i }), "BIM");
-    expect(screen.getByText("BIM, quantitativos e proveniência CAD")).toBeInTheDocument();
-    expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "BIM, quantitativos e proveniência CAD" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Nascimento do repositório" })).not.toBeInTheDocument();
   });
 
 
@@ -80,11 +80,15 @@ describe("portfolio journey pages", () => {
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
-    expect(screen.getByText(/Importação, exportação e round-trip IFC/i)).toBeInTheDocument();
-    expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
-    expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
-    expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
+    expect(screen.getAllByText(/IFC import\/export, round-trip, migrações e fixtures reais/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Os testes de ciclo de vida, round-trip e projeção M3 estão escritos/i)).toBeInTheDocument();
+    expect(screen.getByText(/Reidratação\/sincronização M3 e automação dos vínculos por revisão geométrica/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Welding topológico da tesselação OCCT para o medidor de malha/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("link", { name: /41a4f3e367/i }).some((link) =>
+        link.getAttribute("href")?.includes("/commit/41a4f3e367")
+      )
+    ).toBe(true);
   });
 
   it("explains documented technical decisions and their evidence limits", async () => {
@@ -95,7 +99,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("Manter as fundações técnicas substituíveis")).toBeInTheDocument();
     await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[1]);
     expect(screen.getByText(/sem aprová-los como fundações definitivas de produção/i)).toBeInTheDocument();
-    expect(screen.getByText(/deliberadamente adiado/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/deliberadamente adiado/i).length).toBeGreaterThan(0);
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
     expect(screen.queryByText("Manter as fundações técnicas substituíveis")).not.toBeInTheDocument();
@@ -113,7 +117,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("IFC não qualificado e ponte BIM–M3 unidirecional")).toBeInTheDocument();
     expect(screen.queryByText("Handlers e implementações duplicados no viewport Qt")).not.toBeInTheDocument();
     expect(screen.getByText(/advisories Bentley demonstram o peso de dependências transitivas/i)).toBeInTheDocument();
-    expect(screen.getByText(/não prova que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
+    expect(screen.getByText(/não prova que todas as versões\/clientes foram afetados nem que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
   });
 
   it("updates real material parameters and restores their defaults", async () => {
