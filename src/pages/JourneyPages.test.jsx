@@ -64,7 +64,7 @@ describe("portfolio journey pages", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /o que precisa existir para cada módulo avançar/i })).toBeInTheDocument();
-    expect(screen.getByText("15 relações · 9 gates abertos")).toBeInTheDocument();
+    expect(screen.getByText("14 relações · 9 gates abertos")).toBeInTheDocument();
     expect(screen.getByText(/M3 → M4/)).toBeInTheDocument();
     expect(screen.getByText(/M5 → M6/)).toBeInTheDocument();
     expect(screen.getByText(/não é bloqueio para todo o protótipo BIM/i)).toBeInTheDocument();
