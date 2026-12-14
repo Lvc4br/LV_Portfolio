@@ -116,6 +116,29 @@ describe("home hero", () => {
     expect(slides[1]).toHaveClass("is-active");
   });
 
+
+  it("lets visitors pause and resume the automatic showcase rotation", async () => {
+    vi.useFakeTimers();
+    const { container } = render(<Hero />);
+    const slides = container.querySelectorAll(".hero__slide");
+    const pauseButton = screen.getByRole("button", { name: "Pausar rotação automática" });
+
+    expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pauseButton);
+    expect(screen.getByRole("button", { name: "Retomar rotação automática" })).toHaveAttribute("aria-pressed", "true");
+
+    await act(async () => {
+      vi.advanceTimersByTime(13000);
+    });
+    expect(slides[0]).toHaveClass("is-active");
+
+    fireEvent.click(screen.getByRole("button", { name: "Retomar rotação automática" }));
+    await act(async () => {
+      vi.advanceTimersByTime(6500);
+    });
+    expect(slides[1]).toHaveClass("is-active");
+  });
+
   it("pauses and resumes autoplay when the reduced-motion preference changes", async () => {
     vi.useFakeTimers();
     const listeners = new Set();

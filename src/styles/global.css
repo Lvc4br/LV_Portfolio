@@ -2198,3 +2198,29 @@ body.is-3d-fullscreen {
   .project-card__architecture { gap: 12px; padding: 16px; }
   .project-card__architecture li { min-height: 82px; padding: 9px; }
 }
+
+/* Accessible manual control for the automatically rotating hero showcase. */
+.hero__showcase-dots { flex-wrap: wrap; }
+.hero__showcase-dots .hero__showcase-control {
+  width: auto;
+  min-width: 64px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(216, 234, 243, .58);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .08);
+  color: #F1F5F8;
+  font: 9px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.hero__showcase-dots .hero__showcase-control[aria-pressed="true"] {
+  width: auto;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .18);
+  color: #FFFFFF;
+}
+.hero__showcase-dots .hero__showcase-control:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 4px;
+}
