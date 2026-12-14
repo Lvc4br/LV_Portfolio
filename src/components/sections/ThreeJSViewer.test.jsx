@@ -53,6 +53,11 @@ describe("ThreeJSViewer", () => {
     createThreeScene.mockResolvedValue(createSceneResult());
   });
 
+  it("explains that wheel zoom is limited to the model and page scrolling works outside", () => {
+    render(<ThreeJSViewer />);
+    expect(screen.getByText(/a roda só controla o zoom quando o cursor está sobre o modelo/i)).toBeInTheDocument();
+  });
+
   it("loads the requested GLB and exposes the interactive viewer controls", async () => {
     render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
     expect(createThreeScene).not.toHaveBeenCalled();
