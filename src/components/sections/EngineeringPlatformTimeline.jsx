@@ -4,6 +4,7 @@ import moduleRegistry from "../../data/engineeringPlatformModules.json";
 import decisionHistory from "../../data/engineeringPlatformDecisionHistory.json";
 import failureLearning from "../../data/engineeringPlatformFailureLearning.json";
 import maturityAudit from "../../data/engineeringPlatformMaturityAudit.json";
+import dependencyGraph from "../../data/engineeringPlatformDependencyGraph.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -100,6 +101,44 @@ export default function EngineeringPlatformTimeline() {
           </div>
           <p className="ep-module-explorer__note">{moduleRegistry.note}</p>
           <div className="ep-module-sources"><strong>Fontes de acompanhamento</strong>{moduleRegistry.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
+        </section>
+
+        <section className="ep-dependency-graph" aria-labelledby="ep-dependency-graph-title">
+          <div className="ep-dependency-graph__heading">
+            <div><p className="eyebrow">Arquitetura · dependências e bloqueios</p><h3 id="ep-dependency-graph-title">O que precisa existir para cada módulo avançar.</h3></div>
+            <span>{dependencyGraph.edges.length} relações · {dependencyGraph.blockers.length} gates abertos</span>
+          </div>
+          <p className="ep-dependency-graph__intro">{dependencyGraph.note}</p>
+          <div className="ep-dependency-graph__legend" aria-label="Legenda dos tipos de relação">
+            <span className="is-required">Pré-condição</span><span className="is-integration">Integração</span><span className="is-governance">Governança</span><span className="is-sequence">Sequência recomendada</span>
+          </div>
+          <div className="ep-dependency-graph__nodes">
+            {dependencyGraph.nodes.filter((node) => moduleFilter === "Todos" || node.id === moduleFilter).map((node) => (
+              <article className="ep-dependency-graph__node" key={node.id}>
+                <div><span>{node.id}</span><small>{node.status}</small></div><h4>{node.name}</h4><p>{node.exit}</p>
+                <ul>{dependencyGraph.edges.filter((edge) => edge.from === node.id || edge.to === node.id).map((edge) => (
+                  <li key={edge.id}><span className={`ep-dependency-graph__type is-${edge.type}`}>{edge.from === node.id ? "→" : "←"} {edge.type}</span><strong>{edge.from === node.id ? edge.to : edge.from}</strong><small>{edge.label}</small></li>
+                ))}</ul>
+              </article>
+            ))}
+          </div>
+          <div className="ep-dependency-graph__relations">
+            <h4>Relações e justificativas</h4>
+            {dependencyGraph.edges.filter((edge) => moduleFilter === "Todos" || edge.from === moduleFilter || edge.to === moduleFilter).map((edge) => (
+              <article key={edge.id}>
+                <div><strong>{edge.from} → {edge.to}</strong><span className={`ep-dependency-graph__type is-${edge.type}`}>{edge.type}</span><small>{edge.label}</small></div>
+                <p>{edge.rationale}</p><small>Base: {edge.evidence} · classificação: {edge.status}</small>
+              </article>
+            ))}
+          </div>
+          <div className="ep-dependency-graph__blockers">
+            <h4>Gates que ainda impedem declarar capacidades completas</h4>
+            {dependencyGraph.blockers.filter((item) => moduleFilter === "Todos" || item.module === moduleFilter).map((item) => (
+              <article key={item.id}><strong>{item.module} · {item.title}</strong><p>{item.criteria}</p></article>
+            ))}
+          </div>
+          <ul className="ep-dependency-graph__semantics">{dependencyGraph.semantics.map((item) => <li key={item}>{item}</li>)}</ul>
+          <p className="ep-dependency-graph__source">Fonte de estado: <a href="https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md" target="_blank" rel="noreferrer">Plano de conclusão M1–M12 ↗</a> · <a href="https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md" target="_blank" rel="noreferrer">Registro vivo de pendências ↗</a></p>
         </section>
 
         <section className="ep-decision-history" aria-labelledby="ep-decision-history-title">
