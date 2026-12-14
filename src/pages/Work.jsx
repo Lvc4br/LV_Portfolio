@@ -39,6 +39,7 @@ export default function Work() {
   const visibleProjects = useMemo(() => {
     const matchingProjects = catalog.filter((project) =>
       (activeArea === "all" || project.area === activeArea) &&
+      (activeTier === "all" || project.portfolioTier === activeTier) &&
       matchesStatus(project, activeStatus)
     );
 
