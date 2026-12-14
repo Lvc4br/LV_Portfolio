@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "1.0.0",
-  "note": "Registro resumido de módulos com base no histórico e nas informações de engenharia registradas. Status não substitui validação de build, testes ou release.",
+  "schemaVersion": "1.1.0",
+  "note": "Snapshot de acompanhamento revisado em 14/12/2026 a partir do plano executivo e do registro vivo do repositório de origem. Work items descrevem pendências e critérios de saída; seus estados não são atualizados automaticamente. Implementação, teste escrito, teste executado, validação profissional e release são evidências distintas.",
   "modules": [
     {
       "id": "M1",
@@ -22,6 +22,29 @@
         "f95074c8da",
         "923f50a9d2",
         "88ffbd3eb3"
+      ],
+      "workItems": [
+        {
+          "id": "M1-01",
+          "priority": "P2",
+          "title": "Manter matriz de requisitos e rastreabilidade viva",
+          "state": "manutenção contínua",
+          "exitCriteria": "Atualizar origem, prioridade, critério de aceite e estado quando requisitos mudarem."
+        },
+        {
+          "id": "M1-02",
+          "priority": "P2",
+          "title": "Resolver requisitos sem prioridade ou critério quantitativo",
+          "state": "pendente",
+          "exitCriteria": "Registrar fonte normativa, prioridade, critério mensurável ou deferimento justificado."
+        },
+        {
+          "id": "M1-03",
+          "priority": "P2",
+          "title": "Validar fluxos com profissionais e usuários representativos",
+          "state": "pendente",
+          "exitCriteria": "Registrar participantes, cenários, achados e decisões; pesquisa documental não substitui validação de usuário."
+        }
       ]
     },
     {
@@ -47,6 +70,29 @@
         "311775cb63",
         "c169540647",
         "4681662947"
+      ],
+      "workItems": [
+        {
+          "id": "M2-01",
+          "priority": "P1",
+          "title": "Fechar ADRs com benchmarks reproduzíveis",
+          "state": "condicionado a benchmark",
+          "exitCriteria": "Comparar precisão, desempenho, robustez, licença, custo e manutenção em hardware/toolchain identificados."
+        },
+        {
+          "id": "M2-02",
+          "priority": "P1",
+          "title": "Auditar licenças e dependências efetivamente selecionadas",
+          "state": "pendente",
+          "exitCriteria": "Gerar inventário/SBOM por perfil e revisar obrigações transitivas e de redistribuição."
+        },
+        {
+          "id": "M2-03",
+          "priority": "P1",
+          "title": "Validar integração real dos candidatos com contratos M3",
+          "state": "pendente",
+          "exitCriteria": "Executar provas de integração por capacidade e registrar resultados reproduzíveis."
+        }
       ]
     },
     {
@@ -59,13 +105,16 @@
         "Modelo de domínio e validações.",
         "Command bus, undo/redo e unidades.",
         "Sessão, EventBus e persistência.",
-        "Incrementos de integridade, limites de parser, checksums, proteção de caminhos, recuperação e concorrência."
+        "Incrementos de integridade, limites de parser, checksums, proteção de caminhos, recuperação e concorrência.",
+        "Hardening pós-aceite registrado: lock cooperativo, proteção de caminhos, recuperação, I/O nativo/RAII e testes de concorrência multiprocesso escritos."
       ],
       "pending": [
-        "Executar validação integrada em ambiente de build compatível.",
-        "Consolidar testes de regressão e evidência de execução contínua."
+        "Executar build CMake e CTest do HEAD em checkout limpo.",
+        "Qualificar Windows/Linux/macOS quando toolchains/runners estiverem disponíveis.",
+        "Testar orçamento agregado do parser distribuído entre múltiplos objetos e calibrar com modelos reais.",
+        "Validar renderer, shell, OCCT, provider STEP e vertical slice integrada."
       ],
-      "caveat": "O aceite de M3 não deve ser confundido com prova de build integrado ou certificação de todos os módulos consumidores.",
+      "caveat": "O aceite formal de 12/12/2026 permanece válido; hardening pós-aceite tem testes escritos, mas não executados no HEAD.",
       "commits": [
         "8a53112dea",
         "94a40e2436",
@@ -73,33 +122,101 @@
         "b7e8721ce8",
         "db6a19cc57",
         "298d4aed0e"
+      ],
+      "workItems": [
+        {
+          "id": "M3-01",
+          "priority": "P0",
+          "title": "Executar build CMake e CTest do HEAD em checkout limpo",
+          "state": "bloqueado por ambiente",
+          "exitCriteria": "Registrar sistema, compilador, CMake, dependências, logs e resultados sem falhas."
+        },
+        {
+          "id": "M3-02",
+          "priority": "P1",
+          "title": "Qualificar Windows, Linux e macOS",
+          "state": "bloqueado por Actions/toolchains",
+          "exitCriteria": "Executar matriz multiplataforma quando runners voltarem ou toolchains locais estiverem disponíveis."
+        },
+        {
+          "id": "M3-03",
+          "priority": "P1",
+          "title": "Completar cobertura de limite agregado do parser",
+          "state": "pendente",
+          "exitCriteria": "Testar propriedades agregadas distribuídas por vários objetos e calibrar limites com projetos CAD/BIM reais."
+        },
+        {
+          "id": "M3-04",
+          "priority": "P1",
+          "title": "Validar integração de renderer, shell, OCCT e provider STEP",
+          "state": "pendente",
+          "exitCriteria": "Demonstrar vertical slice integrada com persistência e evidências reproduzíveis."
+        }
       ]
     },
     {
       "id": "M4",
       "name": "CAD 2D",
-      "status": "Parcial em evolução",
-      "maturity": "implementação incremental",
+      "status": "Em desenvolvimento; prioridade funcional P0",
+      "maturity": "domínio e UI Qt em evolução; smoke e qualificação pendentes",
       "objective": "Construir edição CAD 2D precisa, com geometria, seleção, snapping, viewport e intercâmbio.",
       "delivered": [
         "Geometria e operações iniciais de edição.",
         "Snapping e índice espacial.",
         "Documento transacional, viewport Qt, anotações e grips.",
-        "Comandos de curva e suporte DXF parcial."
+        "Comandos de curva e suporte DXF parcial.",
+        "Grips de anotações (texto/cotas) com edição transacional e Undo/Redo no domínio/histórico; renderização e arraste no viewport Qt."
       ],
       "pending": [
-        "BLOCK/INSERT, HATCH, SPLINE, TEXT e DIMENSION.",
-        "Layouts, UCS, XREF, estilos e plot/PDF.",
-        "Aprimorar snaps tangentes/quadrantes, dock de propriedades e acessibilidade.",
-        "Ampliar corpus de interoperabilidade e smoke tests."
+        "Executar smoke Qt completo e qualificar runtime.",
+        "DXF robusto com corpus externo, round-trip e relatório de perdas.",
+        "BLOCK/INSERT, HATCH, SPLINE, TEXT/DIMENSION, layouts, UCS, XREF, estilos e plot/PDF.",
+        "Snaps tangência/quadrantes, dock de propriedades, acessibilidade e comandos completos."
       ],
-      "caveat": "O suporte DXF é parcial; não declarar compatibilidade CAD ampla sem corpus e round-trips validados.",
+      "caveat": "A interface e o smoke foram ampliados no código, mas o perfil Qt 6.8+ não foi compilado nem executado; DXF segue parcial.",
       "commits": [
         "b51f977b41",
         "53c3194598",
         "b49016d2bf",
         "77835d9ffa",
         "dbeb154cc9"
+      ],
+      "workItems": [
+        {
+          "id": "M4-01",
+          "priority": "P0",
+          "title": "Fechar smoke Qt dos fluxos de edição",
+          "state": "bloqueado por Qt/build",
+          "exitCriteria": "Compilar e executar eventos reais de grips de entidades/anotações, Trim, Extend, Offset, Escape, Undo/Redo e persistência M3."
+        },
+        {
+          "id": "M4-02",
+          "priority": "P0",
+          "title": "Qualificar DXF com corpus externo e round-trip",
+          "state": "pendente",
+          "exitCriteria": "Executar fixtures externas, verificar entidades suportadas e registrar perdas de importação/exportação."
+        },
+        {
+          "id": "M4-03",
+          "priority": "P1",
+          "title": "Completar unidades, entrada e edição CAD",
+          "state": "pendente",
+          "exitCriteria": "Validar precisão, transações, comandos, snapping tangência/quadrantes e edição dos tipos suportados."
+        },
+        {
+          "id": "M4-04",
+          "priority": "P1",
+          "title": "Implementar blocos, referências e documentação de desenho",
+          "state": "pendente",
+          "exitCriteria": "BLOCK/INSERT, XREF, layouts, estilos, UCS, TEXT/DIMENSION e plot/PDF com testes."
+        },
+        {
+          "id": "M4-05",
+          "priority": "P1",
+          "title": "Concluir viewport e usabilidade profissional",
+          "state": "pendente",
+          "exitCriteria": "Dock de propriedades, acessibilidade, atalhos, estados persistidos e revisão visual."
+        }
       ]
     },
     {
@@ -124,33 +241,100 @@
         "d5730b1fcb",
         "81fd758046",
         "a890b959b4"
+      ],
+      "workItems": [
+        {
+          "id": "M5-01",
+          "priority": "P1",
+          "title": "Integrar viewport 3D, seleção e transformações",
+          "state": "pendente",
+          "exitCriteria": "Demonstrar fluxo integrado de visualização/seleção/edição com persistência."
+        },
+        {
+          "id": "M5-02",
+          "priority": "P1",
+          "title": "Qualificar adapter OCCT e tesselação/picking",
+          "state": "pendente",
+          "exitCriteria": "Executar corpus B-Rep, booleanas, tolerâncias, picking e tesselação com fixtures de referência."
+        },
+        {
+          "id": "M5-03",
+          "priority": "P1",
+          "title": "Implementar histórico paramétrico e assemblies",
+          "state": "pendente",
+          "exitCriteria": "Registrar dependências, edição paramétrica, naming topológico estável e montagens."
+        },
+        {
+          "id": "M5-04",
+          "priority": "P1",
+          "title": "Qualificar STEP/IGES e persistência 3D",
+          "state": "pendente",
+          "exitCriteria": "Round-trip com arquivos externos, relatório de perdas e compatibilidade versionada."
+        }
       ]
     },
     {
       "id": "M6",
       "name": "BIM e ponte CAD–BIM",
-      "status": "Parcial; IFC e topologia em aberto",
-      "maturity": "modelo e persistência iniciais",
+      "status": "Protótipo semântico 0.4.0; persistência v3; IFC e sincronização pendentes",
+      "maturity": "schema/persistência e vínculos persistentes; validação integrada pendente",
       "objective": "Relacionar elementos BIM à geometria CAD, preservar proveniência e calcular quantitativos.",
       "delivered": [
-        "Schema BIM 0.4.0 e persistência v3 com leitura v1/v2.",
-        "Quantitativos associados a revisões e proveniência.",
-        "Vínculos CAD–BIM persistentes.",
-        "Projeção para M3 e medidores analíticos/OCCT iniciais."
+        "Schema BIM 0.4.0 e persistência nativa v3 com leitura v1/v2.",
+        "Quantitativos associados a revisões e proveniência geométrica.",
+        "Vínculos CAD–BIM persistentes e projeção unidirecional para M3.",
+        "Medidores analíticos Box3/Cylinder3/Sphere3 e integração OCCT inicial para área/volume/extents; medidor de malha sintética inicial."
       ],
       "pending": [
-        "Importação, exportação e round-trip IFC.",
-        "Reidratação/sincronização com M3 e vínculos automáticos.",
-        "Soldagem topológica da tesselação OCCT e suporte geral a malhas/múltiplos shells.",
-        "Quantitativos completos, famílias, MEP, fases, zonas e classificações."
+        "Reidratação/sincronização M3 e automação dos vínculos por revisão geométrica.",
+        "Welding topológico da tesselação OCCT para o medidor de malha; múltiplas cascas/cavidades e malhas gerais.",
+        "Quantitativos derivados completos, famílias, propriedades, classificações, materiais, fases, MEP e zonas.",
+        "IFC import/export, round-trip, migrações e fixtures reais."
       ],
-      "caveat": "O modelo BIM inicial não equivale a IFC interoperável nem a cobertura completa de disciplinas.",
+      "caveat": "Os testes de ciclo de vida, round-trip e projeção M3 estão escritos, mas build/CTest não foram executados; IFC e sincronização completa não estão prontos.",
       "commits": [
         "41a4f3e367",
         "d5730b1fcb",
         "a890b959b4",
         "3971df2426",
         "778e8a5fe5"
+      ],
+      "workItems": [
+        {
+          "id": "M6-01",
+          "priority": "P1",
+          "title": "Reidratar e sincronizar BIM com M3",
+          "state": "pendente",
+          "exitCriteria": "Round-trip de vínculos e elementos sem perda, com migrações e estado stale/missing."
+        },
+        {
+          "id": "M6-02",
+          "priority": "P1",
+          "title": "Automatizar vínculos CAD-BIM e invalidar quantitativos",
+          "state": "pendente",
+          "exitCriteria": "Alterações/revisões M5 atualizam vínculos e invalidam/recalculam quantidades dependentes."
+        },
+        {
+          "id": "M6-03",
+          "priority": "P1",
+          "title": "Conectar tesselação OCCT a medidores de malha",
+          "state": "bloqueado por topologia",
+          "exitCriteria": "Welding topológico qualificado, múltiplas cascas/cavidades e rejeição de malhas inválidas."
+        },
+        {
+          "id": "M6-04",
+          "priority": "P1",
+          "title": "Ampliar quantitativos e semântica BIM",
+          "state": "pendente",
+          "exitCriteria": "Cobrir sólidos/malhas adicionais, famílias, propriedades, classificações, fases, MEP e zonas."
+        },
+        {
+          "id": "M6-05",
+          "priority": "P1",
+          "title": "Implementar IFC import/export e round-trip",
+          "state": "pendente",
+          "exitCriteria": "Validar schema, unidades, relações, IDs, migrações e fixtures IFC reais."
+        }
       ]
     },
     {
@@ -171,6 +355,29 @@
       "caveat": "Não há evidência suficiente para afirmar execução distribuída ou scheduler de produção.",
       "commits": [
         "e5398466d0"
+      ],
+      "workItems": [
+        {
+          "id": "M7-01",
+          "priority": "P1",
+          "title": "Implementar scheduler determinístico e durável",
+          "state": "pendente",
+          "exitCriteria": "Persistir plano/checkpoints e recuperar execução interrompida."
+        },
+        {
+          "id": "M7-02",
+          "priority": "P1",
+          "title": "Adicionar workers, cancelamento e concorrência",
+          "state": "pendente",
+          "exitCriteria": "Executar tarefas paralelas com cancelamento, progresso, limites e testes de determinismo."
+        },
+        {
+          "id": "M7-03",
+          "priority": "P1",
+          "title": "Integrar recomputação aos fluxos CAD/BIM",
+          "state": "pendente",
+          "exitCriteria": "Alterações de entidades/elementos invalidam dependências e atualizam resultados com política de falha/rollback."
+        }
       ]
     },
     {
@@ -190,6 +397,29 @@
       "caveat": "Não utilizar como ferramenta de engenharia profissional nem para decisões de segurança.",
       "commits": [
         "3df400c8f6"
+      ],
+      "workItems": [
+        {
+          "id": "M8-01",
+          "priority": "P1",
+          "title": "Implementar solvers por domínio com unidades",
+          "state": "pendente",
+          "exitCriteria": "Condições de contorno, unidades e modelos documentados para cada solver."
+        },
+        {
+          "id": "M8-02",
+          "priority": "P1",
+          "title": "Validar convergência, erro e sensibilidade",
+          "state": "pendente",
+          "exitCriteria": "Comparar datasets independentes e registrar tolerâncias e limites."
+        },
+        {
+          "id": "M8-03",
+          "priority": "P1",
+          "title": "Adicionar proveniência e revisão profissional",
+          "state": "pendente",
+          "exitCriteria": "Relatórios reproduzíveis, fontes, versões e revisão técnica independente antes de uso profissional."
+        }
       ]
     },
     {
@@ -209,6 +439,29 @@
       "caveat": "Não há colaboração multiusuário em rede comprovada.",
       "commits": [
         "74c8948fa2"
+      ],
+      "workItems": [
+        {
+          "id": "M9-01",
+          "priority": "P1",
+          "title": "Definir identidade, autenticação e autorização",
+          "state": "pendente",
+          "exitCriteria": "Identidade verificável e ACL por projeto/objeto/ação."
+        },
+        {
+          "id": "M9-02",
+          "priority": "P1",
+          "title": "Implementar protocolo e sincronização offline/online",
+          "state": "pendente",
+          "exitCriteria": "Fila durável, reconexão e transporte com versionamento."
+        },
+        {
+          "id": "M9-03",
+          "priority": "P1",
+          "title": "Validar conflitos e concorrência multiusuário",
+          "state": "pendente",
+          "exitCriteria": "Testes com múltiplos clientes sem perda silenciosa, com auditoria e recuperação."
+        }
       ]
     },
     {
@@ -228,6 +481,29 @@
       "caveat": "Assinatura opcional não significa ecossistema seguro ou sandbox implementado.",
       "commits": [
         "c2d66cf9bc"
+      ],
+      "workItems": [
+        {
+          "id": "M10-01",
+          "priority": "P1",
+          "title": "Implementar cadeia de confiança e revogação",
+          "state": "pendente",
+          "exitCriteria": "Identidade de publicador, assinatura verificável, rotação e revogação."
+        },
+        {
+          "id": "M10-02",
+          "priority": "P1",
+          "title": "Isolar extensões em sandbox real",
+          "state": "bloqueado por sandbox",
+          "exitCriteria": "Restringir filesystem, rede e processos por capacidades aplicadas no runtime."
+        },
+        {
+          "id": "M10-03",
+          "priority": "P1",
+          "title": "Qualificar integridade e compatibilidade do SDK",
+          "state": "pendente",
+          "exitCriteria": "Pacotes assinados, API versionada e testes adversariais de escape/compatibilidade."
+        }
       ]
     },
     {
@@ -247,6 +523,29 @@
       "caveat": "Os controles iniciais não comprovam isolamento de processos nem autorização corporativa completa.",
       "commits": [
         "c2d66cf9bc"
+      ],
+      "workItems": [
+        {
+          "id": "M11-01",
+          "priority": "P1",
+          "title": "Vincular aprovação ao conteúdo exato da ação",
+          "state": "pendente",
+          "exitCriteria": "Hash canônico calculado internamente, autorização assinada, expiração e proteção anti-replay."
+        },
+        {
+          "id": "M11-02",
+          "priority": "P1",
+          "title": "Implementar executor isolado com limites",
+          "state": "bloqueado por sandbox",
+          "exitCriteria": "Allowlist efetiva, limites de custo/tempo e isolamento de processo."
+        },
+        {
+          "id": "M11-03",
+          "priority": "P1",
+          "title": "Adicionar consentimento, proteção de dados e auditoria",
+          "state": "pendente",
+          "exitCriteria": "Logs persistentes, escopo de consentimento e testes adversariais."
+        }
       ]
     },
     {
@@ -267,7 +566,54 @@
       "caveat": "Não existe evidência de release instalável e verificável V1.0.0 neste registro.",
       "commits": [
         "c2d66cf9bc"
+      ],
+      "workItems": [
+        {
+          "id": "M12-01",
+          "priority": "P0",
+          "title": "Construir pipeline verificável de release",
+          "state": "pendente",
+          "exitCriteria": "Build reproduzível, hash recalculado dos artefatos e evidência assinada."
+        },
+        {
+          "id": "M12-02",
+          "priority": "P1",
+          "title": "Gerar SBOM e auditar licenças por plataforma",
+          "state": "pendente",
+          "exitCriteria": "Inventário de componentes e obrigações por artefato publicado."
+        },
+        {
+          "id": "M12-03",
+          "priority": "P1",
+          "title": "Empacotar instaladores e ciclo de atualização",
+          "state": "pendente",
+          "exitCriteria": "Instalação, atualização, migração, recuperação e rollback testados."
+        },
+        {
+          "id": "M12-04",
+          "priority": "P1",
+          "title": "Qualificar publicação e integridade dos artefatos",
+          "state": "pendente",
+          "exitCriteria": "Assinatura, verificação independente e checklist de release aprovado."
+        }
       ]
+    }
+  ],
+  "reviewedAt": "2026-12-14",
+  "sourceRepository": "Lvc4br/engineering-platform",
+  "sourceCommit": "8e837ce96da8a27702922edb2f475bac96d3334a",
+  "sources": [
+    {
+      "label": "Plano executivo de conclusão M1–M12 (14/12/2026)",
+      "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md"
+    },
+    {
+      "label": "Registro vivo de conclusão e pendências",
+      "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md"
+    },
+    {
+      "label": "Relatório de estado atual (14/12/2026)",
+      "url": "https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-estado-atual-2026-12-14.md"
     }
   ]
 }
