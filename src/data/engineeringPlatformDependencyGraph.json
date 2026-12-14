@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "1.0.0",
+  "reviewedAt": "2026-12-14",
+  "sourceRepository": "Lvc4br/engineering-platform",
+  "sourceSnapshot": "docs/roadmap/plano-conclusao-m1-m12.md@main (revisão 14/12/2026)",
+  "note": "Grafo de dependências interpretado a partir do roadmap e do registro vivo. 'required' indica pré-condição declarada para uma capacidade completa; 'integration' indica consumo/integração de domínio sem bloquear o funcionamento parcial; 'governance' indica gate de segurança ou release; 'sequence' indica ordem recomendada, não bloqueio técnico absoluto. Não representa prova de integração executada.",
+  "nodes": [
+    {
+      "id": "M1",
+      "name": "Requisitos e rastreabilidade",
+      "status": "Aceito",
+      "exit": "Baseline e critérios de aceite"
+    },
+    {
+      "id": "M2",
+      "name": "POCs e decisões técnicas",
+      "status": "Encerramento condicional",
+      "exit": "ADRs, benchmarks e riscos transferidos"
+    },
+    {
+      "id": "M3",
+      "name": "Núcleo compartilhado C++20",
+      "status": "Aceito; hardening pendente",
+      "exit": "Domínio, sessões, comandos, eventos e persistência"
+    },
+    {
+      "id": "M4",
+      "name": "CAD 2D",
+      "status": "Em desenvolvimento",
+      "exit": "Edição, persistência, viewport e intercâmbio qualificado"
+    },
+    {
+      "id": "M5",
+      "name": "CAD 3D",
+      "status": "Em desenvolvimento",
+      "exit": "Geometria 3D, topologia, histórico e formatos"
+    },
+    {
+      "id": "M6",
+      "name": "BIM semântico",
+      "status": "Protótipo 0.4.0",
+      "exit": "Modelo BIM, vínculos CAD-BIM, quantitativos e IFC"
+    },
+    {
+      "id": "M7",
+      "name": "Dependências e recomputação",
+      "status": "Protótipo parcial",
+      "exit": "Scheduler durável, integração CAD/BIM e recuperação"
+    },
+    {
+      "id": "M8",
+      "name": "Análise e evidências",
+      "status": "Experimental",
+      "exit": "Solver por domínio, unidades, convergência e validação"
+    },
+    {
+      "id": "M9",
+      "name": "Colaboração",
+      "status": "Protótipo local",
+      "exit": "Identidade, transporte, sync offline e conflitos multiusuário"
+    },
+    {
+      "id": "M10",
+      "name": "Extensões e SDK",
+      "status": "Política declarativa",
+      "exit": "Trust chain, sandbox e capacidades aplicadas"
+    },
+    {
+      "id": "M11",
+      "name": "Automação e IA",
+      "status": "Executor local limitado",
+      "exit": "Permissões, aprovação, isolamento e auditoria"
+    },
+    {
+      "id": "M12",
+      "name": "Qualificação e release",
+      "status": "Gate declarativo",
+      "exit": "Builds reproduzíveis, SBOM, assinatura, instalador e rollback"
+    }
+  ],
+  "edges": [
+    {
+      "id": "m1-m2",
+      "from": "M1",
+      "to": "M2",
+      "type": "required",
+      "label": "gate de requisitos",
+      "rationale": "M1 fornece requisitos e critérios que orientam a seleção e avaliação das POCs de M2.",
+      "evidence": "Roadmap, seções 1–3; M1 baseline e M2 POCs.",
+      "status": "documented"
+    },
+    {
+      "id": "m2-m3",
+      "from": "M2",
+      "to": "M3",
+      "type": "required",
+      "label": "decisões para fundação",
+      "rationale": "As POCs e decisões técnicas alimentam a construção do núcleo compartilhado; riscos de M2 permanecem transferidos e condicionais.",
+      "evidence": "Roadmap, seções 1 e 3; M2 encerramento condicional.",
+      "status": "documented"
+    },
+    {
+      "id": "m3-m4",
+      "from": "M3",
+      "to": "M4",
+      "type": "required",
+      "label": "serviços de domínio",
+      "rationale": "Sessões, comandos, eventos, unidades e persistência sustentam a edição CAD 2D. M3 foi aceito e M4 liberado; integração completa ainda requer validação.",
+      "evidence": "Roadmap, seção 4; checklist M3 e registro M4.",
+      "status": "documented"
+    },
+    {
+      "id": "m3-m5",
+      "from": "M3",
+      "to": "M5",
+      "type": "required",
+      "label": "fundação compartilhada",
+      "rationale": "O modelo de projeto e os serviços comuns dão suporte ao CAD 3D, sem substituir o kernel geométrico especializado.",
+      "evidence": "Roadmap, seções 3–4; M3 aceito, M5 em desenvolvimento.",
+      "status": "documented"
+    },
+    {
+      "id": "m3-m6",
+      "from": "M3",
+      "to": "M6",
+      "type": "required",
+      "label": "modelo e persistência",
+      "rationale": "O BIM usa infraestrutura de domínio e persistência compartilhada; a projeção atual é parcial e a reidratação/sincronização permanece pendente.",
+      "evidence": "Roadmap, seções 3–4; registro vivo M6.",
+      "status": "documented"
+    },
+    {
+      "id": "m4-m6",
+      "from": "M4",
+      "to": "M6",
+      "type": "integration",
+      "label": "vínculos CAD–BIM",
+      "rationale": "Entidades CAD e elementos BIM precisam de vínculos persistentes e proveniência. O vínculo parcial existe, mas sincronização completa ainda não.",
+      "evidence": "Roadmap, seção 4; registro vivo M6.",
+      "status": "documented"
+    },
+    {
+      "id": "m5-m6",
+      "from": "M5",
+      "to": "M6",
+      "type": "integration",
+      "label": "geometria e quantitativos",
+      "rationale": "A geometria 3D e a tesselação qualificadas ampliam medição e quantitativos BIM. A associação automática e o welding ainda estão pendentes; não é bloqueio para todo o protótipo BIM.",
+      "evidence": "Roadmap, seção 4; registro vivo M5/M6.",
+      "status": "documented"
+    },
+    {
+      "id": "m6-m7",
+      "from": "M6",
+      "to": "M7",
+      "type": "integration",
+      "label": "impacto sobre dados BIM",
+      "rationale": "A trilha Construction prevê integração CAD/BIM com recomputação; o scheduler e a integração real ainda são pendentes. Relação de integração, não prova de dependência exclusiva.",
+      "evidence": "Roadmap, seção 4, Trilha A; M7 trabalho restante.",
+      "status": "roadmap"
+    },
+    {
+      "id": "m7-m8",
+      "from": "M7",
+      "to": "M8",
+      "type": "integration",
+      "label": "recomputação de análises",
+      "rationale": "O impacto/recomputação pode orquestrar análises após alterações; M8 também pode evoluir como solver experimental independente. Não é pré-requisito para o solver isolado.",
+      "evidence": "Roadmap, seção 4, Trilha A; M7/M8 estados.",
+      "status": "interpretation"
+    },
+    {
+      "id": "m3-m9",
+      "from": "M3",
+      "to": "M9",
+      "type": "required",
+      "label": "identidade e revisão do projeto",
+      "rationale": "M9 deve estabilizar IDs, revisões, comandos e persistência antes de colaboração confiável; rede, autenticação e durabilidade multiusuário continuam pendentes.",
+      "evidence": "Roadmap, seção 4, Trilha B; M9 trabalho restante.",
+      "status": "documented"
+    },
+    {
+      "id": "m3-m10",
+      "from": "M3",
+      "to": "M10",
+      "type": "governance",
+      "label": "fronteira do host e dados",
+      "rationale": "O SDK depende de contratos do host, permissões e threat model; a sandbox/runtime e a cadeia de confiança ainda não estão prontas.",
+      "evidence": "Roadmap, seções 4–5; threat model e M10 pendências.",
+      "status": "documented"
+    },
+    {
+      "id": "m10-m11",
+      "from": "M10",
+      "to": "M11",
+      "type": "governance",
+      "label": "execução isolada e capacidades",
+      "rationale": "Automação segura depende de permissões e execução auditável. A ordem é de governança/segurança, não prova de que M11 só possa ser desenvolvido após M10.",
+      "evidence": "Roadmap, seção 4, Trilha B; M10/M11 pendências.",
+      "status": "documented"
+    },
+    {
+      "id": "m11-m12",
+      "from": "M11",
+      "to": "M12",
+      "type": "sequence",
+      "label": "qualificação de capacidades",
+      "rationale": "O release precisa qualificar gates e artefatos reais; a conclusão de M11 não é requisito universal para publicar todo build, mas automações incluídas precisam ser auditadas.",
+      "evidence": "Roadmap, seções 2, 4 e 5; M12 gates.",
+      "status": "interpretation"
+    },
+    {
+      "id": "m4-m12",
+      "from": "M4",
+      "to": "M12",
+      "type": "sequence",
+      "label": "evidências do produto",
+      "rationale": "M12 só pode qualificar capacidades efetivamente implementadas e testadas; CAD 2D continua com lacunas, então o release do produto completo permanece bloqueado pelos gates aplicáveis.",
+      "evidence": "Roadmap, definição comum de conclusão e gates técnicos.",
+      "status": "documented"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B-M4",
+      "module": "M4",
+      "title": "CAD 2D ainda não qualificado",
+      "criteria": "Build/smoke Qt, edição completa, corpus DXF, round-trip, persistência e revisão visual."
+    },
+    {
+      "id": "B-M5",
+      "module": "M5",
+      "title": "CAD 3D ainda experimental",
+      "criteria": "Adapter OCCT, topologia persistente, assemblies, histórico paramétrico, STEP/IGES e corpus/benchmark."
+    },
+    {
+      "id": "B-M6",
+      "module": "M6",
+      "title": "BIM ainda sem interoperabilidade completa",
+      "criteria": "Reidratação/sincronização M3, associação M5, malhas qualificadas, IFC import/export e round-trip."
+    },
+    {
+      "id": "B-M7",
+      "module": "M7",
+      "title": "Recomputação sem scheduler de produção",
+      "criteria": "Scheduler determinístico/durável, cancelamento, workers, cache, rollback, concorrência e integração CAD/BIM."
+    },
+    {
+      "id": "B-M8",
+      "module": "M8",
+      "title": "Análise não profissional",
+      "criteria": "Solvers por domínio, unidades/condições de contorno, convergência, datasets de referência, proveniência e revisão profissional."
+    },
+    {
+      "id": "B-M9",
+      "module": "M9",
+      "title": "Colaboração restrita a protótipo local",
+      "criteria": "Identidade/ACL, protocolo/transporte, sync offline, fila durável, conflito sem perda e testes multiusuário."
+    },
+    {
+      "id": "B-M10",
+      "module": "M10",
+      "title": "Extensões sem isolamento efetivo",
+      "criteria": "Trust chain, sandbox/runtime, capacidades aplicadas, isolamento filesystem/rede/processos e revogação."
+    },
+    {
+      "id": "B-M11",
+      "module": "M11",
+      "title": "Automação local sem garantias completas",
+      "criteria": "Hash canônico, autorização assinada, anti-replay, executor allowlist, limites, consentimento e logs."
+    },
+    {
+      "id": "B-M12",
+      "module": "M12",
+      "title": "Release ainda não qualificado",
+      "criteria": "Build reproduzível, matriz de plataformas, SBOM/licenças, assinatura, instalação, atualização, migração e rollback."
+    }
+  ],
+  "semantics": [
+    "required = pré-condição para a capacidade completa descrita, não afirma que o módulo de origem esteja totalmente validado.",
+    "integration = integração/consumo de dados; pode existir protótipo parcial sem que a integração esteja concluída.",
+    "governance = gate de segurança, confiança ou autorização; não necessariamente dependência de código.",
+    "sequence = ordem recomendada ou qualificação de release, não bloqueio técnico absoluto.",
+    "Roadmap e documentação registram intenção e estado; não comprovam execução, compilação, teste aprovado ou uso profissional."
+  ]
+}
