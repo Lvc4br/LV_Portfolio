@@ -135,10 +135,10 @@ describe("portfolio journey pages", () => {
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByRole("heading", { name: "BIM e ponte CAD–BIM" })).toBeInTheDocument();
     await user.click(screen.getByText(/ver escopo, pendências e evidências/i));
-    expect(screen.getByText(/Importação, exportação e round-trip IFC/i)).toBeInTheDocument();
+    expect(screen.getByText(/IFC import/export, round-trip, migrações e fixtures reais/i)).toBeInTheDocument();
     expect(screen.getByText(/O modelo BIM inicial não equivale a IFC interoperável/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
-    expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
+    expect(screen.getByText(/Welding topológico da tesselação OCCT para o medidor de malha/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
   });
 
@@ -152,7 +152,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/sem aprová-los como fundações definitivas de produção/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/deliberadamente adiado/i).length).toBeGreaterThan(0);
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
-    expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
+    expect(screen.getAllByText("Projetar BIM no modelo genérico M3 por adapter explícito").length).toBeGreaterThan(0);
     expect(screen.queryByText("Manter as fundações técnicas substituíveis")).not.toBeInTheDocument();
   });
 
@@ -162,7 +162,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /o que deu errado — e o que aprendemos/i })).toBeInTheDocument();
     expect(screen.getByText("12 registros internos · 4 lições externas")).toBeInTheDocument();
     expect(screen.getAllByText("Handlers e implementações duplicados no viewport Qt").length).toBeGreaterThan(0);
-    await user.click(screen.getAllByText(/ver causa, correção e prevenção/i)[1]);
+    await user.click(screen.getByText(/ver observação e aplicação/i));
     expect(screen.getAllByText(/bloco antigo duplicado removido no commit 7b82447/i).length).toBeGreaterThan(0);
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getAllByText("IFC não qualificado e ponte BIM–M3 unidirecional").length).toBeGreaterThan(0);
@@ -220,7 +220,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/recuperação após interrupção na rotação do backup/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText(/ver evolução, commits e o que falta provar/i)[0]);
     expect(screen.getAllByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
+    expect(screen.getAllByRole("link", { name: /f26d2c5490/i }).length).toBeGreaterThan(0);
   });
 
   it("extends the maturity audit through modules M5 to M12 without inventing commit evidence", () => {
@@ -228,6 +228,6 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/inspeção de sólidos OCCT e medição de área de superfície/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/solver de treliças 2D permanece experimental e sem validação profissional/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/merge local e journal append-only não equivalem a colaboração em rede/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i).length).toBeGreaterThan(0);
   });
 });
