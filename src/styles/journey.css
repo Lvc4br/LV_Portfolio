@@ -468,3 +468,39 @@
   .ep-decision-history__heading { align-items: flex-start; flex-direction: column; }
   .ep-decision-history__list { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Failure, vulnerability and learning register. */
+.ep-failure-history { margin: 76px 0; padding-top: 42px; border-top: 1px solid var(--line); }
+.ep-failure-history__heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; }
+.ep-failure-history__heading h3 { margin-top:12px; font-size:clamp(25px,3vw,38px); letter-spacing:-.045em; }
+.ep-failure-history__heading > span { color:var(--accent); font:10px var(--mono); text-transform:uppercase; }
+.ep-failure-history__intro { max-width:920px; margin-top:18px; color:var(--muted); font-size:13px; line-height:1.75; }
+.ep-failure-history__summary { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0 38px; }
+.ep-failure-history__summary span { padding:12px 14px; border:1px solid var(--line); color:var(--muted); font:10px var(--mono); }
+.ep-failure-history__summary strong { margin-right:6px; color:var(--text); font-size:16px; }
+.ep-failure-history__subheading { margin:34px 0 16px; font-size:15px; letter-spacing:-.02em; }
+.ep-failure-history__list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.ep-failure-card { min-width:0; padding:20px; border:1px solid var(--line); background:var(--surface); }
+.ep-failure-card__meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
+.ep-failure-card__meta span { color:var(--muted); font:9px var(--mono); }
+.ep-failure-card__meta span:first-child { color:var(--accent); }
+.ep-failure-card__meta .is-critical { color:var(--text); font-weight:700; }
+.ep-failure-card__meta small { color:var(--muted); font:9px var(--mono); }
+.ep-failure-card h5 { margin-bottom:8px; font-size:16px; line-height:1.4; }
+.ep-failure-card__status { margin-bottom:15px; color:var(--muted); font:10px var(--mono); }
+.ep-failure-card details { border-top:1px solid var(--line); }
+.ep-failure-card summary { display:flex; justify-content:space-between; gap:12px; padding:13px 0 2px; cursor:pointer; color:var(--muted); font:10px var(--mono); }
+.ep-failure-card__detail { display:grid; gap:16px; padding-top:17px; }
+.ep-failure-card__detail strong { display:block; margin-bottom:6px; color:var(--accent); font:10px var(--mono); text-transform:uppercase; }
+.ep-failure-card__detail p { color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-failure-card__source { display:flex; flex-wrap:wrap; gap:12px; }
+.ep-failure-card__source a { color:var(--text); font:10px var(--mono); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
+.ep-failure-card__source a:hover { color:var(--accent); }
+.ep-failure-history__rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; padding-left:18px; }
+.ep-failure-history__rules li { padding-left:3px; color:var(--muted); font-size:12px; line-height:1.7; }
+.ep-failure-history__footnote { max-width:900px; margin-top:22px; color:var(--muted); font-size:11px; line-height:1.7; }
+@media (max-width:760px) {
+ .ep-failure-history__heading { align-items:flex-start; flex-direction:column; }
+ .ep-failure-history__list,.ep-failure-history__rules { grid-template-columns:minmax(0,1fr); }
+}
