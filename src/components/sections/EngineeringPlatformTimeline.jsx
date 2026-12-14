@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import timeline from "../data/engineeringPlatformTimeline.json";
+import timeline from "../../data/engineeringPlatformTimeline.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
