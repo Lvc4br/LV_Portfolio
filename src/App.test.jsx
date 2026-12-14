@@ -43,7 +43,7 @@ describe("portfolio navigation", () => {
   it("renders the programming page at /work/code", async () => {
     await renderAppAt("/work/code");
 
-    expect(screen.getByRole("heading", { name: /todos os projetos de programação\./i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /ideias que ganham forma por meio do código/i })).toBeInTheDocument();
   });
 
   it("presents the Java exercises as an archive and identifies the if-only challenges", async () => {
