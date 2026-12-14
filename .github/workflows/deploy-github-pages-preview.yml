@@ -72,6 +72,11 @@ jobs:
         with:
           node-version: 24
 
+      - name: Verify published routes and repository-hosted media
+        run: node scripts/smoke-pages-preview.mjs
+        env:
+          SMOKE_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+
       - name: Verify published routes and assets
         run: node scripts/smoke-pages-preview.mjs
         env:
