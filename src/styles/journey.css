@@ -419,3 +419,17 @@
   .ep-module-card__objective { min-height: 0; }
   .ep-module-explorer__filters { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Plano rastreável de conclusão por módulo. */
+.ep-module-work { padding-top: 14px; border-top: 1px solid var(--line); }
+.ep-module-work > h5 { margin-bottom: 10px; color: var(--accent1); font: 9px var(--mono); text-transform: uppercase; }
+.ep-module-work ol { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ep-module-work__item { padding: 11px; border: 1px solid var(--line); background: var(--bg); }
+.ep-module-work__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 8px; }
+.ep-module-work__meta code, .ep-module-work__meta span, .ep-module-work__meta small { color: var(--muted); font: 8px var(--mono); text-transform: uppercase; }
+.ep-module-work__meta span { padding: 4px 6px; border: 1px solid var(--line); color: var(--accent1); }
+.ep-module-work__meta small { margin-left: auto; text-align: right; }
+.ep-module-work__item > strong { display: block; color: var(--text); font-size: 11px; line-height: 1.5; }
+.ep-module-work__item > p { margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.ep-module-work__item > p b { color: var(--text); font-weight: 500; }
