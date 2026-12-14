@@ -5,6 +5,7 @@ import decisionHistory from "../../data/engineeringPlatformDecisionHistory.json"
 import failureLearning from "../../data/engineeringPlatformFailureLearning.json";
 import maturityAudit from "../../data/engineeringPlatformMaturityAudit.json";
 import dependencyGraph from "../../data/engineeringPlatformDependencyGraph.json";
+import commitJourney from "../../data/engineeringPlatformCommitJourney.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -139,6 +140,34 @@ export default function EngineeringPlatformTimeline() {
           </div>
           <ul className="ep-dependency-graph__semantics">{dependencyGraph.semantics.map((item) => <li key={item}>{item}</li>)}</ul>
           <p className="ep-dependency-graph__source">Fonte de estado: <a href="https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md" target="_blank" rel="noreferrer">Plano de conclusão M1–M12 ↗</a> · <a href="https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md" target="_blank" rel="noreferrer">Registro vivo de pendências ↗</a></p>
+        </section>
+
+        <section className="ep-commit-journey" aria-labelledby="ep-commit-journey-title">
+          <div className="ep-commit-journey__heading">
+            <div><p className="eyebrow">História baseada em evidências Git</p><h3 id="ep-commit-journey-title">A evolução registrada, etapa por etapa.</h3></div>
+            <span>{commitJourney.summary.tracks} trilhas · {commitJourney.summary.commitReferences} commits</span>
+          </div>
+          <p className="ep-commit-journey__intro">{commitJourney.policy}</p>
+          <div className="ep-commit-journey__list">
+            {commitJourney.tracks.filter((track) => moduleFilter === "Todos" || track.moduleId === moduleFilter).map((track) => (
+              <article className="ep-commit-journey__item" key={track.id}>
+                <div className="ep-commit-journey__rail"><span>{track.moduleId}</span><i aria-hidden="true" /></div>
+                <div className="ep-commit-journey__body">
+                  <div className="ep-commit-journey__meta"><span>{track.id}</span><span className={`is-${track.status}`}>{maturityAudit.statuses.find((status) => status.id === track.status)?.label || track.status}</span></div>
+                  <h4>{track.title}</h4><p>{track.context}</p>
+                  <div className="ep-commit-journey__change"><strong>O que foi versionado</strong><p>{track.outcome}</p></div>
+                  <div className="ep-commit-journey__maturity"><div><span>Antes</span><p>{track.maturityBefore}</p></div><div><span>Depois do registro</span><p>{track.maturityAfter}</p></div></div>
+                  <div className="ep-commit-journey__remaining"><strong>O que ainda precisa ser provado</strong><p>{track.remaining}</p></div>
+                  <div className="ep-commit-journey__commits"><strong>Evidências versionadas ({track.commits.length})</strong>
+                    {track.commits.length ? <ul>{track.commits.map((sha) => <li key={sha}><a href={`${REPOSITORY_URL}/commit/${sha}`} target="_blank" rel="noreferrer"><code>{sha.slice(0, 12)}</code><span>↗</span></a></li>)}</ul> : <p>Não há commit específico associado nesta auditoria.</p>}
+                  </div>
+                  <div className="ep-commit-journey__relations"><span>Relações no grafo</span>{track.relatedEdges.map((id) => { const edge = dependencyGraph.edges.find((item) => item.id === id); return edge ? <span key={id}>{edge.from} → {edge.to}</span> : null; })}</div>
+                  <a className="ep-commit-journey__source" href={track.source} target="_blank" rel="noreferrer">Abrir registro de origem ↗</a>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="ep-commit-journey__footnote">A auditoria começa em M3 porque as trilhas M1/M2 disponíveis são predominantemente documentais e não têm hashes específicos associados. M8 e M9 aparecem apenas quando há trilha registrada; a ausência de commits não é preenchida por inferência. Fonte: snapshot {commitJourney.sourceSnapshot}.</p>
         </section>
 
         <section className="ep-decision-history" aria-labelledby="ep-decision-history-title">
