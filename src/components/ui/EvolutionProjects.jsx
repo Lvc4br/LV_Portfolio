@@ -5,17 +5,15 @@ const featured = [
     id: "engineering-platform",
     source: "apps/desktop/main.cpp",
     sourceUrl: "https://github.com/Lvc4br/engineering-platform/blob/main/apps/desktop/main.cpp",
-    excerpt: `ep::cad2d::CadDocument2 make_demo_document() {
-    using namespace ep::cad2d;
-    CadDocument2 document;
-    document.id = "desktop-viewport-demo";
-    document.revision = 1;
+    excerpt: `ep::cad2d::CadDocument2 make_new_document() {
+    ep::cad2d::CadDocument2 document;
+    document.id = "cad2d-document";
     document.layers = {
-        {"architecture", "Architecture", true, false, 0.35},
-        {"structure", "Structure", true, false, 0.50},
-        {"hidden", "Hidden reference", false, false, 0.25}
+        {"default", "Default", true, false, 0.25}
     };
-    document.entities = {`,
+    document.validate();
+    return document;
+}`,
     focus: "CAD 2D · C++20 · Qt",
     note: "M3 aceito · M4 em desenvolvimento",
   },
