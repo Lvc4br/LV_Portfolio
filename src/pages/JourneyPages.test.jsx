@@ -31,7 +31,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /SFI — Sistema Financeiro Inteligente/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nexo Analytics" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Novo NSA/i })).toBeInTheDocument();
-    expect(screen.getByText(/não um nome oficial do produto/i)).toBeInTheDocument();
+    expect(screen.getByText(/não o nome oficial do produto/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /acessar meu currículo/i })).toHaveAttribute("href", "/curriculo");
   });
 
