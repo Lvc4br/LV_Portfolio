@@ -62,6 +62,7 @@ export function sortProjects(projectList) {
 export const projects = [
   {
     id: "atem-mini-pro",
+    portfolioTier: "study",
     number: "01",
     title: "ATEM Mini Pro",
     category: "3D",
@@ -102,6 +103,7 @@ export const projects = [
   },
   {
     id: "handheld-console",
+    portfolioTier: "study",
     number: "02",
     title: "Playdate Console",
     category: "3D",
@@ -147,6 +149,7 @@ export const projects = [
   },
   {
     id: "colosseum",
+    portfolioTier: "study",
     number: "03",
     title: "Colosseum",
     category: "3D",
@@ -208,6 +211,7 @@ export const projects = [
   },
   {
     id: "jewelry",
+    portfolioTier: "study",
     number: "04",
     title: "Constelação Floral",
     category: "3D",
@@ -258,6 +262,7 @@ export const projects = [
   },
   {
     id: "coca-cola-bottle",
+    portfolioTier: "study",
     number: "05",
     title: "Coca-Cola Bottle",
     category: "3D",
@@ -290,6 +295,7 @@ export const projects = [
   },
   {
     id: "planetary-scene",
+    portfolioTier: "study",
     number: "06",
     title: "Planetary Scene",
     category: "3D",
@@ -328,6 +334,7 @@ export const projects = [
   },
   {
     id: "laser-study",
+    portfolioTier: "study",
     number: "07",
     title: "Laser Interaction Study",
     category: "3D",
@@ -366,6 +373,7 @@ export const projects = [
   },
   {
     id: "ice-cream-panda",
+    portfolioTier: "study",
     number: "08",
     title: "Ice Cream Panda",
     category: "Code",
@@ -413,6 +421,7 @@ export const projects = [
   },
   {
     id: "pizzeria-site",
+    portfolioTier: "study",
     number: "09",
     title: "Pizzeria Website",
     category: "Web / UX/UI",
@@ -449,6 +458,7 @@ export const projects = [
   },
   {
     id: "java-fundamentals-etec",
+    portfolioTier: "study",
     number: "11",
     title: "Java Fundamentals (ETEC)",
     category: "Java / Console",
@@ -516,6 +526,7 @@ public class A1 {
   },
   {
     id: "tcc-etec",
+    portfolioTier: "study",
     number: "10",
     title: "Ecossistema Digital NSA 2.0 + Portal CPS",
     category: "Code",
@@ -537,6 +548,7 @@ public class A1 {
 
   {
     id: "nexo-analytics",
+    portfolioTier: "flagship",
     number: "12",
     title: "Nexo Analytics",
     category: "Code",
@@ -551,6 +563,7 @@ public class A1 {
   },
   {
     id: "java-lab",
+    portfolioTier: "tool",
     number: "13",
     title: "Java Lab",
     category: "Code",
@@ -565,6 +578,7 @@ public class A1 {
   },
   {
     id: "sfi",
+    portfolioTier: "flagship",
     number: "14",
     title: "SFI — Sistema Financeiro Inteligente",
     category: "Code",
@@ -579,6 +593,7 @@ public class A1 {
   },
   {
     id: "universal-cicd",
+    portfolioTier: "tool",
     number: "15",
     title: "Universal CI/CD",
     category: "Code",
@@ -617,6 +632,7 @@ public class A1 {
 
   {
     id: "nsa-2",
+    portfolioTier: "study",
     number: "21",
     title: "NSA 2.0 — Protótipo Acadêmico",
     category: "Code",
@@ -637,6 +653,7 @@ public class A1 {
   },
   {
     id: "portal-cps-web",
+    portfolioTier: "flagship",
     number: "22",
     title: "Portal CPS Web",
     category: "Code",
@@ -657,6 +674,7 @@ public class A1 {
   },
   {
     id: "engineering-platform",
+    portfolioTier: "flagship",
     number: "16",
     title: "Engineering Platform",
     category: "Code",
@@ -665,18 +683,19 @@ public class A1 {
     tools: ["C++", "CMake", "CAD", "Geometria computacional"],
     repositoryUrl: "https://github.com/Lvc4br/engineering-platform",
     repositoryLabel: "Ver projeto e relatórios técnicos",
-    description: "Plataforma independente em desenvolvimento para fluxos de engenharia, CAD e criação digital. O marco M3 foi aceito e M4/M5 estão liberados; a implementação ainda exige hardening, CI multiplataforma e integrações reais de renderização, shell, STEP e persistência.",
+    description: "Plataforma independente de engenharia em C++20, com núcleo de domínio, CAD 2D e protótipos de CAD 3D/BIM. M3 foi formalmente aceito; M4 está em desenvolvimento e M5–M12 permanecem parciais ou experimentais. Ainda não é uma ferramenta profissional pronta para produção.",
     visualLabel: "Engineering · CAD · C++",
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
-      { title: "Estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
+      { title: "Estado verificável", description: "O relatório consolidado de 14/12/2026 registra M3 como aceito, M4 em desenvolvimento e M5–M12 como capacidades parciais, experimentais ou contratuais. O CAD 2D já reúne geometria, snapping, histórico transacional, ferramentas de edição e viewport Qt, mas a validação do HEAD ainda está incompleta." },
       { title: "Arquitetura e decisões", description: "O projeto mantém tecnologias, kernel CAD, solver, formatos internos e stack como decisões em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
-      { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
+      { title: "Limites atuais", description: "Ainda faltam build/CTest do HEAD, CI multiplataforma com logs e integração real de renderer, shell, STEP e persistência. Não declarar M4–M12 concluídos nem a plataforma pronta para uso profissional sem essas validações." }
     ]
   },
   {
     id: "collaboration-platform",
+    portfolioTier: "flagship",
     number: "17",
     title: "Collaboration Platform",
     category: "Code",
@@ -697,6 +716,7 @@ public class A1 {
   },
   {
     id: "ged-engineering-documents",
+    portfolioTier: "tool",
     number: "18",
     title: "GED — Gerenciador de Engenharia e Documentos",
     category: "Code",
@@ -711,6 +731,7 @@ public class A1 {
   },
   {
     id: "diagnostics",
+    portfolioTier: "tool",
     number: "19",
     title: "Diagnostics",
     category: "Code",
@@ -725,6 +746,7 @@ public class A1 {
   },
   {
     id: "estufa-inteligente",
+    portfolioTier: "study",
     number: "20",
     title: "Estufa Inteligente",
     category: "Code",
@@ -742,6 +764,108 @@ public class A1 {
       { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
       { title: "Validação e limites", description: "O catálogo central da equipe registra o projeto como concluído e o funcionamento como confirmado pela equipe. Isso não equivale a certificação ou validação independente; documentação técnica e dados quantitativos de ensaio ainda podem ser ampliados." },
       { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem áudio ainda está pendente de geração e verificação; por isso, o portfólio não incorpora nem promete esse vídeo." }
+    ]
+  },
+
+
+  {
+    id: "mouse-target",
+    number: "23",
+    portfolioTier: "study",
+    title: "MouseTarget — Experimentos de interação",
+    category: "Code",
+    area: "code",
+    status: "Complete",
+    tools: ["HTML5", "CSS3", "JavaScript", "DOM"],
+    repositoryUrl: "https://github.com/Lvc4br/MouseTarget",
+    repositoryLabel: "Ver experimentos no GitHub",
+    description: "Estudo de front-end sem framework sobre eventos de mouse, coordenadas relativas ao elemento e efeitos visuais responsivos ao cursor. Inclui cartões com destaque radial e um experimento separado de partículas; não é apresentado como biblioteca de produção.",
+    visualLabel: "Estudo · Interação no navegador",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Praticar eventos de ponteiro, cálculo de coordenadas relativas e comunicação entre JavaScript e propriedades CSS." },
+      { title: "Implementação", description: "A experiência principal atualiza a posição de um destaque radial dentro de cartões conforme o cursor se move. O repositório também mantém um experimento independente de partículas." },
+      { title: "Escopo", description: "Exercício de fundamentos de DOM, CSS e JavaScript nativo, sem framework, processo de build ou backend." }
+    ]
+  },
+  {
+    id: "galeria-fotos",
+    number: "24",
+    portfolioTier: "study",
+    title: "Galeria de Fotos",
+    category: "Code",
+    area: "code",
+    status: "Complete",
+    tools: ["HTML5", "CSS3", "JavaScript", "Acessibilidade"],
+    repositoryUrl: "https://github.com/Lvc4br/Galeria",
+    repositoryLabel: "Ver projeto publicado e código",
+    description: "Galeria responsiva desenvolvida em atividade de Programação Web, com busca, filtros por categoria, visualização ampliada, navegação por teclado e alternância de tema claro/escuro.",
+    visualLabel: "Estudo acadêmico · Galeria web",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Construir uma galeria de imagens responsiva para praticar organização de conteúdo, filtros e interações acessíveis." },
+      { title: "Funcionalidades documentadas", description: "O README registra 12 fotos, busca por título/categoria/descrição, filtros, modal ampliado, navegação por setas, fechamento por Escape e alternância de tema persistida no navegador." },
+      { title: "Escopo", description: "Projeto acadêmico estático, sem backend ou serviço de armazenamento próprio." }
+    ]
+  },
+  {
+    id: "game-tabuada",
+    number: "25",
+    portfolioTier: "study",
+    title: "Game da Tabuada",
+    category: "Code",
+    area: "code",
+    status: "Complete",
+    tools: ["HTML5", "CSS3", "JavaScript", "localStorage"],
+    repositoryUrl: "https://github.com/Lvc4br/Game-da-Tabuada",
+    repositoryLabel: "Jogar online e ver o código",
+    description: "Jogo educativo de multiplicação desenvolvido como desafio da ETEC, com interface retrô, validação de respostas e recorde salvo localmente no navegador.",
+    visualLabel: "Estudo acadêmico · Jogo web",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Transformar exercícios de multiplicação em uma experiência interativa e simples de jogar no navegador." },
+      { title: "Mecânica", description: "O jogador responde às multiplicações, confere o resultado e tenta superar seu recorde. A sessão termina ao atingir o limite de erros definido no jogo." },
+      { title: "Persistência", description: "O recorde é mantido no armazenamento local do navegador; não há conta, backend ou ranking online." }
+    ]
+  },
+  {
+    id: "aprendizado-escolar-2025",
+    number: "26",
+    portfolioTier: "study",
+    title: "Aprendizado Escolar — 2025",
+    category: "Code",
+    area: "code",
+    status: "Complete",
+    tools: ["HTML5", "CSS3", "JavaScript"],
+    repositoryUrl: "https://github.com/Lvc4br/Aprendizado-Escolar-2025",
+    repositoryLabel: "Ver exercício no GitHub",
+    description: "Exercício acadêmico de front-end que recria uma página temática de concessionária, com menu, navegação sticky e carrossel de imagens. É uma página estática de estudo, não um site oficial ou integrado a uma concessionária.",
+    visualLabel: "Estudo acadêmico · Front-end",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Praticar estruturação de páginas, estilos responsivos e interações de navegação com tecnologias web nativas." },
+      { title: "Implementação", description: "O repositório documenta uma página HTML com CSS e JavaScript para menu, efeito sticky e carrossel de imagens." },
+      { title: "Limites", description: "Exercício estático, sem API, backend ou persistência." }
+    ]
+  },
+  {
+    id: "csharp-learning",
+    number: "27",
+    portfolioTier: "study",
+    title: "MicroSoftLearn — Estudos de C#",
+    category: "Code",
+    area: "code",
+    status: "In progress",
+    tools: ["C#", ".NET 10", "Console"],
+    repositoryUrl: "https://github.com/Lvc4br/MicroSoftLearn",
+    repositoryLabel: "Ver exercícios no GitHub",
+    description: "Repositório de aprendizagem de C# e fundamentos de programação. O conteúdo documentado é um aplicativo de console .NET com exemplos de tipos, variáveis, entrada/saída, data/hora e operadores.",
+    visualLabel: "Estudo · C# e .NET",
+    visual: "visual--tool",
+    caseStudy: [
+      { title: "Objetivo", description: "Registrar exercícios progressivos de C# e fundamentos da plataforma .NET." },
+      { title: "Estrutura", description: "O README descreve uma solução .NET 10 com projeto de console e exemplos comentados em Program.cs." },
+      { title: "Escopo", description: "Material de estudo em evolução; não é uma aplicação web ou serviço de produção." }
     ]
   },
 
