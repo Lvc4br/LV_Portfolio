@@ -6,6 +6,7 @@ import failureLearning from "../../data/engineeringPlatformFailureLearning.json"
 import maturityAudit from "../../data/engineeringPlatformMaturityAudit.json";
 import dependencyGraph from "../../data/engineeringPlatformDependencyGraph.json";
 import commitJourney from "../../data/engineeringPlatformCommitJourney.json";
+import criticalReview from "../../data/engineeringPlatformCriticalReview.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -168,6 +169,39 @@ export default function EngineeringPlatformTimeline() {
             ))}
           </div>
           <p className="ep-commit-journey__footnote">A auditoria começa em M3 porque as trilhas M1/M2 disponíveis são predominantemente documentais e não têm hashes específicos associados. M8 e M9 aparecem apenas quando há trilha registrada; a ausência de commits não é preenchida por inferência. Fonte: snapshot {commitJourney.sourceSnapshot}.</p>
+        </section>
+
+        <section className="ep-critical-review" aria-labelledby="ep-critical-review-title">
+          <div className="ep-critical-review__heading">
+            <div><p className="eyebrow">Retrospectiva · análise crítica baseada em evidências</p><h3 id="ep-critical-review-title">O que a engenharia ensinou até aqui.</h3></div>
+            <span>{criticalReview.findings.length} registros · {criticalReview.decisions.length} decisões</span>
+          </div>
+          <p className="ep-critical-review__policy">{criticalReview.evidencePolicy}</p>
+          <div className="ep-critical-review__insights">
+            {criticalReview.overview.map((item) => <article key={item.id}><span>{item.id}</span><h4>{item.title}</h4><p>{item.finding}</p><div><strong>Consequência</strong><p>{item.implication}</p></div><small>Evidências: {item.evidence.join(" · ")}</small></article>)}
+          </div>
+          <div className="ep-critical-review__columns">
+            <div><h4>Práticas que funcionaram</h4>{criticalReview.strengths.map((item) => <article key={item.title}><strong>{item.title}</strong><p>{item.detail}</p></article>)}</div>
+            <div><h4>Riscos transversais prioritários</h4>{criticalReview.recurringRisks.map((item) => <article key={item.title}><div><strong>{item.title}</strong><span>{item.priority}</span></div><small>Módulos: {item.modules.join(", ")}</small><p>{item.next}</p></article>)}</div>
+          </div>
+          <div className="ep-critical-review__findings">
+            <h4>Registro crítico: problema, correção e regressão necessária</h4>
+            {criticalReview.findings.filter((item) => moduleFilter === "Todos" || item.moduleId === moduleFilter).map((item) => (
+              <details key={item.id}><summary><span>{item.id} · {item.moduleId}</span><strong>{item.title}</strong><small>{item.severity} · {item.status}</small></summary>
+                <div><p><strong>Problema:</strong> {item.problem}</p><p><strong>Causa registrada:</strong> {item.cause}</p><p><strong>Correção/mitigação:</strong> {item.correction}</p><p><strong>Regressão necessária:</strong> {item.regression}</p><p><strong>Aprendizado:</strong> {item.learning}</p>
+                {item.linkedAudit && <p>Trilha relacionada: <strong>{item.linkedAudit}</strong></p>}
+                {item.linkedCommits.length>0 && <p>Commits: {item.linkedCommits.map((sha) => <a key={sha} href={`${REPOSITORY_URL}/commit/${sha}`} target="_blank" rel="noreferrer"><code>{sha.slice(0,12)}</code></a>)}</p>}
+                <small>Classificação: {item.analysisClass} · evidência: {item.evidence} · origem: {item.source}</small></div>
+              </details>
+            ))}
+          </div>
+          <div className="ep-critical-review__decisions">
+            <h4>Decisões técnicas e seus trade-offs</h4>
+            {criticalReview.decisions.filter((item) => moduleFilter === "Todos" || item.moduleId === moduleFilter).map((item) => (
+              <article key={item.id}><span>{item.moduleId} · {item.evidenceLevel}</span><h5>{item.title}</h5><p><strong>Problema:</strong> {item.problem}</p><p><strong>Escolha:</strong> {item.decision}</p><p><strong>Justificativa:</strong> {item.rationale}</p><p><strong>Trade-off/correção:</strong> {item.corrections}</p><p><strong>Impacto registrado:</strong> {item.implementation}</p></article>
+            ))}
+          </div>
+          <p className="ep-critical-review__caveat">{criticalReview.competitorCaveat}</p>
         </section>
 
         <section className="ep-decision-history" aria-labelledby="ep-decision-history-title">
