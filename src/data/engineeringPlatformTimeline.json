@@ -1,0 +1,279 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "Engineering Platform",
+  "repository": "Lvc4br/engineering-platform",
+  "branch": "main",
+  "snapshotDate": "2026-12-14",
+  "sourceScope": {
+    "firstCommit": "cf7f83c5f7885cf40446eaa467f1c6b93efc1c8c",
+    "lastCommit": "5db69c6348a135ceafef7c2387b1d91cc666d3c4",
+    "observedCommitCount": 2353,
+    "note": "Fotografia do histórico da branch main consultada em 14/12/2026. Os marcos agrupam commits; a quantidade de commits não representa funcionalidades concluídas."
+  },
+  "events": [
+    {
+      "id": "origin-repository",
+      "date": "2026-12-11",
+      "phase": "Origem",
+      "title": "Nascimento do repositório",
+      "summary": "Primeiro commit versionado. O registro marca o início do histórico Git, não necessariamente o primeiro dia da ideia.",
+      "area": "Visão",
+      "status": "Registrado",
+      "commits": [
+        "cf7f83c5f7885cf40446eaa467f1c6b93efc1c8c"
+      ]
+    },
+    {
+      "id": "founding-manifesto",
+      "date": "2026-12-11",
+      "phase": "Origem",
+      "title": "Manifesto, filosofia e princípios",
+      "summary": "A visão fundadora e o manifesto são preservados; escopo e princípios arquiteturais começam a ser registrados.",
+      "area": "Visão",
+      "status": "Registrado",
+      "commits": [
+        "f25daf6a64",
+        "c4ec97733e",
+        "cd7dcee0fd",
+        "b3b2cd796a",
+        "15b28f7ab5",
+        "d992f19496"
+      ]
+    },
+    {
+      "id": "project-roadmap",
+      "date": "2026-12-11",
+      "phase": "Planejamento",
+      "title": "Histórico, roadmap e requisitos iniciais",
+      "summary": "Arquivo histórico, gates de aceite e primeira matriz rastreável CAD/BIM.",
+      "area": "Governança",
+      "status": "Registrado",
+      "commits": [
+        "0a79e949fe",
+        "86c688fac3",
+        "2d5bc9a912"
+      ]
+    },
+    {
+      "id": "product-family",
+      "date": "2026-12-11",
+      "phase": "Estratégia",
+      "title": "Família Construction, Creative e Industrial",
+      "summary": "A visão passa a organizar a plataforma em três áreas especializadas, com benchmarks por produto.",
+      "area": "Estratégia",
+      "status": "Registrado",
+      "commits": [
+        "958a2fca1a",
+        "ebe01118f1",
+        "760cdc6fe2",
+        "b029bb4976"
+      ]
+    },
+    {
+      "id": "construction-research",
+      "date": "2026-12-11",
+      "phase": "Pesquisa",
+      "title": "Pesquisa Construction e requisitos profissionais",
+      "summary": "Pesquisa de CAD 2D, formatos, geoespacial, interoperabilidade, MEP, normas, personas e segurança.",
+      "area": "Construction",
+      "status": "Baseline documental",
+      "commits": [
+        "c186b7151f",
+        "2e3b384188",
+        "b0dfd570cc",
+        "59e42f2c47",
+        "13011ec519",
+        "7126d05f0f"
+      ]
+    },
+    {
+      "id": "m1-acceptance",
+      "date": "2026-12-12",
+      "phase": "Fundação",
+      "title": "M1 aceito e baseline congelada",
+      "summary": "O histórico registra aceite, auditoria de fechamento e autorização para M2.",
+      "area": "M1",
+      "status": "Aceito no escopo registrado",
+      "commits": [
+        "ce8748c83b",
+        "f95074c8da",
+        "923f50a9d2",
+        "88ffbd3eb3"
+      ]
+    },
+    {
+      "id": "m2-corpus",
+      "date": "2026-12-12",
+      "phase": "Provas de conceito",
+      "title": "Primeiro corpus geométrico determinístico",
+      "summary": "Gerador, testes, corpus e manifesto SHA-256 são versionados.",
+      "area": "M2",
+      "status": "Artefato versionado",
+      "commits": [
+        "d8d203bda2",
+        "0d1602d287",
+        "26dd031078",
+        "69878c2264"
+      ]
+    },
+    {
+      "id": "m2-foundations",
+      "date": "2026-12-12",
+      "phase": "Provas de conceito",
+      "title": "Provas de conceito da fundação tecnológica",
+      "summary": "Modelo de projeto, persistência, OCCT, grafo de dependências, intercâmbio, permissões e viewport.",
+      "area": "M2",
+      "status": "Protótipos com escopos distintos",
+      "commits": [
+        "d46327fd22",
+        "311775cb63",
+        "2d87918116",
+        "752135783e",
+        "50f8fa5f67",
+        "78f9ca8ecf",
+        "dba8392197"
+      ]
+    },
+    {
+      "id": "m2-conditional-closure",
+      "date": "2026-12-12",
+      "phase": "Fundação",
+      "title": "M2 encerrado condicionalmente; M3 autorizado",
+      "summary": "Revisão de saída condicional, riscos transferidos e início de M3.",
+      "area": "M2",
+      "status": "Encerramento condicional",
+      "commits": [
+        "c169540647",
+        "4681662947",
+        "5329d302fd",
+        "8f82bdb132",
+        "3ad05bf3ca",
+        "ab0e99022b"
+      ]
+    },
+    {
+      "id": "m3-core",
+      "date": "2026-12-12",
+      "phase": "Núcleo",
+      "title": "Núcleo C++20, sessão, comandos e EventBus",
+      "summary": "Modelo de domínio, validação, command bus, undo/redo, persistência, sessão, integração, unidades e eventos.",
+      "area": "M3",
+      "status": "Implementado em incrementos",
+      "commits": [
+        "8a53112dea",
+        "94a40e2436",
+        "cc5c3939ba",
+        "b7e8721ce8",
+        "5838c8917d",
+        "3d6aeb11ad",
+        "1b6337ab28"
+      ]
+    },
+    {
+      "id": "m3-hardening",
+      "date": "2026-12-12",
+      "phase": "Robustez",
+      "title": "Integridade, persistência e concorrência",
+      "summary": "Validações, limites de parser, checksums, proteção de caminhos, recuperação, concorrência e regressões.",
+      "area": "M3",
+      "status": "Hardening progressivo",
+      "commits": [
+        "db6a19cc57",
+        "298d4aed0e",
+        "3684194006",
+        "3a439d689b",
+        "0403f0ac62",
+        "09759eaa80"
+      ]
+    },
+    {
+      "id": "m4-cad2d",
+      "date": "2026-12-12/13",
+      "phase": "Produto",
+      "title": "CAD 2D e viewport interativo",
+      "summary": "Geometria, snapping, índice espacial, documento transacional, viewport Qt, anotações, grips, comandos de curva e DXF parcial.",
+      "area": "M4",
+      "status": "Parcial em evolução",
+      "commits": [
+        "b51f977b41",
+        "53c3194598",
+        "b49016d2bf",
+        "77835d9ffa",
+        "dbeb154cc9"
+      ]
+    },
+    {
+      "id": "m5-cad3d",
+      "date": "2026-12-13/14",
+      "phase": "Produto",
+      "title": "CAD 3D e kernel geométrico",
+      "summary": "B-Rep, operações booleanas, transformações, tesselação, inspeção e intercâmbio STEP experimental.",
+      "area": "M5",
+      "status": "Experimental parcial",
+      "commits": [
+        "d5730b1fcb",
+        "81fd758046",
+        "a890b959b4"
+      ]
+    },
+    {
+      "id": "m6-bim-bridge",
+      "date": "2026-12-13/14",
+      "phase": "Integração",
+      "title": "BIM, quantitativos e proveniência CAD",
+      "summary": "Revisões, quantitativos, origem geométrica, persistência de vínculos CAD-BIM e sincronização com revisões.",
+      "area": "M6",
+      "status": "Parcial; lacunas topológicas e IFC",
+      "commits": [
+        "41a4f3e367",
+        "d5730b1fcb",
+        "a890b959b4",
+        "3971df2426",
+        "778e8a5fe5"
+      ]
+    },
+    {
+      "id": "m7-m12",
+      "date": "2026-12-13/14",
+      "phase": "Capacidades transversais",
+      "title": "Automação, análise, colaboração, extensões e release",
+      "summary": "Incrementos em recomputação, solver experimental, journal, políticas de extensões, aprovações e elegibilidade de release.",
+      "area": "M7–M12",
+      "status": "Protótipos parciais",
+      "commits": [
+        "e5398466d0",
+        "3df400c8f6",
+        "74c8948fa2",
+        "c2d66cf9bc"
+      ]
+    },
+    {
+      "id": "failure-learning",
+      "date": "2026-12-14",
+      "phase": "Maturidade",
+      "title": "Registro de falhas, Threat Model e corpus adversarial",
+      "summary": "Riscos passam a ser registrados; Threat Model STRIDE e corpus adversarial DXF são especificados.",
+      "area": "Segurança e qualidade",
+      "status": "Documentado; especificação não equivale a execução",
+      "commits": [
+        "969506d468",
+        "b8c9b7b00c",
+        "62500bb06e"
+      ]
+    },
+    {
+      "id": "timeline-chronicle",
+      "date": "2026-12-14",
+      "phase": "Memória do projeto",
+      "title": "Crônica de desenvolvimento e árvore do tempo",
+      "summary": "Crônica criada e adicionada ao índice do repositório, ampliando a reconstrução com evidências do Git.",
+      "area": "Histórico",
+      "status": "Crônica em construção",
+      "commits": [
+        "55691d26ec",
+        "5db69c6348",
+        "0f57e7280be9"
+      ]
+    }
+  ]
+}
