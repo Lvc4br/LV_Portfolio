@@ -40,6 +40,20 @@ if (root) {
   }
 }
 
+const repositoryMedia = [
+  "https://raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/main/Sorveteria/imgs/imgs/thumbnail.jpeg",
+  "https://raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/main/Sorveteria/imgs/imgs/logo_sorveteria.png",
+  "https://raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/main/Sorveteria/imgs/imgs/Milkshake_Strawberry.png",
+  "https://raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/main/Sorveteria/imgs/imgs/milkshake-chocolate.png",
+  "https://raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/main/Sorveteria/imgs/imgs/sundae-morango.png",
+];
+for (const mediaUrl of repositoryMedia) {
+  const response = await request(new URL(mediaUrl));
+  if (response?.ok && !response.headers.get("content-type")?.startsWith("image/")) {
+    failures.push(mediaUrl + ": expected image content-type");
+  }
+}
+
 const routes = [
   "curriculo/",
   "experience/",
