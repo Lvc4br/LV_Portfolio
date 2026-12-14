@@ -345,3 +345,32 @@
   .ep-timeline__branch-heading h3 { font-size: 14px; }
   .ep-timeline__list { padding-left: 6px; }
 }
+
+
+/* Mapa de relações entre marcos e módulos. */
+.ep-dependencies { margin: 58px 0 52px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); background: var(--surface); }
+.ep-dependencies__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.ep-dependencies__heading h3 { margin-top: 12px; font-size: clamp(21px, 2.7vw, 30px); letter-spacing: -.04em; }
+.ep-dependencies__heading > span { color: var(--accent1); font: 10px var(--mono); white-space: nowrap; }
+.ep-dependencies__intro { max-width: 850px; margin: 16px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ep-dependencies__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ep-dependencies__item { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr); align-items: center; gap: 10px; padding: 16px; border: 1px solid var(--line); }
+.ep-dependencies__node { min-width: 0; min-height: 104px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px; background: var(--bg); }
+.ep-dependencies__node > span { color: var(--muted); font: 8px var(--mono); letter-spacing: .1em; }
+.ep-dependencies__node strong { color: var(--accent1); font: 11px var(--mono); }
+.ep-dependencies__node small { color: var(--text); font-size: 10px; line-height: 1.45; }
+.ep-dependencies__connector { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--accent1); text-align: center; }
+.ep-dependencies__connector span:first-child { color: var(--muted); font: 8px var(--mono); line-height: 1.35; }
+.ep-dependencies__connector span:last-child { font-size: 22px; }
+.ep-dependencies__description { grid-column: 1 / -1; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.ep-dependencies__confidence { grid-column: 1 / -1; justify-self: start; padding: 5px 7px; border: 1px solid var(--line); color: var(--muted); font: 8px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.ep-dependencies__confidence--interpretativa { border-style: dashed; }
+@media (max-width: 900px) {
+  .ep-dependencies__list { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .ep-dependencies__heading { align-items: flex-start; flex-direction: column; }
+  .ep-dependencies__item { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 6px; padding: 10px; }
+  .ep-dependencies__node { min-height: 112px; padding: 8px; }
+  .ep-dependencies__connector span:first-child { font-size: 7px; }
+}
