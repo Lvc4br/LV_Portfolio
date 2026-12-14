@@ -238,3 +238,18 @@ A árvore de desenvolvimento também apresenta uma narrativa por trilhas auditad
 - A visualização não equivale a changelog exaustivo de todos os commits: representa somente mudanças com evidência suficiente na auditoria de maturidade.
 
 Os testes de interface para a narrativa foram adicionados, mas sua execução depende de ambiente de build/teste disponível.
+
+
+## Retrospectiva crítica de engenharia
+
+A seção **Experiência** agora reúne uma retrospectiva crítica baseada nos registros de decisões, falhas, auditoria de maturidade e trilhas de commits do Engineering Platform.
+
+- Fonte consolidada: `src/data/engineeringPlatformCriticalReview.json`.
+- 6 conclusões transversais, 4 práticas positivas, 4 grupos de riscos prioritários, 12 registros internos e 10 decisões técnicas.
+- Cada registro preserva a classificação original: defeito, risco, limitação ou lacuna de validação. Causa, correção e regressão necessária são apresentadas separadamente.
+- Quando existe associação verificável com uma trilha auditada, a retrospectiva mostra a referência e os commits relacionados. Ausência de associação não é preenchida por inferência.
+- Os trade-offs documentados incluem snapshots de histórico CAD2D, adapters experimentais, projeção BIM unidirecional e políticas de confiança sem sandbox.
+- A retrospectiva não calcula produtividade por contagem de commits, não presume causalidade sem fonte e não transforma correção versionada em teste aprovado.
+- As lições competitivas são referências de práticas e classes de risco; não são evidência de vulnerabilidade equivalente no Engineering Platform.
+
+Prioridades transversais destacadas: validação executável reproduzível; robustez de importação/interoperabilidade; isolamento e colaboração; qualificação profissional e de release.
