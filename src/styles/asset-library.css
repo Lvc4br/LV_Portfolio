@@ -135,3 +135,37 @@
   font: 600 14px var(--mono);
   overflow-wrap: anywhere;
 }
+
+
+/* On-demand 3D activation: preserve the stage without starting WebGL. */
+.asset-library .threejs-viewer__status--idle {
+  background: radial-gradient(ellipse at 50% 48%, rgba(0,229,255,.10), transparent 48%), linear-gradient(145deg, rgba(12,19,28,.97), rgba(18,26,37,.99));
+  color: #f3f8fc;
+}
+.asset-library .threejs-viewer__status--idle .eyebrow { color: #61eaff; }
+.asset-library .threejs-viewer__status--idle p { color: #b6c5d2; }
+.asset-library .threejs-viewer__activate {
+  position: relative; display: inline-grid; grid-template-columns: 34px minmax(0,1fr);
+  align-items: center; gap: 2px 12px; min-width: min(310px,100%); min-height: 72px;
+  margin-top: 8px; padding: 13px 18px; overflow: hidden;
+  border: 1px solid rgba(71,231,255,.78); border-radius: 3px;
+  background: linear-gradient(110deg,rgba(0,220,255,.17),rgba(22,40,56,.96) 62%);
+  box-shadow: 0 0 9px rgba(0,225,255,.25), inset 0 0 18px rgba(0,225,255,.08);
+  color: #f5fdff; cursor: pointer; text-align: left;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease, background .2s ease;
+}
+.asset-library .threejs-viewer__activate:hover,
+.asset-library .threejs-viewer__activate:focus-visible {
+  border-color: #a3f5ff; background: linear-gradient(110deg,rgba(0,225,255,.27),rgba(22,40,56,.98) 62%);
+  box-shadow: 0 0 12px rgba(0,225,255,.48), 0 0 34px rgba(0,225,255,.19), inset 0 0 20px rgba(0,225,255,.12);
+  outline: none; transform: translateY(-1px);
+}
+.asset-library .threejs-viewer__activate:focus-visible { outline: 2px solid #a3f5ff; outline-offset: 4px; }
+.asset-library .threejs-viewer__activate-icon {
+  grid-row: 1 / span 2; display: grid; width: 32px; height: 32px; place-items: center;
+  border: 1px solid rgba(97,234,255,.58); border-radius: 50%; color: #61eaff;
+  font-size: 20px; box-shadow: 0 0 12px rgba(0,225,255,.2);
+}
+.asset-library .threejs-viewer__activate > span:nth-child(2) { font: 600 12px var(--mono); letter-spacing: .035em; }
+.asset-library .threejs-viewer__activate small { color: #7fddea; font: 8px var(--mono); letter-spacing: .11em; }
+@media (prefers-reduced-motion: reduce) { .asset-library .threejs-viewer__activate { transition: none; } }
