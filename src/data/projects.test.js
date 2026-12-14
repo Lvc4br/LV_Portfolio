@@ -187,17 +187,32 @@ describe("project catalogue integrity", () => {
     });
   });
 
-  it("sorts projects by status without mutating the original catalogue", () => {
+  it("prioritizes portfolio tiers, then project status, without mutating the catalogue", () => {
     const originalOrder = projects.map(({ id }) => id);
     const sorted = sortProjects(projects);
+    const tierOrder = { flagship: 1, tool: 2, study: 3 };
 
     expect(projects.map(({ id }) => id)).toEqual(originalOrder);
     expect(sorted).toHaveLength(projects.length);
 
     for (let index = 1; index < sorted.length; index += 1) {
-      expect(projectStatusOrder[sorted[index - 1].status]).toBeLessThanOrEqual(
-        projectStatusOrder[sorted[index].status]
-      );
+      const previous = sorted[index - 1];
+      const current = sorted[index];
+      const previousTier = tierOrder[previous.portfolioTier] ?? 99;
+      const currentTier = tierOrder[current.portfolioTier] ?? 99;
+
+      expect(previousTier).toBeLessThanOrEqual(currentTier);
+      if (previousTier === currentTier) {
+        expect(projectStatusOrder[previous.status]).toBeLessThanOrEqual(
+          projectStatusOrder[current.status]
+        );
+      }
     }
+
+    expect(sorted[0].portfolioTier).toBe("flagship");
+    expect(sorted.findIndex(({ portfolioTier }) => portfolioTier === "tool"))
+      .toBeGreaterThan(sorted.findLastIndex(({ portfolioTier }) => portfolioTier === "flagship"));
+    expect(sorted.findIndex(({ portfolioTier }) => portfolioTier === "study"))
+      .toBeGreaterThan(sorted.findLastIndex(({ portfolioTier }) => portfolioTier === "tool"));
   });
 });
