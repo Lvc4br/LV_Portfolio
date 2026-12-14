@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 
 const examples = {
   projetos: {
-    label: "01 / Catálogo de projetos",
-    description: "Interação demonstrativa de catálogo: filtre cartões de exemplo por área. O conteúdo é um exercício de interface, não um banco de dados real de projetos.",
+    label: "01 / Catálogo",
+    file: "project-filter.html",
+    description: "Filtre cartões demonstrativos por área e observe como a interface responde sem consultar um backend.",
     code: `<main class="demo">
   <header><span>LV / PROJETOS SELECIONADOS</span><h1>Projetos<span>.</span></h1>
     <p>Filtre uma pequena amostra do portfólio.</p></header>
@@ -48,8 +49,9 @@ const examples = {
 </script>`,
   },
   product: {
-    label: "02 / Configurador de produto",
-    description: "Exercício independente de interação com controle de quantidade funcional e cálculo de preço em tempo real; o preço exibido é apenas ilustrativo.",
+    label: "02 / Produto",
+    file: "product-configurator.html",
+    description: "Ajuste a quantidade e acompanhe um total ilustrativo atualizado em tempo real.",
     code: `<main class="product">
   <span class="eyebrow">ESTUDO DE INTERAÇÃO / 002</span>
   <p class="category">VISUALIZAÇÃO DE PRODUTO</p>
@@ -84,8 +86,9 @@ const examples = {
 </script>`,
   },
   interaction: {
-    label: "03 / Movimento e interação",
-    description: "Exercício independente de interação: alterne o tema e anime um objeto em CSS, respeitando a preferência por movimento reduzido.",
+    label: "03 / Interação",
+    file: "motion-study.html",
+    description: "Alterne a atmosfera visual e teste uma interação animada que respeita a preferência por movimento reduzido.",
     code: `<main class="stage">
   <span class="eyebrow">ESTUDO DE INTERAÇÃO / 003</span>
   <div class="orb" aria-hidden="true"></div>
@@ -117,8 +120,9 @@ export default function CodePlayground() {
   const [source, setSource] = useState(examples[initialExample].code);
   const [preview, setPreview] = useState(examples[initialExample].code);
   const [revision, setRevision] = useState(0);
+  const [hasUnappliedChanges, setHasUnappliedChanges] = useState(false);
   const documentSource = useMemo(
-     () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"></head><body>${preview}</body></html>`,
+    () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"></head><body>${preview}</body></html>`,
     [preview]
   );
 
@@ -126,43 +130,77 @@ export default function CodePlayground() {
     setSelected(next);
     setSource(examples[next].code);
     setPreview(examples[next].code);
+    setHasUnappliedChanges(false);
     setRevision((value) => value + 1);
   }
 
   function runPreview() {
     setPreview(source);
+    setHasUnappliedChanges(false);
     setRevision((value) => value + 1);
+  }
+
+  function updateSource(value) {
+    setSource(value);
+    setHasUnappliedChanges(true);
   }
 
   return (
     <section className="playground" aria-labelledby="playground-title">
-      <div className="playground__heading">
-        <div>
-          <span className="eyebrow">CÓDIGO AO VIVO / AMBIENTE DE TESTE</span>
-          <h2 id="playground-title">Do código à interface funcional.</h2>
-          <p>Explore exercícios demonstrativos e editáveis de HTML, CSS e JavaScript. Eles não são versões incorporadas dos projetos apresentados; o código Java é exibido separadamente na página do respectivo projeto e não é executado aqui. Você pode experimentar a interface sem editar nada. Quando quiser, edite o código, execute-o e confira o resultado em um quadro isolado.</p>
+      <header className="playground__hero">
+        <div className="playground__hero-copy">
+          <span className="eyebrow">LABORATÓRIO INTERATIVO / 01</span>
+          <p className="playground__kicker">CÓDIGO AO VIVO <span> / </span> AMBIENTE DE TESTE</p>
+          <h2 id="playground-title">Do primeiro ajuste ao resultado em tela.</h2>
+          <p className="playground__lead">
+            Um espaço seguro para experimentar interfaces. Escolha um exemplo, explore o código
+            e execute alterações sem afetar o restante do portfólio.
+          </p>
         </div>
-        <div className="playground__actions"><button className="button" type="button" onClick={() => chooseExample(selected)}>Restaurar exemplo</button><button className="button button--solid" type="button" onClick={runPreview}>Executar prévia ↗</button></div>
+        <div className="playground__hero-meta" aria-label="Características do ambiente">
+          <div><strong>03</strong><span>experimentos</span></div>
+          <div><strong>HTML</strong><span>CSS + JavaScript</span></div>
+          <div><strong>01</strong><span>quadro isolado</span></div>
+        </div>
+      </header>
+
+      <div className="playground__toolbar">
+        <div className="playground__presets" role="group" aria-label="Escolher um exemplo de código">
+          {Object.entries(examples).map(([key, example]) => (
+            <button key={key} type="button" className={selected === key ? "is-active" : ""} aria-pressed={selected === key} onClick={() => chooseExample(key)}>
+              <span>{example.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="playground__actions">
+          <button className="button" type="button" onClick={() => chooseExample(selected)}>Restaurar</button>
+          <button className="button button--solid" type="button" onClick={runPreview}>Executar alterações ↗</button>
+        </div>
       </div>
-      <div className="playground__presets" role="group" aria-label="Escolher um exemplo de código">
-        {Object.entries(examples).map(([key, example]) => (
-          <button key={key} type="button" className={selected === key ? "is-active" : ""} aria-pressed={selected === key} onClick={() => chooseExample(key)}>
-            {example.label}
-          </button>
-        ))}
+
+      <div className="playground__description">
+        <div><span className="eyebrow">EXPERIMENTO SELECIONADO</span><strong>{examples[selected].label}</strong></div>
+        <p>{examples[selected].description}</p>
       </div>
-      <div className="playground__description"><strong>O que você vai experimentar</strong><p>{examples[selected].description}</p><p>Comece pela prévia sem tocar no código. Depois, experimente mudar um título, uma cor ou um controle e selecione “Executar prévia”.</p></div>
+
       <div className="playground__workspace">
         <label className="playground__editor">
-          <span>HTML / CSS / JAVASCRIPT</span>
-          <textarea spellCheck="false" value={source} onChange={(event) => setSource(event.target.value)} aria-label="Código editável em HTML, CSS e JavaScript" />
+          <span className="playground__panel-heading"><span><i aria-hidden="true" /> EDITOR / {examples[selected].file}</span><small>{source.split("\n").length} linhas</small></span>
+          <textarea spellCheck="false" value={source} onChange={(event) => updateSource(event.target.value)} aria-label="Código editável em HTML, CSS e JavaScript" />
         </label>
         <div className="playground__output">
-          <div className="playground__bar"><span>PRÉVIA EXECUTÁVEL</span><span>QUADRO ISOLADO</span></div>
+          <div className="playground__bar"><span><i aria-hidden="true" /> PRÉVIA EXECUTÁVEL</span><span>IFRAME SANDBOX</span></div>
           <iframe key={revision} title="Prévia isolada do código" sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy" srcDoc={documentSource} />
         </div>
       </div>
-      <p className="playground__note">Os exemplos são executados somente neste ambiente isolado do navegador. Não cole credenciais, chaves privadas ou código confidencial de projetos no editor.</p>
+      <div className="playground__footer">
+        <p className={hasUnappliedChanges ? "is-pending" : ""} role="status">
+          <span aria-hidden="true">{hasUnappliedChanges ? "●" : "✓"}</span>
+          {hasUnappliedChanges ? "Há alterações no editor que ainda não foram executadas." : "Prévia atualizada. As alterações só aparecem após executar."}
+        </p>
+        <small>Execução local e isolada · Sem acesso à rede ou aos dados do portfólio</small>
+      </div>
+      <p className="playground__note">Não cole senhas, tokens, chaves privadas ou código confidencial neste ambiente. A prévia é isolada por iframe com sandbox e política de segurança de conteúdo.</p>
     </section>
   );
 }
