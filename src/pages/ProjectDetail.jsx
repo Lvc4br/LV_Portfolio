@@ -246,6 +246,17 @@ export default function ProjectDetail({ area }) {
                   Ver wireframes interativos ↗
                 </a>
               )}
+              {project.demoUrl && (
+                <a
+                  className="button button--solid"
+                  href={project.demoUrl}
+                  onClick={() => tracker.track("demo_open")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {project.demoLabel ?? "Abrir demonstração online ↗"}
+                </a>
+              )}
               {project.repositoryUrl && (
                 <a
                   className="button"
