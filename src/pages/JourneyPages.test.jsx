@@ -107,7 +107,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /o que deu errado — e o que aprendemos/i })).toBeInTheDocument();
     expect(screen.getByText("12 registros internos · 4 lições externas")).toBeInTheDocument();
     expect(screen.getByText("Handlers e implementações duplicados no viewport Qt")).toBeInTheDocument();
-    await user.click(screen.getAllByText(/ver causa, correção e prevenção/i)[0]);
+    await user.click(screen.getAllByText(/ver causa, correção e prevenção/i)[1]);
     expect(screen.getByText(/bloco antigo duplicado removido no commit 7b82447/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByText("IFC não qualificado e ponte BIM–M3 unidirecional")).toBeInTheDocument();
