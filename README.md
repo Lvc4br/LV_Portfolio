@@ -253,3 +253,13 @@ A seção **Experiência** agora reúne uma retrospectiva crítica baseada nos r
 - As lições competitivas são referências de práticas e classes de risco; não são evidência de vulnerabilidade equivalente no Engineering Platform.
 
 Prioridades transversais destacadas: validação executável reproduzível; robustez de importação/interoperabilidade; isolamento e colaboração; qualificação profissional e de release.
+
+
+## Análise profunda da Engineering Platform
+
+A árvore de desenvolvimento inclui agora uma análise crítica do projeto e uma matriz de priorização de 14 riscos/desbloqueios, com critérios de saída e quatro ondas de execução.
+
+- Dataset: `src/data/engineeringPlatformDeepAnalysis.json`.
+- A análise cobre produto, arquitetura, CAD2D, CAD3D, BIM, M7–M8, segurança M9–M11, release M12, UX e mercado.
+- O diagnóstico separa evidência documental de validação executada e não declara build, CTest, benchmark ou pentest aprovados.
+- Os documentos completos ficam no repositório Engineering Platform: [matriz de priorização](https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/matriz-priorizacao-riscos-e-desbloqueios-2026-12-14.md) e [análise crítica profunda](https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/analise-critica-profunda-2026-12-14.md).
