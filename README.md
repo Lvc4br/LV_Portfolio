@@ -130,7 +130,7 @@ O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEX
 - **Em desenvolvimento:** reconstrução do Coliseu e conceito de joias Constelação Floral.
 - **Front-end:** Ice Cream Panda.
 - **UX/UI:** protótipo de pizzaria com seis fluxos em desktop e mobile (12 wireframes); pedidos e persistência não estão implementados.
-- **Acadêmico:** exercícios Java em repositório separado.
+- **Acadêmico e colaborativo:** site estático Sorveteria (com imagens de catálogo versionadas no repositório) e exercícios Java em repositório separado.
 
 Consulte o status de cada projeto no catálogo. Galerias e wireframes são demonstrações, não prova de funcionalidades de produção.
 
