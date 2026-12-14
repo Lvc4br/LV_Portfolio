@@ -262,3 +262,56 @@
 @media (max-width: 760px) {
   .procedural-geometry-preview { min-height: 320px; }
 }
+
+
+/* Journey refresh — selected work, collaborative TCC and personal story. */
+.journey-featured .section-head { align-items: start; }
+.journey-project-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.journey-project {
+  display:flex; min-width:0; min-height:390px; flex-direction:column; justify-content:space-between; gap:28px;
+  padding:clamp(22px,2.6vw,34px); border:1px solid var(--line);
+  background:linear-gradient(155deg,rgba(197,204,211,.07),transparent 48%),var(--surface);
+  transition:border-color .2s ease, transform .2s ease;
+}
+.journey-project:hover { transform:translateY(-4px); border-color:var(--accent1); }
+.journey-project__top,.journey-project__bottom { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.journey-project__top { color:var(--text-subtle); font:9px var(--mono); letter-spacing:.1em; }
+.journey-project__status { color:var(--success); }
+.journey-project .eyebrow { font-size:9px; }
+.journey-project h3 { margin-top:16px; font-size:clamp(25px,2.8vw,36px); line-height:1.05; letter-spacing:-.055em; overflow-wrap:anywhere; }
+.journey-project__description { margin-top:18px; color:var(--muted); font-size:13px; line-height:1.8; }
+.journey-project__bottom { padding-top:18px; border-top:1px solid var(--line); color:var(--text-subtle); font:9px var(--mono); }
+.journey-project__bottom a,.journey-text-link { color:var(--text); font:10px var(--mono); text-transform:uppercase; letter-spacing:.04em; }
+.journey-project__bottom a:hover,.journey-text-link:hover { color:var(--accent1); }
+.journey-tcc__card { position:relative; overflow:hidden; padding:clamp(26px,5vw,64px); border:1px solid var(--accent1); background:radial-gradient(ellipse at 88% 12%,rgba(197,204,211,.14),transparent 42%),linear-gradient(140deg,#292f36,#1b1e22 72%); }
+.journey-tcc__eyebrow { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; color:var(--accent1); font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+.journey-tcc__card .journey-status { margin-top:40px; color:var(--success); }
+.journey-tcc__card h2 { margin-top:18px; font-size:clamp(54px,10vw,112px); line-height:.84; letter-spacing:-.085em; }
+.journey-tcc__card h2 span { color:var(--accent1); }
+.journey-tcc__lead { max-width:760px; margin-top:28px; color:var(--text); font-size:clamp(16px,2vw,20px); line-height:1.7; }
+.journey-tcc__products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin-top:40px; border:1px solid var(--line); background:var(--line); }
+.journey-tcc__products>div { padding:24px; background:rgba(14,17,20,.76); }
+.journey-tcc__products span { color:var(--accent1); font:9px var(--mono); letter-spacing:.12em; }
+.journey-tcc__products h3 { margin-top:14px; font-size:22px; }
+.journey-tcc__products p { margin-top:10px; color:var(--muted); font-size:13px; line-height:1.7; }
+.journey-tcc__note { max-width:920px; margin-top:24px; color:var(--muted); font-size:11px; line-height:1.8; }
+.journey-tcc__actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:28px; }
+.journey-story__layout { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:48px; align-items:start; }
+.journey-story__layout .section-title { margin-top:24px; }
+.journey-story__content { padding:30px; border-left:1px solid var(--accent1); background:var(--surface); }
+.journey-story__content p { max-width:620px; color:var(--muted); font-size:15px; line-height:1.85; }
+.journey-story__content .button { margin-top:28px; }
+@media(max-width:900px) {
+  .journey-project-grid { grid-template-columns:1fr 1fr; }
+  .journey-project:last-child { grid-column:1/-1; min-height:300px; }
+}
+@media(max-width:760px) {
+  .journey-project-grid,.journey-tcc__products,.journey-story__layout { grid-template-columns:1fr; }
+  .journey-project:last-child { grid-column:auto; }
+  .journey-project { min-height:310px; }
+  .journey-tcc__eyebrow { flex-direction:column; }
+  .journey-tcc__card .journey-status { margin-top:28px; }
+  .journey-story__layout { gap:24px; }
+  .journey-story__content { padding:22px; }
+}
+@media(prefers-reduced-motion:reduce) { .journey-project { transition:none; } .journey-project:hover { transform:none; } }
