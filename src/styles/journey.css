@@ -683,3 +683,27 @@
 .ep-deep-analysis__decisions article { padding:16px; border:1px solid var(--line); }
 .ep-deep-analysis__decisions h4 { margin-bottom:10px; font-size:14px; }
 @media(max-width:700px) { .ep-deep-analysis__links, .ep-deep-analysis__dimensions, .ep-deep-analysis__decisions { grid-template-columns:1fr; } .ep-deep-analysis__matrix > article { grid-template-columns:1fr; gap:10px; } }
+
+
+/* Destaque editorial do TCC na jornada acadêmica. */
+.academic-tcc-feature { padding-top: clamp(42px, 6vw, 76px); padding-bottom: clamp(54px, 7vw, 88px); background: linear-gradient(120deg, rgba(197,204,211,.07), transparent 58%); }
+.academic-tcc-feature__top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.academic-tcc-feature__top .journey-status { margin:0; }
+.academic-tcc-feature__content { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:clamp(28px,5vw,72px); padding:clamp(30px,5vw,58px) 0 28px; }
+.academic-tcc-feature__intro h2 { max-width:780px; font-size:clamp(32px,5.3vw,66px); line-height:1.02; letter-spacing:-.06em; }
+.academic-tcc-feature__intro > p { max-width:760px; margin-top:22px; color:var(--muted); font-size:clamp(14px,1.4vw,17px); line-height:1.8; }
+.academic-tcc-feature__intro .tag-row { margin-top:24px; }
+.academic-tcc-feature__actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
+.academic-tcc-feature__products { display:grid; align-content:center; gap:0; border:1px solid var(--line); background:var(--surface); }
+.academic-tcc-feature__products article { padding:24px; }
+.academic-tcc-feature__products article + article { border-top:1px solid var(--line); }
+.academic-tcc-feature__products article > span { color:var(--accent); font:9px var(--mono); letter-spacing:.06em; }
+.academic-tcc-feature__products h3 { margin:12px 0 8px; font-size:clamp(23px,3vw,32px); letter-spacing:-.04em; }
+.academic-tcc-feature__products p { color:var(--muted); font-size:12px; line-height:1.7; }
+.academic-tcc-feature__note { max-width:1050px; padding:15px 18px; border-left:2px solid var(--accent); background:var(--surface); color:var(--muted); font-size:11px; line-height:1.75; }
+@media(max-width:760px) {
+ .academic-tcc-feature__content { grid-template-columns:1fr; }
+ .academic-tcc-feature__top { align-items:flex-start; flex-direction:column; }
+ .academic-tcc-feature__actions { align-items:stretch; flex-direction:column; }
+ .academic-tcc-feature__actions .button { width:100%; justify-content:center; }
+}
