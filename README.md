@@ -224,3 +224,17 @@ A página **Experiência** inclui uma segunda camada de leitura da árvore do En
 - Fonte de dados: `src/data/engineeringPlatformDependencyGraph.json`; fontes de estado: [roadmap M1–M12](https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md) e [registro vivo de pendências](https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md).
 
 O grafo é uma interpretação documentada do roadmap. Não declara integração, build, teste aprovado, validação profissional ou release que não tenham evidência própria.
+
+
+## Narrativa de evolução baseada em commits
+
+A árvore de desenvolvimento também apresenta uma narrativa por trilhas auditadas, conectando o que foi versionado, a mudança de maturidade registrada, as evidências Git, o que ainda precisa ser comprovado e as relações com o grafo M1–M12.
+
+- Fonte de dados: `src/data/engineeringPlatformCommitJourney.json`.
+- Recorte atual: 16 trilhas auditadas e 25 referências de commit, cobrindo M3–M12.
+- M1/M2 permanecem no histórico de decisões e na timeline documental; não foram convertidos artificialmente em trilhas com hashes sem associação específica.
+- Cada trilha preserva o estado anterior, o resultado registrado e a pendência de validação.
+- Datas de descoberta não são inferidas pela data de commits de correção.
+- A visualização não equivale a changelog exaustivo de todos os commits: representa somente mudanças com evidência suficiente na auditoria de maturidade.
+
+Os testes de interface para a narrativa foram adicionados, mas sua execução depende de ambiente de build/teste disponível.
