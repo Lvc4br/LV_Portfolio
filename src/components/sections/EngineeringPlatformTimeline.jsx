@@ -197,6 +197,7 @@ export default function EngineeringPlatformTimeline() {
             <span><strong>{maturityAudit.entries.filter((item) => item.status === "corrected-unverified").length}</strong> correções versionadas</span>
             <span><strong>{maturityAudit.entries.filter((item) => item.status === "test-written").length}</strong> testes escritos / validação pendente</span>
             <span><strong>{maturityAudit.entries.filter((item) => item.status === "implemented-unverified").length}</strong> implementações sem qualificação</span>
+            <span><strong>{maturityAudit.entries.filter((item) => item.status === "open").length}</strong> lacunas abertas</span>
           </div>
           <div className="ep-maturity-audit__list">
             {maturityAudit.entries.filter((item) => moduleFilter === "Todos" || item.moduleId === moduleFilter).map((item) => (
