@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import EngineeringPlatformTimeline from "../components/sections/EngineeringPlatformTimeline.jsx";
 
 export default function Experience() {
   return (
@@ -29,6 +30,7 @@ export default function Experience() {
           <p className="journey-footnote">A experiência será atualizada com responsabilidades reais, aprendizados e resultados verificáveis.</p>
         </div>
       </section>
+      <EngineeringPlatformTimeline />
     </>
   );
 }

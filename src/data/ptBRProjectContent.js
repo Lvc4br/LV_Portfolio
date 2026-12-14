@@ -311,4 +311,17 @@ export const ptBRProjectContent = {
     ]
   },
 
+  "sorveteria-etec": {
+    title: "Sorveteria — Site acadêmico",
+    description: "Projeto colaborativo de Programação Web da ETEC: site estático para uma sorveteria, com páginas de apresentação, cardápio, feed e sobre. As imagens de catálogo vêm do próprio repositório. Não há backend de pedidos documentado.",
+    imageAlt: "Imagem de capa versionada no projeto acadêmico Sorveteria",
+    visualLabel: "Projeto acadêmico colaborativo · Site estático",
+    caseStudy: [
+      { title: "Objetivo", description: "Desenvolver um site estático para apresentar uma sorveteria fictícia e praticar estruturação de páginas, identidade visual, organização de catálogo e interações no navegador." },
+      { title: "Estrutura implementada", description: "O README do repositório documenta páginas Home, Cardápio, Feed e Sobre, com HTML, CSS, JavaScript, imagens locais e fontes versionadas." },
+      { title: "Interações e mídia", description: "A documentação registra scripts de interface, filtro de produtos e modal de produto. O portfólio utiliza imagens de catálogo e identidade visual versionadas no próprio repositório." },
+      { title: "Evidências, colaboração e limites", description: "É um trabalho acadêmico colaborativo. O README lista Bianca2804 e Csx-Santosz como colaboradores; a autoria de arquivos específicos deve ser confirmada pelo histórico de commits. Não há backend ou banco de dados de pedidos documentado, portanto o projeto não é apresentado como e-commerce de produção." }
+    ]
+  },
+
 };

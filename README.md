@@ -130,7 +130,7 @@ O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEX
 - **Em desenvolvimento:** reconstrução do Coliseu e conceito de joias Constelação Floral.
 - **Front-end:** Ice Cream Panda.
 - **UX/UI:** protótipo de pizzaria com seis fluxos em desktop e mobile (12 wireframes); pedidos e persistência não estão implementados.
-- **Acadêmico:** exercícios Java em repositório separado.
+- **Acadêmico e colaborativo:** site estático Sorveteria (com imagens de catálogo versionadas no repositório) e exercícios Java em repositório separado.
 
 Consulte o status de cada projeto no catálogo. Galerias e wireframes são demonstrações, não prova de funcionalidades de produção.
 
@@ -171,3 +171,12 @@ Este repositório e seus conteúdos originais estão sob licença proprietária 
 ## Uso de IA
 
 Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código incorporado.
+
+
+## Jornada e árvore de processos
+
+A página [Experiência](https://luca-toniolo.vercel.app/experience) mantém o histórico profissional separado de estudos de caso. Ela inclui uma árvore interativa do **Engineering Platform**, organizada em cinco ramificações e 17 marcos agrupados a partir de evidências do Git.
+
+Cada marco permite consultar os commits correspondentes. A visualização oferece filtro por área e busca textual, funciona em telas menores e respeita a preferência por movimento reduzido. A contagem histórica é apresentada como fotografia da branch `main` em 14/12/2026 — não como quantidade de funcionalidades concluídas.
+
+Fonte dos marcos: [dataset de timeline no repositório Engineering Platform](https://github.com/Lvc4br/engineering-platform/blob/main/docs/history/timeline-events.json).

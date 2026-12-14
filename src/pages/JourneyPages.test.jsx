@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import Academic from "./Academic.jsx";
 import TCC from "./TCC.jsx";
 import Experience from "./Experience.jsx";
+import EngineeringPlatformTimeline from "../components/sections/EngineeringPlatformTimeline.jsx";
 import InteractiveLab from "./InteractiveLab.jsx";
 
 vi.mock("../components/sections/ProceduralGeometryPreview.jsx", () => ({
@@ -48,6 +49,31 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
     expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
+  });
+
+  it("renders the evidence-based Engineering Platform process tree", () => {
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nascimento do repositório" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /01 \/ visão e concepção/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /como os módulos se conectam/i })).toBeInTheDocument();
+    expect(screen.getByText("10 relações mapeadas")).toBeInTheDocument();
+    expect(screen.getAllByText("Relação documentada").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Ver commits relacionados").length).toBe(10);
+    expect(screen.getByText("17", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getAllByText(/não necessariamente execução ou validação/i).length).toBeGreaterThan(0);
+  });
+
+  it("filters timeline milestones by area and search term", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
+    await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "M4");
+    expect(screen.getByRole("heading", { name: "CAD 2D e viewport interativo" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Nascimento do repositório" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/filtrar por área/i), "Todas");
+    await user.type(screen.getByRole("searchbox", { name: /buscar na árvore/i }), "BIM");
+    expect(screen.getByRole("heading", { name: "BIM, quantitativos e proveniência CAD" })).toBeInTheDocument();
+    expect(screen.queryByText("Nascimento do repositório")).not.toBeInTheDocument();
   });
 
   it("updates real material parameters and restores their defaults", async () => {

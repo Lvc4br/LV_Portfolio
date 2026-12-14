@@ -54,12 +54,23 @@ describe("project catalogue integrity", () => {
       "game-tabuada": "https://github.com/Lvc4br/Game-da-Tabuada",
       "aprendizado-escolar-2025": "https://github.com/Lvc4br/Aprendizado-Escolar-2025",
       "csharp-learning": "https://github.com/Lvc4br/MicroSoftLearn",
+      "sorveteria-etec": "https://github.com/Lvc4br/Projetos-PW-ETEC",
     };
     Object.entries(repositories).forEach(([id, url]) => {
       const project = projects.find((item) => item.id === id);
       expect(project?.repositoryUrl).toBe(url);
       expect(project?.portfolioTier).toBe("study");
     });
+  });
+
+  it("uses media versioned in the Sorveteria source repository", () => {
+    const project = projects.find(({ id }) => id === "sorveteria-etec");
+
+    expect(project?.portfolioTier).toBe("study");
+    expect(project?.status).toBe("Archive");
+    expect(project?.image).toContain("raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/");
+    expect(project?.gallery).toHaveLength(4);
+    expect(project?.gallery.every((item) => item.src.includes("raw.githubusercontent.com/Lvc4br/Projetos-PW-ETEC/"))).toBe(true);
   });
 
   it("does not promote concept-only work into unsupported technical specialties", () => {
