@@ -9,6 +9,12 @@ const { createThreeScene } = vi.hoisted(() => ({
 
 vi.mock("./threeViewerEngine.js", () => ({ createThreeScene }));
 
+function renderActivatedViewer(element) {
+  const view = render(element);
+  fireEvent.click(screen.getByRole("button", { name: /ativar visualização 3d/i }));
+  return view;
+}
+
 function createSceneResult() {
   return {
     root: { traverse: vi.fn() },
@@ -49,6 +55,9 @@ describe("ThreeJSViewer", () => {
 
   it("loads the requested GLB and exposes the interactive viewer controls", async () => {
     render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+    expect(createThreeScene).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: /ativar visualização 3d/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /ativar visualização 3d/i }));
 
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
@@ -66,7 +75,7 @@ describe("ThreeJSViewer", () => {
 
   it("shows scene hierarchy, PBR material values and texture metadata", async () => {
     createThreeScene.mockResolvedValueOnce(createSceneResult());
-    render(<ThreeJSViewer modelUrl="/models/inspected.glb" modelTitle="Inspected asset" compact />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/models/inspected.glb" modelTitle="Inspected asset" compact />);
     await screen.findByText("Modelo interativo · Inspected asset");
 
     expect(screen.getByText("Hierarquia da cena")).toBeInTheDocument();
@@ -84,7 +93,7 @@ describe("ThreeJSViewer", () => {
     scene.renderer = { domElement: canvas };
     createThreeScene.mockResolvedValueOnce(scene);
 
-    render(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
 
     await waitFor(() => expect(canvas).toHaveAttribute("aria-label", expect.stringContaining("Console Playdate")));
     expect(canvas).toHaveAttribute("aria-describedby");
@@ -98,7 +107,7 @@ describe("ThreeJSViewer", () => {
     const onReady = vi.fn();
     createThreeScene.mockResolvedValueOnce(scene);
 
-    render(<ThreeJSViewer modelUrl="/assets/cubo.glb" onReady={onReady} />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/assets/cubo.glb" onReady={onReady} />);
 
     await waitFor(() => expect(onReady).toHaveBeenCalledWith(scene));
     expect(onReady).toHaveBeenCalledOnce();
@@ -115,7 +124,7 @@ describe("ThreeJSViewer", () => {
 
     let unmount;
     try {
-      ({ unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />));
+      ({ unmount } = renderActivatedViewer(<ThreeJSViewer modelUrl="/models/demo.glb" />));
       await waitFor(() => expect(screen.getByRole("button", { name: "Tela cheia" })).toBeInTheDocument());
 
       const layout = screen.getByRole("region", { name: /cena 3d interativa/i }).parentElement;
@@ -152,7 +161,7 @@ describe("ThreeJSViewer", () => {
 
   it("identifies the selected interactive model in its accessible region and controls", async () => {
     createThreeScene.mockResolvedValueOnce(createSceneResult());
-    render(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/models/demo.glb" modelTitle="Console Playdate" />);
     expect(await screen.findByRole("region", { name: "Cena 3D interativa: Console Playdate" })).toBeInTheDocument();
     expect(screen.getByText("Modelo interativo · Console Playdate")).toBeInTheDocument();
   });
@@ -161,7 +170,7 @@ describe("ThreeJSViewer", () => {
     const scene = createSceneResult();
     createThreeScene.mockResolvedValueOnce(scene);
 
-    const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+    const { unmount } = renderActivatedViewer(<ThreeJSViewer modelUrl="/models/demo.glb" />);
     await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
     unmount();
@@ -176,7 +185,7 @@ describe("ThreeJSViewer", () => {
       .mockResolvedValueOnce(firstScene)
       .mockResolvedValueOnce(secondScene);
 
-    const { rerender, unmount } = render(<ThreeJSViewer modelUrl="/models/first.glb" />);
+    const { rerender, unmount } = renderActivatedViewer(<ThreeJSViewer modelUrl="/models/first.glb" />);
     await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
@@ -194,7 +203,7 @@ describe("ThreeJSViewer", () => {
     let resolveScene;
     createThreeScene.mockReturnValueOnce(new Promise((resolve) => { resolveScene = resolve; }));
 
-    const { unmount } = render(<ThreeJSViewer modelUrl="/models/slow.glb" />);
+    const { unmount } = renderActivatedViewer(<ThreeJSViewer modelUrl="/models/slow.glb" />);
     unmount();
 
     const lateScene = createSceneResult();
@@ -220,7 +229,7 @@ describe("ThreeJSViewer", () => {
       elapsedMs: 2000,
     });
     createThreeScene.mockResolvedValueOnce(scene);
-    render(<ThreeJSViewer modelUrl="/models/performance.glb" compact />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/models/performance.glb" compact />);
     await screen.findByRole("button", { name: /medir desempenho/i });
 
     fireEvent.click(screen.getByRole("button", { name: /medir desempenho/i }));
@@ -234,7 +243,7 @@ describe("ThreeJSViewer", () => {
   it("shows a recoverable error when the 3D engine cannot initialize", async () => {
     createThreeScene.mockRejectedValueOnce(new Error("WebGL indisponível."));
 
-    render(<ThreeJSViewer modelUrl="/models/broken.glb" />);
+    renderActivatedViewer(<ThreeJSViewer modelUrl="/models/broken.glb" />);
 
     expect(await screen.findByText(/Falha ao iniciar 3D: WebGL indisponível/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
