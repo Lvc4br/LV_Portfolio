@@ -720,3 +720,10 @@
   .journey-tcc-product { min-height:200px; }
   .journey-tcc-feature__footer .button { justify-self:start; white-space:normal; }
 }
+
+.journey-tcc-feature__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+.journey-tcc-feature__actions .button { white-space:nowrap; }
+@media(max-width:760px) {
+  .journey-tcc-feature__actions { align-items:stretch; flex-direction:column; }
+  .journey-tcc-feature__actions .button { width:100%; justify-content:center; white-space:normal; }
+}
