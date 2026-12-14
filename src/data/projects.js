@@ -52,11 +52,25 @@ export const projectStatusOrder = {
   Unspecified: 5,
 };
 
+export const projectTierOrder = {
+  flagship: 1,
+  tool: 2,
+  study: 3,
+};
+
 export function sortProjects(projectList) {
-  return [...projectList].sort(
-    (a, b) =>
-      (projectStatusOrder[a.status] ?? 99) - (projectStatusOrder[b.status] ?? 99)
-  );
+  return [...projectList].sort((a, b) => {
+    const tierDifference =
+      (projectTierOrder[a.portfolioTier] ?? 99) -
+      (projectTierOrder[b.portfolioTier] ?? 99);
+
+    if (tierDifference !== 0) return tierDifference;
+
+    return (
+      (projectStatusOrder[a.status] ?? 99) -
+      (projectStatusOrder[b.status] ?? 99)
+    );
+  });
 }
 
 export const projects = [
