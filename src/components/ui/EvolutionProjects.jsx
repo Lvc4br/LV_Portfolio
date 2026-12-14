@@ -6,15 +6,16 @@ const featured = [
     source: "apps/desktop/main.cpp",
     sourceUrl: "https://github.com/Lvc4br/engineering-platform/blob/main/apps/desktop/main.cpp",
     excerpt: `ep::cad2d::CadDocument2 make_demo_document() {
-  using namespace ep::cad2d;
-  CadDocument2 document;
-  document.id = "desktop-viewport-demo";
-  document.layers = {
-    {"architecture", "Architecture", true, false, 0.35},
-    {"structure", "Structure", true, false, 0.50}
-  };
-  return document;
-}`,
+    using namespace ep::cad2d;
+    CadDocument2 document;
+    document.id = "desktop-viewport-demo";
+    document.revision = 1;
+    document.layers = {
+        {"architecture", "Architecture", true, false, 0.35},
+        {"structure", "Structure", true, false, 0.50},
+        {"hidden", "Hidden reference", false, false, 0.25}
+    };
+    document.entities = {`,
     focus: "CAD 2D · C++20 · Qt",
     note: "M3 aceito · M4 em desenvolvimento",
   },
@@ -37,14 +38,9 @@ const featured = [
     id: "nexo-analytics",
     source: "packages/tracker-sdk/src/index.js",
     sourceUrl: "https://github.com/Lvc4br/nexo-analytics/blob/main/packages/tracker-sdk/src/index.js",
-    excerpt: `const EVENT_NAME_PATTERN =
-  /^[a-zA-Z][a-zA-Z0-9_.:-]{0,79}$/;
-
+    excerpt: `const EVENT_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_.:-]{0,79}$/;
 const SESSION_STORAGE_KEY = "nexo:session-id";
-const RESERVED_EVENT_NAMES = new Set([
-  "page_view",
-  "page_duration"
-]);`,
+const RESERVED_EVENT_NAMES = new Set(["page_view", "page_duration"]);`
     focus: "React · Python · FastAPI · SDK",
     note: "Telemetria própria · Produção não publicada",
   },
@@ -58,7 +54,9 @@ import { createEditor } from './editor.js';
 import { createConsole } from './console.js';
 import { run } from './runner.js';
 
-const editor = createEditor($('code'));`,
+const $ = (id) => document.getElementById(id);
+
+const editor = createEditor($('code'));`
     focus: "Java · JavaScript · Vite · Judge0",
     note: "Editor e execução via serviço externo",
   },
