@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { getCameraFitDistance, getViewerPixelRatio, handleViewerKeyboardShortcut, normalizeModelRoot, summarizePerformanceSample, wrapModelRoot } from "./threeViewerEngine.js";
+import { getCameraFitDistance, getViewerPixelRatio, handleViewerKeyboardShortcut, isPointerInsideViewerBounds, normalizeModelRoot, summarizePerformanceSample, wrapModelRoot } from "./threeViewerEngine.js";
 
 
 describe("summarizePerformanceSample", () => {
@@ -69,6 +69,24 @@ describe("handleViewerKeyboardShortcut", () => {
     expect(handleViewerKeyboardShortcut(event, controls)).toBe(false);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(controls.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("isPointerInsideViewerBounds", () => {
+  it("allows wheel zoom only while the pointer is within the canvas bounds", () => {
+    const element = {
+      getBoundingClientRect: () => ({ left: 100, top: 50, right: 500, bottom: 350 }),
+    };
+
+    expect(isPointerInsideViewerBounds({ clientX: 250, clientY: 200 }, element)).toBe(true);
+    expect(isPointerInsideViewerBounds({ clientX: 90, clientY: 200 }, element)).toBe(false);
+    expect(isPointerInsideViewerBounds({ clientX: 250, clientY: 360 }, element)).toBe(false);
+  });
+
+  it("fails closed when pointer coordinates or the canvas are unavailable", () => {
+    const element = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 10, bottom: 10 }) };
+    expect(isPointerInsideViewerBounds({ clientX: Number.NaN, clientY: 5 }, element)).toBe(false);
+    expect(isPointerInsideViewerBounds({ clientX: 5, clientY: 5 }, null)).toBe(false);
   });
 });
 
