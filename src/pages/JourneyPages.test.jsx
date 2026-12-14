@@ -37,13 +37,15 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("heading", { name: /um ecossistema digital para conectar gestão escolar/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "NSA 2.0" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Portal CPS" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /acompanhar o TCC/i })).toHaveAttribute("href", "/academic/tcc");
     expect(screen.getByText(/aprovação da ETEC\/orientador, escopo final, cronograma e entregas ainda precisam ser confirmados/i)).toBeInTheDocument();
   });
 
   it("does not present the TCC as started or approved", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
-    expect(screen.getByText(/ainda não iniciado/i)).toBeInTheDocument();
-    expect(screen.getByText(/não apresenta um tema fictício/i)).toBeInTheDocument();
+    expect(screen.getByText(/planejamento · aprovação pendente/i)).toBeInTheDocument();
+    expect(screen.getByText(/a equipe definiu como proposta de TCC/i)).toBeInTheDocument();
+    expect(screen.getByText(/não equivalem à aprovação institucional nem ao início ou conclusão do TCC/i)).toBeInTheDocument();
   });
 
   it("shows the EGT role and confirmed start date without inventing duties", () => {
