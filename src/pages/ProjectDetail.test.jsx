@@ -24,6 +24,19 @@ function renderProject(path = "/work/3d/atem-mini-pro") {
 }
 
 describe("project detail case study", () => {
+  it("links study projects to their verified live demonstrations", () => {
+    renderProject("/work/code/galeria-fotos");
+    const galleryDemo = screen.getByRole("link", { name: /abrir demonstração online/i });
+    expect(galleryDemo).toHaveAttribute("href", "https://lvc4br.github.io/Galeria/");
+    expect(galleryDemo).toHaveAttribute("target", "_blank");
+    expect(galleryDemo).toHaveAttribute("rel", "noreferrer");
+
+    const { unmount } = renderProject("/work/code/game-tabuada");
+    const gameDemo = screen.getByRole("link", { name: /jogar online/i });
+    expect(gameDemo).toHaveAttribute("href", "https://lvc4br.github.io/Game-da-Tabuada/");
+    unmount();
+  });
+
   it("prioritizes the project preview and exposes its image gallery", () => {
     renderProject();
 
