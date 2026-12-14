@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import timeline from "../../data/engineeringPlatformTimeline.json";
 import moduleRegistry from "../../data/engineeringPlatformModules.json";
+import decisionHistory from "../../data/engineeringPlatformDecisionHistory.json";
 
 const REPOSITORY_URL = `https://github.com/${timeline.repository}`;
 const BRANCHES = [
@@ -97,6 +98,36 @@ export default function EngineeringPlatformTimeline() {
           </div>
           <p className="ep-module-explorer__note">{moduleRegistry.note}</p>
           <div className="ep-module-sources"><strong>Fontes de acompanhamento</strong>{moduleRegistry.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
+        </section>
+
+        <section className="ep-decision-history" aria-labelledby="ep-decision-history-title">
+          <div className="ep-decision-history__heading">
+            <div><p className="eyebrow">Memória técnica · decisões e aprendizados</p><h3 id="ep-decision-history-title">Por que o projeto tomou este caminho.</h3></div>
+            <span>{decisionHistory.decisions.length.toString().padStart(2, "0")} decisões reconstruídas</span>
+          </div>
+          <p className="ep-decision-history__intro">{decisionHistory.note}</p>
+          <div className="ep-decision-history__list">
+            {decisionHistory.decisions.filter((decision) => moduleFilter === "Todos" || decision.moduleId === moduleFilter).map((decision) => (
+              <article className="ep-decision-card" key={decision.id}>
+                <div className="ep-decision-card__meta"><span>{decision.moduleId}</span><time>{decision.date || "Data não determinada"}</time><small>{decision.evidenceLevel === "tested-written" ? "Teste escrito · execução pendente" : decision.evidenceLevel === "implemented" ? "Implementação registrada" : "Decisão documentada"}</small></div>
+                <h4>{decision.title}</h4>
+                <details>
+                  <summary>Problema, decisão, consequências e fontes <span aria-hidden="true">＋</span></summary>
+                  <div className="ep-decision-card__detail">
+                    <div><h5>Problema</h5><p>{decision.problem}</p></div>
+                    <div><h5>Decisão tomada</h5><p>{decision.decision}</p></div>
+                    <div><h5>Justificativa</h5><p>{decision.rationale}</p></div>
+                    <div><h5>Implementação registrada</h5><p>{decision.implementation}</p></div>
+                    <div><h5>Correções e aprendizados</h5><p>{decision.corrections}</p></div>
+                    <div><h5>Alternativas registradas</h5>{decision.alternatives.length ? <ul>{decision.alternatives.map((item) => <li key={item}>{item}</li>)}</ul> : <p>Não localizadas como alternativas explícitas na fonte consultada.</p>}</div>
+                    <div><h5>Impactos relacionados</h5><div className="ep-decision-card__impacts">{decision.impacts.map((id) => <span key={id}>{id}</span>)}</div></div>
+                    <div className="ep-decision-card__sources"><h5>Evidências documentais</h5>{decision.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
+                  </div>
+                </details>
+              </article>
+            ))}
+          </div>
+          <p className="ep-decision-history__footnote">A ausência de alternativas registradas não prova que nenhuma foi considerada. Nenhuma decisão nesta seção é apresentada como teste executado ou release sem evidência específica.</p>
         </section>
 
         <section className="ep-dependencies" aria-labelledby="ep-dependencies-title">
