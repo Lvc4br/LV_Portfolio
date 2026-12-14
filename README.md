@@ -183,3 +183,7 @@ Este projeto foi desenvolvido com apoio de IA. O autor revisa e testa o código 
 ## Engineering Platform — árvore de evolução
 
 A página **Experiência** inclui uma árvore cronológica, relações arquiteturais e um explorador dos módulos **M1–M12**. Cada módulo apresenta objetivo, escopo versionado, lacunas conhecidas e commits de referência. Os estados distinguem documentação, implementação parcial e validação; commits não são tratados como prova automática de execução ou qualidade. A base estruturada está em [`src/data/engineeringPlatformTimeline.json`](src/data/engineeringPlatformTimeline.json) e [`src/data/engineeringPlatformModules.json`](src/data/engineeringPlatformModules.json).
+
+### Acompanhamento de conclusão M1–M12
+
+O explorador da página **Experiência** inclui um plano de conclusão por módulo, com prioridade, estado do item e critério de saída. O registro é um snapshot revisável, baseado no [plano executivo M1–M12](https://github.com/Lvc4br/engineering-platform/blob/main/docs/roadmap/plano-conclusao-m1-m12.md), no [registro vivo de pendências](https://github.com/Lvc4br/engineering-platform/blob/main/docs/quality/remaining-work-register.md) e no [relatório de estado de 14/12/2026](https://github.com/Lvc4br/engineering-platform/blob/main/docs/reports/relatorio-estado-atual-2026-12-14.md). Os estados não se atualizam automaticamente: cada revisão deve confrontar novamente as fontes do repositório Engineering Platform.
