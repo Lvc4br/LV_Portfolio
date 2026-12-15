@@ -17,6 +17,7 @@ Estados permitidos:
 - **BLOCKED** — depende de acesso, material, decisão ou recurso externo.
 - **NOT-STARTED** — ainda não executado.
 - **VERIFIED** — critério validado com evidência no commit/ambiente indicado.
+- **PARTIAL** — existe implementação/documentação parcial, mas o critério completo ainda não foi atendido.
 - **DEFERRED** — conscientemente fora do escopo inicial.
 
 Uma CI verde valida apenas as verificações automatizadas executadas. Não substitui inspeção visual, teste real de navegador/GPU, validação de conteúdo ou confirmação de produção.
@@ -44,9 +45,9 @@ Uma CI verde valida apenas as verificações automatizadas executadas. Não subs
 | M1.1 | Posicionamento, narrativa e arquitetura de informação | DONE-DOC | `docs/design/M1-editorial-design-system.md` / PR #196 |
 | M1.2 | Sistema visual final e componentes de marca | IN-PROGRESS | Consolidar monograma, assinatura gráfica, tokens e aplicações em desktop/mobile; aprovação visual |
 | M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197 |
-| M2.2 | Schema e validação automatizada do novo contrato | IN-PROGRESS | PR #198; CI precisa passar no HEAD atualizado |
-| M2.3 | Auditoria de evidências dos quatro projetos-piloto | NOT-STARTED | Inventário por projeto com mídia real, autoria, papel, limitações, links e maturidade |
-| M2.4 | Migração piloto sem quebrar catálogo legado | NOT-STARTED | Quatro registros validados, renderização compatível e testes; não migrar 27 em lote |
+| M2.2 | Schema e validação automatizada do novo contrato | VERIFIED | PR #198, HEAD `8ab76a1`; CI passou em lint, testes e build. PR continua draft/aberta e sem merge; revisão de cobertura e integração ainda pendente |
+| M2.3 | Auditoria documental dos quatro projetos-piloto | DONE-DOC | `docs/content/M2-pilot-evidence-audit.md` / PR #201; auditoria read-only concluída, confirmações de autoria e inspeção das mídias ainda pendentes |
+| M2.4 | Migração piloto sem quebrar catálogo legado | BLOCKED | Depende de confirmação de autoria/mídia, resolução da divergência documental do Portal CPS e revisão do schema; nenhum piloto liberado para migração ainda |
 | M3.1 | Home desktop de alta fidelidade | IN-PROGRESS | Figma file `PU4aJ0ty9yCfRo6Y1jdTV1`, frame desktop 1440; ainda requer revisão dos assets reais |
 | M3.2 | Home tablet e mobile | BLOCKED | Figma Starter limitou chamadas MCP; criar e validar layouts reais, não apenas comprimir desktop |
 | M3.3 | Work/Explore: catálogo, filtros, ordenação e estados vazios | NOT-STARTED | Protótipo responsivo e estados de interação aprovados |
@@ -62,7 +63,7 @@ Uma CI verde valida apenas as verificações automatizadas executadas. Não subs
 | M6.1 | Páginas de projeto implementadas | NOT-STARTED | Templates por tipo, conteúdo verificado, galerias e links corretos |
 | M6.2 | Case do TCC NSA 2.0 + Portal CPS | NOT-STARTED | Separar contexto, proposta, escopo, módulos, autoria, estágio e validação pendente |
 | M7.1 | About, Contact e currículo integrados | NOT-STARTED | Dados profissionais consistentes, contato testado, sem claims não comprovados |
-| M8.1 | CI, lint, testes, build e subpath | IN-PROGRESS | PR #199 teve CI aprovada; #198 tem nova execução pendente; verificar branch final e main após integração autorizada |
+| M8.1 | CI, lint, testes, build e subpath | IN-PROGRESS | PR #199 passou CI no SHA `01d0a5a`; PR #198 passou CI no HEAD `8ab76a1`; ainda falta validar main após integração autorizada e smoke real de produção |
 | M8.2 | QA visual/funcional desktop, tablet e mobile | NOT-STARTED | Checklist com viewport, navegador, evidência e resultado por fluxo |
 | M8.3 | Acessibilidade, reduced motion e teclado | PARTIAL | Há testes e base anteriores; auditoria de navegador/tecnologia assistiva ainda precisa de evidência |
 | M8.4 | Performance, Lighthouse e estabilidade visual | NOT-STARTED | Medições reproduzíveis em Home e páginas representativas; definir limites de aceite |
@@ -78,7 +79,7 @@ Os pilotos representam tipos diferentes de conteúdo e devem ser concluídos ant
 | Planetary Scene | 3D / Artwork | Separar renders, material study e wireframe; identificar a finalidade de cada mídia; confirmar arquivos-fonte | Shaders procedurais, Geometry Nodes, simulação ou métricas não documentadas |
 | Engineering Platform | Software / Engineering | Estado real do repositório, módulos implementados, testes, arquitetura, limitações e demonstração executável | Produto pronto para produção, integração ou validação não comprovada |
 | NSA 2.0 + Portal CPS | Academic Case Study | Contexto, proposta, escopo, módulos, papel individual/equipe, protótipos, aprovações e validação | Aprovação institucional, entrega final ou adoção sem confirmação |
-| Laser Interaction Study ou experimento equivalente | Technical Art / Study | Resultado visual, vídeo, arquivo-fonte e pipeline realmente utilizado | Simulação física, VFX procedural ou pipeline não comprovado |
+| Laser Interaction Study | 3D / Motion Study; Technical Art condicionado | Quatro renders e um vídeo são referenciados; confirmar fonte e contribuição técnica específica | Simulação física, VFX procedural ou pipeline não comprovado |
 
 Para cada projeto, produzir um registro com: resumo verificado, tipo, status, maturidade, papel/autoria, ferramentas confirmadas, limitações, links, lista de mídia com `kind`, `role`, `source` e alt text. Ausência de evidência deve permanecer explícita, nunca preenchida por inferência.
 
@@ -89,8 +90,10 @@ Para cada projeto, produzir um registro com: resumo verificado, tipo, status, ma
 | [#195](https://github.com/Lvc4br/LV_Portfolio/pull/195) | Auditoria M0 | Draft, aberta | Revisar documentação e atualizar após QA local |
 | [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; documento tipográfico corrigido | Revalidar base/mergeability e alinhar descrição da PR |
 | [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta | Cruzar contrato com schema e pilotos |
-| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; extensão de mídia recém-commitada | Aguardar CI do HEAD atualizado; revisar cobertura e integração |
-| [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Revisar diff e dependências antes de integração |
+| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI passou no HEAD `8ab76a1`; não merged | Revisar cobertura e integração; PR temporariamente baseada na #199 para herdar correção da suíte |
+| [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; é base temporária das PRs #200 e #201 |
+| [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; documentação consolidada; base temporária #199 | Revalidar CI e retornar base para main após integração da #199 |
+| [#201](https://github.com/Lvc4br/LV_Portfolio/pull/201) | Auditoria dos pilotos M2 | Draft, aberta; auditoria documental concluída; base temporária #199 | Revalidar CI e retornar base para main após integração da #199 |
 
 PRs #193 e #194 são anteriores, empilhadas e não devem ser integradas automaticamente: reavaliar seu conteúdo contra a direção LV Digital Works e contra a base atual antes de qualquer merge.
 
@@ -140,3 +143,4 @@ Esses itens podem virar evolução posterior após o V1.0.0.
 | Data | Alteração |
 |---|---|
 | 15/12/2026 | Primeira matriz mestre; consolida M0–M8, decisões aprovadas, PRs existentes, pilotos e gates de V1.0.0. |
+| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `8ab76a1`; auditoria documental dos quatro pilotos concluída na PR #201; PRs #200/#201 usam temporariamente a base da #199 devido a falhas preexistentes na suíte da main. |
