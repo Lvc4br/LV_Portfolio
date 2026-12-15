@@ -260,6 +260,7 @@ export const ptBRProjectContent = {
     visualLabel: "Engineering · CAD · C++",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
+      { title: "Origem conceitual", description: "A visão do Engineering Platform foi inspirada pelo FieldCraft, projeto anterior que explorou a ideia e os problemas de fluxos de trabalho para engenharia, CAD e BIM. O Engineering Platform desenvolve essa inspiração como uma iniciativa independente, com código, arquitetura, escopo e validações próprios; não é apresentado como continuação do código-fonte do FieldCraft." },
       { title: "Evidências e estado verificável", description: "O repositório registra o marco M3 como aceito em 12/12/2026 e M4/M5 liberados para implementação. O relatório M4 documenta snapping 2D assistido por índice espacial." },
       { title: "Arquitetura e decisões", description: "Tecnologias, kernel CAD, solver, formatos internos e stack permanecem em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
       { title: "Limites atuais", description: "Ainda faltam hardening CMake/CTest no HEAD, CI multiplataforma com logs e integrações reais de renderer, shell, STEP e persistência. A CI do GitHub está temporariamente indisponível por limite de franquia." }
