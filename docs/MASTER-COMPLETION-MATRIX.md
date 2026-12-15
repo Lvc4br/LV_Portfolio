@@ -90,10 +90,10 @@ Para cada projeto, produzir um registro com: resumo verificado, tipo, status, ma
 | [#195](https://github.com/Lvc4br/LV_Portfolio/pull/195) | Auditoria M0 | Draft, aberta | Revisar documentação e atualizar após QA local |
 | [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; documento tipográfico corrigido | Revalidar base/mergeability e alinhar descrição da PR |
 | [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta | Cruzar contrato com schema e pilotos |
-| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI passou no HEAD `8ab76a1`; não merged | Revisar cobertura e integração; PR temporariamente baseada na #199 para herdar correção da suíte |
-| [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; é base temporária das PRs #200 e #201 |
-| [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; documentação consolidada; base temporária #199 | Revalidar CI e retornar base para main após integração da #199 |
-| [#201](https://github.com/Lvc4br/LV_Portfolio/pull/201) | Auditoria dos pilotos M2 | Draft, aberta; auditoria documental concluída; base temporária #199 | Revalidar CI e retornar base para main após integração da #199 |
+| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI passou no HEAD `8ab76a1`; não merged | Revisar cobertura e integração; inclui correção de assertions da Jornada também presente na #199; CI do HEAD atualizado em confirmação |
+| [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; a correção também foi replicada nas PRs #200 e #201 para que suas CIs executem a suíte completa |
+| [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; documentação e estabilização da suíte; CI do HEAD atualizado em execução | Confirmar CI e revisar diff |
+| [#201](https://github.com/Lvc4br/LV_Portfolio/pull/201) | Auditoria dos pilotos M2 | Draft, aberta; auditoria documental e estabilização da suíte; CI do HEAD atualizado em execução | Confirmar CI e revisar diff |
 
 PRs #193 e #194 são anteriores, empilhadas e não devem ser integradas automaticamente: reavaliar seu conteúdo contra a direção LV Digital Works e contra a base atual antes de qualquer merge.
 
@@ -143,4 +143,4 @@ Esses itens podem virar evolução posterior após o V1.0.0.
 | Data | Alteração |
 |---|---|
 | 15/12/2026 | Primeira matriz mestre; consolida M0–M8, decisões aprovadas, PRs existentes, pilotos e gates de V1.0.0. |
-| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `8ab76a1`; auditoria documental dos quatro pilotos concluída na PR #201; PRs #200/#201 usam temporariamente a base da #199 devido a falhas preexistentes na suíte da main. |
+| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `8ab76a1`; auditoria documental dos quatro pilotos concluída na PR #201; PRs #200/#201 replicam a correção de assertions da Jornada também presente na #199 para que a CI completa passe contra o conteúdo atual. |
