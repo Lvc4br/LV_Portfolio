@@ -86,7 +86,7 @@ export default function Work() {
     <section className="section work-index">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">01 / Catálogo de projetos</span>
+          <span className="eyebrow">Catálogo de projetos</span>
           <div>
             <h1 className="section-title">Ideias que ganham forma.</h1>
             <p className="section-copy">
