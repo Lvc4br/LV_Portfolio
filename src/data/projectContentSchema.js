@@ -167,8 +167,8 @@ export function validateProjectRecord(project) {
         } else {
           mediaIds.add(item.id);
         }
-        if (!isNonEmptyString(item.src)) {
-          issues.push(`media.gallery[${index}].src is required.`);
+        if (!isSafeAssetPath(item.src)) {
+          issues.push(`media.gallery[${index}].src must be a safe asset path or HTTPS URL.`);
         }
         if (!isNonEmptyString(item.alt)) {
           issues.push(`media.gallery[${index}].alt is required.`);
@@ -206,7 +206,7 @@ export function validateProjectRecord(project) {
     if (!isRecord(project.content)) {
       issues.push("content must be an object when provided.");
     } else {
-      if (project.content.overview !== undefined && project.content.overview !== null && !isNonEmptyString(project.content.overview)) {
+      if (project.content.overview !== undefined && !isNonEmptyString(project.content.overview)) {
         issues.push("content.overview must be a non-empty string when provided.");
       }
       const sections = project.content.sections;
