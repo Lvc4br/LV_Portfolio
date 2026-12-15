@@ -161,7 +161,7 @@ Progress and maturity must be separate.
 
 | Value | Meaning |
 |---|---|
-| `exploratory` | Early investigation, experiment or concept |
+| `unassessed` | Maturity has not yet been evaluated against explicit evidence; do not infer it from progress status |\n| `exploratory` | Early investigation, experiment or concept |
 | `documented` | Scope and process are documented; validation may be limited |
 | `prototype` | An executable or demonstrable prototype exists |
 | `validated` | Defined tests or user/technical validation have evidence |
