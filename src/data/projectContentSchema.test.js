@@ -355,4 +355,23 @@ describe("normalized project content contract", () => {
       "media.model3d[0].format must be glb.",
     ]));
   });
+
+  it("rejects unsafe gallery destinations and null overview values", () => {
+    const project = {
+      ...validProject,
+      content: { overview: null },
+      media: {
+        gallery: [{
+          ...validProject.media.gallery[0],
+          src: "javascript:alert(1)",
+        }],
+      },
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      "content.overview must be a non-empty string when provided.",
+      "media.gallery[0].src must be a safe asset path or HTTPS URL.",
+    ]));
+  });
 });
