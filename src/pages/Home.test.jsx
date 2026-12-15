@@ -12,7 +12,7 @@ describe("homepage project-first structure", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: /3D\s*×\s*CÓDIGO/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3D\s*CÓDIGO/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /trabalho real, processo documentado/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
       "href",
