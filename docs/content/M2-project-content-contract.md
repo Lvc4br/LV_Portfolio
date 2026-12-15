@@ -161,7 +161,7 @@ Progress and maturity must be separate.
 
 | Value | Meaning |
 |---|---|
-| `unassessed` | Maturity has not yet been evaluated against explicit evidence; do not infer it from progress status |\n| `exploratory` | Early investigation, experiment or concept |
+| `unassessed` | Maturity has not yet been evaluated against explicit evidence; do not infer it from progress status | `exploratory` | Early investigation, experiment or concept |
 | `documented` | Scope and process are documented; validation may be limited |
 | `prototype` | An executable or demonstrable prototype exists |
 | `validated` | Defined tests or user/technical validation have evidence |
@@ -331,6 +331,34 @@ M2 is complete only when:
 
 **Next step:** resolve the outstanding source-of-truth questions for the four pilots, then define the final normalized shape for editorial covers, content sections, technical evidence and links before migrating any record.
 
+
+## 11. Studio-level editorial release gate
+
+A project is not ready for public presentation merely because its record passes schema validation. Before publication, the project must pass three independent reviews:
+
+### Factual and authorship review
+- Confirm the source repository/files and the author's actual contribution.
+- Separate individual work from team output and identify collaborators where applicable.
+- Verify every technical claim against code, a reproducible demonstration, a source file or a trustworthy project document.
+- Label planned, experimental, unvalidated and externally sourced elements explicitly.
+- Remove claims that cannot be supported; do not replace missing evidence with generic marketing copy.
+
+### Visual and media review
+- Use authentic project media or clearly labeled concept/reference material.
+- Select a cover that represents the actual project and remains legible in its intended crop.
+- Review image sharpness, compression, color consistency, crop, focal point and sequence at desktop and mobile sizes.
+- Ensure galleries tell a coherent visual story instead of repeating near-identical frames.
+- Keep captions informative, alt text descriptive, and attribution/licensing visible where required.
+- Never publish placeholder artwork, generated mock interfaces or decorative diagrams as proof of implementation.
+
+### Editorial and experience review
+- Give each project a distinct narrative appropriate to its type; do not force one template onto every discipline.
+- Use concise, specific language and remove duplicated or inflated statements.
+- Show scope, role, tools, evidence, limitations and current status consistently.
+- Hide sections that have no verified content instead of rendering empty placeholders.
+- Check reading order, headings, links, keyboard access and reduced-motion behavior in the final presentation.
+
+**Release rule:** schema-valid means structurally valid, not editorially approved. A project may enter the public catalog only after factual, visual/media and editorial reviews are recorded. Featured projects require the same checks plus a deliberate cover treatment and a complete, verified case narrative.
 
 ## 12. Implementation status and scope boundary (15/12/2026)
 
