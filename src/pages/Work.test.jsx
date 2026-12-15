@@ -93,7 +93,7 @@ describe("work index", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
 
-    await user.click(screen.getByRole("button", { name: "Programação" }));
+    await user.click(screen.getByRole("button", { name: "Software" }));
     expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
