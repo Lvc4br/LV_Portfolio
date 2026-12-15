@@ -140,6 +140,22 @@ describe("normalized project content contract", () => {
     );
   });
 
+  it("accepts interface and material studies as explicit media kinds", () => {
+    for (const kind of ["interface", "material"]) {
+      const result = validateProjectRecord({
+        ...validProject,
+        media: { gallery: [{
+          src: `/assets/${kind}.webp`,
+          alt: `A ${kind} study`,
+          kind,
+          role: "gallery",
+          source: "author-created",
+        }] },
+      });
+      expect(result.valid).toBe(true);
+    }
+  });
+
   it("rejects media kinds outside the documented vocabulary", () => {
     const result = validateProjectRecord({
       ...validProject,
