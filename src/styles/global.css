@@ -2115,3 +2115,117 @@ body.is-3d-fullscreen {
 @media (prefers-reduced-motion: reduce) {
   .footer__cv, .footer__column a { transition: none; }
 }
+
+
+/* Homepage curation — the TCC receives a clear editorial lead without
+   changing the layout of the complete project catalogue. */
+.work-grid--featured {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(24px, 3vw, 42px);
+}
+.work-grid--featured > .project-card { grid-column: span 3; min-width: 0; }
+.work-grid--featured > .project-card--tcc {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  column-gap: clamp(24px, 4vw, 56px);
+  row-gap: 0;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+  background: linear-gradient(125deg, var(--surface), color-mix(in srgb, var(--surface) 55%, var(--bg)));
+}
+.work-grid--featured > .project-card--tcc .project-card__visual {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  height: 100%;
+  min-height: 340px;
+  border-color: var(--line-subtle);
+}
+.work-grid--featured > .project-card--tcc .project-card__body,
+.work-grid--featured > .project-card--tcc .project-card__specialties,
+.work-grid--featured > .project-card--tcc .tag-row {
+  grid-column: 2;
+}
+.work-grid--featured > .project-card--tcc .project-card__body { padding-top: 8px; }
+.work-grid--featured > .project-card--tcc h3 {
+  max-width: 560px;
+  font-size: clamp(28px, 3.8vw, 48px);
+  line-height: 1.04;
+}
+.work-grid--featured > .project-card--tcc .project-card__specialties { margin-top: 18px; }
+.work-grid--featured > .project-card--tcc .tag-row { align-self: end; margin-top: 22px; }
+.project-card__placeholder--progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 22px);
+  padding: clamp(24px, 4vw, 54px);
+  color: var(--text);
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 78% 18%, color-mix(in srgb, var(--accent1) 18%, transparent), transparent 42%),
+    linear-gradient(145deg, #202831, #111820 72%);
+}
+.tcc-placeholder__eyebrow,
+.tcc-placeholder__status {
+  color: var(--accent1);
+  font: 10px/1.5 var(--mono);
+  letter-spacing: .13em;
+}
+.project-card__placeholder--progress strong {
+  max-width: 480px;
+  font-size: clamp(25px, 3.3vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+}
+.project-card__placeholder--progress p {
+  max-width: 470px;
+  color: rgba(240, 242, 244, .72);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.tcc-placeholder__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+}
+.tcc-placeholder__status::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+  content: "";
+}
+@media (max-width: 900px) {
+  .work-grid--featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-grid--featured > .project-card { grid-column: span 1; }
+  .work-grid--featured > .project-card--tcc {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 22px;
+  }
+  .work-grid--featured > .project-card--tcc .project-card__visual { min-height: 300px; }
+}
+@media (max-width: 620px) {
+  .work-grid--featured { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .work-grid--featured > .project-card,
+  .work-grid--featured > .project-card--tcc { grid-column: 1; }
+  .work-grid--featured > .project-card--tcc {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .work-grid--featured > .project-card--tcc .project-card__visual {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 290px;
+  }
+  .work-grid--featured > .project-card--tcc .project-card__body,
+  .work-grid--featured > .project-card--tcc .project-card__specialties,
+  .work-grid--featured > .project-card--tcc .tag-row { grid-column: 1; }
+  .work-grid--featured > .project-card--tcc .project-card__body { padding-top: 20px; }
+}
