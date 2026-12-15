@@ -214,7 +214,7 @@ export default function ProjectDetail({ area }) {
           </Link>
           <header className="project-detail__header">
             <div className="project-detail__title-block">
-              <p className="eyebrow"><span>{project.number} /</span> {({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
+              <p className="eyebrow">{({ "3D": "3D", Code: "Programação", "Web / UX/UI": "Web / UX/UI", "Java / Console": "Java / Console" }[project.category] ?? project.category)} <span aria-hidden="true">·</span> {({ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivo", Unspecified: "Etapa não informada" }[project.status] ?? project.status)}</p>
               <h1 className="section-title">{project.title}</h1>
             </div>
             <p className="project-detail__summary">{project.description}</p>
