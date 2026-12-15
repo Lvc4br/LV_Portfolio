@@ -150,7 +150,59 @@ Deliver:
 
 Acceptance: recognizable LV Digital Works identity without generic futurism; Atelier leads; Lab and Exhibition support; graphite/lunar white remain base; editorial composition replaces repetitive cards; authentic evidence is distinguishable from reference imagery; project types share a system without identical layouts; responsive and accessible; current React/CSS/GSAP/Three.js stack is sufficient without unnecessary dependencies.
 
-## 11. Decisions intentionally left open
+## 11. Studio-grade quality rubric
+
+The target is the finish of a strong independent creative/technology studio. A page is not accepted because it is attractive in one screenshot or because its components render. It must work as a complete, coherent, responsive and credible experience.
+
+### Review dimensions
+
+Score each dimension from 0 to 3:
+
+- **0 — Fails:** broken, misleading, inaccessible or visibly unfinished.
+- **1 — Needs work:** inconsistent, weakly resolved or dependent on temporary fixes.
+- **2 — Meets standard:** coherent, deliberate and professionally usable.
+- **3 — Studio-grade:** distinctive, exceptionally well resolved and consistent in detail.
+
+| Dimension | What the reviewer must inspect |
+|---|---|
+| Art direction | Clear visual concept, hierarchy, restraint, distinctive LV character and appropriate use of Atelier / Lab / Exhibition |
+| Composition | Grid, alignment, spacing, balance, image scale, rhythm, negative space and responsive reflow |
+| Typography | Manrope / IBM Plex Mono roles, hierarchy, line length, wrapping, weights, tracking, legibility and Portuguese/English content |
+| Media craft | Authenticity, image quality, crop, focal point, sequence, color treatment, captions, alt text and loading behavior |
+| Interaction | Discoverability, feedback, states, keyboard operation, touch behavior, reduced motion and no obstructive animation |
+| Content design | Specificity, concise writing, evidence, honest status, clear authorship and type-appropriate narrative |
+| Engineering finish | Responsive stability, loading/error/empty states, accessibility, performance, maintainability and no console errors |
+
+### Acceptance thresholds
+
+- Every dimension must score at least **2** for a page to be accepted.
+- A flagship page or featured case study must score **3** in art direction, composition, media craft and content design; any remaining dimension must score at least 2.
+- A score of 0 in any dimension blocks release.
+- A page cannot compensate for weak accessibility, misleading content or broken behavior with a high visual score.
+- Record the viewport, browser, content revision, reviewer notes and unresolved defects for each review.
+
+### Required review passes
+
+1. **Art-direction pass:** inspect the page at presentation scale; check hierarchy, rhythm, balance, image selection and distinctiveness.
+2. **Detail pass:** inspect typography, baselines, spacing, borders, crops, icon alignment, hover/focus states and long/short content.
+3. **Responsive pass:** review at 1440px, 1024px, 768px, 390px and 320px; verify intentional reflow, not merely shrinking.
+4. **Interaction pass:** test keyboard, touch, reduced motion, loading, empty, error and fallback states.
+5. **Content/evidence pass:** verify every statement, image, credit, status and link against its source.
+6. **Regression pass:** compare with the approved design direction and check that fixes do not degrade other pages.
+
+### Visual craft rules
+
+- Prefer a few strong, authentic images over many weak or repetitive assets.
+- Every featured image needs a deliberate crop, focal point and role in the narrative.
+- Align content to a consistent grid; intentional asymmetry must still feel controlled.
+- Use whitespace as a compositional tool, not as a substitute for missing content.
+- Avoid generic card patterns, decorative labels without meaning, inconsistent radii and arbitrary shadows.
+- Keep motion subordinate to content and ensure the static experience is complete.
+- Do not ship placeholder copy, reference imagery presented as authored work, or unfinished visual states.
+
+**Release rule:** M3 design approval requires the high-fidelity prototype to pass this rubric with real project content. Implementation must then be reviewed against the approved prototype; visual parity is an acceptance criterion, not an optional polish phase.
+
+## 12. Decisions intentionally left open
 
 - Exact hex values and whether a light theme remains.
 - Typography family is approved: Manrope + IBM Plex Mono. Only sizing, weight and responsive refinements remain open.
