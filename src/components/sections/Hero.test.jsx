@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import Hero from "./Hero.jsx";
 
@@ -99,58 +99,21 @@ describe("home hero", () => {
     expect(motionMocks.revert).toHaveBeenCalledOnce();
   });
 
-  it("automatically rotates the finished project showcase", async () => {
-    vi.useFakeTimers();
+  it("keeps the showcase static until the visitor chooses another project", async () => {
     const { container } = render(<Hero />);
     const slides = container.querySelectorAll(".hero__slide");
 
     expect(slides).toHaveLength(5);
     expect(slides[0]).toHaveClass("is-active");
     expect(slides[1]).not.toHaveClass("is-active");
+    expect(screen.getByRole("button", { name: /Mostrar projeto ATEM Mini Pro/i })).toHaveAttribute("aria-pressed", "true");
 
-    await act(async () => {
-      vi.advanceTimersByTime(6500);
-    });
+    fireEvent.click(screen.getByRole("button", { name: /Mostrar projeto Planetary Scene/i }));
 
     expect(slides[0]).not.toHaveClass("is-active");
     expect(slides[1]).toHaveClass("is-active");
-  });
-
-  it("pauses and resumes autoplay when the reduced-motion preference changes", async () => {
-    vi.useFakeTimers();
-    const listeners = new Set();
-    const preference = {
-      matches: false,
-      addEventListener: (_event, callback) => listeners.add(callback),
-      removeEventListener: (_event, callback) => listeners.delete(callback),
-    };
-    const changePreference = (matches) => {
-      preference.matches = matches;
-      listeners.forEach((callback) => callback({ matches }));
-    };
-    vi.stubGlobal("matchMedia", vi.fn(() => preference));
-
-    const { container } = render(<Hero />);
-    const slides = container.querySelectorAll(".hero__slide");
-
-    await act(async () => {
-      vi.advanceTimersByTime(7000);
-    });
-    expect(slides[1]).toHaveClass("is-active");
-
-    preference.matches = true;
-    await act(async () => {
-      changePreference(true);
-      vi.advanceTimersByTime(13000);
-    });
-    expect(slides[1]).toHaveClass("is-active");
-
-    preference.matches = false;
-    await act(async () => {
-      changePreference(false);
-      vi.advanceTimersByTime(7000);
-    });
-    expect(slides[2]).toHaveClass("is-active");
+    expect(screen.getByRole("button", { name: /Mostrar projeto Planetary Scene/i })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Planetary Scene")).toBeInTheDocument();
   });
 
   it("does not react to pointer movement", () => {
