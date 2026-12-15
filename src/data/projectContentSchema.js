@@ -101,11 +101,39 @@ export function validateProjectRecord(project) {
     issues.push("editorial.tier must be flagship, tool or study.");
   }
 
+  if (
+    project.editorial &&
+    project.editorial.featured !== undefined &&
+    typeof project.editorial.featured !== "boolean"
+  ) {
+    issues.push("editorial.featured must be a boolean when provided.");
+  }
+
+  if (
+    project.editorial?.featured === true &&
+    project.editorial.cover === undefined
+  ) {
+    issues.push("featured projects require an explicit editorial.cover treatment.");
+  }
+
+  const cover = project.editorial?.cover;
+  if (cover !== undefined && cover !== null) {
+    if (!isRecord(cover) || !["media", "typographic"].includes(cover.mode)) {
+      issues.push("editorial.cover.mode must be media or typographic.");
+    } else if (cover.mode === "media" && !isNonEmptyString(cover.mediaId)) {
+      issues.push("editorial.cover.mediaId is required for media covers.");
+    } else if (cover.mode === "typographic" && cover.mediaId !== undefined) {
+      issues.push("typographic covers must not reference editorial.cover.mediaId.");
+    }
+  }
+
   if (project.media !== undefined && !isRecord(project.media)) {
     issues.push("media must be an object when provided.");
   }
 
   const gallery = project.media?.gallery;
+  const mediaIds = new Set();
+  let coverCount = 0;
   if (gallery !== undefined) {
     if (!Array.isArray(gallery)) {
       issues.push("media.gallery must be an array.");
@@ -114,6 +142,13 @@ export function validateProjectRecord(project) {
         if (!isRecord(item)) {
           issues.push(`media.gallery[${index}] must be an object.`);
           return;
+        }
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id ?? "")) {
+          issues.push(`media.gallery[${index}].id must be a stable, URL-safe slug.`);
+        } else if (mediaIds.has(item.id)) {
+          issues.push(`media.gallery[${index}].id must be unique within the project.`);
+        } else {
+          mediaIds.add(item.id);
         }
         if (!isNonEmptyString(item.src)) {
           issues.push(`media.gallery[${index}].src is required.`);
@@ -126,11 +161,27 @@ export function validateProjectRecord(project) {
         }
         if (!projectMediaRoles.includes(item.role)) {
           issues.push(`media.gallery[${index}].role is invalid.`);
+        } else if (item.role === "cover") {
+          coverCount += 1;
         }
         if (!projectMediaSources.includes(item.source)) {
           issues.push(`media.gallery[${index}].source is invalid.`);
         }
       });
+      if (coverCount > 1) {
+        issues.push("media.gallery may contain at most one cover item.");
+      }
+    }
+  }
+
+  if (cover?.mode === "media") {
+    const coverItem = Array.isArray(gallery)
+      ? gallery.find((item) => isRecord(item) && item.id === cover.mediaId)
+      : undefined;
+    if (!coverItem) {
+      issues.push("editorial.cover.mediaId must reference an item in media.gallery.");
+    } else if (coverItem.role !== "cover") {
+      issues.push("editorial.cover.mediaId must reference a media item with role cover.");
     }
   }
 
