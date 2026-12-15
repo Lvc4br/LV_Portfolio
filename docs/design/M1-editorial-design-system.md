@@ -1,6 +1,6 @@
 # LV Digital Works — M1 Editorial Design System
 
-**Status:** design proposal for validation · **Date:** 2026-12-15  
+**Status:** approved direction; implementation details under validation · **Date:** 2026-12-15  
 **Scope:** editorial grid, typography, media, graphic language, motion and responsive behavior. This document does not modify application code or replace the existing CSS.
 
 ## 1. Design principles
@@ -45,14 +45,14 @@ Use a 4px base scale: 4, 8, 12, 16, 24, 32, 48, 64, 80, 96 and 128px. Treat thes
 
 ## 4. Typography
 
-### First prototype recommendation
+### Approved typographic system
 
-Start with the existing font pairing to avoid unnecessary dependencies:
+The typographic pairing is an existing project decision and must be preserved as the baseline; it is not an open research item for M3:
 
-- **Manrope:** display, headings, navigation and body.
-- **IBM Plex Mono:** project codes, dates, categories, technical metadata and small annotations.
+- **Manrope:** display, headings, navigation, interface and body copy.
+- **IBM Plex Mono:** project codes, dates, categories, technical metadata and short annotations.
 
-This is a first candidate, not an irreversible decision. M3 should compare it with one alternative grotesk before locking. Do not use monospace for long paragraphs.
+M3 may refine scale, weight, tracking, line-height and responsive behavior, but must not replace either family or introduce a third family without a concrete issue demonstrated in the prototype and explicit approval. Do not use monospace for long paragraphs.
 
 | Role | Desktop target | Mobile target |
 |---|---:|---:|
@@ -153,7 +153,7 @@ Acceptance: recognizable LV Digital Works identity without generic futurism; Ate
 ## 11. Decisions intentionally left open
 
 - Exact hex values and whether a light theme remains.
-- Final font family after specimen comparison.
+- Typography family is approved: Manrope + IBM Plex Mono. Only sizing, weight and responsive refinements remain open.
 - Hero height and Home section proportions.
 - Final monogram geometry and lockups.
 - Whether LV Spatial Signature belongs in Home, About or only an experimental collection.
