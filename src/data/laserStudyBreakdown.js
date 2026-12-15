@@ -18,7 +18,7 @@ export const laserStudyBreakdown = {
         {
           title: "Detalhe do impacto",
           description:
-            "A aproximação destaca faíscas no ponto de impacto. A imagem comprova o efeito visual apresentado, não partículas simuladas ou interação física.",
+            "A aproximação destaca faíscas no ponto de impacto. A imagem comprova o efeito visual apresentado, mas não comprova partículas simuladas nem interação física.",
         },
       ],
     },
