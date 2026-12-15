@@ -331,7 +331,7 @@ M2 is complete only when:
 9. Tests cover valid/invalid records and missing optional content.
 10. No project is described as production-ready solely because it builds or has a polished presentation.
 
-**M2 status (15/12/2026):** content contract documented; the first envelope/gallery schema implementation exists in PR #198 and its CI passed on HEAD `a06b13d`; the four-pilot documentary evidence audit is complete in PR #201. Confirmation of authorship/media, source-document corrections, expanded schema coverage and pilot migration remain pending. No pilot record has been migrated.
+**M2 status (15/12/2026):** content contract documented in PR #197; first envelope/gallery schema implementation in PR #198 passed CI on HEAD `b9a8945` (run `49582275085`, including dependency audit, lint, tests, production build and subpath build); four-pilot documentary evidence audit is documented in PR #201, with the Portal CPS branch/main discrepancy refined in its latest update. Confirmation of authorship/media, source-document corrections, expanded schema coverage and pilot migration remain pending. No pilot record has been migrated.
 
 **Next step:** resolve the outstanding source-of-truth questions for the four pilots, then define the final normalized shape for editorial covers, content sections, technical evidence and links before migrating any record.
 
