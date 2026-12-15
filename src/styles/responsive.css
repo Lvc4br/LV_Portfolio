@@ -1116,6 +1116,7 @@
 .discipline-card__intro p,.discipline-card__note,.code-intro p,.nexo-callout p{color:var(--muted);line-height:1.7}
 .discipline-card__projects{display:flex;flex-direction:column;gap:0}
 .discipline-card__projects .eyebrow{margin-bottom:10px}
+.discipline-card__projects p{margin-bottom:14px;color:var(--muted);line-height:1.7}
 .discipline-card__projects a{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
 .discipline-card__projects a span{color:var(--accent1)}
 .discipline-card__note{align-self:center;padding:18px;border:1px dashed var(--line)}
