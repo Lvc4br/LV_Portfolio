@@ -233,7 +233,7 @@ export async function createThreeScene(container, modelUrl, onContextLost = () =
     camera.updateProjectionMatrix();
     camera.position.set(distance*0.72,distance*0.52,distance);
     camera.near = Math.max(radius/100,0.001); camera.far = radius*100; camera.updateProjectionMatrix();
-    controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.dampingFactor = 0.06; controls.screenSpacePanning = true;
+    controls = new OrbitControls(camera,renderer.domElement); controls.enableDamping = false; controls.enableZoom = false; controls.dampingFactor = 0.06; controls.screenSpacePanning = true;
     controls.minDistance = Math.max(radius*1.05,camera.near*10); controls.maxDistance = Math.max(controls.minDistance*2,radius*12);
     controls.target.copy(bounds.getCenter(new THREE.Vector3())); controls.update(); controls.saveState();
 
