@@ -38,6 +38,15 @@ describe("3D specialty discovery", () => {
     expect(within(gallery).getByText(`${String(projects.filter((project) => project.area === "3d").length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
   });
 
+  it("links the procedural discipline to its real interactive demonstration without claiming Blender Geometry Nodes", () => {
+    render(<MemoryRouter><Gallery3D /></MemoryRouter>);
+
+    const procedural = document.getElementById("procedural");
+    expect(procedural).not.toBeNull();
+    expect(within(procedural).getByText(/não representa um projeto de Geometry Nodes no Blender/i)).toBeInTheDocument();
+    expect(within(procedural).getByRole("link", { name: /abrir laboratório interativo/i })).toHaveAttribute("href", "/lab");
+  });
+
   it("shows specialty labels on project cards only when the project has specialties", () => {
     render(<MemoryRouter><Gallery3D /></MemoryRouter>);
 
