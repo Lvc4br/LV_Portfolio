@@ -25,17 +25,19 @@ function NavigationHarness() {
 }
 
 describe("primary navigation destinations", () => {
-  it("exposes the expected destinations for all five navigation links", () => {
+  it("keeps the primary menu focused on the four main destinations", () => {
     render(<NavigationHarness />);
 
     expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("href", "/work");
-    expect(screen.getByRole("link", { name: "3D" })).toHaveAttribute("href", "/work/3d");
-    expect(screen.getByRole("link", { name: "Código" })).toHaveAttribute("href", "/work/code");
+    expect(screen.getByRole("link", { name: "Jornada" })).toHaveAttribute("href", "/academic");
     expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Contato" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("link", { name: "Lab" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "3D" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Código" })).not.toBeInTheDocument();
   });
 
-  it("navigates to projects, 3D and code and exposes the active route", async () => {
+  it("navigates to the project catalogue and journey", async () => {
     const user = userEvent.setup();
     render(<NavigationHarness />);
 
@@ -43,13 +45,8 @@ describe("primary navigation destinations", () => {
     expect(await screen.findByRole("heading", { name: "Projetos" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("aria-current", "page");
 
-    await user.click(screen.getByRole("link", { name: "3D" }));
-    expect(await screen.findByRole("heading", { name: "Galeria 3D" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "3D" })).toHaveAttribute("aria-current", "page");
-
-    await user.click(screen.getByRole("link", { name: "Código" }));
-    expect(await screen.findByRole("heading", { name: "Programação" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Código" })).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("link", { name: "Jornada" }));
+    expect(await screen.findByRole("link", { name: "Jornada" })).toHaveAttribute("aria-current", "page");
   });
 
   it("keeps Sobre and Contato as in-page navigation requests", async () => {
