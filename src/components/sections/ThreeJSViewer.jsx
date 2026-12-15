@@ -26,7 +26,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       result.renderer?.domElement?.setAttribute("tabindex", "0");
       setStats(result.stats); setInspection(result.inspection ?? null); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
-      setStatus("ready"); setMessage("Pronto. Arraste horizontalmente para orbitar; role a página normalmente e use o controle de distância para aproximar.");
+      setStatus("ready"); setMessage("Pronto. Arraste horizontalmente para orbitar; a rolagem da página permanece livre. Use o controle de distância para zoom.");
       onReadyRef.current?.(result);
     }).catch((error) => {
       if (!cancelled) { setStatus("error"); setMessage("Falha ao iniciar 3D: " + (error?.message || "WebGL indisponível.")); }
@@ -108,15 +108,15 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
 
   return <section className={"threejs-viewer" + (compact ? " threejs-viewer--embedded" : " section")}>
     <div className={compact ? "threejs-viewer__container" : "container"}>
-      {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste para girar, use a roda ou pinça para aproximar e afaste para explorar.</p></div></header>}
+      {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste horizontalmente para girar. Role a página normalmente e use o controle de distância para aproximar ou afastar.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label={`Cena 3D interativa: ${modelTitle}`} data-renderer="three.js" aria-busy={status === "loading"}>
           {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? modelTitle : "Cubo de demonstração"}</strong><p>{message}</p>{status === "idle" ? <button className="button button--solid" onClick={() => { setActive(true); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Ativar visualização 3D</button> : status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
-          {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
+          {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM NO PAINEL · SCROLL LIVRE</span>}
         </div>
         <aside className="threejs-viewer__controls">
           <span className="eyebrow">CONTROLES DO MODELO</span>
-          <p id={keyboardHelpId} className="threejs-viewer__keyboard-help">Teclado: foco no modelo e use as setas para orbitar, + e − para zoom e Home para reenquadrar. Arraste horizontalmente para orbitar; use o controle de distância para zoom.</p><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
+          <p id={keyboardHelpId} className="threejs-viewer__keyboard-help">Teclado: foco no modelo e use as setas para orbitar, + e − para zoom e Home para reenquadrar. A rolagem vertical permanece livre; use o controle de distância para zoom.</p><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
           {status === "ready" ? <>
             <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={distanceLimits.min} max={distanceLimits.max} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
