@@ -1530,7 +1530,7 @@ body.is-3d-fullscreen { overflow: hidden; }
   border-radius: 0;
   background: var(--surface, transparent);
   color: var(--text);
-  font: 500 13px var(--sans);
+  font: inherit;
 }
 
 .work-index__search input::placeholder {
