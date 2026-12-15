@@ -44,7 +44,7 @@ Uma CI verde valida apenas as verificações automatizadas executadas. Não subs
 | M0.2 | QA local, visual, WebGL e inspeção de produção no HEAD atual | NOT-STARTED | Registrar commit, navegador, viewport, logs e evidência; não inferir por inspeção de código |
 | M1.1 | Posicionamento, narrativa e arquitetura de informação | DONE-DOC | `docs/design/M1-editorial-design-system.md` / PR #196 |
 | M1.2 | Sistema visual final e componentes de marca | IN-PROGRESS | Consolidar monograma, assinatura gráfica, tokens e aplicações em desktop/mobile; aprovação visual |
-| M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197; alinhado a `interface` e `material`, CI anterior da branch falhou na suíte herdada; correção replicada no HEAD atual e aguardando nova CI |
+| M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197; CI passou no HEAD `b96c3a8`; último commit removeu auditoria duplicada e aguarda nova execução no HEAD `20008ab` |
 | M2.2 | Schema e validação automatizada do novo contrato | VERIFIED | PR #198, HEAD `a06b13d`; CI passou em lint, testes e build incluindo `interface` e `material`. PR draft/aberta, sem merge; revisão de cobertura e integração ainda pendente |
 | M2.3 | Auditoria documental dos quatro projetos-piloto | DONE-DOC | `docs/content/M2-pilot-evidence-audit.md` / PR #201; auditoria read-only concluída, confirmações de autoria e inspeção das mídias ainda pendentes |
 | M2.4 | Migração piloto sem quebrar catálogo legado | BLOCKED | Depende de confirmação de autoria/mídia, resolução da divergência documental do Portal CPS e revisão do schema; nenhum piloto liberado para migração ainda |
@@ -89,7 +89,7 @@ Para cada projeto, produzir um registro com: resumo verificado, tipo, status, ma
 |---|---|---|---|
 | [#195](https://github.com/Lvc4br/LV_Portfolio/pull/195) | Auditoria M0 | Draft, aberta | Revisar documentação e atualizar após QA local |
 | [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; documento tipográfico corrigido | Revalidar base/mergeability e alinhar descrição da PR |
-| [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta; correção de assertions replicada; nova CI aguardando | Confirmar CI e revisar divergências com schema/pilotos |
+| [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta; CI passou no HEAD `b96c3a8`; commit seguinte removeu arquivo de auditoria duplicado; CI do HEAD `20008ab` em fila | Confirmar CI final e revisar contrato com schema/pilotos |
 | [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI passou no HEAD `8ab76a1`; não merged | Revisar cobertura e integração; inclui correção de assertions da Jornada também presente na #199; CI do HEAD atualizado em confirmação |
 | [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; a correção também foi replicada nas PRs #200 e #201 para que suas CIs executem a suíte completa |
 | [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; CI passou no HEAD `791ed02` | Revisar diff e manter estados sincronizados |
@@ -143,4 +143,4 @@ Esses itens podem virar evolução posterior após o V1.0.0.
 | Data | Alteração |
 |---|---|
 | 15/12/2026 | Primeira matriz mestre; consolida M0–M8, decisões aprovadas, PRs existentes, pilotos e gates de V1.0.0. |
-| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`, incluindo compatibilidade `interface`/`material`; PRs #200 e #201 passaram CI; PR #197 teve falha na suíte herdada e recebeu a correção de assertions, aguardando nova execução. |
+| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`, incluindo compatibilidade `interface`/`material`; PRs #200 e #201 passaram CI; PR #197 corrigiu assertions herdadas e passou CI no HEAD `b96c3a8`; após remover uma auditoria duplicada, a nova CI do HEAD `20008ab` ficou em fila. |
