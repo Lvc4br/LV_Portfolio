@@ -262,6 +262,125 @@ Use flexible sections with explicit types, rather than fixed mandatory fields.
 
 Do not force Problem → Solution → Result on artwork. Do not fabricate team composition, personal role, measured performance, user validation, or project outcomes.
 
+## 7.1 Evidence-based shapes for the remaining content fields
+
+This subsection narrows the conceptual model using the actual legacy records in `src/data/projects.js` on `main` (source blob inspected: `9f59f4deaaba7fc48e967861e41f1d9a8cba2c99`). These are contract decisions for the next schema iteration; they are not yet runtime validation or migrated data.
+
+### Narrative sections
+
+The legacy `caseStudy` is consistently an array of objects with `title` and `description`. Keep that simple editorial structure in v1 rather than inventing a block editor or mandatory section taxonomy.
+
+Normalized shape:
+
+```js
+content: {
+  overview: "Optional short overview; maps from the legacy description when intentionally retained.",
+  sections: [
+    {
+      title: "Project objective",
+      body: "The verified section copy, mapped from legacy caseStudy[].description."
+    }
+  ]
+}
+```
+
+Rules:
+- `sections` is optional and may be empty when no long-form case study exists.
+- Each section requires a non-empty `title` and `body` when present.
+- Do not require fixed headings such as Problem, Solution or Result.
+- Do not add a `kind` discriminator until a real non-prose section (for example, a measured chart or embedded media block) is part of an approved pilot.
+- Preserve the source language and copy during structural migration; editorial rewriting is a separate review.
+
+### Technical information
+
+The legacy catalog consistently has a `tools` string array. Only two records currently include a `codeSample` object, with `title`, `language`, `note` and `code`.
+
+Normalized v1 scope:
+
+```js
+technical: {
+  tools: ["Blender"],
+  codeSamples: [
+    {
+      title: "A1.java / arithmetic mean",
+      language: "Java",
+      note: "Displayed for inspection; not executed in the browser.",
+      code: "..."
+    }
+  ]
+}
+```
+
+Rules:
+- `tools` is optional and contains non-empty display strings; it is not proof of proficiency or authorship by itself.
+- `codeSamples` is optional; each entry requires `title`, `language` and `code`; `note` is optional.
+- Code samples are display-only unless a separately reviewed execution sandbox is implemented. Never execute arbitrary portfolio content as part of rendering.
+- Do not infer `role`, architecture, modules, tests, performance, or technologies from tool names or repository descriptions. Those fields remain deferred until a pilot has concrete evidence and a defined shape.
+
+### External and local links
+
+The legacy records contain `repositoryUrl` + `repositoryLabel` (18 records), `demoUrl` + `demoLabel` (2), and one local `prototypeFile`. A couple of records also carry `sourceNotice`; these notices are editorial caveats, not links.
+
+Normalized v1 shape:
+
+```js
+links: [
+  { kind: "repository", href: "https://github.com/owner/repo", label: "View source repository" },
+  { kind: "demo", href: "https://example.com/", label: "Open live demonstration" },
+  { kind: "prototype", href: "/prototypes/pizzeria-wireframes.html", label: "Open clickable prototype" }
+]
+```
+
+Rules:
+- `kind` v1 is limited to `repository`, `demo` and `prototype`, because these are the link types actually observed.
+- `href` may be an absolute HTTPS URL or a root-relative public asset path; it must not be interpreted as trusted HTML.
+- `label` is required and remains authored editorial copy.
+- Omit a link if the destination is not verified. A notice explaining why a source is withheld belongs in editorial content, not in a fake/empty link.
+- Documentation and downloads are deferred until actual examples require them.
+
+### Video and 3D model media
+
+The inspected catalog has two legacy `video` objects, each with `src` and `title`, and one `modelUrl` string. The target model may use arrays to support future multiple assets, but each entry must keep the media type explicit.
+
+```js
+media: {
+  video: [
+    { id: "360-turntable", src: "videos/playdate-360.mp4", title: "Playdate 360-degree render" }
+  ],
+  model3d: [
+    { id: "handheld-model", src: "models/inbox/gameboy.glb", format: "glb", title: "Handheld console model" }
+  ]
+}
+```
+
+Rules:
+- Video entries require stable `id`, `src` and `title`; no automatic autoplay is implied.
+- 3D model entries require stable `id`, `src` and a supported declared `format`; viewer enablement is a separate runtime/QA decision.
+- Do not migrate a legacy model or video to a public playable/viewable state until the file exists, loads successfully and its intended use is confirmed.
+- Provenance and rights still need review; the fact that a path exists in source code does not by itself prove authorship.
+- Do not duplicate video/model assets in the image gallery merely to make every media type fit one array.
+
+### SEO metadata
+
+No per-project `seo` fields were observed in the legacy catalog. Keep the proposed `seo.title` and `seo.description` optional and deferred. Define length limits, fallback rules, canonical URL handling and route-specific generation together in M4, not as arbitrary M2 constraints.
+
+### Migration mapping
+
+| Legacy field | Normalized destination | Notes |
+|---|---|---|
+| `description` | `editorial.summary` and/or `content.overview` | Choose one canonical source per record; do not duplicate blindly |
+| `caseStudy[].title` | `content.sections[].title` | Preserve order |
+| `caseStudy[].description` | `content.sections[].body` | Preserve source copy |
+| `tools` | `technical.tools` | Copy only; no inference |
+| `codeSample` | `technical.codeSamples` | Preserve display-only warning |
+| `repositoryUrl` + label | `links[]` kind `repository` | Verify destination before publication |
+| `demoUrl` + label | `links[]` kind `demo` | Verify deployed target |
+| `prototypeFile` | `links[]` kind `prototype` | Confirm file exists and public path works |
+| `video` | `media.video[]` | Verify asset and playback |
+| `modelUrl` | `media.model3d[]` | Verify GLB and viewer compatibility |
+| `sourceNotice`, `galleryNotice`, `galleryLabel` | Editorial notices/captions | Preserve meaning; not link objects |
+| `visual`, `visualLabel` | Legacy presentation only | Do not migrate CSS class names into content semantics |
+
 ## 8. Specific content risks to review
 
 These are review flags from the catalog structure, not assertions that the content is incorrect:
