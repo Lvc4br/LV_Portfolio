@@ -851,6 +851,24 @@ ul {
   color: var(--muted);
   line-height: 1.75;
 }
+.project-detail__case-study ul {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.project-detail__case-study li {
+  padding-left: 4px;
+}
+.project-detail__case-study li::marker {
+  color: var(--accent1);
+}
+.project-detail__case-study li strong {
+  color: var(--text);
+  font-weight: 600;
+}
 .project-detail__gallery {
   display: grid;
   gap: 16px;
