@@ -16,7 +16,7 @@ const disciplines = [
   { id: "materiais", number: "02", title: "Materiais", text: "Estudos de superfícies, aparência, reflexos e leitura visual dos materiais.", projectIds: ["atem-mini-pro", "coca-cola-bottle", "jewelry"] },
   { id: "iluminacao", number: "03", title: "Iluminação", text: "Uso de luz, contraste e sombras para destacar forma, profundidade e atmosfera.", projectIds: ["coca-cola-bottle", "planetary-scene", "laser-study"] },
   { id: "ambientes", number: "04", title: "Ambientes e composição", text: "Organização espacial, enquadramento e construção de cenas com intenção visual.", projectIds: ["planetary-scene", "colosseum", "laser-study"] },
-  { id: "procedural", number: "05", title: "Procedural 3D", text: "Área de estudo para processos reproduzíveis e Geometry Nodes. Os exemplos serão ampliados conforme houver projetos documentados.", projectIds: [] },
+  { id: "procedural", number: "05", title: "Procedural 3D", text: "Demonstração de geração paramétrica de malhas por código. O laboratório mostra uma geometria toroidal deformada com parâmetros ajustáveis; não representa um projeto de Geometry Nodes no Blender.", projectIds: [] },
   { id: "visualizacao", number: "06", title: "Visualização", text: "Apresentação de produtos e cenas por meio de câmeras, renderização e narrativa visual.", projectIds: ["atem-mini-pro", "handheld-console", "planetary-scene"] },
 ];
 
@@ -75,6 +75,12 @@ export default function Gallery3D() {
                   <div className="discipline-card__projects">
                     <span className="eyebrow">PROJETOS RELACIONADOS</span>
                     {related.map((project) => <Link key={project.id} to={`/work/3d/${project.id}`}>{project.apiTitle || project.title}<span aria-hidden="true">↗</span></Link>)}
+                  </div>
+                ) : item.id === "procedural" ? (
+                  <div className="discipline-card__projects">
+                    <span className="eyebrow">DEMONSTRAÇÃO INTERATIVA</span>
+                    <p>Experimente os parâmetros de uma malha procedural em Three.js e veja o código correspondente. Este laboratório é uma demonstração web, não um projeto de Geometry Nodes no Blender.</p>
+                    <Link to="/lab">Abrir laboratório interativo <span aria-hidden="true">↗</span></Link>
                   </div>
                 ) : (
                   <p className="discipline-card__note">Ainda não há um estudo específico publicado nesta área. Esta seção será atualizada quando houver evidências visuais do processo.</p>
