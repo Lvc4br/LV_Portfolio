@@ -755,6 +755,18 @@ public class A1 {
     tools: ["Arduino UNO", "Arduino", "Proteus", "DHT11", "Sensor de umidade do solo"],
     repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
     repositoryLabel: "Ver projeto colaborativo no GitHub",
+    image: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20(1).jpeg",
+    imageAlt: "Registro fotográfico do protótipo colaborativo da Estufa Inteligente",
+    galleryLabel: "Fotografia do protótipo",
+    gallery: [
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20(1).jpeg", alt: "Registro fotográfico 1 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18.jpeg", alt: "Registro fotográfico 2 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.45.33.jpeg", alt: "Registro fotográfico 3 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03%20(1).jpeg", alt: "Registro fotográfico 4 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03.jpeg", alt: "Registro fotográfico 5 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04%20(1).jpeg", alt: "Registro fotográfico 6 do protótipo da Estufa Inteligente", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04.jpeg", alt: "Registro fotográfico 7 do protótipo da Estufa Inteligente", kind: "photo" }
+    ],
     description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
     visualLabel: "Protótipo concluído · Arduino · Equipe",
     visual: "visual--tool",
