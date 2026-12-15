@@ -24,7 +24,7 @@ describe("homepage project-first structure", () => {
       "/work/code/tcc-etec"
     );
     expect(screen.getByText(/Apresentação visual em desenvolvimento/i)).toBeInTheDocument();
-    expect(screen.getByText(/PROJETO EM ANDAMENTO/i)).toBeInTheDocument();
+    expect(screen.getByText(/PROPOSTA ACADÊMICA.*PROTÓTIPOS EM DESENVOLVIMENTO/i)).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
       "href",
