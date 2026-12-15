@@ -95,8 +95,8 @@ Use a common project envelope with optional, type-specific content. The followin
     collection: "collection-id",
     year: null,
     summary: "Short verified summary",
-    cover: null,
-    thumbnail: null
+    cover: { mode: "media", mediaId: "main-cover" }
+      // or { mode: "typographic" } for an intentional no-image cover
   },
 
   content: {
@@ -140,7 +140,9 @@ Use a common project envelope with optional, type-specific content. The followin
 
 Required for a public catalog entry: stable ID, title, type, at least one category, lifecycle status, visibility and a short factual summary.
 
-Required for a featured entry: all catalog requirements plus an intentional cover or a deliberate typographic/no-image treatment, a verified editorial summary and a clear destination.
+Required for a featured entry: all catalog requirements plus `editorial.featured: true`, an explicit cover treatment (`{ mode: "media", mediaId }` referencing the unique gallery item whose role is `cover`, or `{ mode: "typographic" }`), a verified editorial summary and a clear destination.
+
+Media items require a stable, project-local `id`. A project may have at most one gallery item with role `cover`. The explicit editorial cover reference must resolve to that item; typographic covers do not reference media. This prevents the featured image from being selected implicitly by array order.
 
 Optional: year, role, team, gallery, video, 3D model, architecture, tests, downloads and long-form sections. Do not invent missing values or show empty UI sections.
 
@@ -161,7 +163,8 @@ Progress and maturity must be separate.
 
 | Value | Meaning |
 |---|---|
-| `unassessed` | Maturity has not yet been evaluated against explicit evidence; do not infer it from progress status | `exploratory` | Early investigation, experiment or concept |
+| `unassessed` | Maturity has not yet been evaluated against explicit evidence; do not infer it from progress status |
+| `exploratory` | Early investigation, experiment or concept |
 | `documented` | Scope and process are documented; validation may be limited |
 | `prototype` | An executable or demonstrable prototype exists |
 | `validated` | Defined tests or user/technical validation have evidence |
@@ -223,7 +226,7 @@ Conceptual media item:
 
 ```js
 {
-  id: "stable-media-id",
+  id: "stable-media-id", // unique within this project
   src: importedAssetOrPublicUrl,
   kind: "render | screenshot | reference | concept | diagram | wireframe | video | model | interface | material",
   role: "cover | gallery | process | technical-evidence",
@@ -281,8 +284,9 @@ Migrate incrementally; do not rewrite all 27 records in one commit.
 - Version the content contract and schema.
 - Validate stable IDs, status, maturity, type, categories and gallery media provenance/role.
 - Preserve legacy fields while the new presentation reads normalized fields.
-- The first schema implementation currently validates the project envelope and `media.gallery` (`src`, `alt`, `kind`, `role`, `source`), including the legacy kinds `interface` and `material`.
-- `editorial.featured/cover`, `content.sections`, `technical`, `links`, `video`, `model3d` and SEO are documented target areas but are not yet validated by the current schema. Add validation only when their exact shapes and source data are agreed.
+- The schema validates the project envelope and `media.gallery` (`id`, `src`, `alt`, `kind`, `role`, `source`), including the legacy kinds `interface` and `material`.
+- The schema also validates optional `editorial.featured` and explicit cover treatments: a unique media reference or an intentional typographic cover. It rejects duplicate media IDs, multiple cover-role items and unresolved cover references.
+- `content.sections`, `technical`, `links`, `video`, `model3d` and SEO remain documented target areas, not yet validated. Add validation only when their exact shapes and source data are agreed.
 - Warn on missing optional fields; fail only on genuinely invalid required fields.
 
 ### M2.2 — Content audit
@@ -362,4 +366,4 @@ A project is not ready for public presentation merely because its record passes 
 
 ## 12. Implementation status and scope boundary (15/12/2026)
 
-The current code in `src/data/projectContentSchema.js` is a first validation layer, not a complete implementation of every conceptual field shown in Section 3. It validates the common envelope, lifecycle, editorial summary/tier, uniqueness of collection IDs/slugs and gallery media provenance. It does not yet validate every optional nested structure in the target contract. This boundary is intentional: optional structures must be shaped against actual project evidence instead of inventing a rigid schema that forces empty or misleading content.
+The current code in `src/data/projectContentSchema.js` is a first validation layer, not a complete implementation of every conceptual field shown in Section 3. It validates the common envelope, lifecycle, editorial summary/tier/featured flag/cover treatment, uniqueness of collection IDs/slugs, and gallery media identity/provenance/role including cover references. It does not yet validate every optional nested structure in the target contract. This boundary is intentional: optional structures must be shaped against actual project evidence instead of inventing a rigid schema that forces empty or misleading content.
