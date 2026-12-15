@@ -10,7 +10,7 @@ const countLabel = (predicate = () => true) =>
 
 describe("work index", () => {
   it("shows the full project catalogue and its total count", () => {
-    render(<MemoryRouter><Work /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/work"]}><Work /></MemoryRouter>);
 
     expect(screen.getByRole("heading", { name: /ideias que ganham forma/i })).toBeInTheDocument();
     expect(screen.getByText(countLabel())).toBeInTheDocument();
@@ -18,15 +18,15 @@ describe("work index", () => {
       "href",
       "/work/3d/atem-mini-pro"
     );
-    expect(screen.getByRole("group", { name: /filtrar projetos por área/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por tipo/i })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /explorar projetos por área/i })).toBeInTheDocument();
+    expect(screen.getByText(/Refinar resultados/)).toBeInTheDocument();
   });
 
   it("filters projects by progress stage and updates the live count", async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter><Work /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/work"]}><Work /></MemoryRouter>);
 
+    await user.click(screen.getByText(/Refinar resultados/));
     await user.click(screen.getByRole("button", { name: "Concluídos" }));
     expect(screen.getByText(countLabel((project) => project.status === "Complete"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
@@ -48,7 +48,8 @@ describe("work index", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
 
-    const areaGroup = screen.getByRole("group", { name: /filtrar projetos por área/i });
+    const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
+    await user.click(screen.getByText(/Refinar resultados/));
     const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
 
     await user.click(within(areaGroup).getByRole("button", { name: "3D" }));
@@ -67,8 +68,9 @@ describe("work index", () => {
   it("filters projects by portfolio tier and combines tier with area and status", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
+    await user.click(screen.getByText(/Refinar resultados/));
     const tierGroup = screen.getByRole("group", { name: /filtrar projetos por tipo/i });
-    const areaGroup = screen.getByRole("group", { name: /filtrar projetos por área/i });
+    const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
     const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
 
     await user.click(within(tierGroup).getByRole("button", { name: "Ferramentas" }));
@@ -77,7 +79,7 @@ describe("work index", () => {
     expect(screen.getByRole("link", { name: /universal ci\/cd/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /mouseTarget/i })).not.toBeInTheDocument();
 
-    await user.click(within(areaGroup).getByRole("button", { name: "Programação" }));
+    await user.click(within(areaGroup).getByRole("button", { name: "Software" }));
     await user.click(within(statusGroup).getByRole("button", { name: "Em andamento" }));
     const matching = projects.filter((project) => project.portfolioTier === "tool" && project.area === "code" && project.status === "In progress");
     expect(screen.getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
@@ -91,13 +93,32 @@ describe("work index", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
 
-    await user.click(screen.getByRole("button", { name: "Programação" }));
+    await user.click(screen.getByRole("button", { name: "Software" }));
     expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
     expect(screen.getByText(countLabel())).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Todas as áreas" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("project discovery", () => {
+  it("loads the selected area from the URL and keeps it shareable", () => {
+    render(<MemoryRouter initialEntries={["/work?area=3d"]}><Work /></MemoryRouter>);
+    const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
+    expect(within(areaGroup).getByRole("button", { name: "3D" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
+  });
+
+  it("searches project titles and descriptions", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/work"]}><Work /></MemoryRouter>);
+    await user.type(screen.getByRole("searchbox", { name: /pesquisar projetos/i }), "Nexo");
+    expect(screen.getByRole("link", { name: /nexo analytics/i })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /atem mini pro/i })).not.toBeInTheDocument();
+    expect(screen.getByText("01 PROJETOS")).toBeInTheDocument();
   });
 });
