@@ -198,7 +198,7 @@ describe("normalized project content contract", () => {
 
 
   it("requires an explicit cover treatment for featured projects", () => {
-    const { cover, ...editorial } = validProject.editorial;
+    const editorial = { ...validProject.editorial, cover: undefined };
     const result = validateProjectRecord({
       ...validProject,
       editorial: { ...editorial, featured: true },
