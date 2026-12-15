@@ -48,6 +48,23 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
+  it("renders all seven original Estufa Inteligente photo records with accessible gallery controls", async () => {
+    const user = userEvent.setup();
+    renderProject("/work/code/estufa-inteligente");
+
+    expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
+    expect(screen.getByText("07 IMAGENS")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Galeria de imagens de Estufa Inteligente" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Registro fotográfico 1 do protótipo da Estufa Inteligente" }))
+      .toHaveAttribute("src", expect.stringContaining("18.39.18%20(1).jpeg"));
+    expect(screen.getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(7);
+
+    await user.click(screen.getByRole("button", { name: /mostrar imagem 7:/i }));
+    expect(screen.getByRole("img", { name: "Registro fotográfico 7 do protótipo da Estufa Inteligente" }))
+      .toHaveAttribute("src", expect.stringContaining("21.48.04.jpeg"));
+    expect(screen.getByText("7 / 7")).toBeInTheDocument();
+  });
+
   it("prioritizes the lead gallery image and defers secondary images", async () => {
     const user = userEvent.setup();
     renderProject();
