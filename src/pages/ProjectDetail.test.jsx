@@ -153,7 +153,7 @@ describe("project detail case study", () => {
     const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
     expect(within(breakdown).getByText("3 imagens")).toBeInTheDocument();
     expect(within(breakdown).getAllByText("1 imagem")).toHaveLength(2);
-    expect(within(breakdown).getByRole("heading", { name: "Conexões traseiras" })).toBeInTheDocument();
+    expect(within(breakdown).getByRole("heading", { name: "Painel traseiro e conexões" })).toBeInTheDocument();
     expect(within(breakdown).getByText(/não disponibiliza um arquivo-fonte Blender/i)).toBeInTheDocument();
     expect(within(breakdown).getByText(/não comprovam dimensões, tolerâncias/i)).toBeInTheDocument();
   });
