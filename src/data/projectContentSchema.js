@@ -26,7 +26,7 @@ export const projectVisibilities = ["public", "unlisted", "private"];
 
 export const projectMediaKinds = [
   "render", "screenshot", "reference", "concept",
-  "diagram", "wireframe", "video", "model",
+  "diagram", "wireframe", "video", "model", "interface", "material",
 ];
 
 export const projectMediaRoles = [
