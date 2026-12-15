@@ -278,7 +278,7 @@ describe("project detail case study", () => {
     expect(screen.getByRole("heading", { name: "Diagnostics — Observabilidade técnica passiva" })).toBeInTheDocument();
     expect(screen.getByText(/três componentes planejados/i)).toBeInTheDocument();
     expect(screen.getByText(/Runtime, uma biblioteca incorporada/i)).toBeInTheDocument();
-    expect(screen.getByText(/Runtime, Supervisor e Manager ainda não foram implementados/i)).toBeInTheDocument();
+    expect(screen.getByText("Runtime, Supervisor e Manager ainda não foram implementados.")).toBeInTheDocument();
   });
 
 });
