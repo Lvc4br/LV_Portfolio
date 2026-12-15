@@ -26,6 +26,7 @@ const validProject = {
         src: "/assets/planetary-scene.webp",
         alt: "Planet and moon in a dark space environment",
         kind: "render",
+        role: "cover",
         source: "author-created",
       },
     ],
@@ -99,6 +100,8 @@ describe("normalized project content contract", () => {
             src: "/assets/unknown.webp",
             alt: " ",
             kind: "",
+            role: "poster",
+            source: "generated",
           },
         ],
       },
@@ -108,9 +111,51 @@ describe("normalized project content contract", () => {
     expect(result.issues).toEqual(
       expect.arrayContaining([
         "media.gallery[0].alt is required.",
-        "media.gallery[0].kind is required.",
+        "media.gallery[0].kind is invalid.",
+        "media.gallery[0].role is invalid.",
+        "media.gallery[0].source is invalid.",
       ])
     );
+  });
+
+
+  it("requires media provenance and presentation role", () => {
+    const result = validateProjectRecord({
+      ...validProject,
+      media: {
+        gallery: [{
+          src: "/assets/reference.webp",
+          alt: "A technical reference image",
+          kind: "reference",
+        }],
+      },
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        "media.gallery[0].role is invalid.",
+        "media.gallery[0].source is invalid.",
+      ])
+    );
+  });
+
+  it("rejects media kinds outside the documented vocabulary", () => {
+    const result = validateProjectRecord({
+      ...validProject,
+      media: {
+        gallery: [{
+          src: "/assets/unknown.webp",
+          alt: "A project image",
+          kind: "final-final",
+          role: "gallery",
+          source: "author-created",
+        }],
+      },
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.issues).toContain("media.gallery[0].kind is invalid.");
   });
 
   it("detects duplicate IDs and public slugs in a collection", () => {
