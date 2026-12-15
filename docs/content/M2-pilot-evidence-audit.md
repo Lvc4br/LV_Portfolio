@@ -114,8 +114,10 @@ Projeto pessoal de longo prazo para explorar uma base modular de ferramentas de 
 **Portal CPS**
 - O README do repositório `Lab-Tecnico-Etec/Portal-CPS-Web` descreve um projeto acadêmico independente, preparação do MVP, dados fictícios/autorizados e ausência de produto oficial, parceria ou aprovação do CPS.
 - O mesmo README enumera um escopo inicial de Home, Showcase, detalhe de projeto e conteúdo editorial revisado.
-- **Divergência a resolver:** esse README apresenta Next.js como stack prevista e afirma que a stack será formalizada na primeira entrega técnica; o registro do portfólio e documentos anteriores descrevem React/Vite e FastAPI com primeiras rotas/API demonstrativa. Não escolher uma versão por inferência. A descrição pública deve refletir o HEAD e a decisão arquitetural efetivamente vigente.
-- O README do TCC central ainda descreve o Portal CPS como blueprint e diz que o repositório de implementação não havia sido criado; essa informação também está desatualizada em relação ao repositório existente.
+- **Estado da `main` verificado nesta revisão:** o README do Portal CPS ainda apresenta Next.js como stack prevista e classifica o repositório como preparação do MVP. O arquivo `package.json` não existe na raiz; também não foram encontrados `frontend/package.json` ou `backend/requirements.txt` nos caminhos consultados da `main`. Isso não prova ausência de código em outras branches, mas impede tratar a implementação documentada em branches de trabalho como parte integrada da `main`.
+- **Estado das branches/PRs de trabalho:** há PRs draft e abertas descrevendo uma base React 19 + Vite + JavaScript e FastAPI, com API pública, SQLAlchemy/Alembic e dados demonstrativos. A descrição de uma dessas PRs informa CI aprovada no commit `53bcc9c` e ainda lista validação PostgreSQL real, revisão visual, homologação e publicação como pendentes. Outra PR descreve uma fatia de autenticação editorial e gestão de conteúdo, mas também permanece draft/aberta e declara pendências de hardening e homologação. Essas descrições são evidência do trabalho proposto nas branches, não prova de merge ou release.
+- **Documentação central:** `lab-central/projetos/portal-cps/README.md` descreve React + Vite + FastAPI como arquitetura atual; já `lab-central/projetos/tcc-etec/README.md` ainda diz que o repositório de implementação do Portal não foi criado e mantém a stack como referência/proposta. Há, portanto, três estados que precisam ser distinguidos: README da `main` do Portal, blueprint central e PRs de implementação.
+- **Conclusão factual:** não selecionar Next.js nem React/Vite + FastAPI como stack efetivamente integrada ao produto sem identificar a branch-base aprovada e o merge correspondente. Para o case do portfólio, registrar o Portal como repositório existente com implementação em evolução por PRs; arquitetura final e estado integrado permanecem pendentes de confirmação.
 
 ### Narrativa publicável recomendada
 
@@ -191,7 +193,7 @@ Não usar `kind` para expressar proveniência. Ex.: uma captura do protótipo NS
 |---|---|---|---|
 | E-01 | Arquivos-fonte e autoria dos estudos 3D | Limita claims de processo e Technical Art | Confirmação do autor e inventário de arquivos |
 | E-02 | Capturas atuais e reproduzíveis da Engineering Platform | Evita screenshots conceituais ou desatualizadas | Capturar build identificado e registrar commit/ambiente |
-| E-03 | README/blueprint do Portal CPS divergentes | Risco de stack e estado incorretos no case | Atualizar documentação de origem e catálogo de forma coordenada |
+| E-03 | README da `main`, blueprint central e PRs do Portal CPS descrevem estados/stack diferentes; README do TCC ainda diz que o repo não existe | Risco de apresentar proposta ou branch draft como implementação integrada | Confirmar branch-base aprovada, revisar e integrar a documentação de origem, atualizar README do TCC e somente então fixar stack/estado público |
 | E-04 | Aprovação e escopo acadêmico do TCC | Limita claims institucionais e promessa de entrega | Confirmar com orientação/ETEC |
 | E-05 | Papel individual e créditos da equipe | Evita atribuição indevida | Registrar contribuição por produto/artefato |
 | E-06 | Maturidade editorial não definida | Risco de confundir status com qualidade técnica | Definir rubric de maturidade separado do lifecycle |
@@ -230,5 +232,6 @@ Nenhum dos quatro está liberado para migração automática neste documento. A 
 - `src/data/atemMiniProBreakdown.js` — referência do nível de detalhe de um case de produto 3D.
 - `Lvc4br/engineering-platform/README.md` — estado e evidências declaradas da plataforma.
 - `Lvc4br/NSA-teste/README.md` — estado real do protótipo NSA.
-- `Lab-Tecnico-Etec/Portal-CPS-Web/README.md` — escopo e ressalvas do Portal CPS.
+- `Lab-Tecnico-Etec/Portal-CPS-Web/README.md` na `main` — escopo e stack prevista Next.js; caminhos de package consultados não encontrados.
+- PRs draft de base React/Vite + FastAPI e de evolução do MVP no `Lab-Tecnico-Etec/Portal-CPS-Web` — descrição de escopo/CI, ainda sem merge confirmado.
 - `Lab-Tecnico-Etec/lab-central/projetos/tcc-etec/README.md` — proposta acadêmica central.
