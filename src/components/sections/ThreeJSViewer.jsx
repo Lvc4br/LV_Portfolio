@@ -6,8 +6,8 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
   const keyboardHelpId = useId();
   const onReadyRef = useRef(onReady);
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
-  const [active, setActive] = useState(true), [retry, setRetry] = useState(0), [status, setStatus] = useState("loading");
-  const [message, setMessage] = useState("Carregando modelo interativo…");
+  const [active, setActive] = useState(false), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("A visualização 3D só será carregada quando você ativar.");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [inspection, setInspection] = useState(null);
   const [animations, setAnimations] = useState([]), [selectedAnimation, setSelectedAnimation] = useState("0"), [animationPlaying, setAnimationPlaying] = useState(false);
@@ -26,7 +26,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       result.renderer?.domElement?.setAttribute("tabindex", "0");
       setStats(result.stats); setInspection(result.inspection ?? null); setAnimations(result.animations ?? []); setSelectedAnimation("0"); setAnimationPlaying(false); setDistanceLimits({ min: result.controls.minDistance, max: result.controls.maxDistance });
       setZoom(Number(result.controls.getDistance().toFixed(1)));
-      setStatus("ready"); setMessage("Pronto. Arraste para orbitar; use scroll ou pinça para zoom.");
+      setStatus("ready"); setMessage("Pronto. Arraste horizontalmente para orbitar; role a página normalmente e use o controle de distância para aproximar.");
       onReadyRef.current?.(result);
     }).catch((error) => {
       if (!cancelled) { setStatus("error"); setMessage("Falha ao iniciar 3D: " + (error?.message || "WebGL indisponível.")); }
@@ -111,12 +111,12 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
       {!compact && <header className="section-head"><span className="eyebrow">3D INTERATIVO / THREE.JS</span><div><h2 className="section-title">Explore o modelo.</h2><p className="section-copy">Arraste para girar, use a roda ou pinça para aproximar e afaste para explorar.</p></div></header>}
       <div className="threejs-viewer__layout" ref={layout}>
         <div className="threejs-viewer__stage" ref={stage} role="region" aria-label={`Cena 3D interativa: ${modelTitle}`} data-renderer="three.js" aria-busy={status === "loading"}>
-          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? modelTitle : "Cubo de demonstração"}</strong><p>{message}</p>{status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
+          {status !== "ready" && <div className="threejs-viewer__status" role="status"><span className="eyebrow">{status === "error" ? "ERRO 3D" : active ? "CARREGANDO" : "THREE.JS / WEBGL"}</span><strong>{modelUrl ? modelTitle : "Cubo de demonstração"}</strong><p>{message}</p>{status === "idle" ? <button className="button button--solid" onClick={() => { setActive(true); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Ativar visualização 3D</button> : status === "error" ? <button className="button button--solid" onClick={() => { setActive(true); setRetry((v) => v + 1); setStatus("loading"); setMessage("Inicializando Three.js…"); }}>Tentar novamente</button> : null}</div>}
           {status === "ready" && <span className="threejs-viewer__control-hint">ORBITAR · ZOOM · PAN</span>}
         </div>
         <aside className="threejs-viewer__controls">
           <span className="eyebrow">CONTROLES DO MODELO</span>
-          <p id={keyboardHelpId} className="threejs-viewer__keyboard-help">Teclado: foco no modelo e use as setas para orbitar, + e − para zoom e Home para reenquadrar. Também é possível arrastar e usar scroll ou pinça.</p><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
+          <p id={keyboardHelpId} className="threejs-viewer__keyboard-help">Teclado: foco no modelo e use as setas para orbitar, + e − para zoom e Home para reenquadrar. Arraste horizontalmente para orbitar; use o controle de distância para zoom.</p><strong>{modelUrl ? `Modelo interativo · ${modelTitle}` : "Demonstração"}</strong>
           {status === "ready" ? <>
             <label htmlFor="threejs-zoom">Distância da câmera · {zoom.toFixed(1)}</label><input id="threejs-zoom" type="range" min={distanceLimits.min} max={distanceLimits.max} step=".1" value={zoom} onChange={(e) => setDistance(e.target.value)} />
             <div className="threejs-viewer__toggle-row"><button className="button button--secondary" aria-pressed={wireframe} onClick={() => setWireframe((v) => !v)}>Wireframe</button><button className="button button--secondary" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>Grade</button><button className="button button--secondary" aria-pressed={studio} onClick={() => setStudio((v) => !v)}>Iluminação</button></div>
@@ -170,7 +170,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
             </details>
             {animations.length > 0 && <div className="threejs-viewer__animation-controls"><span className="eyebrow">ANIMAÇÕES DO MODELO</span><label htmlFor="threejs-animation">Peça / movimento</label><select id="threejs-animation" value={selectedAnimation} onChange={(event) => { stopSelectedAnimation(); setSelectedAnimation(event.target.value); }}>{animations.map((animation) => <option key={animation.index} value={String(animation.index)}>{animation.name}</option>)}</select><div className="threejs-viewer__toggle-row"><button className="button button--secondary" onClick={playSelectedAnimation} disabled={animationPlaying}>Reproduzir</button><button className="button button--secondary" onClick={stopSelectedAnimation} disabled={!animationPlaying}>Parar</button></div></div>}
           <button className="button button--secondary" onClick={reset}>Reenquadrar</button><button className="button button--secondary" onClick={full}>{fullscreen ? "Sair da tela cheia" : "Tela cheia"}</button>
-          </> : <p className="threejs-viewer__note">Arraste para orbitar · scroll/pinça para zoom.</p>}
+          </> : <p className="threejs-viewer__note">{status === "idle" ? "A cena não consome recursos até você ativar a visualização." : "Ajuste a distância pelo controle após carregar o modelo."}</p>}
           <small className="threejs-viewer__note">Three.js · GLTFLoader · OrbitControls</small>
         </aside>
       </div>
