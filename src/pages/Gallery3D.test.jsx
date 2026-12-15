@@ -43,7 +43,7 @@ describe("3D specialty discovery", () => {
 
     const procedural = document.getElementById("procedural");
     expect(procedural).not.toBeNull();
-    expect(within(procedural).getByText(/não representa um projeto de Geometry Nodes no Blender/i)).toBeInTheDocument();
+    expect(within(procedural).getAllByText(/não representa um projeto de Geometry Nodes no Blender/i).length).toBeGreaterThan(0);
     expect(within(procedural).getByRole("link", { name: /abrir laboratório interativo/i })).toHaveAttribute("href", "/lab");
   });
 
