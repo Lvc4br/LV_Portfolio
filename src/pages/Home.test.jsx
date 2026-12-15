@@ -30,7 +30,7 @@ describe("homepage project-first structure", () => {
       "href",
       "/work/3d/atem-mini-pro"
     );
-    expect(screen.getByRole("link", { name: /Planetary Scene/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Cena planetária/i })).toHaveAttribute(
       "href",
       "/work/3d/planetary-scene"
     );
