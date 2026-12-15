@@ -2396,3 +2396,12 @@ body.is-3d-fullscreen {
 @media (prefers-reduced-motion: reduce) {
   .tcc-feature { transition: none; }
 }
+
+/* Keep the TCC's placeholder typography in normal document flow in catalogue cards. */
+.project-card__visual .tcc-placeholder__eyebrow,
+.project-card__visual .tcc-placeholder__status {
+  position: static;
+  inset: auto;
+  display: block;
+}
+.project-card__visual .tcc-placeholder__status { display: inline-flex; }
