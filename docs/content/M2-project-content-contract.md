@@ -217,7 +217,7 @@ A project may appear in more than one collection. Home curation remains explicit
 
 ## 6. Media evidence contract
 
-Every media item should declare its role and provenance.
+Every media item should declare its role and provenance. The vocabulary also preserves the legacy distinctions `interface` (interface/design capture) and `material` (material study); do not silently coerce these into `screenshot` or `render` during migration.
 
 Conceptual media item:
 
@@ -225,7 +225,7 @@ Conceptual media item:
 {
   id: "stable-media-id",
   src: importedAssetOrPublicUrl,
-  kind: "render | screenshot | reference | concept | diagram | wireframe | video | model",
+  kind: "render | screenshot | reference | concept | diagram | wireframe | video | model | interface | material",
   role: "cover | gallery | process | technical-evidence",
   alt: "What this image actually depicts",
   caption: null,
