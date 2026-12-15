@@ -268,4 +268,91 @@ describe("normalized project content contract", () => {
       issues: ["Project collection must be an array."],
     });
   });
+
+  it("validates flexible narrative sections without requiring fixed headings", () => {
+    const project = {
+      ...validProject,
+      content: { overview: "A concise overview.", sections: [{ title: "Visual direction", body: "A verified editorial paragraph." }] },
+    };
+    expect(validateProjectRecord(project).valid).toBe(true);
+  });
+
+  it("rejects malformed narrative sections and technical code samples", () => {
+    const project = {
+      ...validProject,
+      content: { sections: [{ title: " ", body: "" }] },
+      technical: { tools: ["Blender", ""], codeSamples: [{ title: "Example", language: "", code: "" }] },
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      "content.sections[0].title is required.",
+      "content.sections[0].body is required.",
+      "technical.tools must be an array of non-empty strings.",
+      "technical.codeSamples[0].language is required.",
+      "technical.codeSamples[0].code is required.",
+    ]));
+  });
+
+  it("accepts verified repository, demo and local prototype link shapes", () => {
+    const project = {
+      ...validProject,
+      links: [
+        { kind: "repository", href: "https://github.com/example/project", label: "Source repository" },
+        { kind: "demo", href: "https://example.com/demo", label: "Live demo" },
+        { kind: "prototype", href: "/pizzeria-wireframes.html", label: "Clickable prototype" },
+      ],
+    };
+    expect(validateProjectRecord(project).valid).toBe(true);
+  });
+
+  it("rejects unsafe or unsupported link destinations", () => {
+    const project = {
+      ...validProject,
+      links: [
+        { kind: "repository", href: "javascript:alert(1)", label: "Unsafe" },
+        { kind: "download", href: "//example.com/file", label: "Unsupported" },
+        { kind: "demo", href: "/../private", label: "Traversal" },
+      ],
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      "links[0].href must be an HTTPS URL or root-relative path.",
+      "links[1].kind must be repository, demo or prototype.",
+      "links[1].href must be an HTTPS URL or root-relative path.",
+      "links[2].href must be an HTTPS URL or root-relative path.",
+    ]));
+  });
+
+  it("validates video and GLB model media with project-wide stable IDs", () => {
+    const project = {
+      ...validProject,
+      media: {
+        ...validProject.media,
+        video: [{ id: "turntable-video", src: "videos/turntable.mp4", title: "Turntable render" }],
+        model3d: [{ id: "handheld-model", src: "/models/handheld.glb", format: "glb", title: "Handheld model" }],
+      },
+    };
+    expect(validateProjectRecord(project).valid).toBe(true);
+  });
+
+  it("rejects unsafe media paths, duplicate IDs and unsupported model formats", () => {
+    const project = {
+      ...validProject,
+      media: {
+        ...validProject.media,
+        video: [{ id: "planetary-cover", src: "javascript:alert(1)", title: "Unsafe video" }],
+        model3d: [{ id: "bad-model", src: "../private/model.glb", format: "gltf", title: "Invalid model" }],
+      },
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toEqual(expect.arrayContaining([
+      "media.video[0].id must be unique within the project.",
+      "media.video[0].src must be a safe asset path or HTTPS URL.",
+      "media.model3d[0].src must be a safe asset path or HTTPS URL.",
+      "media.model3d[0].format must be glb.",
+    ]));
+  });
 });
