@@ -19,10 +19,13 @@ const validProject = {
   editorial: {
     tier: "study",
     summary: "A completed 3D visual study documented through final renders.",
+    featured: true,
+    cover: { mode: "media", mediaId: "planetary-cover" },
   },
   media: {
     gallery: [
       {
+        id: "planetary-cover",
         src: "/assets/planetary-scene.webp",
         alt: "Planet and moon in a dark space environment",
         kind: "render",
@@ -124,6 +127,7 @@ describe("normalized project content contract", () => {
       ...validProject,
       media: {
         gallery: [{
+          id: "reference-image",
           src: "/assets/reference.webp",
           alt: "A technical reference image",
           kind: "reference",
@@ -145,6 +149,7 @@ describe("normalized project content contract", () => {
       const result = validateProjectRecord({
         ...validProject,
         media: { gallery: [{
+          id: `${kind}-study`,
           src: `/assets/${kind}.webp`,
           alt: `A ${kind} study`,
           kind,
@@ -161,6 +166,7 @@ describe("normalized project content contract", () => {
       ...validProject,
       media: {
         gallery: [{
+          id: "unknown-image",
           src: "/assets/unknown.webp",
           alt: "A project image",
           kind: "final-final",
@@ -187,6 +193,69 @@ describe("normalized project content contract", () => {
         'projects[1]: duplicate id "planetary-scene".',
         'projects[1]: duplicate slug "planetary-scene".',
       ])
+    );
+  });
+
+
+  it("requires an explicit cover treatment for featured projects", () => {
+    const { cover, ...editorial } = validProject.editorial;
+    const result = validateProjectRecord({
+      ...validProject,
+      editorial: { ...editorial, featured: true },
+    });
+    expect(result.valid).toBe(false);
+    expect(result.issues).toContain(
+      "featured projects require an explicit editorial.cover treatment."
+    );
+  });
+
+  it("accepts a deliberate typographic cover without media", () => {
+    const project = {
+      ...validProject,
+      editorial: {
+        ...validProject.editorial,
+        cover: { mode: "typographic" },
+      },
+      media: { gallery: [] },
+    };
+    expect(validateProjectRecord(project).valid).toBe(true);
+  });
+
+  it("rejects a cover reference that does not resolve to a cover media item", () => {
+    const project = {
+      ...validProject,
+      editorial: {
+        ...validProject.editorial,
+        cover: { mode: "media", mediaId: "missing-cover" },
+      },
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toContain(
+      "editorial.cover.mediaId must reference an item in media.gallery."
+    );
+  });
+
+  it("rejects duplicate media IDs and multiple cover roles", () => {
+    const project = {
+      ...validProject,
+      media: {
+        gallery: [
+          ...validProject.media.gallery,
+          {
+            ...validProject.media.gallery[0],
+            id: "planetary-cover",
+          },
+        ],
+      },
+    };
+    const result = validateProjectRecord(project);
+    expect(result.valid).toBe(false);
+    expect(result.issues).toContain(
+      "media.gallery[1].id must be unique within the project."
+    );
+    expect(result.issues).toContain(
+      "media.gallery may contain at most one cover item."
     );
   });
 
