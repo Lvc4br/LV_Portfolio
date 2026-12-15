@@ -3,13 +3,13 @@ import { projects } from "../../data/projects.js";
 import ProjectGrid from "../ui/ProjectGrid.jsx";
 
 export default function Highlights() {
-  // Balance visual evidence with substantive software and collaborative work.
-  // These entries are grounded in the local project catalog and retain their
-  // individual status labels, so works in progress are never presented as finished.
+  // A deliberately small selection: two strong 3D studies, the academic
+  // flagship, and a substantive engineering-software project. The complete
+  // catalogue remains available on /work.
   const featuredIds = [
+    "tcc-etec",
     "atem-mini-pro",
-    "estufa-inteligente",
-    "sfi",
+    "planetary-scene",
     "engineering-platform",
   ];
   const highlights = featuredIds
@@ -20,16 +20,17 @@ export default function Highlights() {
     <section id="work" className="section work">
       <div className="container">
         <div className="section-head">
-          <span className="eyebrow">01 / Projetos</span>
+          <span className="eyebrow">01 / Projetos selecionados</span>
           <div>
-            <h2 className="section-title">Trabalho real, processo documentado e evolução visível.</h2>
+            <h2 className="section-title">Ideias transformadas em sistemas, experiências e imagens.</h2>
             <p className="section-copy">
-              Uma seleção que reúne visualização 3D, um projeto educacional colaborativo
-              e sistemas em desenvolvimento. O status de cada trabalho indica sua etapa atual.
+              Uma seleção enxuta entre computação gráfica 3D, desenvolvimento de software
+              e pesquisa aplicada. O TCC aparece em primeiro plano; cada projeto mantém
+              seu estágio real de desenvolvimento e suas evidências.
             </p>
           </div>
         </div>
-        <ProjectGrid projects={highlights} />
+        <ProjectGrid projects={highlights} featured />
         <Link to="/work" className="more">Explorar todo o catálogo</Link>
       </div>
     </section>
