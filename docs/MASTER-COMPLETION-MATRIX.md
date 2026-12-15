@@ -44,7 +44,7 @@ Uma CI verde valida apenas as verificações automatizadas executadas. Não subs
 | M0.2 | QA local, visual, WebGL e inspeção de produção no HEAD atual | NOT-STARTED | Registrar commit, navegador, viewport, logs e evidência; não inferir por inspeção de código |
 | M1.1 | Posicionamento, narrativa e arquitetura de informação | DONE-DOC | `docs/design/M1-editorial-design-system.md` / PR #196 |
 | M1.2 | Sistema visual final e componentes de marca | IN-PROGRESS | Consolidar monograma, assinatura gráfica, tokens e aplicações em desktop/mobile; aprovação visual |
-| M1.3 | Rubrica de qualidade visual em padrão de estúdio | DONE-DOC | PR #196: avaliação 0–3 em sete dimensões, critérios de aceite e seis passagens obrigatórias de revisão; CI do HEAD `7fb2383` em andamento |
+| M1.3 | Rubrica de qualidade visual em padrão de estúdio | DONE-DOC | PR #196: avaliação 0–3 em sete dimensões, critérios de aceite e seis passagens obrigatórias de revisão; CI do HEAD `720844e` pendente após alinhamento dos testes da Jornada |
 | M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197; CI passou no HEAD `b2e8598`; contrato corrigido e inclui gate editorial de padrão de estúdio |
 | M2.2 | Schema e validação automatizada do novo contrato | VERIFIED | PR #198, HEAD `a06b13d`; CI `49576721690` passou. Inclui `interface` e `material`; PR draft/aberta, sem merge; revisão de cobertura e integração ainda pendente |
 | M2.3 | Auditoria documental dos quatro projetos-piloto | DONE-DOC | `docs/content/M2-pilot-evidence-audit.md` / PR #201; auditoria read-only concluída, confirmações de autoria e inspeção das mídias ainda pendentes |
@@ -89,7 +89,7 @@ Para cada projeto, produzir um registro com: resumo verificado, tipo, status, ma
 | PR | Escopo | Situação registrada | Próximo passo |
 |---|---|---|---|
 | [#195](https://github.com/Lvc4br/LV_Portfolio/pull/195) | Auditoria M0 | Draft, aberta | Revisar documentação e atualizar após QA local |
-| [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; rubrica de qualidade de estúdio adicionada; CI do HEAD `7fb2383` em andamento | Confirmar CI e revisar diff/base/mergeability |
+| [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; rubrica de qualidade de estúdio adicionada; CI do HEAD `720844e` pendente após correção de assertions herdadas | Confirmar CI e revisar diff/base/mergeability |
 | [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta; CI `49579515018` passou no HEAD `b2e8598`; gate editorial de padrão de estúdio incluído | Revisar contrato com schema/pilotos; nenhuma migração autorizada ainda |
 | [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI `49576721690` passou no HEAD `a06b13d`; não merged | Revisar cobertura e integração; inclui correção de assertions da Jornada também presente na #199 |
 | [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; a correção também foi replicada nas PRs #200 e #201 para que suas CIs executem a suíte completa |
@@ -144,4 +144,4 @@ Esses itens podem virar evolução posterior após o V1.0.0.
 | Data | Alteração |
 |---|---|
 | 15/12/2026 | Primeira matriz mestre; consolida M0–M8, decisões aprovadas, PRs existentes, pilotos e gates de V1.0.0. |
-| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`; PR #200 e #201 passaram CI nos HEADs registrados; PR #197 passou CI no HEAD `b2e8598` após correção do contrato e inclusão do gate editorial de estúdio. PR #196 recebeu rubrica de qualidade visual em padrão de estúdio; CI do HEAD `7fb2383` em andamento. |
+| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`; PR #200 e #201 passaram CI nos HEADs registrados; PR #197 passou CI no HEAD `b2e8598` após correção do contrato e inclusão do gate editorial de estúdio. PR #196 recebeu rubrica de qualidade visual em padrão de estúdio; correção de assertions da Jornada replicada; aguarda CI no HEAD `720844e`. |
