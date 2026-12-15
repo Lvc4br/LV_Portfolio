@@ -142,6 +142,13 @@ describe("project detail case study", () => {
     expect(within(breakdown).getAllByText("1 registro")).toHaveLength(2);
     expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
     expect(within(breakdown).getByText(/não há arquivos-fonte de cena vinculados/i)).toBeInTheDocument();
+    expect(within(breakdown).getByRole("heading", { name: "Composição e iluminação" })).toBeInTheDocument();
+    expect(within(breakdown).getByText("Sistema planetário:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Composição em contraluz:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Aproximação orbital:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Esfera de estudo:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Visualização em aramado:")).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não comprova parâmetros orbitais/i)).toBeInTheDocument();
   });
 
   it("presents an evidence-based technical breakdown for the ATEM Mini Pro", () => {
