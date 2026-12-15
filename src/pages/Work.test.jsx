@@ -19,14 +19,14 @@ describe("work index", () => {
       "/work/3d/atem-mini-pro"
     );
     expect(screen.getByRole("group", { name: /explorar projetos por área/i })).toBeInTheDocument();
-    expect(screen.getByText("Refinar resultados")).toBeInTheDocument();
+    expect(screen.getByText(/Refinar resultados/)).toBeInTheDocument();
   });
 
   it("filters projects by progress stage and updates the live count", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter initialEntries={["/work"]}><Work /></MemoryRouter>);
 
-    await user.click(screen.getByText("Refinar resultados"));
+    await user.click(screen.getByText(/Refinar resultados/));
     await user.click(screen.getByRole("button", { name: "Concluídos" }));
     expect(screen.getByText(countLabel((project) => project.status === "Complete"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe("work index", () => {
     render(<MemoryRouter><Work /></MemoryRouter>);
 
     const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
-    await user.click(screen.getByText("Refinar resultados"));
+    await user.click(screen.getByText(/Refinar resultados/));
     const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
 
     await user.click(within(areaGroup).getByRole("button", { name: "3D" }));
@@ -68,7 +68,7 @@ describe("work index", () => {
   it("filters projects by portfolio tier and combines tier with area and status", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
-    await user.click(screen.getByText("Refinar resultados"));
+    await user.click(screen.getByText(/Refinar resultados/));
     const tierGroup = screen.getByRole("group", { name: /filtrar projetos por tipo/i });
     const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
     const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
