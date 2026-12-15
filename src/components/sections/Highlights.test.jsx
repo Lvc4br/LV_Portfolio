@@ -11,7 +11,8 @@ describe("homepage project selection", () => {
       </MemoryRouter>
     );
 
-    const section = screen.getByRole("region", { name: /ideias transformadas/i });
+    const section = screen.getByRole("heading", { name: /ideias transformadas/i }).closest("section");
+    expect(section).not.toBeNull();
     const links = within(section).getAllByRole("link");
     const projectLinks = links.filter((link) => link.classList.contains("project-card"));
 
