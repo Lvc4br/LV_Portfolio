@@ -18,8 +18,8 @@ export default function About() {
           <article className="about-card about-card--feature">
             <span className="about-card__index">01 / 3D</span>
             <div>
-              <h3>Modelagem e Technical Art</h3>
-              <p>Estudos no Blender, materiais, iluminação, otimização de assets e apresentação interativa de modelos.</p>
+              <h3>Computação gráfica e estudos de Technical Art</h3>
+              <p>Experimentos em materiais, iluminação, malhas e geometria procedural, com inspeção e apresentação interativa de modelos em Three.js. Os estudos publicados mostram o escopo real de cada técnica e suas limitações.</p>
             </div>
             <span className="about-card__tag">COMPUTAÇÃO GRÁFICA</span>
           </article>
