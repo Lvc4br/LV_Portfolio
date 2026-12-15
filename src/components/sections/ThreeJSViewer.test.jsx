@@ -9,7 +9,13 @@ const { createThreeScene } = vi.hoisted(() => ({
 
 vi.mock("./threeViewerEngine.js", () => ({ createThreeScene }));
 
-function renderAndActivate(ui, options) {\n  const result = baseRender(ui, options);\n  fireEvent.click(screen.getByRole("button", { name: "Ativar visualização 3D" }));\n  return result;\n}\n\nfunction createSceneResult() {
+function renderAndActivate(ui, options) {
+  const result = baseRender(ui, options);
+  fireEvent.click(screen.getByRole("button", { name: "Ativar visualização 3D" }));
+  return result;
+}
+
+function createSceneResult() {
   return {
     root: { traverse: vi.fn() },
     controls: {
@@ -47,7 +53,17 @@ describe("ThreeJSViewer", () => {
     createThreeScene.mockResolvedValue(createSceneResult());
   });
 
-  it("does not initialize WebGL until the visitor explicitly activates the viewer", async () => {\n    baseRender(<ThreeJSViewer modelUrl="/models/demo.glb" />);\n\n    expect(screen.getByRole("button", { name: "Ativar visualização 3D" })).toBeInTheDocument();\n    expect(createThreeScene).not.toHaveBeenCalled();\n\n    fireEvent.click(screen.getByRole("button", { name: "Ativar visualização 3D" }));\n    await waitFor(() => expect(createThreeScene).toHaveBeenCalledOnce());\n  });\n\n  it("loads the requested GLB and exposes the interactive viewer controls", async () => {
+  it("does not initialize WebGL until the visitor explicitly activates the viewer", async () => {
+    baseRender(<ThreeJSViewer modelUrl="/models/demo.glb" />);
+
+    expect(screen.getByRole("button", { name: "Ativar visualização 3D" })).toBeInTheDocument();
+    expect(createThreeScene).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ativar visualização 3D" }));
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledOnce());
+  });
+
+  it("loads the requested GLB and exposes the interactive viewer controls", async () => {
     renderAndActivate(<ThreeJSViewer modelUrl="/models/demo.glb" />);
 
     expect(screen.getByRole("region", { name: /cena 3d interativa/i })).toBeInTheDocument();
