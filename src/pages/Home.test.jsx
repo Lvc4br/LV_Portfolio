@@ -21,6 +21,7 @@ describe("homepage project-first structure", () => {
       "href",
       "/work/code/estufa-inteligente"
     );
+    expect(screen.getByRole("img", { name: /registro fotográfico do protótipo da Estufa Inteligente/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /SFI/i })).toHaveAttribute(
       "href",
       "/work/code/sfi"
