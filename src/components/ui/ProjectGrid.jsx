@@ -37,8 +37,8 @@ export default function ProjectGrid({ projects, featured = false }) {
                   <>
                     <span className="tcc-placeholder__eyebrow">TCC · NSA 2.0 + PORTAL CPS</span>
                     <strong>Apresentação visual em desenvolvimento</strong>
-                    <p>Estamos organizando os registros dos protótipos e do processo de criação. Novas imagens e evidências serão adicionadas conforme a evolução do projeto.</p>
-                    <span className="tcc-placeholder__status">PROJETO EM ANDAMENTO</span>
+                    <p>Os protótipos e o processo de criação estão sendo organizados para documentar esta proposta acadêmica.</p>
+                    <span className="tcc-placeholder__status">PROPOSTA ACADÊMICA · PROTÓTIPOS EM DESENVOLVIMENTO</span>
                   </>
                 ) : (
                   ptBRProjectContent[project.id]?.visualLabel || project.visualLabel
