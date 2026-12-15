@@ -177,6 +177,12 @@ describe("project detail case study", () => {
     expect(within(breakdown).getByText("1 vídeo")).toBeInTheDocument();
     expect(within(breakdown).getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
     expect(within(breakdown).getByText(/não há evidência publicada de valores de emissão/i)).toBeInTheDocument();
+    expect(within(breakdown).getByText("Feixe e bloco geométrico:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Detalhe do impacto:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Feixe entre formas:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Detalhe do feixe:")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Animação renderizada:")).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não comprova partículas simuladas/i)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Vídeo de Estudo de interação com laser" })).toBeInTheDocument();
   });
 
