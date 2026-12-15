@@ -47,7 +47,7 @@ const isStringArray = (value) =>
   Array.isArray(value) && value.every(isNonEmptyString);
 
 const isSafeAssetPath = (value) => {
-  if (!isNonEmptyString(value) || /[\\s\\u0000-\\u001f]/.test(value)) return false;
+  if (!isNonEmptyString(value) || [...value].some((char) => char.charCodeAt(0) <= 0x20 || char.charCodeAt(0) === 0x7f)) return false;
   if (/^https:\/\//i.test(value)) {
     try { return new URL(value).protocol === "https:"; } catch { return false; }
   }
@@ -56,7 +56,7 @@ const isSafeAssetPath = (value) => {
 };
 
 const isSafeLinkHref = (value) => {
-  if (!isNonEmptyString(value) || /[\\s\\u0000-\\u001f]/.test(value)) return false;
+  if (!isNonEmptyString(value) || [...value].some((char) => char.charCodeAt(0) <= 0x20 || char.charCodeAt(0) === 0x7f)) return false;
   if (/^https:\/\//i.test(value)) {
     try { return new URL(value).protocol === "https:"; } catch { return false; }
   }
