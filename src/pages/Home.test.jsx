@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import Home from "./Home.jsx";
 
 describe("homepage project-first structure", () => {
-  it("presents the identity, real project selection, about section and contact", () => {
+  it("presents the professional identity, curated projects, about section and contact", () => {
     const { container } = render(
       <MemoryRouter initialEntries={["/"]}>
         <Home />
@@ -13,25 +13,46 @@ describe("homepage project-first structure", () => {
     );
 
     expect(container.querySelector("#hero-title")).toHaveTextContent("3D × CÓDIGO");
-    expect(screen.getByRole("heading", { name: /trabalho real, processo documentado/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /Ideias transformadas em sistemas, experiências e imagens/i,
+      })
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: /NSA 2.0.*Portal CPS/i })).toHaveAttribute(
+      "href",
+      "/work/code/tcc-etec"
+    );
+    expect(screen.getByText(/Apresentação visual em desenvolvimento/i)).toBeInTheDocument();
+    expect(screen.getByText(/PROJETO EM ANDAMENTO/i)).toBeInTheDocument();
+
     expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
       "href",
       "/work/3d/atem-mini-pro"
     );
-    expect(screen.getByRole("link", { name: /Estufa Inteligente/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Planetary Scene/i })).toHaveAttribute(
       "href",
-      "/work/code/estufa-inteligente"
+      "/work/3d/planetary-scene"
     );
-    expect(screen.getByRole("img", { name: /registro fotográfico do protótipo colaborativo da Estufa Inteligente/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /SFI/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Engineering Platform/i })).toHaveAttribute(
       "href",
-      "/work/code/sfi"
+      "/work/code/engineering-platform"
     );
-    expect(screen.getByRole("heading", { name: /Atuo entre desenvolvimento de sistemas/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Vamos construir algo claro/i })).toBeInTheDocument();
+
+    expect(screen.queryByRole("link", { name: /Estufa Inteligente/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explorar todo o catálogo/i })).toHaveAttribute(
+      "href",
+      "/work"
+    );
+    expect(
+      screen.getByRole("heading", { name: /Atuo entre desenvolvimento de sistemas/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Vamos construir algo claro/i })
+    ).toBeInTheDocument();
   });
 
-  it("keeps the homepage focused instead of repeating the old generic teasers", () => {
+  it("keeps the homepage focused instead of repeating generic teasers", () => {
     render(
       <MemoryRouter>
         <Home />
