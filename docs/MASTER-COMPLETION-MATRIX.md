@@ -44,11 +44,12 @@ Uma CI verde valida apenas as verificações automatizadas executadas. Não subs
 | M0.2 | QA local, visual, WebGL e inspeção de produção no HEAD atual | NOT-STARTED | Registrar commit, navegador, viewport, logs e evidência; não inferir por inspeção de código |
 | M1.1 | Posicionamento, narrativa e arquitetura de informação | DONE-DOC | `docs/design/M1-editorial-design-system.md` / PR #196 |
 | M1.2 | Sistema visual final e componentes de marca | IN-PROGRESS | Consolidar monograma, assinatura gráfica, tokens e aplicações em desktop/mobile; aprovação visual |
-| M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197; CI passou no HEAD `b96c3a8`; último commit removeu auditoria duplicada e aguarda nova execução no HEAD `20008ab` |
-| M2.2 | Schema e validação automatizada do novo contrato | VERIFIED | PR #198, HEAD `a06b13d`; CI passou em lint, testes e build incluindo `interface` e `material`. PR draft/aberta, sem merge; revisão de cobertura e integração ainda pendente |
+| M1.3 | Rubrica de qualidade visual em padrão de estúdio | DONE-DOC | PR #196: avaliação 0–3 em sete dimensões, critérios de aceite e seis passagens obrigatórias de revisão; CI do HEAD `7fb2383` em andamento |
+| M2.1 | Inventário dos 27 registros e contrato editorial | DONE-DOC | `docs/content/M2-project-content-contract.md` / PR #197; CI passou no HEAD `b2e8598`; contrato corrigido e inclui gate editorial de padrão de estúdio |
+| M2.2 | Schema e validação automatizada do novo contrato | VERIFIED | PR #198, HEAD `a06b13d`; CI `49576721690` passou. Inclui `interface` e `material`; PR draft/aberta, sem merge; revisão de cobertura e integração ainda pendente |
 | M2.3 | Auditoria documental dos quatro projetos-piloto | DONE-DOC | `docs/content/M2-pilot-evidence-audit.md` / PR #201; auditoria read-only concluída, confirmações de autoria e inspeção das mídias ainda pendentes |
 | M2.4 | Migração piloto sem quebrar catálogo legado | BLOCKED | Depende de confirmação de autoria/mídia, resolução da divergência documental do Portal CPS e revisão do schema; nenhum piloto liberado para migração ainda |
-| M3.1 | Home desktop de alta fidelidade | IN-PROGRESS | Figma file `PU4aJ0ty9yCfRo6Y1jdTV1`, frame desktop 1440; ainda requer revisão dos assets reais |
+| M3.1 | Home desktop de alta fidelidade | IN-PROGRESS | Figma file `PU4aJ0ty9yCfRo6Y1jdTV1`, frame desktop 1440; ainda requer revisão dos assets reais e aprovação pela rubrica de estúdio |
 | M3.2 | Home tablet e mobile | BLOCKED | Figma Starter limitou chamadas MCP; criar e validar layouts reais, não apenas comprimir desktop |
 | M3.3 | Work/Explore: catálogo, filtros, ordenação e estados vazios | NOT-STARTED | Protótipo responsivo e estados de interação aprovados |
 | M3.4 | Templates de detalhe: 3D/artwork, software, Technical Art, case acadêmico e experimento | NOT-STARTED | Protótipos distintos, com conteúdo real dos pilotos e estados de mídia |
@@ -88,12 +89,12 @@ Para cada projeto, produzir um registro com: resumo verificado, tipo, status, ma
 | PR | Escopo | Situação registrada | Próximo passo |
 |---|---|---|---|
 | [#195](https://github.com/Lvc4br/LV_Portfolio/pull/195) | Auditoria M0 | Draft, aberta | Revisar documentação e atualizar após QA local |
-| [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; documento tipográfico corrigido | Revalidar base/mergeability e alinhar descrição da PR |
-| [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta; CI passou no HEAD `b96c3a8`; commit seguinte removeu arquivo de auditoria duplicado; CI do HEAD `20008ab` em fila | Confirmar CI final e revisar contrato com schema/pilotos |
-| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI passou no HEAD `8ab76a1`; não merged | Revisar cobertura e integração; inclui correção de assertions da Jornada também presente na #199; CI do HEAD atualizado em confirmação |
+| [#196](https://github.com/Lvc4br/LV_Portfolio/pull/196) | Especificação M1 | Draft, aberta; rubrica de qualidade de estúdio adicionada; CI do HEAD `7fb2383` em andamento | Confirmar CI e revisar diff/base/mergeability |
+| [#197](https://github.com/Lvc4br/LV_Portfolio/pull/197) | Contrato de conteúdo M2 | Draft, aberta; CI `49579515018` passou no HEAD `b2e8598`; gate editorial de padrão de estúdio incluído | Revisar contrato com schema/pilotos; nenhuma migração autorizada ainda |
+| [#198](https://github.com/Lvc4br/LV_Portfolio/pull/198) | Schema M2 | Draft, aberta; CI `49576721690` passou no HEAD `a06b13d`; não merged | Revisar cobertura e integração; inclui correção de assertions da Jornada também presente na #199 |
 | [#199](https://github.com/Lvc4br/LV_Portfolio/pull/199) | Correção de testes da Jornada | Draft, aberta; CI aprovada no SHA `01d0a5a` | Integrar após revisão; a correção também foi replicada nas PRs #200 e #201 para que suas CIs executem a suíte completa |
-| [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; CI passou no HEAD `791ed02` | Revisar diff e manter estados sincronizados |
-| [#201](https://github.com/Lvc4br/LV_Portfolio/pull/201) | Auditoria dos pilotos M2 | Draft, aberta; CI passou no HEAD `fb6654c` | Revisar conteúdo com os arquivos-fonte e confirmações do autor |
+| [#200](https://github.com/Lvc4br/LV_Portfolio/pull/200) | Matriz mestre | Draft, aberta; CI `49576625978` passou no HEAD `791ed02`; esta atualização ainda precisa de CI | Confirmar CI do novo HEAD e manter estados sincronizados |
+| [#201](https://github.com/Lvc4br/LV_Portfolio/pull/201) | Auditoria dos pilotos M2 | Draft, aberta; CI `49576531158` passou no HEAD `fb6654c` | Revisar conteúdo com os arquivos-fonte e confirmações do autor |
 
 PRs #193 e #194 são anteriores, empilhadas e não devem ser integradas automaticamente: reavaliar seu conteúdo contra a direção LV Digital Works e contra a base atual antes de qualquer merge.
 
@@ -143,4 +144,4 @@ Esses itens podem virar evolução posterior após o V1.0.0.
 | Data | Alteração |
 |---|---|
 | 15/12/2026 | Primeira matriz mestre; consolida M0–M8, decisões aprovadas, PRs existentes, pilotos e gates de V1.0.0. |
-| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`, incluindo compatibilidade `interface`/`material`; PRs #200 e #201 passaram CI; PR #197 corrigiu assertions herdadas e passou CI no HEAD `b96c3a8`; após remover uma auditoria duplicada, a nova CI do HEAD `20008ab` ficou em fila. |
+| 15/12/2026 | Atualização: PR #198 passou CI no HEAD `a06b13d`; PR #200 e #201 passaram CI nos HEADs registrados; PR #197 passou CI no HEAD `b2e8598` após correção do contrato e inclusão do gate editorial de estúdio. PR #196 recebeu rubrica de qualidade visual em padrão de estúdio; CI do HEAD `7fb2383` em andamento. |
