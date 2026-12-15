@@ -6,13 +6,13 @@ import Home from "./Home.jsx";
 
 describe("homepage project-first structure", () => {
   it("presents the identity, real project selection, about section and contact", () => {
-    render(
+    const { container } = render(
       <MemoryRouter initialEntries={["/"]}>
         <Home />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: /3D\s*×\s*CÓDIGO/i })).toBeInTheDocument();
+    expect(container.querySelector("#hero-title")).toHaveTextContent("3D × CÓDIGO");
     expect(screen.getByRole("heading", { name: /trabalho real, processo documentado/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
       "href",
