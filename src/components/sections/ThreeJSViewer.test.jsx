@@ -196,7 +196,7 @@ describe("ThreeJSViewer", () => {
     await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
-    rerenderAndActivate(<ThreeJSViewer modelUrl="/models/second.glb" />);
+    rerender(<ThreeJSViewer modelUrl="/models/second.glb" />);
 
     await waitFor(() => expect(createThreeScene).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(firstScene.destroy).toHaveBeenCalledOnce());
