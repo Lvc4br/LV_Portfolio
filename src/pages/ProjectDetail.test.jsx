@@ -272,4 +272,13 @@ describe("project detail case study", () => {
     })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /todos os projetos de 3d/i })).toHaveAttribute("href", "/work/3d");
   });
+  it("presents Diagnostics in Portuguese without claiming planned components are implemented", () => {
+    renderProject("/work/code/diagnostics");
+
+    expect(screen.getByRole("heading", { name: "Diagnostics — Observabilidade técnica passiva" })).toBeInTheDocument();
+    expect(screen.getByText(/três componentes planejados/i)).toBeInTheDocument();
+    expect(screen.getByText(/Runtime, uma biblioteca incorporada/i)).toBeInTheDocument();
+    expect(screen.getByText(/Runtime, Supervisor e Manager ainda não foram implementados/i)).toBeInTheDocument();
+  });
+
 });
