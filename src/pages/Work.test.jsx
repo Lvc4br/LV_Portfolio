@@ -19,14 +19,14 @@ describe("work index", () => {
       "/work/3d/atem-mini-pro"
     );
     expect(screen.getByRole("group", { name: /explorar projetos por área/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por situação/i })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /filtrar projetos por tipo/i })).toBeInTheDocument();
+    expect(screen.getByText("Refinar resultados")).toBeInTheDocument();
   });
 
   it("filters projects by progress stage and updates the live count", async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter><Work /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/work"]}><Work /></MemoryRouter>);
 
+    await user.click(screen.getByText("Refinar resultados"));
     await user.click(screen.getByRole("button", { name: "Concluídos" }));
     expect(screen.getByText(countLabel((project) => project.status === "Complete"))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
@@ -69,7 +69,6 @@ describe("work index", () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Work /></MemoryRouter>);
     await user.click(screen.getByText("Refinar resultados"));
-    await user.click(screen.getByText("Refinar resultados"));
     const tierGroup = screen.getByRole("group", { name: /filtrar projetos por tipo/i });
     const areaGroup = screen.getByRole("group", { name: /explorar projetos por área/i });
     const statusGroup = screen.getByRole("group", { name: /filtrar projetos por situação/i });
@@ -80,7 +79,7 @@ describe("work index", () => {
     expect(screen.getByRole("link", { name: /universal ci\/cd/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /mouseTarget/i })).not.toBeInTheDocument();
 
-    await user.click(within(areaGroup).getByRole("button", { name: "Programação" }));
+    await user.click(within(areaGroup).getByRole("button", { name: "Software" }));
     await user.click(within(statusGroup).getByRole("button", { name: "Em andamento" }));
     const matching = projects.filter((project) => project.portfolioTier === "tool" && project.area === "code" && project.status === "In progress");
     expect(screen.getByText(`${String(matching.length).padStart(2, "0")} PROJETOS`)).toBeInTheDocument();
@@ -100,7 +99,7 @@ describe("work index", () => {
 
     await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
     expect(screen.getByText(countLabel())).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Todas as áreas" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 });
