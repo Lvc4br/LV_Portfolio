@@ -12,7 +12,7 @@ describe("homepage project-first structure", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: /3D.*CÓDIGO/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /3D\s*×\s*CÓDIGO/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /trabalho real, processo documentado/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
       "href",
@@ -22,7 +22,7 @@ describe("homepage project-first structure", () => {
       "href",
       "/work/code/estufa-inteligente"
     );
-    expect(screen.getByRole("img", { name: /registro fotográfico do protótipo da Estufa Inteligente/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /registro fotográfico do protótipo colaborativo da Estufa Inteligente/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /SFI/i })).toHaveAttribute(
       "href",
       "/work/code/sfi"
