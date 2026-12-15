@@ -46,6 +46,23 @@ const isNonEmptyString = (value) =>
 const isStringArray = (value) =>
   Array.isArray(value) && value.every(isNonEmptyString);
 
+const isSafeAssetPath = (value) => {
+  if (!isNonEmptyString(value) || /[\\s\\u0000-\\u001f]/.test(value)) return false;
+  if (/^https:\/\//i.test(value)) {
+    try { return new URL(value).protocol === "https:"; } catch { return false; }
+  }
+  if (value.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(value)) return false;
+  return !value.split("/").includes("..");
+};
+
+const isSafeLinkHref = (value) => {
+  if (!isNonEmptyString(value) || /[\\s\\u0000-\\u001f]/.test(value)) return false;
+  if (/^https:\/\//i.test(value)) {
+    try { return new URL(value).protocol === "https:"; } catch { return false; }
+  }
+  return value.startsWith("/") && !value.startsWith("//") && !value.split("/").includes("..");
+};
+
 export function validateProjectRecord(project) {
   const issues = [];
 
@@ -183,6 +200,113 @@ export function validateProjectRecord(project) {
     } else if (coverItem.role !== "cover") {
       issues.push("editorial.cover.mediaId must reference a media item with role cover.");
     }
+  }
+
+  if (project.content !== undefined) {
+    if (!isRecord(project.content)) {
+      issues.push("content must be an object when provided.");
+    } else {
+      if (project.content.overview !== undefined && project.content.overview !== null && !isNonEmptyString(project.content.overview)) {
+        issues.push("content.overview must be a non-empty string when provided.");
+      }
+      const sections = project.content.sections;
+      if (sections !== undefined && !Array.isArray(sections)) {
+        issues.push("content.sections must be an array when provided.");
+      } else if (Array.isArray(sections)) {
+        sections.forEach((section, index) => {
+          if (!isRecord(section)) {
+            issues.push(`content.sections[${index}] must be an object.`);
+            return;
+          }
+          if (!isNonEmptyString(section.title)) issues.push(`content.sections[${index}].title is required.`);
+          if (!isNonEmptyString(section.body)) issues.push(`content.sections[${index}].body is required.`);
+        });
+      }
+    }
+  }
+
+  if (project.technical !== undefined) {
+    if (!isRecord(project.technical)) {
+      issues.push("technical must be an object when provided.");
+    } else {
+      if (project.technical.tools !== undefined && !isStringArray(project.technical.tools)) {
+        issues.push("technical.tools must be an array of non-empty strings.");
+      }
+      const codeSamples = project.technical.codeSamples;
+      if (codeSamples !== undefined && !Array.isArray(codeSamples)) {
+        issues.push("technical.codeSamples must be an array when provided.");
+      } else if (Array.isArray(codeSamples)) {
+        codeSamples.forEach((sample, index) => {
+          if (!isRecord(sample)) {
+            issues.push(`technical.codeSamples[${index}] must be an object.`);
+            return;
+          }
+          for (const field of ["title", "language", "code"]) {
+            if (!isNonEmptyString(sample[field])) issues.push(`technical.codeSamples[${index}].${field} is required.`);
+          }
+          if (sample.note !== undefined && sample.note !== null && !isNonEmptyString(sample.note)) {
+            issues.push(`technical.codeSamples[${index}].note must be non-empty when provided.`);
+          }
+        });
+      }
+    }
+  }
+
+  if (project.links !== undefined) {
+    if (!Array.isArray(project.links)) {
+      issues.push("links must be an array when provided.");
+    } else {
+      project.links.forEach((link, index) => {
+        if (!isRecord(link)) {
+          issues.push(`links[${index}] must be an object.`);
+          return;
+        }
+        if (!["repository", "demo", "prototype"].includes(link.kind)) {
+          issues.push(`links[${index}].kind must be repository, demo or prototype.`);
+        }
+        if (!isSafeLinkHref(link.href)) {
+          issues.push(`links[${index}].href must be an HTTPS URL or root-relative path.`);
+        }
+        if (!isNonEmptyString(link.label)) issues.push(`links[${index}].label is required.`);
+      });
+    }
+  }
+
+  if (project.media?.video !== undefined && !Array.isArray(project.media.video)) {
+    issues.push("media.video must be an array when provided.");
+  } else if (Array.isArray(project.media?.video)) {
+    project.media.video.forEach((item, index) => {
+      if (!isRecord(item)) {
+        issues.push(`media.video[${index}] must be an object.`);
+        return;
+      }
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id ?? "")) {
+        issues.push(`media.video[${index}].id must be a stable, URL-safe slug.`);
+      } else if (mediaIds.has(item.id)) {
+        issues.push(`media.video[${index}].id must be unique within the project.`);
+      } else mediaIds.add(item.id);
+      if (!isSafeAssetPath(item.src)) issues.push(`media.video[${index}].src must be a safe asset path or HTTPS URL.`);
+      if (!isNonEmptyString(item.title)) issues.push(`media.video[${index}].title is required.`);
+    });
+  }
+
+  if (project.media?.model3d !== undefined && !Array.isArray(project.media.model3d)) {
+    issues.push("media.model3d must be an array when provided.");
+  } else if (Array.isArray(project.media?.model3d)) {
+    project.media.model3d.forEach((item, index) => {
+      if (!isRecord(item)) {
+        issues.push(`media.model3d[${index}] must be an object.`);
+        return;
+      }
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id ?? "")) {
+        issues.push(`media.model3d[${index}].id must be a stable, URL-safe slug.`);
+      } else if (mediaIds.has(item.id)) {
+        issues.push(`media.model3d[${index}].id must be unique within the project.`);
+      } else mediaIds.add(item.id);
+      if (!isSafeAssetPath(item.src)) issues.push(`media.model3d[${index}].src must be a safe asset path or HTTPS URL.`);
+      if (item.format !== "glb") issues.push(`media.model3d[${index}].format must be glb.`);
+      if (!isNonEmptyString(item.title)) issues.push(`media.model3d[${index}].title is required.`);
+    });
   }
 
   return { valid: issues.length === 0, issues };
