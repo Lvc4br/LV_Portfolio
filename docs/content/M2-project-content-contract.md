@@ -277,10 +277,12 @@ These are review flags from the catalog structure, not assertions that the conte
 
 Migrate incrementally; do not rewrite all 27 records in one commit.
 
-### M2.1 — Schema and validation
-- Add a schema/type definition and validation tests.
+### M2.1 — Contract and schema validation
+- Version the content contract and schema.
+- Validate stable IDs, status, maturity, type, categories and gallery media provenance/role.
 - Preserve legacy fields while the new presentation reads normalized fields.
-- Validate stable IDs, status, maturity, type, category and media source.
+- The first schema implementation currently validates the project envelope and `media.gallery` (`src`, `alt`, `kind`, `role`, `source`), including the legacy kinds `interface` and `material`.
+- `editorial.featured/cover`, `content.sections`, `technical`, `links`, `video`, `model3d` and SEO are documented target areas but are not yet validated by the current schema. Add validation only when their exact shapes and source data are agreed.
 - Warn on missing optional fields; fail only on genuinely invalid required fields.
 
 ### M2.2 — Content audit
@@ -296,7 +298,7 @@ For each project, verify:
 - limitations and next steps.
 
 ### M2.3 — Pilot migration
-Migrate a small representative sample first:
+Migrate a small representative sample only after evidence audit and author confirmation:
 - Planetary Scene (3D/artwork),
 - Engineering Platform (software/engineering),
 - TCC NSA 2.0 + Portal CPS (academic case study),
@@ -325,6 +327,11 @@ M2 is complete only when:
 9. Tests cover valid/invalid records and missing optional content.
 10. No project is described as production-ready solely because it builds or has a polished presentation.
 
-**M2 status:** content contract proposed; per-project evidence audit, schema implementation, validation and migration remain pending.
+**M2 status (15/12/2026):** content contract documented; the first envelope/gallery schema implementation exists in PR #198 and its CI passed on HEAD `a06b13d`; the four-pilot documentary evidence audit is complete in PR #201. Confirmation of authorship/media, source-document corrections, expanded schema coverage and pilot migration remain pending. No pilot record has been migrated.
 
-**Next step:** build the schema/validation prototype and perform a factual evidence audit of the four pilot projects before migrating catalog data.
+**Next step:** resolve the outstanding source-of-truth questions for the four pilots, then define the final normalized shape for editorial covers, content sections, technical evidence and links before migrating any record.
+
+
+## 12. Implementation status and scope boundary (15/12/2026)
+
+The current code in `src/data/projectContentSchema.js` is a first validation layer, not a complete implementation of every conceptual field shown in Section 3. It validates the common envelope, lifecycle, editorial summary/tier, uniqueness of collection IDs/slugs and gallery media provenance. It does not yet validate every optional nested structure in the target contract. This boundary is intentional: optional structures must be shaped against actual project evidence instead of inventing a rigid schema that forces empty or misleading content.
