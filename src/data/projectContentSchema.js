@@ -24,6 +24,19 @@ export const projectMaturities = [
 
 export const projectVisibilities = ["public", "unlisted", "private"];
 
+export const projectMediaKinds = [
+  "render", "screenshot", "reference", "concept",
+  "diagram", "wireframe", "video", "model",
+];
+
+export const projectMediaRoles = [
+  "cover", "gallery", "process", "technical-evidence",
+];
+
+export const projectMediaSources = [
+  "author-created", "external-reference", "prototype-capture",
+];
+
 const isRecord = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -108,15 +121,13 @@ export function validateProjectRecord(project) {
         if (!isNonEmptyString(item.alt)) {
           issues.push(`media.gallery[${index}].alt is required.`);
         }
-        if (!isNonEmptyString(item.kind)) {
-          issues.push(`media.gallery[${index}].kind is required.`);
+        if (!projectMediaKinds.includes(item.kind)) {
+          issues.push(`media.gallery[${index}].kind is invalid.`);
         }
-        if (
-          item.source !== undefined &&
-          !["author-created", "external-reference", "prototype-capture"].includes(
-            item.source
-          )
-        ) {
+        if (!projectMediaRoles.includes(item.role)) {
+          issues.push(`media.gallery[${index}].role is invalid.`);
+        }
+        if (!projectMediaSources.includes(item.source)) {
           issues.push(`media.gallery[${index}].source is invalid.`);
         }
       });
