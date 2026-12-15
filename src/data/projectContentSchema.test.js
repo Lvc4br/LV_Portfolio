@@ -121,7 +121,6 @@ describe("normalized project content contract", () => {
     );
   });
 
-
   it("requires media provenance and presentation role", () => {
     const result = validateProjectRecord({
       ...validProject,
@@ -148,6 +147,11 @@ describe("normalized project content contract", () => {
     for (const kind of ["interface", "material"]) {
       const result = validateProjectRecord({
         ...validProject,
+        editorial: {
+          ...validProject.editorial,
+          featured: false,
+          cover: undefined,
+        },
         media: { gallery: [{
           id: `${kind}-study`,
           src: `/assets/${kind}.webp`,
@@ -195,7 +199,6 @@ describe("normalized project content contract", () => {
       ])
     );
   });
-
 
   it("requires an explicit cover treatment for featured projects", () => {
     const editorial = { ...validProject.editorial, cover: undefined };
