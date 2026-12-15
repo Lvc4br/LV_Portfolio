@@ -1,0 +1,42 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import Home from "./Home.jsx";
+
+describe("homepage project-first structure", () => {
+  it("presents the identity, real project selection, about section and contact", () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("heading", { name: /3D.*CÓDIGO/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /trabalho real, processo documentado/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ATEM Mini Pro/i })).toHaveAttribute(
+      "href",
+      "/work/3d/atem-mini-pro"
+    );
+    expect(screen.getByRole("link", { name: /Estufa Inteligente/i })).toHaveAttribute(
+      "href",
+      "/work/code/estufa-inteligente"
+    );
+    expect(screen.getByRole("link", { name: /SFI/i })).toHaveAttribute(
+      "href",
+      "/work/code/sfi"
+    );
+    expect(screen.getByRole("heading", { name: /Atuo entre desenvolvimento de sistemas/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Vamos construir algo claro/i })).toBeInTheDocument();
+  });
+
+  it("keeps the homepage focused instead of repeating the old generic teasers", () => {
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole("heading", { name: /demonstração de código/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /explore o modelo/i })).not.toBeInTheDocument();
+  });
+});
