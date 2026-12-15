@@ -287,17 +287,6 @@ export const ptBRProjectContent = {
       { title: "Próximo passo", description: "O próximo passo documentado é um MVP vertical com shell Tauri, interface Explorer, sidecar Python, SQLite, indexação de pastas, leitura CSV/PDF e relatório de divergências usando a amostra AB20A." }
     ]
   },
-  diagnostics: {
-    title: "Diagnostics",
-    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
-    visualLabel: "Observability · Arquitetura conceitual",
-    caseStudy: [
-      { title: "Objetivo", description: "Criar uma camada independente de diagnóstico técnico que registre evidências autorizadas e ajude a reconstruir tarefas, operações, dependências, falhas e recuperação." },
-      { title: "Componentes propostos", description: "A arquitetura conceitual separa Runtime/SDK incorporável, Supervisor independente e Manager para consulta e gestão de evidências." },
-      { title: "Estado atual", description: "A fundação documental e a arquitetura conceitual estão em evolução. Runtime, Supervisor e Manager ainda não foram implementados." },
-      { title: "Direção técnica", description: "O Runtime está previsto em C e C++ com ABI C pública e meta de até 10 MB, ainda sujeita a builds, medições e avaliação da toolchain." }
-    ]
-  },
   "diagnostics": {
     title: "Diagnostics — Observabilidade técnica passiva",
     description: "Conceito de um sistema independente para registrar eventos autorizados, preservar evidências e apoiar a investigação de falhas sem controlar ou modificar a aplicação monitorada.",
