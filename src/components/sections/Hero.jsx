@@ -21,7 +21,13 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="home" className="hero atelier-hero" aria-labelledby="hero-title">
+    <section
+      id="home"
+      className="hero atelier-hero atelier-hero--carousel"
+      aria-labelledby="hero-title"
+      style={project ? { backgroundImage: `url("${project.image}")` } : undefined}
+    >
+      <div className="atelier-hero__backdrop" aria-hidden="true" />
       <div className="container atelier-hero__layout">
         <div className="atelier-hero__copy">
           <p className="eyebrow">LV DIGITAL WORKS <span aria-hidden="true">/</span> LUCA TONIOLO</p>
@@ -39,27 +45,17 @@ export default function Hero() {
             <span>Desenvolvimento de software</span>
           </div>
         </div>
-        {project && (
-          <div className="atelier-hero__visual">
-            <div
-              className="atelier-hero__image-wrap"
-              role="img"
-              aria-label={project.imageAlt || project.title}
-              style={{ backgroundImage: `url("${project.image}")` }}
-            >
-              <span className="atelier-hero__image-index">SELECTED STUDY / {String(active + 1).padStart(2, "0")}</span>
-            </div>
-            <div className="atelier-hero__caption">
-              <div><span className="eyebrow">VISUAL INDEX</span><strong>{project.title}</strong></div>
-              <div className="atelier-hero__controls" role="group" aria-label="Selecionar imagem em destaque">
-                {featuredProjects.map((item, index) => (
-                  <button key={item.id} type="button" aria-label={`Mostrar ${item.title}`} aria-pressed={active === index} onClick={() => setActive(index)} />
-                ))}
-              </div>
-            </div>
+        <div className="atelier-hero__footnote">
+          <span>{project ? `SELECTED STUDY / ${String(active + 1).padStart(2, "0")} — ${project.title}` : "INDEPENDENT CREATIVE PRACTICE"}</span>
+          <span>SAO PAULO · BRAZIL</span>
+        </div>
+        {featuredProjects.length > 1 && (
+          <div className="atelier-hero__controls atelier-hero__controls--carousel" role="group" aria-label="Selecionar imagem de fundo">
+            {featuredProjects.map((item, index) => (
+              <button key={item.id} type="button" aria-label={`Mostrar ${item.title}`} aria-pressed={active === index} onClick={() => setActive(index)} />
+            ))}
           </div>
         )}
-        <div className="atelier-hero__footnote"><span>INDEPENDENT CREATIVE PRACTICE</span><span>SAO PAULO · BRAZIL</span></div>
       </div>
     </section>
   );
