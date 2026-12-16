@@ -11,7 +11,7 @@ const categories = [
   { id:"technical-art", label:"Technical Art" },
   { id:"experiments", label:"Experiments" },
 ];
-const statusOptions = [
+const tierOptions = [\n  { id:"all", label:"All project types" },\n  { id:"flagship", label:"Main projects" },\n  { id:"tool", label:"Tools" },\n  { id:"study", label:"Studies" },\n];\nconst statusOptions = [
   { id:"all", label:"All states" },
   { id:"Complete", label:"Complete" },
   { id:"In progress", label:"In progress" },
@@ -51,7 +51,7 @@ function ProjectRow({ project, index }) {
 export default function Work() {
   const catalog = useProjectCatalog();
   const [activeCategory,setActiveCategory] = useState("all");
-  const [activeStatus,setActiveStatus] = useState("all");
+  const [activeStatus,setActiveStatus] = useState("all");\n  const [activeTier,setActiveTier] = useState("all");
   const visibleProjects = useMemo(() => sortProjects(catalog.filter(project =>
     (activeCategory === "all" || getCategory(project) === activeCategory) &&
     (activeStatus === "all" || project.status === activeStatus)
@@ -61,9 +61,9 @@ export default function Work() {
   return <div className="editorial-page">
     <section className="work-intro page-width"><p className="eyebrow">Work index / Selected studies &amp; prototypes</p><div className="work-intro-grid"><h1>A practice<br /><em>in progress.</em></h1><div><p>Projects across visual creation, software and Technical Art—connected by curiosity and a careful approach to how things are made.</p><p className="work-intro-note">Every project is labelled by its actual state. Illustrative visuals are not presented as product screenshots.</p></div></div></section>
     <section className="work-browser page-width" aria-label="Browse projects">
-      <div className="work-filter-wrap"><div className="work-filters" role="group" aria-label="Project categories">{categories.map(item=><button key={item.id} type="button" className="filter-button" aria-pressed={activeCategory===item.id} onClick={()=>setActiveCategory(item.id)}>{item.label}</button>)}</div><label className="work-status-filter"><span className="sr-only">Filter by project state</span><select value={activeStatus} onChange={event=>setActiveStatus(event.target.value)}>{statusOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><p className="work-count" aria-live="polite">{visibleProjects.length} {visibleProjects.length===1?"project":"projects"} in view</p></div>
+      <div className="work-filter-wrap"><div className="work-filters" role="group" aria-label="Project categories">{categories.map(item=><button key={item.id} type="button" className="filter-button" aria-pressed={activeCategory===item.id} onClick={()=>setActiveCategory(item.id)}>{item.label}</button>)}</div><label className="work-status-filter"><span className="sr-only">Filter by project type</span><select value={activeTier} onChange={event=>setActiveTier(event.target.value)}>{tierOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><label className="work-status-filter"><span className="sr-only">Filter by project state</span><select value={activeStatus} onChange={event=>setActiveStatus(event.target.value)}>{statusOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><p className="work-count" aria-live="polite">{visibleProjects.length} {visibleProjects.length===1?"project":"projects"} in view</p></div>
       {visibleProjects.length ? <div className="work-list">{visibleProjects.map((project,index)=><ProjectRow key={project.id} project={project} index={index} />)}</div> : <div className="work-empty" role="status"><span className="empty-symbol" aria-hidden="true">∅</span><h2>No projects in this view.</h2><p>This filter does not match the current collection. Reset the view to explore every project.</p><button className="button button-dark" type="button" onClick={reset}>Show all work</button></div>}
-      {(activeCategory!=="all" || activeStatus!=="all") && <button className="work-reset" type="button" onClick={reset}>Reset filters ×</button>}
+      {(activeCategory!=="all" || activeStatus!=="all" || activeTier!=="all") && <button className="work-reset" type="button" onClick={reset}>Reset filters ×</button>}
     </section>
   </div>;
 }
