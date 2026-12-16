@@ -791,3 +791,30 @@ html, body { background: var(--bg); color: var(--text); }
   color: var(--bg);
   border-color: var(--accent1);
 }
+
+
+/* 3D feature section: restore the graphite surface when the global dark theme is active.
+   This section uses legacy three-d-* classes, not the discipline-card classes above. */
+:root[data-theme="dark"] .dark-section {
+  background: var(--surface);
+  color: var(--text);
+  border-block-color: var(--line);
+}
+:root[data-theme="dark"] .dark-section .section-copy,
+:root[data-theme="dark"] .dark-section .three-d__list span,
+:root[data-theme="dark"] .dark-section .three-d__list b {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .dark-section .three-d__statement {
+  color: var(--text);
+}
+:root[data-theme="dark"] .dark-section .three-d__statement span {
+  color: var(--accent1);
+}
+:root[data-theme="dark"] .dark-section .three-d__list,
+:root[data-theme="dark"] .dark-section .three-d__list div {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .dark-section .three-d__list strong {
+  color: var(--text);
+}
