@@ -46,3 +46,14 @@ describe("Atelier Silver theme contrast", () => {
     expect(contrast(token(block, "accent-contrast"), token(block, "accent"))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+
+describe("3D gallery dark theme", () => {
+  it("uses dark theme surfaces and text tokens for discipline sections", () => {
+    expect(atelierCss).toContain(':root[data-theme="dark"] .discipline-list {');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .discipline-card,');
+    expect(atelierCss).toContain('background: var(--surface);');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .work-index--3d {');
+    expect(atelierCss).toContain('color: var(--muted);');
+  });
+});
