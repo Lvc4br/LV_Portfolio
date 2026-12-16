@@ -58,8 +58,8 @@ export default function Privacy() {
             até que a API própria e o banco de dados estejam operacionais. Quando
             habilitado, os dados serão enviados exclusivamente ao backend do portfólio
             e armazenados no banco de dados do projeto para receber, ler e responder
-            à solicitação. Não há encaminhamento automático para Getform ou outro
-            provedor de formulários.
+            à solicitação. Não há encaminhamento automático para serviços externos
+            de formulários.
           </p>
           <p>
             O formulário só será habilitado após a configuração da API pública em HTTPS.
