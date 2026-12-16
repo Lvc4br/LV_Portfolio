@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { projects } from "../../data/projects.js";
 import tracker from "../../lib/analytics.js";
@@ -14,11 +14,33 @@ export default function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeSlide = slides[activeIndex];
   const activeProject = projects.find((project) => project.id === activeSlide.id);
-  const image = activeProject?.image;
+
+  useEffect(() => {
+    if (slides.length < 2) return undefined;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (reducedMotion?.matches) return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        setActiveIndex((current) => (current + 1) % slides.length);
+      }
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
-    <section id="home" className="hero atelier-hero atelier-hero--carousel" aria-labelledby="hero-title">
-      <div className="container atelier-hero__layout">
+    <section id="home" className="hero atelier-hero atelier-hero--background" aria-labelledby="hero-title">
+      <div className="atelier-hero__background" aria-hidden="true">
+        {slides.map((slide, index) => {
+          const project = projects.find((item) => item.id === slide.id);
+          return (
+            <figure className={`atelier-hero__background-slide${index === activeIndex ? " is-active" : ""}`} key={slide.id}>
+              {project?.image && <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />}
+            </figure>
+          );
+        })}
+      </div>
+      <div className="atelier-hero__background-shade" aria-hidden="true" />
+      <div className="container atelier-hero__background-content">
         <div className="atelier-hero__copy">
           <p className="eyebrow">Independent creative technologist · Luca Toniolo</p>
           <h1 id="hero-title">I build digital experiences through <em>art &amp; engineering.</em></h1>
@@ -34,19 +56,16 @@ export default function Hero() {
             <span>3D &amp; visual creation</span><span>Technical Art</span><span>Software development</span>
           </div>
         </div>
-        <div className="atelier-hero__visual atelier-hero__visual--carousel" aria-label="Selected visual studies">
-          <div className="atelier-hero__image-wrap" key={activeSlide.id}>
-            {image ? <img src={image} alt={activeProject.imageAlt || activeSlide.label} fetchPriority="high" /> : <div className="atelier-hero__image-placeholder"><span>{activeSlide.label}</span></div>}
-            <span className="atelier-hero__image-index">SELECTED STUDY / {activeSlide.index}</span>
+        <div className="atelier-hero__background-index" aria-live="polite">
+          <div className="atelier-hero__background-caption">
+            <span className="eyebrow">SELECTED STUDY / {activeSlide.index}</span>
+            <strong>{activeSlide.label}</strong>
+            <span className="mono">{activeSlide.discipline}</span>
           </div>
-          <div className="atelier-hero__caption">
-            <div><span className="eyebrow">VISUAL INDEX</span><strong>{activeSlide.label}</strong><span className="mono">{activeSlide.discipline}</span></div>
-            <span className="mono">SAO PAULO · BRAZIL</span>
-          </div>
-          <div className="atelier-hero__carousel-controls" role="group" aria-label="Choose a featured visual study">
+          <div className="atelier-hero__background-controls" role="group" aria-label="Choose a featured visual study">
             {slides.map((slide, index) => (
-              <button key={slide.id} type="button" className="atelier-hero__carousel-button" aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)}>
-                <span className="mono">{slide.index}</span><span>{slide.label}</span>
+              <button key={slide.id} type="button" aria-label={`Show ${slide.label}`} aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)}>
+                <span>{slide.index}</span>
               </button>
             ))}
           </div>
