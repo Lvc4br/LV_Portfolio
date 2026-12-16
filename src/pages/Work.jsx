@@ -11,7 +11,13 @@ const categories = [
   { id:"technical-art", label:"Technical Art" },
   { id:"experiments", label:"Experiments" },
 ];
-const tierOptions = [\n  { id:"all", label:"All project types" },\n  { id:"flagship", label:"Main projects" },\n  { id:"tool", label:"Tools" },\n  { id:"study", label:"Studies" },\n];\nconst statusOptions = [
+const tierOptions = [
+  { id:"all", label:"All project types" },
+  { id:"flagship", label:"Main projects" },
+  { id:"tool", label:"Tools" },
+  { id:"study", label:"Studies" },
+];
+const statusOptions = [
   { id:"all", label:"All states" },
   { id:"Complete", label:"Complete" },
   { id:"In progress", label:"In progress" },
