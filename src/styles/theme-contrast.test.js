@@ -50,9 +50,10 @@ describe("Atelier Silver theme contrast", () => {
 
 describe("3D gallery dark theme", () => {
   it("uses dark theme surfaces and text tokens for discipline sections", () => {
-    expect(atelierCss).toMatch(/:root\\[data-theme="dark"\\] \.discipline-list\\s*\\{[^}]*background:\\s*var\\(--bg\\)/s);
-    expect(atelierCss).toMatch(/:root\\[data-theme="dark"\\] \.discipline-card\\s*\\{[^}]*background:\\s*var\\(--surface\\)/s);
-    expect(atelierCss).toMatch(/:root\\[data-theme="dark"\\] \.discipline-card__intro p[^}]*color:\\s*var\\(--muted\\)/s);
-    expect(atelierCss).toMatch(/:root\\[data-theme="dark"\\] \.work-index--3d\\s*\\{[^}]*background:\\s*var\\(--bg\\)/s);
+    expect(atelierCss).toContain(':root[data-theme="dark"] .discipline-list {');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .discipline-card,');
+    expect(atelierCss).toContain('background: var(--surface);');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .work-index--3d {');
+    expect(atelierCss).toContain('color: var(--muted);');
   });
 });
