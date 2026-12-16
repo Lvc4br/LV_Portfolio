@@ -9,6 +9,12 @@ afterEach(() => {
 });
 
 describe("Privacy analytics preference", () => {
+  it("documents the portfolio form and does not publish a direct email contact", () => {
+    render(<Privacy />);
+    expect(screen.getByText(/formulário será habilitado quando a API própria estiver operacional/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /lucatoniolo\.br@gmail\.com/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Getform/i)).not.toBeInTheDocument();
+  });
   it("persists the Nexo opt-out and applies it to the current page session", () => {
     render(<Privacy />);
     const disableButton = screen.getByRole("button", { name: /desativar métricas nexo/i });
