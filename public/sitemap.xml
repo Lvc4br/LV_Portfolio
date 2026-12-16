@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://luca-toniolo.vercel.app/</loc></url>
   <url><loc>https://luca-toniolo.vercel.app/work</loc></url>
+  <url><loc>https://luca-toniolo.vercel.app/about</loc></url>
+  <url><loc>https://luca-toniolo.vercel.app/contact</loc></url>
   <url><loc>https://luca-toniolo.vercel.app/work/3d</loc></url>
   <url><loc>https://luca-toniolo.vercel.app/work/code</loc></url>
   <url><loc>https://luca-toniolo.vercel.app/work/3d/atem-mini-pro</loc></url>
