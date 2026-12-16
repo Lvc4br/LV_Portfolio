@@ -6,24 +6,9 @@
     <meta name="author" content="Luca Toniolo" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="copyright" content="Luca Toniolo" />
-    <meta name="theme-color" content="#17191C" />
+    <meta name="theme-color" content="#F1F0EC" />
     <script>
-      (() => {
-        const root = document.documentElement;
-        try {
-          const saved = window.localStorage.getItem("portfolio-theme");
-          const theme = saved === "light" || saved === "dark"
-            ? saved
-            : (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark");
-          root.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]')?.setAttribute(
-            "content",
-            theme === "dark" ? "#17191C" : "#F0EFEC"
-          );
-        } catch {
-          root.dataset.theme = "dark";
-        }
-      })();
+      document.documentElement.dataset.theme = "light";
     </script>
     <meta
       name="description"
@@ -49,7 +34,7 @@
     />
     <meta name="twitter:image" content="https://luca-toniolo.vercel.app/og-image.jpg" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <title>Luca Toniolo — 3D × Código</title>
+    <title>LV Digital Works — Luca Toniolo, Creative Technologist</title>
   </head>
   <body>
     <div id="root"></div>
