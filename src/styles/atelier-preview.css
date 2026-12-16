@@ -322,3 +322,6 @@ html, body { background: var(--bg); color: var(--text); }
 :root[data-theme="dark"] .featured-case__image-index,
 :root[data-theme="dark"] .editorial-project__index,
 :root[data-theme="dark"] .work-list-index { color:#f0f2f4; }
+
+.atelier-hero__actions .hero-linkedin { display:inline-flex; align-items:center; min-height:48px; padding-inline:8px; color:var(--muted); font:10px var(--mono); text-transform:uppercase; letter-spacing:.08em; }
+.atelier-hero__actions .hero-linkedin:hover { color:var(--text); }
