@@ -3,6 +3,7 @@ import CodeToRealityStory from "../components/sections/CodeToRealityStory.jsx";
 import showcaseModelUrl from "../../assets/cubo.glb?url";
 import Highlights from "../components/sections/Highlights.jsx";
 import ThreeDTeaser from "../components/sections/ThreeDTeaser.jsx";
+import LazyThreeJSViewer from "../components/sections/LazyThreeJSViewer.jsx";
 import CodeTeaser from "../components/sections/CodeTeaser.jsx";
 import Skills from "../components/sections/Skills.jsx";
 import About from "../components/sections/About.jsx";
@@ -11,6 +12,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const SHOWCASE_MODEL_URL = showcaseModelUrl;
+const INTERACTIVE_MODEL_URL = `${import.meta.env.BASE_URL}models/inbox/gameboy.glb`;
 
 export default function Home() {
   const location = useLocation();
@@ -37,6 +39,7 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
+      <LazyThreeJSViewer modelUrl={INTERACTIVE_MODEL_URL} modelTitle="Playdate Console" />
       <CodeToRealityStory modelUrl={SHOWCASE_MODEL_URL} />
       <CodeTeaser />
       <Skills />
