@@ -298,3 +298,27 @@ html, body { background: var(--bg); color: var(--text); }
  .capability-mark { margin-bottom:18px; }
  .home-about-cta { grid-template-columns:1fr; gap:28px; }
 }
+
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#17191c; --bg-secondary:#1d2024; --nav-bg:rgba(23,25,28,.94);
+  --surface:#25292e; --surface-2:#2d3238; --surface-3:#343a41;
+  --line:rgba(197,204,211,.22); --line-subtle:rgba(197,204,211,.12);
+  --text:#f0f2f4; --muted:#b3bac2; --text-subtle:#969fa8; --text-disabled:#747d86;
+  --accent:#c5ccd3; --accent1:#c5ccd3; --accent-text:#c5ccd3;
+  --accent-gradient:linear-gradient(115deg,#737d87,#b7bec5,#e3e6e8);
+  --accent-soft:#343a41; --accent-contrast:#17191c;
+  --surface-elevated:#2d3238; --surface-hover:#343a41;
+  --text-primary:#f0f2f4; --text-secondary:#b3bac2; --text-muted:#858e98;
+  --border:#3a4047; --border-subtle:#2c3137;
+}
+:root[data-theme="dark"] .collections-section,
+:root[data-theme="dark"] .about-principles { background:#1d2024; }
+:root[data-theme="dark"] .about-diagram { background:#25292e; }
+:root[data-theme="dark"] .contact-closing-mark { background:#c5ccd3; color:#17191c; }
+:root[data-theme="dark"] .featured-case__image,
+:root[data-theme="dark"] .editorial-project__visual,
+:root[data-theme="dark"] .work-list-visual { background:#2d3238; }
+:root[data-theme="dark"] .featured-case__image-index,
+:root[data-theme="dark"] .editorial-project__index,
+:root[data-theme="dark"] .work-list-index { color:#f0f2f4; }
