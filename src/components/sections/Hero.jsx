@@ -17,10 +17,13 @@ export default function Hero() {
           </p>
           <div className="atelier-hero__actions">
             <Link className="button button--solid" to="/work">Explore selected work <span aria-hidden="true">↗</span></Link>
-            <Link className="button" to="/about">About the practice <span aria-hidden="true">→</span></Link>\n            <a className="hero-linkedin" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <Link className="button" to="/about">About the practice <span aria-hidden="true">→</span></Link>
+            <a className="hero-linkedin" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">LinkedIn ↗</a>
           </div>
           <div className="atelier-hero__disciplines" aria-label="Areas of practice">
-            <span>3D &amp; visual creation</span><span>Technical Art</span><span>Software development</span>
+            <span>3D &amp; visual creation</span>
+            <span>Technical Art</span>
+            <span>Software development</span>
           </div>
         </div>
         <div className="atelier-hero__visual">
