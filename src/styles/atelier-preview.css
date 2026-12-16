@@ -11,7 +11,7 @@
   --line-subtle: rgba(31,33,32,.10);
   --text: #242624;
   --muted: #686b66;
-  --text-subtle: #858780;
+  --text-subtle: #666962;
   --text-disabled: #a2a49d;
   --accent: #292b28;
   --accent1: #292b28;
@@ -40,7 +40,7 @@
   --surface-hover: #deddd6;
   --text-primary: #242624;
   --text-secondary: #686b66;
-  --text-muted: #858780;
+  --text-muted: #666962;
   --border: rgba(31,33,32,.18);
   --border-subtle: rgba(31,33,32,.10);
   --max: 1320px;
@@ -166,12 +166,12 @@ html, body { background: var(--bg); color: var(--text); }
   --bg:#f1f0ec; --bg-secondary:#e9e8e2; --nav-bg:rgba(241,240,236,.94);
   --surface:#e7e6df; --surface-2:#deddd6; --surface-3:#d4d3cb;
   --line:rgba(31,33,32,.18); --line-subtle:rgba(31,33,32,.10);
-  --text:#242624; --muted:#686b66; --text-subtle:#858780; --text-disabled:#a2a49d;
+  --text:#242624; --muted:#686b66; --text-subtle:#666962; --text-disabled:#a2a49d;
   --accent:#292b28; --accent1:#292b28; --accent-text:#292b28;
   --accent-gradient:linear-gradient(115deg,#292b28,#555852);
   --accent-soft:#deddd6; --accent-contrast:#f1f0ec;
   --surface-elevated:#e7e6df; --surface-hover:#deddd6;
-  --text-primary:#242624; --text-secondary:#686b66; --text-muted:#858780;
+  --text-primary:#242624; --text-secondary:#686b66; --text-muted:#666962;
   --border:rgba(31,33,32,.18); --border-subtle:rgba(31,33,32,.10);
 }
 :root[data-theme="light"] .nav { background:var(--nav-bg); border-bottom-color:var(--line-subtle); }
@@ -415,7 +415,7 @@ html, body { background: var(--bg); color: var(--text); }
 }
 .atelier-footer__location { color:#a9aaa3; font:9px var(--mono); letter-spacing:.04em; }
 .atelier-footer__nav { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
-.atelier-footer__label { margin-bottom:10px; color:#85877f; font:9px var(--mono); letter-spacing:.14em; }
+.atelier-footer__label { margin-bottom:10px; color:#969890; font:9px var(--mono); letter-spacing:.14em; }
 .atelier-footer__nav a { color:#c4c5be; font-size:12px; text-decoration:none; transition:color .2s ease; }
 .atelier-footer__nav a:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; }
 .atelier-footer__bottom {
@@ -425,7 +425,7 @@ html, body { background: var(--bg); color: var(--text); }
   justify-content:space-between;
   gap:18px;
   border-top:1px solid rgba(238,237,232,.16);
-  color:#85877f;
+  color:#969890;
   font:8px var(--mono);
   letter-spacing:.08em;
 }
@@ -542,7 +542,7 @@ html, body { background: var(--bg); color: var(--text); }
   align-items:center;
   gap:22px;
   border-top:1px solid rgba(238,237,232,.2);
-  color:#85877f;
+  color:#969890;
   font:8px var(--mono);
   letter-spacing:.09em;
 }
