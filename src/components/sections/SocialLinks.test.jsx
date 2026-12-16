@@ -28,7 +28,7 @@ describe("social link analytics", () => {
       ["linkedin", "linkedin_click"],
       ["behance", "behance_click"],
     ].forEach(([label, eventName]) => {
-      fireEvent.click(screen.getByRole("link", { name: new RegExp(label) }));
+      fireEvent.click(screen.getByRole("link", { name: new RegExp(label, "i") }));
       expect(trackSpy).toHaveBeenLastCalledWith(eventName);
     });
   });
