@@ -25,7 +25,7 @@ describe("portfolio navigation", () => {
   it("renders the home page at the root path", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { name: /3d × código/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /I build digital experiences through/i })).toBeInTheDocument();
   });
 
   it("opens the complete project list at the top without smooth-scroll drift", async () => {
@@ -34,7 +34,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/");
 
     await user.click(screen.getByRole("link", { name: "Ver todos os projetos" }));
-    await screen.findByRole("heading", { name: /ideias que ganham forma/i });
+    await screen.findByRole("heading", { name: /Questões diferentes\. Uma prática conectada\./i });
 
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: "instant" });
     scrollTo.mockRestore();
@@ -233,7 +233,7 @@ describe("responsive navigation controls", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.click(screen.getByRole("link", { name: "Projetos" }));
+    await user.click(screen.getByRole("link", { name: "Work" }));
 
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
