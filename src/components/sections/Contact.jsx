@@ -4,28 +4,13 @@ import { getPublicApiBaseUrl, submitContactMessage } from "../../lib/portfolioAp
 
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
-const CONTACT_EMAIL = "lucatoniolo.br@gmail.com";
-const FALLBACK_TIMEOUT_MS = 15_000;
+const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
 
 export default function Contact() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
-
-  async function copyEmail() {
-    setCopyStatus("");
-    try {
-      if (!navigator.clipboard?.writeText) {
-        throw new Error("Clipboard API indisponível");
-      }
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopyStatus("E-mail copiado para a área de transferência.");
-    } catch {
-      setCopyStatus("Não foi possível copiar automaticamente. Use o link para abrir seu aplicativo de e-mail.");
-    }
-  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -39,39 +24,25 @@ export default function Contact() {
     try {
       const formData = new FormData(form);
       const apiBaseUrl = getPublicApiBaseUrl();
-      if (apiBaseUrl) {
-        await submitContactMessage({
-          name: String(formData.get("name") || "").trim(),
-          email: String(formData.get("email") || "").trim(),
-          subject: "Contato pelo portfólio",
-          message: String(formData.get("message") || "").trim(),
-          honeypot: "",
-          privacy_consent: formData.get("privacy_consent") === "yes",
-          privacy_notice_version: "2026-11-28",
-        }, apiBaseUrl);
-      } else {
-        // Keep the existing contact channel working until the API has a public HTTPS URL.
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), FALLBACK_TIMEOUT_MS);
-        try {
-          const response = await fetch("https://getform.io/f/anlqkeea", {
-            method: "POST",
-            body: formData,
-            headers: { Accept: "application/json" },
-            signal: controller.signal,
-          });
-          if (!response.ok) throw new Error("O serviço de contato recusou o envio.");
-        } finally {
-          window.clearTimeout(timeoutId);
-        }
+      if (!apiBaseUrl) {
+        throw new Error("O formulário ainda não está conectado ao banco de dados.");
       }
+      await submitContactMessage({
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        subject: "Contato pelo portfólio",
+        message: String(formData.get("message") || "").trim(),
+        honeypot: "",
+        privacy_consent: formData.get("privacy_consent") === "yes",
+        privacy_notice_version: "2026-11-28",
+      }, apiBaseUrl);
 
       form.reset();
       setMessage("");
       setSent(true);
       tracker.track("contact_submit");
     } catch {
-      setError("Não foi possível enviar a mensagem. Tente novamente ou entre em contato pelo LinkedIn.");
+      setError(apiConfigured ? "Não foi possível enviar a mensagem. Tente novamente em alguns instantes." : "O formulário ainda não está conectado ao banco de dados. O envio ficará disponível assim que a API entrar em produção.");
     } finally {
       setSending(false);
     }
@@ -91,13 +62,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Currículo ↗</a></div>
-
-        <div className="contact__email">
-          <a className="contact__email-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          <button className="contact__copy" type="button" onClick={copyEmail}>Copiar e-mail</button>
-          <span className="contact__copy-status" aria-live="polite" aria-atomic="true">{copyStatus}</span>
-        </div>
+        <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Visualizar currículo ↗</a></div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
@@ -138,7 +103,9 @@ export default function Contact() {
             </label>
           </div>
 
-          <button className="button button--solid" type="submit" disabled={sending}>
+          {!apiConfigured && <p className="contact__feedback" role="status">O formulário está preparado para a API própria, mas o serviço ainda não está publicado. Nenhum dado será enviado a terceiros.</p>}
+
+          <button className="button button--solid" type="submit" disabled={sending || !apiConfigured}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
 
