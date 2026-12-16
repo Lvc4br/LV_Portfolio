@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(process.cwd(), "src/styles/global.css"), "utf8");
+const atelierCss = readFileSync(resolve(process.cwd(), "src/styles/atelier-preview.css"), "utf8");
 const darkBlock = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 const lightBlock = css.match(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
