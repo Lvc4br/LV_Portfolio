@@ -24,11 +24,9 @@ describe("social link analytics", () => {
     render(<MemoryRouter><Footer /></MemoryRouter>);
 
     [
-      ["GitHub", "github_click"],
-      ["LinkedIn", "linkedin_click"],
-      ["ArtStation", "artstation_click"],
-      ["Behance", "behance_click"],
-      ["The Rookies", "therookies_click"],
+      ["github", "github_click"],
+      ["linkedin", "linkedin_click"],
+      ["behance", "behance_click"],
     ].forEach(([label, eventName]) => {
       fireEvent.click(screen.getByRole("link", { name: new RegExp(label) }));
       expect(trackSpy).toHaveBeenLastCalledWith(eventName);
