@@ -1,24 +1,17 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import tracker from "../../lib/analytics.js";
 
 export default function Footer() {
-  const navigate = useNavigate();
   const basePath = import.meta.env.BASE_URL;
 
-  const goToContact = (event) => {
-    event.preventDefault();
-    tracker.track("contact_click");
-    navigate("/", { state: { scrollTo: "contact" } });
-  };
+
 
   return (
     <footer className="footer">
       <div className="container footer__grid">
         <div>
-          <div className="footer__logo">
-            LUCA TONIOLO<span>.</span>
-          </div>
-          <p>3D × CÓDIGO</p>
+          <Link className="footer__logo" to="/">LV<span> / DIGITAL WORKS</span></Link>
+          <p>Digital experiences through art &amp; engineering.</p>
         </div>
         <div className="footer__links">
           <a href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">
@@ -29,9 +22,7 @@ export default function Footer() {
           <a href={`${basePath}experience`}>Experiência ↗</a>
           <a href={`${basePath}lab`}>Laboratório ↗</a>
           <a href={`${basePath}privacidade`}>Privacidade</a>
-          <a href="#contact" onClick={goToContact}>
-            Contato ↗
-          </a>
+          <Link to="/contact">Contato ↗</Link>
           <a href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">
             LinkedIn ↗
           </a>
