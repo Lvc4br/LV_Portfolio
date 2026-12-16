@@ -1,25 +1,11 @@
-const groups=[
-    ['3D','Blender','Geometry Nodes'],
-    ['Programação','Python','JavaScript'],
-    ['Web','React','Flask','HTML','CSS'],
-    ['Dados e fluxo de trabalho','Neon','Git','GitHub','VS Code']
+const capabilities = [
+  { mark:"◯", title:"3D & visual creation", copy:"Exploring composition, form, scale and light to give digital ideas a visual presence." },
+  { mark:"△", title:"Technical Art", copy:"Investigating the space between visual intent and technical thinking through focused studies." },
+  { mark:"□", title:"Software development", copy:"Shaping interfaces and prototypes that make digital structures clearer and more tangible." },
 ];
-export default function Skills(){
-    return <section className="section dark-section">
-        <div className="container">
-            <div className="section-head">
-                <span className="eyebrow">06 / Competências</span>
-                <div>
-                    <h2 className="section-title">Ferramentas são importantes. O que importa é o que construo com elas.</h2>
-                </div>
-            </div>
-            <div className="skills-grid">
-                {groups.map(([title,...skills])=>
-                    <div key={title}>
-                        <span>{title}</span>
-                        {skills.map(s=><strong key={s}>{s}</strong>)}
-                    </div>
-                )}
-            </div>
-        </div>
-    </section>}
+export default function Skills() {
+  return <section className="section capabilities-section"><div className="container">
+    <div className="capabilities-intro"><p className="eyebrow">Capabilities</p><h2 className="section-title">Where image-making meets engineering.</h2><p className="section-copy">A multidisciplinary practice shaped by the connections between these areas, not by claims of finished systems or inflated outcomes.</p></div>
+    <div className="capability-columns">{capabilities.map(item=><article className="capability-item" key={item.title}><span className="capability-mark" aria-hidden="true">{item.mark}</span><h3>{item.title}</h3><p>{item.copy}</p></article>)}</div>
+  </div></section>;
+}
