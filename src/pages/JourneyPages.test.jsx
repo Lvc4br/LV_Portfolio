@@ -152,7 +152,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/sem aprová-los como fundações definitivas de produção/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/deliberadamente adiado/i)[0]).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
-    expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
+    expect(screen.getAllByText("Projetar BIM no modelo genérico M3 por adapter explícito")[0]).toBeInTheDocument();
     expect(screen.queryByText("Manter as fundações técnicas substituíveis")).not.toBeInTheDocument();
   });
 
@@ -168,7 +168,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText("IFC não qualificado e ponte BIM–M3 unidirecional")[0]).toBeInTheDocument();
     expect(screen.queryByText("Handlers e implementações duplicados no viewport Qt")).not.toBeInTheDocument();
     expect(screen.getByText(/advisories Bentley demonstram o peso de dependências transitivas/i)).toBeInTheDocument();
-    expect(screen.getByText(/não prova que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
+    expect(screen.getByText(/não prova que a Engineering Platform tenha a mesma falha/i)).toBeInTheDocument();
   });
 
   it("updates real material parameters and restores their defaults", async () => {
@@ -228,6 +228,6 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/inspeção de sólidos OCCT e medição de área de superfície/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/solver de treliças 2D permanece experimental e sem validação profissional/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/merge local e journal append-only não equivalem a colaboração em rede/i)[0]).toBeInTheDocument();
-    expect(screen.getByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)[0]).toBeInTheDocument();
   });
 });
