@@ -181,7 +181,6 @@ describe("ThreeJSViewer", () => {
 
     const { unmount } = render(<ThreeJSViewer modelUrl="/models/demo.glb" />);
     await activateViewer();
-    await activateViewer();
     await waitFor(() => expect(screen.getByText("Modelo interativo · Modelo 3D")).toBeInTheDocument());
 
     unmount();
