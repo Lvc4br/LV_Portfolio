@@ -592,3 +592,104 @@ html, body { background: var(--bg); color: var(--text); }
 @media(max-width:760px) {
   .nav__contact { display:none; }
 }
+
+
+/* Approved full-bleed background carousel: consistent viewport framing and softened imagery. */
+.hero.atelier-hero--background {
+  position:relative;
+  min-height:max(760px,100svh);
+  padding-top:72px;
+  overflow:hidden;
+  isolation:isolate;
+  background:#202321;
+  color:#f1f0ec;
+}
+.atelier-hero--background .atelier-hero__background {
+  position:absolute;
+  z-index:-2;
+  inset:0;
+  overflow:hidden;
+  background:#202321;
+}
+.atelier-hero__background-slide {
+  position:absolute;
+  inset:0;
+  margin:0;
+  opacity:0;
+  transition:opacity 1.25s ease-in-out;
+  overflow:hidden;
+}
+.atelier-hero__background-slide.is-active { opacity:1; }
+.atelier-hero__background-slide img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 48%;
+  transform:scale(1.025);
+  filter:saturate(.68) contrast(.88) brightness(.78) blur(1px);
+  animation:atelier-background-drift 8s ease-out both;
+}
+.atelier-hero__background-shade {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(18,21,20,.88) 0%,rgba(18,21,20,.72) 42%,rgba(18,21,20,.34) 100%),
+    linear-gradient(0deg,rgba(18,21,20,.72) 0%,rgba(18,21,20,.08) 48%,rgba(18,21,20,.24) 100%);
+}
+.atelier-hero__background-content {
+  position:relative;
+  min-height:calc(100svh - 72px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding-block:clamp(80px,12vh,140px) 110px;
+}
+.atelier-hero--background .atelier-hero__copy { max-width:900px; }
+.atelier-hero--background .atelier-hero__copy > .eyebrow,
+.atelier-hero--background .atelier-hero__copy h1,
+.atelier-hero--background .atelier-hero__copy .hero__lead,
+.atelier-hero--background .atelier-hero__disciplines { color:#f1f0ec; }
+.atelier-hero--background .atelier-hero__copy h1 { max-width:850px; font-size:clamp(54px,8vw,112px); }
+.atelier-hero--background .atelier-hero__copy h1 em { color:rgba(241,240,236,.62); }
+.atelier-hero--background .atelier-hero__copy .hero__lead { max-width:650px; color:rgba(241,240,236,.78); }
+.atelier-hero--background .atelier-hero__actions .button { color:#f1f0ec; border-color:rgba(241,240,236,.48); background:rgba(25,28,27,.22); backdrop-filter:blur(10px); }
+.atelier-hero--background .atelier-hero__actions .button--solid { color:#242624; background:#f1f0ec; border-color:#f1f0ec; }
+.atelier-hero--background .atelier-hero__disciplines { border-top-color:rgba(241,240,236,.3); color:rgba(241,240,236,.72); }
+.atelier-hero__background-index {
+  position:absolute;
+  right:0;
+  bottom:34px;
+  display:flex;
+  align-items:end;
+  gap:34px;
+  max-width:min(680px,58%);
+  color:#f1f0ec;
+}
+.atelier-hero__background-caption { display:grid; gap:7px; }
+.atelier-hero__background-caption .eyebrow,
+.atelier-hero__background-caption .mono { color:rgba(241,240,236,.72); font-size:9px; }
+.atelier-hero__background-caption strong { font-size:16px; font-weight:500; }
+.atelier-hero__background-controls { display:flex; gap:7px; align-items:center; }
+.atelier-hero__background-controls button {
+  width:34px; height:34px; border:1px solid rgba(241,240,236,.45);
+  border-radius:50%; background:rgba(20,23,22,.25); color:#f1f0ec;
+  font:10px var(--mono); cursor:pointer; transition:background .2s,border-color .2s;
+}
+.atelier-hero__background-controls button[aria-pressed="true"] { background:#f1f0ec; color:#242624; border-color:#f1f0ec; }
+.atelier-hero--background .atelier-hero__scroll { color:rgba(241,240,236,.72); }
+@keyframes atelier-background-drift { from { transform:scale(1.025); } to { transform:scale(1.065); } }
+@media(max-width:760px) {
+  .hero.atelier-hero--background { min-height:100svh; }
+  .atelier-hero__background-content { min-height:calc(100svh - 72px); padding-block:80px 150px; }
+  .atelier-hero--background .atelier-hero__copy h1 { font-size:clamp(48px,12vw,76px); }
+  .atelier-hero__background-index { left:0; right:auto; bottom:48px; max-width:100%; flex-wrap:wrap; gap:16px; }
+  .atelier-hero__background-controls { gap:6px; }
+  .atelier-hero__background-controls button { width:32px; height:32px; }
+  .atelier-hero--background .atelier-hero__scroll { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .atelier-hero__background-slide,.atelier-hero__background-slide img { transition:none; animation:none; transform:none; }
+}
