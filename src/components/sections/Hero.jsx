@@ -41,8 +41,12 @@ export default function Hero() {
         </div>
         {project && (
           <div className="atelier-hero__visual">
-            <div className="atelier-hero__image-wrap">
-              <img src={project.image} alt={project.imageAlt || project.title} fetchPriority="high" />
+            <div
+              className="atelier-hero__image-wrap"
+              role="img"
+              aria-label={project.imageAlt || project.title}
+              style={{ backgroundImage: `url("${project.image}")` }}
+            >
               <span className="atelier-hero__image-index">SELECTED STUDY / {String(active + 1).padStart(2, "0")}</span>
             </div>
             <div className="atelier-hero__caption">
