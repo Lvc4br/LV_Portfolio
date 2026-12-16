@@ -13,11 +13,17 @@ describe("editorial home hero", () => {
     expect(screen.getByText("Software development")).toBeInTheDocument();
   });
 
-  it("uses a single editorial artwork instead of the former rotating carousel", () => {
+  it("shows the approved four-study carousel with selectable active states", () => {
     const { container } = render(<MemoryRouter><Hero /></MemoryRouter>);
     expect(container.querySelector(".atelier-hero__image-wrap img")).toBeInTheDocument();
-    expect(container.querySelectorAll(".hero__slide")).toHaveLength(0);
     expect(screen.getByText("SELECTED STUDY / 01")).toBeInTheDocument();
+    const controls = screen.getAllByRole("button", { name: /planetary scene|atem mini pro|laser interaction study|playdate console/i });
+    expect(controls).toHaveLength(4);
+    expect(controls[0]).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(controls[2]);
+    expect(screen.getByText("SELECTED STUDY / 03")).toBeInTheDocument();
+    expect(controls[2]).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector(".atelier-hero__carousel-controls")).toBeInTheDocument();
   });
 
   it("provides routes to selected work and the about page", () => {
