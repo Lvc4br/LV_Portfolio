@@ -37,7 +37,7 @@ describe("social link analytics", () => {
 
   it("counts LinkedIn and GitHub links consistently outside the footer", () => {
     const trackSpy = vi.spyOn(tracker, "track");
-    const { unmount } = render(<Hero />);
+    const { unmount } = render(<MemoryRouter><Hero /></MemoryRouter>);
     fireEvent.click(screen.getByRole("link", { name: /linkedin/i }));
     expect(trackSpy).toHaveBeenLastCalledWith("linkedin_click");
 
