@@ -13,7 +13,6 @@ const slides = [
 export default function Hero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeSlide = slides[activeIndex];
-  const activeProject = projects.find((project) => project.id === activeSlide.id);
 
   useEffect(() => {
     if (slides.length < 2) return undefined;
