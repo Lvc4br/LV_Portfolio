@@ -24,20 +24,18 @@ describe("social link analytics", () => {
     render(<MemoryRouter><Footer /></MemoryRouter>);
 
     [
-      ["GitHub", "github_click"],
-      ["LinkedIn", "linkedin_click"],
-      ["ArtStation", "artstation_click"],
-      ["Behance", "behance_click"],
-      ["The Rookies", "therookies_click"],
+      ["github", "github_click"],
+      ["linkedin", "linkedin_click"],
+      ["behance", "behance_click"],
     ].forEach(([label, eventName]) => {
-      fireEvent.click(screen.getByRole("link", { name: new RegExp(label) }));
+      fireEvent.click(screen.getByRole("link", { name: new RegExp(label, "i") }));
       expect(trackSpy).toHaveBeenLastCalledWith(eventName);
     });
   });
 
   it("counts LinkedIn and GitHub links consistently outside the footer", () => {
     const trackSpy = vi.spyOn(tracker, "track");
-    const { unmount } = render(<Hero />);
+    const { unmount } = render(<MemoryRouter><Hero /></MemoryRouter>);
     fireEvent.click(screen.getByRole("link", { name: /linkedin/i }));
     expect(trackSpy).toHaveBeenLastCalledWith("linkedin_click");
 

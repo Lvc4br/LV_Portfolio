@@ -1,113 +1,81 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { describe, expect, it } from "vitest";
 import Navbar from "./Navbar.jsx";
-
-function RouteState() {
-  const location = useLocation();
-  return <output data-testid="route-state">{JSON.stringify(location.state || {})}</output>;
-}
 
 function NavigationHarness() {
   return (
     <MemoryRouter initialEntries={["/"]}>
       <Navbar />
-      <RouteState />
       <Routes>
         <Route path="/" element={<h1>Início</h1>} />
         <Route path="/work" element={<h1>Projetos</h1>} />
-        <Route path="/work/3d" element={<h1>Galeria 3D</h1>} />
-        <Route path="/work/code" element={<h1>Programação</h1>} />
+        <Route path="/about" element={<h1>About Luca</h1>} />
+        <Route path="/contact" element={<h1>Contact Luca</h1>} />
+        <Route path="/lab" element={<h1>Lab experiments</h1>} />
       </Routes>
     </MemoryRouter>
   );
 }
 
-describe("primary navigation destinations", () => {
-  it("exposes the expected destinations for all five navigation links", () => {
+describe("editorial primary navigation", () => {
+  it("exposes the approved Work, About, Lab, Contact and Let’s talk destinations", () => {
     render(<NavigationHarness />);
-
-    expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("href", "/work");
-    expect(screen.getByRole("link", { name: "3D" })).toHaveAttribute("href", "/work/3d");
-    expect(screen.getByRole("link", { name: "Código" })).toHaveAttribute("href", "/work/code");
-    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Contato" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /luca toniolo/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/work");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "Lab" })).toHaveAttribute("href", "/lab");
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: /let.s talk/i })).toHaveAttribute("href", "/contact");
   });
 
-  it("navigates to projects, 3D and code and exposes the active route", async () => {
+  it("navigates to work, about and contact and exposes the active route", async () => {
     const user = userEvent.setup();
     render(<NavigationHarness />);
-
-    await user.click(screen.getByRole("link", { name: "Projetos" }));
+    await user.click(screen.getByRole("link", { name: "Work" }));
     expect(await screen.findByRole("heading", { name: "Projetos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("aria-current", "page");
-
-    await user.click(screen.getByRole("link", { name: "3D" }));
-    expect(await screen.findByRole("heading", { name: "Galeria 3D" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "3D" })).toHaveAttribute("aria-current", "page");
-
-    await user.click(screen.getByRole("link", { name: "Código" }));
-    expect(await screen.findByRole("heading", { name: "Programação" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Código" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("link", { name: "About" }));
+    expect(await screen.findByRole("heading", { name: "About Luca" })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Contact" }));
+    expect(await screen.findByRole("heading", { name: "Contact Luca" })).toBeInTheDocument();
   });
 
-  it("keeps Sobre and Contato as in-page navigation requests", async () => {
+  it("opens the mobile menu and closes it with Escape while restoring focus", async () => {
     const user = userEvent.setup();
     render(<NavigationHarness />);
-
-    await user.click(screen.getByRole("link", { name: "Sobre" }));
-    expect(screen.getByTestId("route-state")).toHaveTextContent('{"scrollTo":"about"}');
-
-    await user.click(screen.getByRole("link", { name: "Contato" }));
-    expect(screen.getByTestId("route-state")).toHaveTextContent('{"scrollTo":"contact"}');
-  });
-
-  it("returns focus to the menu trigger when Escape closes the mobile menu", async () => {
-    const user = userEvent.setup();
-    render(<NavigationHarness />);
-
-    const menuButton = screen.getByRole("button", { name: "Menu" });
-    await user.click(menuButton);
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-
-    screen.getByRole("link", { name: "Projetos" }).focus();
+    const menu = screen.getByRole("button", { name: "Menu" });
+    await user.click(menu);
+    expect(screen.getByRole("navigation", { name: "Navegação principal" })).toHaveClass("is-open");
+    expect(screen.getByRole("button", { name: "Fechar" })).toHaveAttribute("aria-expanded", "true");
+    screen.getByRole("link", { name: "Work" }).focus();
     await user.keyboard("{Escape}");
-
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    expect(menuButton).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
   });
-  it("starts observing home anchors when the lazy-loaded sections appear", async () => {
-    const observe = vi.fn();
-    const disconnect = vi.fn();
-    class MockIntersectionObserver {
-      observe = observe;
-      disconnect = disconnect;
-      constructor() {}
-    }
-    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
 
-    const { unmount } = render(
-      <MemoryRouter initialEntries={["/"]}>
-        <Navbar />
-      </MemoryRouter>
-    );
+  it("closes the mobile menu after selecting a destination", async () => {
+    const user = userEvent.setup();
+    render(<NavigationHarness />);
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(screen.getByRole("link", { name: "About" }));
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+  });
 
-    expect(observe).not.toHaveBeenCalled();
-    const about = document.createElement("section");
-    about.id = "about";
-    const contact = document.createElement("section");
-    contact.id = "contact";
-    document.body.append(about, contact);
-
-    await waitFor(() => expect(observe).toHaveBeenCalledTimes(2));
-    expect(observe).toHaveBeenCalledWith(about);
-    expect(observe).toHaveBeenCalledWith(contact);
-
-    unmount();
-    expect(disconnect).toHaveBeenCalled();
-    about.remove();
-    contact.remove();
-    vi.unstubAllGlobals();
+  it("preserves the optional theme preference and browser chrome color", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    localStorage.setItem("portfolio-theme", "dark");
+    const themeColor = document.createElement("meta");
+    themeColor.name = "theme-color";
+    document.head.appendChild(themeColor);
+    render(<NavigationHarness />);
+    await user.click(screen.getByRole("button", { name: /mudar para o tema claro/i }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("portfolio-theme")).toBe("light");
+    expect(themeColor).toHaveAttribute("content", "#F0EFEC");
+    themeColor.remove();
+    localStorage.clear();
   });
 });

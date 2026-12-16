@@ -3,8 +3,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(process.cwd(), "src/styles/global.css"), "utf8");
+const atelierCss = readFileSync(resolve(process.cwd(), "src/styles/atelier-preview.css"), "utf8");
 const darkBlock = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 const lightBlock = css.match(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+const atelierLightBlock = atelierCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
 function token(block, name) {
   const value = block.match(new RegExp("--" + name + ":\\s*(#[0-9a-fA-F]{6})"))?.[1];
@@ -25,6 +27,14 @@ function contrast(first, second) {
 }
 
 describe("Atelier Silver theme contrast", () => {
+  it("keeps the approved lunar palette readable for normal text", () => {
+    const background = token(atelierLightBlock, "bg");
+    for (const name of ["text-primary", "text-secondary", "text-muted", "text-subtle", "accent"]) {
+      expect(contrast(token(atelierLightBlock, name), background), name + " contrast").toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(token(atelierLightBlock, "accent-contrast"), token(atelierLightBlock, "accent"))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each([
     ["dark", darkBlock],
     ["light", lightBlock],

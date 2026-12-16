@@ -6,6 +6,8 @@ import LoadingScreen from "./components/ui/LoadingScreen.jsx";
 import RouteErrorBoundary from "./components/ui/RouteErrorBoundary.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
+const AboutPage = lazy(() => import("./pages/About.jsx"));
+const ContactPage = lazy(() => import("./pages/Contact.jsx"));
 const Work = lazy(() => import("./pages/Work.jsx"));
 const Gallery3D = lazy(() => import("./pages/Gallery3D.jsx"));
 const AssetLibrary = lazy(() => import("./pages/AssetLibrary.jsx"));
@@ -68,6 +70,12 @@ function RouteMetadata() {
     } else if (path === "/curriculo") {
       title = "Currículo — Luca Toniolo";
       description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
+    } else if (path === "/about") {
+      title = "About Luca Toniolo — LV Digital Works";
+      description = "An independent creative technologist working between 3D, visual creation, Technical Art and software development.";
+    } else if (path === "/contact") {
+      title = "Contact — LV Digital Works";
+      description = "Verified public profiles and portfolio destinations for Luca Toniolo.";
     } else if (path === "/work") {
       title = "Projetos selecionados — Luca Toniolo";
       description = "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.";
@@ -167,6 +175,8 @@ export default function App() {
         <Suspense fallback={<div className="container section" role="status" aria-live="polite">Carregando página…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/curriculo" element={<Resume />} />
           <Route path="/academic" element={<Academic />} />
           <Route path="/academic/tcc" element={<TCC />} />

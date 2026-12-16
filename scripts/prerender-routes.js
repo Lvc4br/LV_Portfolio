@@ -56,6 +56,14 @@ if (apiBaseUrl) {
 const paths = [...staticPaths, ...remotePaths];
 
 const pageMetadata = {
+  "/about": {
+    title: "About Luca Toniolo — LV Digital Works",
+    description: "An independent creative technologist working between 3D, visual creation, Technical Art and software development.",
+  },
+  "/contact": {
+    title: "Contact — LV Digital Works",
+    description: "Verified public profiles and portfolio destinations for Luca Toniolo.",
+  },
   "/academic": {
     title: "Formação e projetos acadêmicos — Luca Toniolo",
     description: "Projetos e experiências do curso Técnico em Desenvolvimento de Sistemas na ETEC de Itaquera.",
@@ -85,7 +93,7 @@ const pageMetadata = {
     description: "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.",
   },
   "/": {
-    title: "Luca Toniolo — 3D × Código",
+    title: "LV Digital Works — Luca Toniolo, Creative Technologist",
     description: "Portfólio de Luca Toniolo: desenvolvimento de sistemas, automação, inteligência artificial, projetos 3D e tecnologia criativa.",
   },
   "/work": {
