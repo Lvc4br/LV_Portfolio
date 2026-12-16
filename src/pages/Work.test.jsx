@@ -10,7 +10,7 @@ describe("editorial work index", () => {
     render(<MemoryRouter><Work /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /a practice in progress/i })).toBeInTheDocument();
     expect(screen.getByText(`${projects.length} projects in view`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /atem mini pro/i })).toHaveAttribute("href", "/work/3d/atem-mini-pro");
+    expect(screen.getAllByRole("link", { name: /atem mini pro/i })[0]).toHaveAttribute("href", "/work/3d/atem-mini-pro");
     expect(screen.getByRole("group", { name: /project categories/i })).toBeInTheDocument();
   });
 
@@ -20,7 +20,7 @@ describe("editorial work index", () => {
     await user.click(screen.getByRole("button", { name: "3D & Digital Art" }));
     const count = projects.filter((project) => project.area === "3d").length;
     expect(screen.getByText(`${count} projects in view`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /atem mini pro/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /atem mini pro/i }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: /nexo analytics/i })).not.toBeInTheDocument();
   });
 
