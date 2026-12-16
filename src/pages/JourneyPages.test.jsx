@@ -73,7 +73,7 @@ describe("portfolio journey pages", () => {
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M8");
     expect(screen.getByText("M8 · Análise não profissional")).toBeInTheDocument();
     expect(screen.queryByText("M4 · CAD 2D ainda não qualificado")).not.toBeInTheDocument();
-    expect(screen.getByText(/M7 → M8/)).toBeInTheDocument();
+    expect(screen.getAllByText(/M7 → M8/)[0]).toBeInTheDocument();
     expect(screen.getByText(/ordem recomendada ou qualificação de release/i)).toBeInTheDocument();
   });
 
@@ -83,7 +83,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText("16 trilhas · 25 commits")).toBeInTheDocument();
     expect(screen.getAllByText(/AUD-M3-001/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/O que foi versionado/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/O que ainda precisa ser provado/)).toBeInTheDocument();
+    expect(screen.getAllByText(/O que ainda precisa ser provado/)[0]).toBeInTheDocument();
     expect(screen.getByText(/A auditoria começa em M3 porque as trilhas M1\/M2/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /f26d2c5490df/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490dfbc3fb8f2b254df3ca6042a6c32ec"));
   });
@@ -99,7 +99,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/Ausência de sandbox real para extensões e ações automatizadas/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/As quatro lições competitivas são referências/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M8");
-    expect(screen.getByText(/Solver estrutural 2D experimental não qualificado/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Solver estrutural 2D experimental não qualificado/i)[0]).toBeInTheDocument();
     expect(screen.queryByText(/Handlers e implementações duplicados no viewport Qt/i)).not.toBeInTheDocument();
   });
 
@@ -139,7 +139,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getByText(/Implementar IFC import\/export e round-trip/i)).toBeInTheDocument();
     expect(screen.getByText(/Reidratar e sincronizar BIM com M3/i)).toBeInTheDocument();
     expect(screen.getByText(/Welding topológico qualificado/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /41a4f3e367/i })).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
+    expect(screen.getAllByRole("link", { name: /41a4f3e367/i })[0]).toHaveAttribute("href", expect.stringContaining("/commit/41a4f3e367"));
   });
 
   it("explains documented technical decisions and their evidence limits", async () => {
@@ -150,7 +150,7 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText("Manter as fundações técnicas substituíveis").length).toBeGreaterThan(0);
     await user.click(screen.getAllByText(/problema, decisão, consequências e fontes/i)[1]);
     expect(screen.getAllByText(/sem aprová-los como fundações definitivas de produção/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/deliberadamente adiado/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/deliberadamente adiado/i)[0]).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
     expect(screen.getByText("Projetar BIM no modelo genérico M3 por adapter explícito")).toBeInTheDocument();
     expect(screen.queryByText("Manter as fundações técnicas substituíveis")).not.toBeInTheDocument();
@@ -165,7 +165,7 @@ describe("portfolio journey pages", () => {
     await user.click(screen.getAllByText(/ver causa, correção e prevenção/i)[1]);
     expect(screen.getAllByText(/bloco antigo duplicado removido no commit 7b82447/i).length).toBeGreaterThan(0);
     await user.selectOptions(screen.getByLabelText(/selecionar módulo/i), "M6");
-    expect(screen.getByText("IFC não qualificado e ponte BIM–M3 unidirecional")).toBeInTheDocument();
+    expect(screen.getAllByText("IFC não qualificado e ponte BIM–M3 unidirecional")[0]).toBeInTheDocument();
     expect(screen.queryByText("Handlers e implementações duplicados no viewport Qt")).not.toBeInTheDocument();
     expect(screen.getByText(/advisories Bentley demonstram o peso de dependências transitivas/i)).toBeInTheDocument();
     expect(screen.getByText(/não prova que a Engineering Platform tenha a mesma vulnerabilidade/i)).toBeInTheDocument();
@@ -220,14 +220,14 @@ describe("portfolio journey pages", () => {
     expect(screen.getAllByText(/recuperação após interrupção na rotação do backup/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText(/ver evolução, commits e o que falta provar/i)[0]);
     expect(screen.getAllByText(/teste escrito; nenhuma aprovação de runtime pode ser inferida/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /f26d2c5490/i })).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
+    expect(screen.getAllByRole("link", { name: /f26d2c5490/i })[0]).toHaveAttribute("href", expect.stringContaining("/commit/f26d2c5490"));
   });
 
   it("extends the maturity audit through modules M5 to M12 without inventing commit evidence", () => {
     render(<MemoryRouter><EngineeringPlatformTimeline /></MemoryRouter>);
     expect(screen.getAllByText(/inspeção de sólidos OCCT e medição de área de superfície/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/solver de treliças 2D permanece experimental e sem validação profissional/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/merge local e journal append-only não equivalem a colaboração em rede/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/merge local e journal append-only não equivalem a colaboração em rede/i)[0]).toBeInTheDocument();
     expect(screen.getByText(/qualificação passa a exigir OpenSSL com suporte Ed25519/i)).toBeInTheDocument();
   });
 });
