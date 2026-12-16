@@ -15,7 +15,7 @@ describe("editorial home hero", () => {
 
   it("shows the approved four-study carousel with selectable active states", () => {
     const { container } = render(<MemoryRouter><Hero /></MemoryRouter>);
-    expect(container.querySelector(".atelier-hero__image-wrap img")).toBeInTheDocument();
+    expect(container.querySelector(".atelier-hero__background-slide img")).toBeInTheDocument();
     expect(screen.getByText("SELECTED STUDY / 01")).toBeInTheDocument();
     const controls = screen.getAllByRole("button", { name: /planetary scene|atem mini pro|laser interaction study|playdate console/i });
     expect(controls).toHaveLength(4);
@@ -23,7 +23,7 @@ describe("editorial home hero", () => {
     fireEvent.click(controls[2]);
     expect(screen.getByText("SELECTED STUDY / 03")).toBeInTheDocument();
     expect(controls[2]).toHaveAttribute("aria-pressed", "true");
-    expect(container.querySelector(".atelier-hero__carousel-controls")).toBeInTheDocument();
+    expect(container.querySelector(".atelier-hero__background-controls")).toBeInTheDocument();
   });
 
   it("provides routes to selected work and the about page", () => {
