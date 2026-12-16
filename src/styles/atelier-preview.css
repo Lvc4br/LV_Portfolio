@@ -564,3 +564,31 @@ html, body { background: var(--bg); color: var(--text); }
   .atelier-footer__copyright { text-align:left; }
   .atelier-footer__socials { justify-content:flex-start; }
 }
+
+
+/* Navigation labels and contact action follow the approved desktop header. */
+.atelier-preview .nav__brand,
+.nav__brand { color:var(--text); font-size:11px; font-weight:600; letter-spacing:.12em; }
+.nav__links { gap:clamp(18px,3vw,42px); }
+.nav__links a { font-size:11px; letter-spacing:.035em; }
+.nav__tools { gap:14px; }
+.nav__contact {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:34px;
+  padding:0 19px;
+  border:1px solid var(--text);
+  border-radius:2px;
+  color:var(--surface);
+  background:var(--text);
+  font-size:10px;
+  text-decoration:none;
+  transition:background .2s ease,color .2s ease;
+}
+.nav__contact:hover { color:var(--text); background:transparent; }
+.nav__contact span { font-size:13px; }
+@media(max-width:760px) {
+  .nav__contact { display:none; }
+}
