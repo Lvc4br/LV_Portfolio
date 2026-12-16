@@ -36,7 +36,7 @@ export default function Privacy() {
           <p className="resume-page__role">
             Como os dados são tratados neste portfólio e no formulário de contato.
           </p>
-          <p className="resume-page__muted">Última atualização: 28 de novembro de 2026</p>
+          <p className="resume-page__muted">Última atualização: 16 de dezembro de 2026</p>
         </header>
 
         <section className="resume-page__section">
@@ -129,7 +129,8 @@ export default function Privacy() {
             consentimento. As mensagens serão mantidas pelo período necessário para
             responder e acompanhar o contato profissional, sendo revistas para exclusão
             quando deixarem de ser necessárias. Para exercer seus direitos ou solicitar
-            a exclusão, utilize o e-mail informado no início desta página.
+            a exclusão, utilize o formulário da página de contato e identifique
+            sua solicitação de privacidade na mensagem.
           </p>
         </section>
 
