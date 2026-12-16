@@ -6,15 +6,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const [activeSection, setActiveSection] = useState("");
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem("portfolio-theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch {
-      // Fall back to the operating-system preference.
-    }
-    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = "light";
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute("content", "#F1F0EC");
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
