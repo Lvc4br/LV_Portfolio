@@ -64,4 +64,5 @@ describe("Contact form", () => {
     expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeDisabled();
     expect(screen.getByText(/nenhum dado será enviado a terceiros/i)).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
-  });});
+  });
+});
