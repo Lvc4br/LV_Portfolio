@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(process.cwd(), "src/styles/global.css"), "utf8");
 const atelierCss = readFileSync(resolve(process.cwd(), "src/styles/atelier-preview.css"), "utf8");
-const darkBlock = css.match(/:root\\s*\\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
-const lightBlock = css.match(/:root\\[data-theme="light"\\]\\s*\\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
-const atelierLightBlock = atelierCss.match(/:root\\s*\\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
+const darkBlock = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+const lightBlock = css.match(/:root\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+const atelierLightBlock = atelierCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
 function token(block, name) {
-  const value = block.match(new RegExp("--" + name + ":\\\\s*(#[0-9a-fA-F]{6})"))?.[1];
+  const value = block.match(new RegExp("--" + name + ":\\s*(#[0-9a-fA-F]{6})"))?.[1];
   if (!value) throw new Error("Missing color token: " + name);
   return value;
 }
