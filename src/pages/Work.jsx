@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { sortProjects } from "../data/projects.js";
 import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
@@ -33,16 +34,16 @@ function ProjectRow({ project, index }) {
   const image = project.apiImage || project.image;
   const area = project.area === "3d" ? "3d" : "code";
   return <article className={`work-list-item work-list-layout-${index % 3}`}>
-    <a href={`/work/${area}/${project.id}`} className="work-list-visual" aria-label={`Open ${title}`}>
+    <Link to={`/work/${area}/${project.id}`} className="work-list-visual" aria-label={`Open ${title}`}>
       {image ? <img src={image} alt={project.imageAlt || title} loading={index===0?"eager":"lazy"} decoding="async" /> : <div className="work-list-placeholder">{project.visualLabel || "Visual study"}</div>}
       <span className="work-list-index">{project.number || String(index+1).padStart(2,"0")}</span>
-    </a>
+    </Link>
     <div className="work-list-copy">
       <div className="project-meta-line"><span>{categories.find((item)=>item.id===getCategory(project))?.label}</span><span className="status-dot">{project.status}</span></div>
       <p className="project-kicker">{project.category} / {project.portfolioTier || "Project"}</p>
-      <h2><a href={`/work/${area}/${project.id}`}>{title}</a></h2>
+      <h2><Link to={`/work/${area}/${project.id}`}>{title}</Link></h2>
       <p>{description}</p>
-      <a className="text-link" href={`/work/${area}/${project.id}`}>Read the project <span aria-hidden="true">↗</span></a>
+      <Link className="text-link" to={`/work/${area}/${project.id}`}>Read the project <span aria-hidden="true">↗</span></Link>
     </div>
   </article>;
 }
