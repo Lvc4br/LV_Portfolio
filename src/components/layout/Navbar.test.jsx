@@ -13,29 +13,32 @@ function NavigationHarness() {
         <Route path="/work" element={<h1>Projetos</h1>} />
         <Route path="/about" element={<h1>About Luca</h1>} />
         <Route path="/contact" element={<h1>Contact Luca</h1>} />
+        <Route path="/lab" element={<h1>Lab experiments</h1>} />
       </Routes>
     </MemoryRouter>
   );
 }
 
 describe("editorial primary navigation", () => {
-  it("exposes the home, work, about and contact destinations", () => {
+  it("exposes the approved Work, About, Lab, Contact and Let’s talk destinations", () => {
     render(<NavigationHarness />);
-    expect(screen.getByRole("link", { name: /lv digital works/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("href", "/work");
-    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/about");
-    expect(screen.getByRole("link", { name: "Contato" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: /luca toniolo/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/work");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "Lab" })).toHaveAttribute("href", "/lab");
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: /let.s talk/i })).toHaveAttribute("href", "/contact");
   });
 
   it("navigates to work, about and contact and exposes the active route", async () => {
     const user = userEvent.setup();
     render(<NavigationHarness />);
-    await user.click(screen.getByRole("link", { name: "Projetos" }));
+    await user.click(screen.getByRole("link", { name: "Work" }));
     expect(await screen.findByRole("heading", { name: "Projetos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("aria-current", "page");
-    await user.click(screen.getByRole("link", { name: "Sobre" }));
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("link", { name: "About" }));
     expect(await screen.findByRole("heading", { name: "About Luca" })).toBeInTheDocument();
-    await user.click(screen.getByRole("link", { name: "Contato" }));
+    await user.click(screen.getByRole("link", { name: "Contact" }));
     expect(await screen.findByRole("heading", { name: "Contact Luca" })).toBeInTheDocument();
   });
 
@@ -46,7 +49,7 @@ describe("editorial primary navigation", () => {
     await user.click(menu);
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toHaveClass("is-open");
     expect(screen.getByRole("button", { name: "Fechar" })).toHaveAttribute("aria-expanded", "true");
-    screen.getByRole("link", { name: "Projetos" }).focus();
+    screen.getByRole("link", { name: "Work" }).focus();
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
     expect(menu).toHaveFocus();
@@ -56,7 +59,7 @@ describe("editorial primary navigation", () => {
     const user = userEvent.setup();
     render(<NavigationHarness />);
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.click(screen.getByRole("link", { name: "Sobre" }));
+    await user.click(screen.getByRole("link", { name: "About" }));
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
