@@ -159,3 +159,24 @@ html, body { background: var(--bg); color: var(--text); }
 @media(prefers-reduced-motion:reduce) {
  .featured-case__image img,.editorial-project__visual img,.collection-row > b { transition:none; }
 }
+
+/* Ensure the approved palette wins over legacy theme tokens. */
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f1f0ec; --bg-secondary:#e9e8e2; --nav-bg:rgba(241,240,236,.94);
+  --surface:#e7e6df; --surface-2:#deddd6; --surface-3:#d4d3cb;
+  --line:rgba(31,33,32,.18); --line-subtle:rgba(31,33,32,.10);
+  --text:#242624; --muted:#686b66; --text-subtle:#858780; --text-disabled:#a2a49d;
+  --accent:#292b28; --accent1:#292b28; --accent-text:#292b28;
+  --accent-gradient:linear-gradient(115deg,#292b28,#555852);
+  --accent-soft:#deddd6; --accent-contrast:#f1f0ec;
+  --surface-elevated:#e7e6df; --surface-hover:#deddd6;
+  --text-primary:#242624; --text-secondary:#686b66; --text-muted:#858780;
+  --border:rgba(31,33,32,.18); --border-subtle:rgba(31,33,32,.10);
+}
+:root[data-theme="light"] .nav { background:var(--nav-bg); border-bottom-color:var(--line-subtle); }
+:root[data-theme="light"] .nav__brand { color:var(--text); }
+:root[data-theme="light"] .nav__brand span { color:var(--muted); }
+:root[data-theme="light"] .nav__links a { color:var(--muted); }
+:root[data-theme="light"] .nav__links a.active,:root[data-theme="light"] .nav__links a:hover { color:var(--text); }
+:root[data-theme="light"] .nav__menu { color:var(--text); }
