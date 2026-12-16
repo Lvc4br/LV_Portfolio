@@ -80,57 +80,101 @@ body { background: var(--bg); color: var(--text); }
   .atelier-hero__actions .button { transition: none; }
 }
 
-/* Hero artwork: use the selected study as a cover background, with a controlled dark veil. */
-.atelier-hero__layout {
-  grid-template-columns: minmax(0,.88fr) minmax(420px,1.12fr);
-  gap: clamp(28px,4.5vw,72px);
-}
-.atelier-hero__visual {
-  width: calc(100% + clamp(0px,2.2vw,34px));
-  margin-right: calc(clamp(0px,2.2vw,34px) * -1);
-}
-.atelier-hero__image-wrap {
+/* Full-bleed hero carousel: artwork fills the entire hero, copy sits on an opaque editorial panel. */
+.atelier-hero--carousel {
   position: relative;
-  aspect-ratio: 1.12 / 1;
-  min-height: 440px;
-  max-height: 700px;
+  min-height: min(900px, 100svh);
+  padding-top: 72px;
   overflow: hidden;
-  border: 0;
-  background-color: #25292b;
-  background-repeat: no-repeat;
+  background-color: #17191b;
   background-position: center;
   background-size: cover;
+  background-repeat: no-repeat;
   isolation: isolate;
+  transition: background-image .35s ease;
 }
-.atelier-hero__image-wrap::before {
-  content: "";
+.atelier-hero--carousel .atelier-hero__backdrop {
   position: absolute;
-  z-index: 0;
+  z-index: -1;
   inset: 0;
-  background: rgba(15,17,18,.28);
-  pointer-events: none;
+  background: linear-gradient(90deg, rgba(12,14,15,.70) 0%, rgba(12,14,15,.42) 48%, rgba(12,14,15,.22) 100%), rgba(12,14,15,.20);
 }
-.atelier-hero__image-wrap::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(15,17,18,.04) 35%, rgba(15,17,18,.42) 100%);
-  pointer-events: none;
-}
-.atelier-hero__image-index {
+.atelier-hero--carousel .atelier-hero__layout {
+  position: relative;
   z-index: 1;
-  left: 7%;
-  bottom: 7%;
+  min-height: calc(min(900px,100svh) - 72px);
+  display: flex;
+  align-items: center;
+  padding-block: clamp(64px,9vh,104px) 94px;
 }
-.atelier-hero__caption { padding-inline: 4%; }
+.atelier-hero--carousel .atelier-hero__copy {
+  width: min(760px, 72%);
+  max-width: 760px;
+  padding: clamp(30px,4.5vw,64px);
+  background: rgba(20,22,23,.88);
+  border: 1px solid rgba(236,236,232,.13);
+  box-shadow: 0 24px 80px rgba(0,0,0,.20);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.atelier-hero--carousel .atelier-hero__copy > .eyebrow { margin-bottom: clamp(24px,4vh,42px); }
+.atelier-hero--carousel .atelier-hero__copy h1 { font-size: clamp(46px,5.8vw,82px); }
+.atelier-hero--carousel .atelier-hero__copy .hero__lead { color: #c1c3bf; }
+.atelier-hero--carousel .atelier-hero__disciplines { border-top-color: rgba(236,236,232,.20); }
+.atelier-hero--carousel .atelier-hero__footnote {
+  bottom: 28px;
+  z-index: 2;
+  color: rgba(236,236,232,.76);
+}
+.atelier-hero__controls--carousel {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(20,22,23,.82);
+  border: 1px solid rgba(236,236,232,.14);
+}
+.atelier-hero__controls--carousel button {
+  width: 28px;
+  height: 3px;
+  background: rgba(236,236,232,.38);
+}
+.atelier-hero__controls--carousel button[aria-pressed="true"] { background: #ecece8; }
 @media (max-width: 900px) {
-  .atelier-hero__layout { grid-template-columns: minmax(0,.92fr) minmax(300px,1.08fr); gap: 24px; }
-  .atelier-hero__visual { width: 100%; margin-right: 0; }
-  .atelier-hero__image-wrap { min-height: 380px; }
+  .atelier-hero--carousel .atelier-hero__copy { width: min(720px, 88%); }
 }
 @media (max-width: 680px) {
-  .atelier-hero__layout { grid-template-columns: 1fr; }
-  .atelier-hero__image-wrap { aspect-ratio: 1.12 / 1; min-height: 300px; }
-  .atelier-hero__caption { padding-inline: 2%; }
+  .atelier-hero--carousel { min-height: 100svh; background-position: 58% center; }
+  .atelier-hero--carousel .atelier-hero__backdrop {
+    background: linear-gradient(180deg, rgba(12,14,15,.38), rgba(12,14,15,.68)), rgba(12,14,15,.22);
+  }
+  .atelier-hero--carousel .atelier-hero__layout {
+    min-height: calc(100svh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 28px;
+    padding-block: 54px 90px;
+  }
+  .atelier-hero--carousel .atelier-hero__copy {
+    width: 100%;
+    padding: 28px 22px;
+    background: rgba(20,22,23,.90);
+  }
+  .atelier-hero--carousel .atelier-hero__copy h1 { font-size: clamp(42px,11vw,64px); }
+  .atelier-hero--carousel .atelier-hero__disciplines { margin-top: 28px; }
+  .atelier-hero--carousel .atelier-hero__footnote {
+    bottom: 22px;
+    font-size: 7px;
+    max-width: calc(100% - 112px);
+    gap: 10px;
+  }
+  .atelier-hero__controls--carousel { right: 0; bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-hero--carousel { transition: none; }
 }
