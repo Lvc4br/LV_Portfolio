@@ -693,3 +693,59 @@ html, body { background: var(--bg); color: var(--text); }
 @media(prefers-reduced-motion:reduce) {
   .atelier-hero__background-slide,.atelier-hero__background-slide img { transition:none; animation:none; transform:none; }
 }
+
+/* Hero background carousel — normalized framing and the softened treatment
+   from the earlier approved presentation. Keep every slide on the same canvas:
+   no per-slide zoom animation or responsive scaling that changes perceived size. */
+.hero.atelier-hero--background {
+  min-height: 100svh;
+  background: #202321;
+}
+.atelier-hero--background .atelier-hero__background,
+.atelier-hero__background-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.atelier-hero__background-slide {
+  opacity: 0;
+  overflow: hidden;
+  transform: none;
+  transition: opacity 1.25s ease-in-out;
+}
+.atelier-hero__background-slide.is-active { opacity: 1; }
+.atelier-hero__background-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.035);
+  animation: none;
+  filter: blur(2px) saturate(.62) contrast(.88) brightness(.72);
+  will-change: opacity;
+}
+.atelier-hero__background-shade {
+  background:
+    linear-gradient(90deg, rgba(18,21,20,.78) 0%, rgba(18,21,20,.58) 44%, rgba(18,21,20,.24) 100%),
+    linear-gradient(0deg, rgba(18,21,20,.58) 0%, rgba(18,21,20,.08) 52%, rgba(18,21,20,.18) 100%);
+}
+@media (max-width: 760px) {
+  .hero.atelier-hero--background { min-height: 100svh; }
+  .atelier-hero__background-slide img {
+    object-position: center center;
+    transform: scale(1.045);
+    filter: blur(1.8px) saturate(.62) contrast(.88) brightness(.68);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-hero__background-slide,
+  .atelier-hero__background-slide img {
+    transition: none;
+    animation: none;
+    transform: scale(1.035);
+  }
+}
