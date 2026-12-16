@@ -4,9 +4,8 @@ import { getPublicApiBaseUrl, submitContactMessage } from "../../lib/portfolioAp
 
 const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
-const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
-
 export default function Contact() {
+  const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
