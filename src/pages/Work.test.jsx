@@ -8,7 +8,7 @@ import Work from "./Work.jsx";
 describe("editorial work index", () => {
   it("renders the complete catalog with editorial project rows", () => {
     render(<MemoryRouter><Work /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /a practice in progress/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /a practicein progress/i })).toBeInTheDocument();
     expect(screen.getByText(`${projects.length} projects in view`)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /atem mini pro/i })[0]).toHaveAttribute("href", "/work/3d/atem-mini-pro");
     expect(screen.getByRole("group", { name: /project categories/i })).toBeInTheDocument();
