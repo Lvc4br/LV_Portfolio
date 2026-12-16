@@ -500,3 +500,67 @@ html, body { background: var(--bg); color: var(--text); }
   .atelier-hero__visual--carousel .atelier-hero__image-wrap { animation:none; }
   .atelier-hero__carousel-button { transition:none; }
 }
+
+
+/* Footer composition aligned to the approved Home design (06 / Start a Conversation). */
+.atelier-footer { padding-top:clamp(58px,8vw,108px); }
+.atelier-footer__conversation {
+  display:grid;
+  grid-template-columns:minmax(150px,.55fr) minmax(0,1.45fr);
+  gap:clamp(28px,7vw,100px);
+  padding-bottom:clamp(64px,9vw,116px);
+}
+.atelier-footer__eyebrow { color:#a9aaa3; font:9px var(--mono); letter-spacing:.14em; }
+.atelier-footer__conversation-copy { max-width:850px; }
+.atelier-footer__conversation-copy h2 {
+  max-width:780px;
+  margin:0;
+  color:#eeede8;
+  font-size:clamp(44px,7.5vw,104px);
+  line-height:.98;
+  letter-spacing:-.075em;
+  font-weight:400;
+}
+.atelier-footer__conversation-copy p {
+  max-width:600px;
+  margin:26px 0 24px;
+  color:#b6b7b0;
+  font-size:clamp(15px,1.5vw,19px);
+  line-height:1.75;
+}
+.atelier-footer__conversation-copy .button {
+  min-height:48px;
+  padding-inline:22px;
+  color:#252724;
+  background:#eeede8;
+  border:1px solid #eeede8;
+}
+.atelier-footer__bottom {
+  min-height:76px;
+  display:grid;
+  grid-template-columns:1fr 1.2fr 1fr;
+  align-items:center;
+  gap:22px;
+  border-top:1px solid rgba(238,237,232,.2);
+  color:#85877f;
+  font:8px var(--mono);
+  letter-spacing:.09em;
+}
+.atelier-footer__brand {
+  width:fit-content;
+  color:#eeede8;
+  text-decoration:none;
+  font-size:17px;
+  letter-spacing:-.08em;
+}
+.atelier-footer__brand span { margin-left:8px; color:#a9aaa3; font-size:9px; letter-spacing:.12em; }
+.atelier-footer__copyright { text-align:center; }
+.atelier-footer__socials { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:18px; }
+.atelier-footer__socials a { color:#b6b7b0; text-decoration:none; white-space:nowrap; }
+.atelier-footer__socials a:hover { color:#fff; }
+@media(max-width:760px) {
+  .atelier-footer__conversation { grid-template-columns:1fr; gap:22px; }
+  .atelier-footer__bottom { grid-template-columns:1fr; justify-items:start; gap:14px; padding-block:22px; }
+  .atelier-footer__copyright { text-align:left; }
+  .atelier-footer__socials { justify-content:flex-start; }
+}
