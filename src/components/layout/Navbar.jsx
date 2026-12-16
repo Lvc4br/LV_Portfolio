@@ -34,18 +34,20 @@ export default function Navbar() {
   return (
     <header className="nav">
       <div className="container nav__inner">
-        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LV Digital Works — Início">
-          LV<span> / DIGITAL WORKS</span>
+        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="Luca Toniolo — Início">
+          LUCA TONIOLO
         </NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
-          <NavLink to="/work" end onClick={closeMenu}>Projetos</NavLink>
-          <NavLink to="/about" onClick={closeMenu}>Sobre</NavLink>
-          <NavLink to="/contact" onClick={closeMenu}>Contato</NavLink>
+          <NavLink to="/work" end onClick={closeMenu}>Work</NavLink>
+          <NavLink to="/about" onClick={closeMenu}>About</NavLink>
+          <NavLink to="/lab" onClick={closeMenu}>Lab</NavLink>
+          <NavLink to="/contact" onClick={closeMenu}>Contact</NavLink>
         </nav>
         <div className="nav__tools">
           <button className="nav__theme" type="button" onClick={() => setTheme(value => value === "dark" ? "light" : "dark")} aria-label={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`} aria-pressed={theme === "light"} title={`Mudar para o tema ${theme === "dark" ? "claro" : "escuro"}`}>
             {theme === "dark" ? "CLARO +" : "ESCURO −"}
           </button>
+          <NavLink className="nav__contact" to="/contact" onClick={closeMenu}>Let's talk <span aria-hidden="true">↗</span></NavLink>
           <button ref={menuButtonRef} type="button" className="nav__menu" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls="primary-navigation">
             {open ? "Fechar" : "Menu"}
           </button>
