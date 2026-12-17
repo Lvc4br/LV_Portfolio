@@ -142,7 +142,7 @@ Pré-requisitos ainda a provisionar/verificar:
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. Somente então configurar `VITE_API_BASE_URL` no build do frontend; até lá, o Getform permanece como fallback.
+Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. Somente então configurar `VITE_API_BASE_URL` no build do frontend. O frontend atual mantém o formulário desabilitado até essa configuração; não há fallback ativo para Getform.
 
 ## Segurança e limitações conhecidas
 
