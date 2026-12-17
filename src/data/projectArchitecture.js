@@ -46,14 +46,14 @@ export const architectureByProject = {
   },
 
   "tcc-etec": {
-    title: "Ecossistema acadêmico",
-    status: "Proposta de TCC · Aprovação pendente",
-    note: "Visão conceitual dos dois produtos. Não representa integração oficial nem implantação institucional.",
+    title: "Arquitetura do TCC",
+    status: "Tema proposto · Aprovação acadêmica pendente",
+    note: "Proposta de ecossistema com NSA 2.0 e Portal CPS. Não representa integração oficial nem implantação institucional.",
     nodes: [
       { title: "NSA 2.0", detail: "Protótipo acadêmico com dados simulados" },
       { title: "Portal CPS", detail: "Protótipo web público independente" },
-      { title: "Contratos de API", detail: "Integração futura documentada" },
-      { title: "Governança", detail: "Aprovação, privacidade e autorização pendentes" }
+      { title: "Integração", detail: "Contratos de API a validar" },
+      { title: "Governança", detail: "Validação acadêmica, privacidade e autorizações pendentes" }
     ]
   },
   "nsa-2": {
