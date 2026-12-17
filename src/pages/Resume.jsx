@@ -46,7 +46,7 @@ const programmingProjects = [
 
   {
     name: "TCC — Portal CPS + NSA 2.0 (em breve)",
-    detail: "Dois repositórios previstos na organização Lab Técnico ETEC. O Portal CPS Web está em desenvolvimento; o repositório do NSA 2.0 ainda não existe e está indicado apenas como Em breve.",
+    detail: "Dois repositórios previstos na organização Lab Técnico ETEC. O Portal CPS Web está em desenvolvimento; NSA 2.0 — Em breve.",
     href: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
     link: "Repositório do Portal CPS",
   },

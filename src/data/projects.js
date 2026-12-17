@@ -535,13 +535,13 @@ public class A1 {
     tools: ["React", "Vite", "JavaScript", "FastAPI"],
     repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
     repositoryLabel: "Ver repositório do Portal CPS",
-    description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O repositório do NSA 2.0 ainda não existe; sua concepção está prevista para o próximo ano e, por enquanto, fica indicado apenas como Em breve.",
+    description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O segundo componente, NSA 2.0, fica indicado apenas como Em breve, com concepção prevista para o próximo ano.",
     visualLabel: "TCC · Portal CPS em desenvolvimento · NSA 2.0 em breve",
     visual: "visual--tool",
     caseStudy: [
       { title: "Estrutura do TCC", description: "O trabalho será composto por dois repositórios independentes na organização Lab-Tecnico-Etec: um para o Portal CPS, desenvolvido como aplicação web, e outro para o NSA 2.0, cuja concepção está prevista para o próximo ano." },
       { title: "Componente em desenvolvimento", description: "O Portal-CPS-Web é o repositório atualmente existente e em desenvolvimento. Ele concentra o componente web do CPS." },
-      { title: "Segundo componente", description: "NSA 2.0 — Em breve. O repositório ainda não existe e não há implementação, interface, executável, versão web ou funcionalidades a apresentar." },
+      { title: "Segundo componente", description: "NSA 2.0 — Em breve." },
       { title: "Integração futura", description: "Os dois componentes serão integrados no contexto do TCC quando o desenvolvimento do segundo repositório começar. Esta página não apresenta essa integração como concluída." }
     ],
   },

@@ -48,10 +48,10 @@ export const architectureByProject = {
   "tcc-etec": {
     title: "Estrutura do TCC",
     status: "Portal CPS em desenvolvimento · NSA 2.0 em breve",
-    note: "O TCC possui dois repositórios previstos na organização. Apenas o Portal CPS Web existe e está em desenvolvimento. O repositório do NSA 2.0 ainda não existe; sua concepção está prevista para o próximo ano.",
+    note: "O TCC está organizado em dois repositórios previstos na organização. O Portal CPS Web está em desenvolvimento; NSA 2.0 — Em breve, com concepção prevista para o próximo ano.",
     nodes: [
       { title: "Portal CPS Web", detail: "Componente web atualmente em desenvolvimento" },
-      { title: "NSA 2.0 — Em breve", detail: "Repositório ainda não criado; sem implementação" },
+      { title: "NSA 2.0 — Em breve", detail: "Em breve" },
       { title: "Integração futura", detail: "Prevista para depois do desenvolvimento dos dois componentes" }
     ]
   },
