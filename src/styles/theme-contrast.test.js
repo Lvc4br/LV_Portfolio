@@ -57,3 +57,12 @@ describe("3D gallery dark theme", () => {
     expect(atelierCss).toContain('color: var(--muted);');
   });
 });
+
+
+describe("3D feature section dark theme", () => {
+  it("keeps the Blender feature section on graphite surfaces with readable text", () => {
+    expect(atelierCss).toContain(':root[data-theme="dark"] .dark-section {');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .dark-section .three-d__statement {');
+    expect(atelierCss).toContain(':root[data-theme="dark"] .dark-section .three-d__list strong {');
+  });
+});
