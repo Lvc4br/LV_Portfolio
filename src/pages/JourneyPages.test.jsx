@@ -42,12 +42,13 @@ describe("portfolio journey pages", () => {
     expect(screen.queryByText(/plataforma para gestão e acompanhamento escolar/i)).not.toBeInTheDocument();
   });
 
-  it("shows the EGT role and confirmed start date without inventing duties", () => {
+  it("shows the EGT role, confirmed start date and publicly described activities", () => {
     render(<MemoryRouter><Experience /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "EGT Engenharia" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
-    expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
-    expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
+    expect(screen.getByText(/Aprendiz de Desenvolvimento de Sistemas · Início em 16\/11\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/soluções internas em Python.*automação de tarefas.*organização e gestão de dados/i)).toBeInTheDocument();
+    expect(screen.getByText(/iniciativas seguem em evolução.*resultados serão acrescentadas somente quando puderem ser confirmadas/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
   });
 
