@@ -39,7 +39,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/");
 
     await user.click(screen.getByRole("link", { name: "Ver todos os projetos" }));
-    await screen.findByRole("heading", { name: (_, element) => element?.tagName === "H1" && /Uma prática\s*em evolução\.//i.test(element.textContent) });
+    await screen.findByRole("heading", { name: (_, element) => element?.tagName === "H1" && /Uma prática\s*em evolução\./i.test(element.textContent) });
 
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: "instant" });
     scrollTo.mockRestore();
