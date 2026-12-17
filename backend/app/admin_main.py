@@ -496,6 +496,71 @@ def admin_model_versions(asset_id: int, db: Session = Depends(get_db)):
 
 
 
+def _validate_glb_complexity(document: dict[str, Any]) -> None:
+    """Apply configurable structural budgets before accepting an uploaded glTF document."""
+    limits = {
+        "nodes": ("MAX_MODEL_NODES", 5000),
+        "meshes": ("MAX_MODEL_MESHES", 500),
+        "primitives": ("MAX_MODEL_PRIMITIVES", 2000),
+        "accessors": ("MAX_MODEL_ACCESSORS", 5000),
+        "accessor_elements": ("MAX_MODEL_ACCESSOR_ELEMENTS", 50_000_000),
+        "materials": ("MAX_MODEL_MATERIALS", 1000),
+        "textures": ("MAX_MODEL_TEXTURES", 512),
+        "images": ("MAX_MODEL_IMAGES", 512),
+        "buffer_views": ("MAX_MODEL_BUFFER_VIEWS", 10_000),
+        "animations": ("MAX_MODEL_ANIMATIONS", 250),
+    }
+
+    def collection(key: str) -> list:
+        value = document.get(key, [])
+        if not isinstance(value, list):
+            raise ValueError(f"Invalid {key} collection")
+        return value
+
+    counts = {
+        "nodes": len(collection("nodes")),
+        "meshes": len(collection("meshes")),
+        "accessors": len(collection("accessors")),
+        "materials": len(collection("materials")),
+        "textures": len(collection("textures")),
+        "images": len(collection("images")),
+        "buffer_views": len(collection("bufferViews")),
+        "animations": len(collection("animations")),
+    }
+    primitives = 0
+    for mesh in collection("meshes"):
+        if not isinstance(mesh, dict):
+            raise ValueError("Invalid mesh entry")
+        mesh_primitives = mesh.get("primitives", [])
+        if not isinstance(mesh_primitives, list):
+            raise ValueError("Invalid mesh primitives")
+        primitives += len(mesh_primitives)
+        for primitive in mesh_primitives:
+            if not isinstance(primitive, dict):
+                raise ValueError("Invalid mesh primitive")
+    counts["primitives"] = primitives
+
+    accessor_elements = 0
+    for accessor in collection("accessors"):
+        if not isinstance(accessor, dict):
+            raise ValueError("Invalid accessor entry")
+        count = accessor.get("count")
+        if type(count) is not int or count < 0:
+            raise ValueError("Invalid accessor count")
+        accessor_elements += count
+    counts["accessor_elements"] = accessor_elements
+
+    for budget, (environment_name, default) in limits.items():
+        try:
+            maximum = int(os.getenv(environment_name, str(default)))
+        except ValueError:
+            raise HTTPException(500, f"Configuração inválida: {environment_name}")
+        if maximum < 1:
+            raise HTTPException(500, f"Configuração inválida: {environment_name}")
+        if counts[budget] > maximum:
+            raise HTTPException(413, f"Modelo excede o limite estrutural: {budget}")
+
+
 def _validate_glb_file(path: str, total: int, header: bytes) -> None:
     """Validate GLB v2 container structure and reject external resource URIs."""
     if total < 20 or header[:4] != b"glTF":
@@ -535,6 +600,7 @@ def _validate_glb_file(path: str, total: int, header: bytes) -> None:
 
             if contains_uri(document):
                 raise ValueError("External resource URIs are not allowed")
+            _validate_glb_complexity(document)
 
             offset = 20 + json_length
             binary_length = None
