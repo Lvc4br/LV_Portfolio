@@ -387,15 +387,13 @@ describe("contact form", () => {
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
   });
 
-  it("presents EGT projects as confidential portfolio records without architecture disclosure", async () => {
-    for (const [path, title] of [
-      ["/work/code/ged-engineering-documents", "GED — Projeto profissional da EGT Engenharia"],
-      ["/work/code/ponte-egt", "Ponte — Projeto profissional da EGT Engenharia"],
-    ]) {
-      await renderAppAt(path);
-      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-      expect(screen.getByText(/conteúdo restrito|não oferece o projeto/i)).toBeInTheDocument();
-      expect(screen.queryByRole("region", { name: /diagrama de arquitetura/i })).not.toBeInTheDocument();
-    }
+  it.each([
+    ["/work/code/ged-engineering-documents", "GED — Projeto profissional da EGT Engenharia"],
+    ["/work/code/ponte-egt", "Ponte — Projeto profissional da EGT Engenharia"],
+  ])("presents %s as confidential professional work without architecture disclosure", async (path, title) => {
+    await renderAppAt(path);
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByText(/conteúdo restrito|não oferece o projeto/i)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /diagrama de arquitetura/i })).not.toBeInTheDocument();
   });
 });
