@@ -36,44 +36,37 @@ export default function Privacy() {
           <p className="resume-page__role">
             Como os dados são tratados neste portfólio e no formulário de contato.
           </p>
-          <p className="resume-page__muted">Última atualização: 28 de novembro de 2026</p>
+          <p className="resume-page__muted">Última atualização: 16 de dezembro de 2026</p>
         </header>
 
         <section className="resume-page__section">
           <h2>Responsável pelo tratamento</h2>
           <p>
             O responsável por este portfólio é Luca Toniolo. Para dúvidas, solicitações
-            ou exercício dos seus direitos sobre dados pessoais, escreva para{" "}
-            <a href="mailto:lucatoniolo.br@gmail.com">lucatoniolo.br@gmail.com</a>.
+            ou exercício dos seus direitos sobre dados pessoais, utilize o formulário
+            disponível na página de contato. O formulário será habilitado quando a API
+            própria estiver operacional.
           </p>
         </section>
 
         <section className="resume-page__section">
           <h2>Dados enviados pelo formulário</h2>
           <p>
-            Se você entrar em contato pelo formulário, serão enviados o nome, o endereço
-            de e-mail e o conteúdo da mensagem que você preencher. O envio também registra
-            a confirmação de ciência deste aviso, a data e hora do registro e a versão
-            do aviso apresentada no momento do envio. Esses dados são usados para receber,
-            ler e responder à sua solicitação. Enquanto o formulário estiver usando o
-            provedor externo, os dados serão enviados ao Getform. Quando a API própria
-            estiver ativada, os dados serão recebidos pelo backend do portfólio e
-            armazenados no banco de dados do projeto.
+            O formulário coleta nome, endereço de e-mail e conteúdo da mensagem, além
+            da confirmação de ciência deste aviso, data e hora do registro e versão do
+            aviso apresentada no envio. Na versão atual, o envio permanece desabilitado
+            até que a API própria e o banco de dados estejam operacionais. Quando
+            habilitado, os dados serão enviados exclusivamente ao backend do portfólio
+            e armazenados no banco de dados do projeto para receber, ler e responder
+            à solicitação. Não há encaminhamento automático para serviços externos
+            de formulários.
           </p>
           <p>
-            Quando o Getform estiver recebendo o formulário, segundo a documentação do
-            próprio serviço, ele também poderá registrar endereço IP, localização
-            aproximada, sistema operacional, navegador e tipo de dispositivo. O Getform
-            informa que armazena os dados em servidores da Amazon nos Estados Unidos e
-            que, por padrão, mantém os dados enquanto a conta do titular existe; após a
-            exclusão da conta, informa um prazo adicional de 30 dias para remoção.
-          </p>
-          <p>
-            Consulte a{" "}
-            <a href="https://getform.com/faq/" target="_blank" rel="noreferrer">FAQ do Getform</a>
-            {" "}e a{" "}
-            <a href="https://getform.com/privacy/" target="_blank" rel="noreferrer">política de privacidade do Getform</a>
-            {" "}para informações fornecidas pelo próprio serviço.
+            O formulário só será habilitado após a configuração da API pública em HTTPS.
+            A infraestrutura de hospedagem do backend e o provedor de banco de dados
+            poderão processar os dados estritamente para manter o serviço. A localização
+            do armazenamento e o prazo de retenção deverão ser informados de acordo com
+            a configuração efetivamente ativada antes da abertura do formulário ao público.
           </p>
         </section>
 
@@ -120,11 +113,10 @@ export default function Privacy() {
           <h2>Compartilhamento e transferências</h2>
           <p>
             Os dados são compartilhados com os provedores necessários à operação:
-            Getform enquanto estiver configurado como receptor do formulário; o serviço
-            de hospedagem do backend e o provedor do banco de dados quando a API própria
-            estiver em uso; hospedagem estática do site; e, se configurado, o endpoint
-            Nexo para estatísticas técnicas. A infraestrutura e a localização do
-            armazenamento dependem do provedor ativo no momento do envio.
+            serviço de hospedagem do backend e provedor do banco de dados quando a API própria
+            estiver ativa; hospedagem estática do site; e, se configurado, o endpoint
+            Nexo para estatísticas técnicas. A infraestrutura e a localização do armazenamento serão detalhadas antes da
+            ativação pública do formulário.
           </p>
         </section>
 
@@ -137,7 +129,8 @@ export default function Privacy() {
             consentimento. As mensagens serão mantidas pelo período necessário para
             responder e acompanhar o contato profissional, sendo revistas para exclusão
             quando deixarem de ser necessárias. Para exercer seus direitos ou solicitar
-            a exclusão, utilize o e-mail informado no início desta página.
+            a exclusão, utilize o formulário da página de contato e identifique
+            sua solicitação de privacidade na mensagem.
           </p>
         </section>
 

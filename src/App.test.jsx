@@ -1,15 +1,20 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import App from "./App.jsx";
 import Contact from "./components/sections/Contact.jsx";
 import Navbar from "./components/layout/Navbar.jsx";
 import tracker from "./lib/analytics.js";
 
+beforeEach(() => {
+  vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 async function renderAppAt(path) {
@@ -273,7 +278,7 @@ describe("contact form", () => {
   it("submits successfully and shows a confirmation message", async () => {
     const user = userEvent.setup();
     const trackSpy = vi.spyOn(tracker, "track");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) }));
 
     render(<Contact />);
 
@@ -333,7 +338,7 @@ describe("contact form", () => {
     await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
     expect(screen.getByRole("button", { name: /enviando/i })).toBeDisabled();
-    resolveRequest({ ok: true });
+    resolveRequest({ ok: true, json: async () => ({ status: "received" }) });
     expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
     expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeEnabled();
   });
@@ -359,7 +364,7 @@ describe("contact form", () => {
 
   it("clears the form fields after a successful submission", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) }));
     render(<Contact />);
 
     await user.type(screen.getByLabelText(/^nome/i), "Luca");

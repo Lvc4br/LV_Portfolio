@@ -19,6 +19,7 @@ export default function Footer() {
           <a href="https://github.com/Lvc4br" onClick={() => tracker.track("github_click")} target="_blank" rel="noreferrer">GITHUB ↗</a>
           <a href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">LINKEDIN ↗</a>
           <a href="https://www.behance.net/Toniolo_Luca" onClick={() => tracker.track("behance_click")} target="_blank" rel="noreferrer">BEHANCE ↗</a>
+          <Link to="/curriculo">CV ↗</Link>
         </nav>
       </div>
     </footer>

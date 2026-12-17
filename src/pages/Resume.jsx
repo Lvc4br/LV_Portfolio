@@ -113,10 +113,10 @@ export default function Resume() {
               <p className="resume-page__role">Desenvolvimento de Sistemas | Python | Inteligência Artificial | Produção 3D</p>
             </div>
             <button className="button button--solid resume-page__print" type="button" onClick={() => window.print()}>
-              Salvar currículo em PDF ↗
+              Baixar currículo em PDF ↗
             </button>
           </div>
-          <p className="resume-page__muted">Na janela de impressão, selecione “Salvar como PDF” para baixar uma cópia do currículo.</p>
+          <p className="resume-page__muted">O botão abre a janela de impressão do navegador. Selecione “Salvar como PDF” para gerar uma cópia do currículo.</p>
           <p className="resume-page__contact">São Paulo – SP · (11) 95968-5911 · <a href="mailto:lucatoniolo.br@gmail.com">lucatoniolo.br@gmail.com</a></p>
           <div className="resume-page__links">
             <a href="https://linkedin.com/in/luca-toniolo" target="_blank" rel="noreferrer">LinkedIn ↗</a>
@@ -130,7 +130,7 @@ export default function Resume() {
 
         <section className="resume-page__section">
           <h2>Objetivo profissional</h2>
-          <p>Busco estágio ou vaga de aprendiz em tecnologia e desenvolvimento de sistemas (back-end, front-end e automações com apoio de Inteligência Artificial), unindo programação e produção 3D. Atuo como aprendiz na EGT Engenharia, desenvolvendo softwares em Python para automatizar tarefas e gerenciar dados. Tenho Python intermediário, lógica de programação, SQL, Pacote Office avançado e 8 anos de formação autodidata em produção 3D.</p>
+          <p>Busco oportunidade profissional em desenvolvimento de sistemas, automação e IA aplicada, integrando programação e computação gráfica 3D/Technical Art. Atualmente atuo como Aprendiz de Desenvolvimento de Sistemas na EGT Engenharia, desenvolvendo soluções em Python para automatizar tarefas e gerenciar dados. Tenho conhecimentos em Python, SQL/PostgreSQL, desenvolvimento web e Blender, além de projetos próprios em software e visualização 3D.</p>
         </section>
 
         <section className="resume-page__section">
