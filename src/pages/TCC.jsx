@@ -10,7 +10,7 @@ export default function TCC() {
         <p className="eyebrow">ETEC / Desenvolvimento de Sistemas</p>
         <p className="journey-status">Tema proposto · Aprovação acadêmica pendente</p>
         <h1 className="section-title">Um ecossistema<br />em <em>construção.</em></h1>
-        <p className="section-copy">A equipe propôs o tema “Ecossistema Digital de Gestão, Inovação e Conexão Educacional: NSA 2.0 e Portal CPS”. A proposta reúne uma plataforma para gestão e acompanhamento escolar e um portal público para apresentar unidades, projetos, portfólios e iniciativas educacionais. A aprovação formal da ETEC, a orientação, o calendário e o escopo final ainda dependem de validação.</p>
+        <p className="section-copy">A equipe propôs o tema “Ecossistema Digital de Gestão, Inovação e Conexão Educacional: NSA 2.0 e Portal CPS”. O trabalho está organizado em dois componentes: o Portal CPS Web, cujo repositório já existe e está em desenvolvimento na organização Lab Técnico ETEC, e o NSA 2.0 — Em breve. A concepção do segundo componente está prevista para o próximo ano; não há implementação a apresentar neste momento. A aprovação formal da ETEC, a orientação, o calendário e o escopo final ainda dependem de validação.</p>
         <div className="tcc-facts">
           <div><span>Instituição</span><strong>ETEC de Itaquera</strong></div>
           <div><span>Curso</span><strong>Técnico em Desenvolvimento de Sistemas</strong></div>
