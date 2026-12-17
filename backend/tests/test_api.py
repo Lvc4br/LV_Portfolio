@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import uuid
 
@@ -1402,3 +1403,42 @@ def test_admin_mfa_recovery_codes_rotate_only_after_fresh_totp_proof(monkeypatch
         db.rollback()
         _remove_test_admin_mfa()
         db.close()
+
+
+def test_upload_rejects_glb_over_configured_complexity_budget(monkeypatch):
+    global _admin_token
+    _admin_token = None
+    asset = create_asset(f"Complexity Budget {uuid.uuid4().hex[:8]}")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    monkeypatch.setenv("MAX_MODEL_NODES", "1")
+    document = {
+        "asset": {"version": "2.0"},
+        "nodes": [{}, {}],
+    }
+    response = upload_version(
+        asset.json()["id"],
+        version.json()["id"],
+        make_glb(json.dumps(document)),
+    )
+    assert response.status_code == 413
+    assert response.json()["detail"] == "Modelo excede o limite estrutural: nodes"
+    assert fake.objects == {}
+
+
+def test_upload_rejects_invalid_glb_complexity_collection():
+    global _admin_token
+    _admin_token = None
+    asset = create_asset(f"Invalid Complexity Collection {uuid.uuid4().hex[:8]}")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    document = {"asset": {"version": "2.0"}, "nodes": {}}
+    response = upload_version(
+        asset.json()["id"],
+        version.json()["id"],
+        make_glb(json.dumps(document)),
+    )
+    assert response.status_code == 422
+    assert fake.objects == {}
