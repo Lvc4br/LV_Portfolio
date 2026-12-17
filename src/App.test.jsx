@@ -39,7 +39,7 @@ describe("portfolio navigation", () => {
     await renderAppAt("/");
 
     await user.click(screen.getByRole("link", { name: "Ver todos os projetos" }));
-    await screen.findByRole("heading", { name: (_, element) => element?.tagName === "H1" && /A practice\s*in progress\./i.test(element.textContent) });
+    await screen.findByRole("heading", { name: (_, element) => element?.tagName === "H1" && /Uma prática\s*em evolução\.//i.test(element.textContent) });
 
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: "instant" });
     scrollTo.mockRestore();
@@ -95,8 +95,7 @@ describe("portfolio navigation", () => {
     ["/work/code/nexo-analytics", "Nexo Analytics", "Fluxo de telemetria", "API FastAPI"],
     ["/work/code/java-lab", "Java Lab", "Fluxo de execução Java", "Judge0 CE"],
     ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura do núcleo financeiro", "PostgreSQL / Neon"],
-    ["/work/code/tcc-etec", "Ecossistema Digital NSA 2.0 + Portal CPS", "Ecossistema acadêmico", "NSA 2.0"],
-    ["/work/code/nsa-2", "NSA 2.0 — Protótipo Acadêmico", "Protótipo NSA 2.0", "AuthContext"],
+    ["/work/code/tcc-etec", "TCC", "Arquitetura do TCC", "NSA 2.0"],
     ["/work/code/portal-cps-web", "Portal CPS Web", "Arquitetura Portal CPS", "FastAPI"],
     ["/work/code/engineering-platform", "Engineering Platform", "Marcos de engenharia", "M3"],
     ["/work/code/collaboration-platform", "Collaboration Platform", "Fundação de colaboração", "Protocolo"],
