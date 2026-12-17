@@ -1,5 +1,7 @@
 import "../styles/resume.css";
 
+const BASE_PATH = import.meta.env.BASE_URL;
+
 const groups = [
   {
     title: "Programação e dados",
@@ -98,14 +100,14 @@ export default function Resume() {
           <div className="resume-page__heading">
             <div>
               <h1 className="section-title">Luca Toniolo</h1>
-              <p className="resume-page__role">Desenvolvimento de Sistemas | Python | Inteligência Artificial | Produção 3D</p>
+              <p className="resume-page__role">Computação Gráfica 3D | Technical Art | Desenvolvimento de Software</p>
             </div>
             <button className="button button--solid resume-page__print" type="button" onClick={() => window.print()}>
               Baixar currículo em PDF ↗
             </button>
           </div>
           <p className="resume-page__muted">O botão abre a janela de impressão do navegador. Selecione “Salvar como PDF” para gerar uma cópia do currículo.</p>
-          <p className="resume-page__contact">São Paulo – SP · (11) 95968-5911 · <a href="mailto:lucatoniolo.br@gmail.com">lucatoniolo.br@gmail.com</a></p>
+          <p className="resume-page__contact">São Paulo – SP · <a href={`${BASE_PATH}contact`}>Contato pelo formulário do portfólio ↗</a></p>
           <div className="resume-page__links">
             <a href="https://linkedin.com/in/luca-toniolo" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             <a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a>
