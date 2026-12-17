@@ -106,13 +106,13 @@ export default function Work() {
             ))}
           </div>
           <label className="work-status-filter">
-            <span className="sr-only">Filter by project type</span>
+            <span className="sr-only">Filtrar por tipo de projeto</span>
             <select value={activeTier} onChange={(event) => setActiveTier(event.target.value)}>
               {tierOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label>
           <label className="work-status-filter">
-            <span className="sr-only">Filter by project state</span>
+            <span className="sr-only">Filtrar por estado do projeto</span>
             <select value={activeStatus} onChange={(event) => setActiveStatus(event.target.value)}>
               {statusOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
