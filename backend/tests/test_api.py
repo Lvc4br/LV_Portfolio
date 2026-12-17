@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import uuid
 
@@ -1417,7 +1418,7 @@ def test_upload_rejects_glb_over_configured_complexity_budget(monkeypatch):
     response = upload_version(
         asset.json()["id"],
         version.json()["id"],
-        make_glb(__import__("json").dumps(document)),
+        make_glb(json.dumps(document)),
     )
     assert response.status_code == 413
     assert response.json()["detail"] == "Modelo excede o limite estrutural: nodes"
