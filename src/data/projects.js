@@ -528,25 +528,24 @@ public class A1 {
     id: "tcc-etec",
     portfolioTier: "flagship",
     number: "10",
-    title: "Ecossistema Digital NSA 2.0 + Portal CPS",
+    title: "TCC — Portal CPS + NSA 2.0 (em breve)",
     category: "Code",
     area: "code",
-    status: "Planned",
+    status: "In progress",
     tools: ["React", "Vite", "JavaScript", "FastAPI"],
-    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/lab-central/tree/main/projetos/tcc-etec",
-    repositoryLabel: "Ver proposta e arquitetura do TCC",
-    description: "Estudo de caso acadêmico do TCC integrado NSA 2.0 + Portal CPS, documentado pela organização Lab Técnico ETEC. A proposta e seus componentes estão em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC. O protótipo pessoal independente de NSA 2.0 não integra este case.",
-    visualLabel: "Estudo de caso acadêmico · Proposta integrada",
+    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
+    repositoryLabel: "Ver repositório do Portal CPS",
+    description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O repositório do NSA 2.0 ainda não existe; sua concepção está prevista para o próximo ano e, por enquanto, fica indicado apenas como Em breve.",
+    visualLabel: "TCC · Portal CPS em desenvolvimento · NSA 2.0 em breve",
     visual: "visual--tool",
     caseStudy: [
-      { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
-      { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
-      { title: "Registros da organização", description: "O case reúne a documentação da proposta integrada no repositório Lab-Tecnico-Etec/lab-central e o projeto Portal CPS Web na organização, com frontend React/Vite e backend FastAPI em desenvolvimento. O protótipo pessoal NSA 2.0 de outro repositório não é exibido, vinculado ou tratado como entrega do TCC." },
-      { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
+      { title: "Estrutura do TCC", description: "O trabalho será composto por dois repositórios independentes na organização Lab-Tecnico-Etec: um para o Portal CPS, desenvolvido como aplicação web, e outro para o NSA 2.0, cuja concepção está prevista para o próximo ano." },
+      { title: "Componente em desenvolvimento", description: "O Portal-CPS-Web é o repositório atualmente existente e em desenvolvimento. Ele concentra o componente web do CPS." },
+      { title: "Segundo componente", description: "NSA 2.0 — Em breve. O repositório ainda não existe e não há implementação, interface, executável, versão web ou funcionalidades a apresentar." },
+      { title: "Integração futura", description: "Os dois componentes serão integrados no contexto do TCC quando o desenvolvimento do segundo repositório começar. Esta página não apresenta essa integração como concluída." }
     ],
   },
 
-  {
     id: "nexo-analytics",
     portfolioTier: "flagship",
     number: "12",
@@ -630,27 +629,6 @@ public class A1 {
   },
 
 
-  {
-    id: "portal-cps-web",
-    portfolioTier: "flagship",
-    number: "22",
-    title: "Portal CPS Web",
-    category: "Code",
-    area: "code",
-    status: "In progress",
-    tools: ["React", "Vite", "JavaScript", "CSS", "FastAPI", "SQLAlchemy", "Alembic"],
-    repositoryUrl: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
-    repositoryLabel: "Ver implementação no GitHub",
-    description: "Protótipo acadêmico independente de portal público para descoberta e apresentação de projetos, unidades, eventos e oportunidades. O repositório já reúne frontend React/Vite, API FastAPI e conteúdo demonstrativo; autenticação editorial e integração institucional ainda não existem.",
-    visualLabel: "React · FastAPI · Protótipo acadêmico",
-    visual: "visual--tool",
-    caseStudy: [
-      { title: "Objetivo", description: "Criar uma experiência web pública, responsiva e acessível para apresentar projetos, portfólios e iniciativas de inovação relacionadas ao ensino técnico." },
-      { title: "Arquitetura existente", description: "O blueprint documenta frontend React/Vite/JavaScript/CSS, backend FastAPI, SQLAlchemy, Alembic e banco SQLite local com PostgreSQL configurável. O frontend consome API HTTP e não acessa o banco diretamente." },
-      { title: "Estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
-      { title: "Limites", description: "Ainda não há painel editorial, autenticação, gestão de permissões ou integração institucional. O projeto é acadêmico independente e não representa produto oficial, parceria ou aprovação do Centro Paula Souza." }
-    ]
-  },
   {
     id: "engineering-platform",
     portfolioTier: "flagship",
