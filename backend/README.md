@@ -180,3 +180,14 @@ Configuração privada no serviço `admin-api`:
 - `MAX_MODEL_UPLOAD_BYTES` (padrão 100 MiB)
 
 A autenticação OCI usa Instance Principals na VM. Não configure API keys OCI no .env. Nunca habilite leitura pública no bucket de ingestão. O endpoint de upload é acessível somente pela API administrativa via túnel SSH. O limite de bytes é aplicado pelo backend; a API pública/Nginx não expõe essa rota.
+
+
+### Rotação de códigos de recuperação MFA
+
+Em uma sessão operacional confiável, com acesso ao banco administrativo e ao segredo MFA, gere um arquivo novo e exclusivo após fornecer um TOTP fresco:
+
+```bash
+python -m app.provision_mfa --rotate-recovery-codes /secure/path/admin-mfa-recovery-codes.json --totp-code 123456
+```
+
+A operação exige MFA já ativo, bloqueia a credencial durante a rotação, rejeita reutilização do mesmo passo TOTP, substitui todos os códigos antigos em uma única transação, revoga as sessões administrativas ativas e registra evento de auditoria sem incluir os códigos. O arquivo é criado sem sobrescrever destino existente e com permissão restrita. Se a transação falhar, o arquivo recém-criado é removido. A rotação não troca o segredo TOTP; perda do autenticador exige procedimento de recuperação operacional separado.
