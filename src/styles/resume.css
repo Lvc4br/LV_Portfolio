@@ -76,6 +76,7 @@
 }
 .resume-page__section > ul {
   padding-left: 20px;
+  list-style: disc;
 }
 .resume-page__skills {
   display: grid;
@@ -98,6 +99,7 @@
 .resume-page__skill ul {
   margin: 0;
   padding-left: 17px;
+  list-style: disc;
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.7;
@@ -151,6 +153,7 @@
   }
   .nav,
   .footer,
+  .skip-link,
   .resume-page__print,
   .resume-page__header > .eyebrow,
   .resume-page__header > .resume-page__muted {
