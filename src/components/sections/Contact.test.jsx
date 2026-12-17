@@ -63,6 +63,7 @@ describe("Contact form", () => {
     render(<Contact />);
     expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeDisabled();
     expect(screen.getByText(/nenhum dado será enviado a terceiros/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /linkedin para solicitar um canal alternativo de contato/i })).toHaveAttribute("href", "https://www.linkedin.com/in/luca-toniolo/");
     expect(fetch).not.toHaveBeenCalled();
   });
 });
