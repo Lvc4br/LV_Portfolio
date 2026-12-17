@@ -191,3 +191,23 @@ python -m app.provision_mfa --rotate-recovery-codes /secure/path/admin-mfa-recov
 ```
 
 A operação exige MFA já ativo, bloqueia a credencial durante a rotação, rejeita reutilização do mesmo passo TOTP, substitui todos os códigos antigos em uma única transação, revoga as sessões administrativas ativas e registra evento de auditoria sem incluir os códigos. O arquivo é criado sem sobrescrever destino existente e com permissão restrita. Se a transação falhar, o arquivo recém-criado é removido. A rotação não troca o segredo TOTP; perda do autenticador exige procedimento de recuperação operacional separado.
+
+
+### Orçamento estrutural para uploads GLB
+
+Além do limite de bytes (`MAX_MODEL_UPLOAD_BYTES`, padrão 100 MiB), o upload valida limites estruturais do JSON glTF antes de enviar o arquivo ao armazenamento. Os limites são configuráveis no ambiente privado da Admin API:
+
+| Variável | Padrão |
+| --- | ---: |
+| `MAX_MODEL_NODES` | 5.000 |
+| `MAX_MODEL_MESHES` | 500 |
+| `MAX_MODEL_PRIMITIVES` | 2.000 |
+| `MAX_MODEL_ACCESSORS` | 5.000 |
+| `MAX_MODEL_ACCESSOR_ELEMENTS` | 50.000.000 |
+| `MAX_MODEL_MATERIALS` | 1.000 |
+| `MAX_MODEL_TEXTURES` | 512 |
+| `MAX_MODEL_IMAGES` | 512 |
+| `MAX_MODEL_BUFFER_VIEWS` | 10.000 |
+| `MAX_MODEL_ANIMATIONS` | 250 |
+
+Um limite estrutural excedido retorna HTTP 413; coleções malformadas continuam sendo rejeitadas como GLB inválido (HTTP 422). Valores de configuração ausentes usam os padrões acima; valores inválidos ou menores que 1 impedem o processamento com erro de configuração. Os padrões são um orçamento inicial de segurança, não uma certificação de compatibilidade com todo acervo artístico. Devem ser calibrados com modelos reais antes da ativação em produção. A validação ainda não decodifica imagens nem substitui inspeção/renderização isolada do conteúdo 3D.
