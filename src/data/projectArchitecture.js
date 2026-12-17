@@ -46,25 +46,13 @@ export const architectureByProject = {
   },
 
   "tcc-etec": {
-    title: "Arquitetura do TCC",
-    status: "Tema proposto · Aprovação acadêmica pendente",
-    note: "Proposta de ecossistema com NSA 2.0 e Portal CPS. Não representa integração oficial nem implantação institucional.",
+    title: "Estrutura do TCC",
+    status: "Portal CPS em desenvolvimento · NSA 2.0 em breve",
+    note: "O TCC possui dois repositórios previstos na organização. Apenas o Portal CPS Web existe e está em desenvolvimento. O repositório do NSA 2.0 ainda não existe; sua concepção está prevista para o próximo ano.",
     nodes: [
-      { title: "NSA 2.0", detail: "Componente proposto para gestão e acompanhamento escolar" },
-      { title: "Portal CPS", detail: "Componente proposto para descoberta e conexão educacional" },
-      { title: "Integração", detail: "Contratos de API a validar" },
-      { title: "Governança", detail: "Validação acadêmica, privacidade e autorizações pendentes" }
-    ]
-  },
-  "portal-cps-web": {
-    title: "Arquitetura Portal CPS",
-    status: "Protótipo em desenvolvimento",
-    note: "Arquitetura documentada no blueprint. Dados fictícios, API somente leitura e sem autenticação editorial.",
-    nodes: [
-      { title: "React + Vite", detail: "Interface pública" },
-      { title: "FastAPI", detail: "API HTTP de leitura" },
-      { title: "SQLAlchemy / Alembic", detail: "Acesso e evolução de dados" },
-      { title: "SQLite / PostgreSQL", detail: "SQLite local; PostgreSQL configurável" }
+      { title: "Portal CPS Web", detail: "Componente web atualmente em desenvolvimento" },
+      { title: "NSA 2.0 — Em breve", detail: "Repositório ainda não criado; sem implementação" },
+      { title: "Integração futura", detail: "Prevista para depois do desenvolvimento dos dois componentes" }
     ]
   },
   "engineering-platform": {

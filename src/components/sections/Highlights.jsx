@@ -44,7 +44,7 @@ export default function Highlights() {
             </div>
             <Link to={`/work/${featured.area}/${featured.id}`} className="featured-case__link">
               <div className="featured-case__image">
-                {featured.image ? <img src={featured.image} alt={featured.imageAlt || featured.title} loading="lazy" /> : <div className="featured-case__placeholder">NSA 2.0 / PORTAL CPS</div>}
+                {featured.image ? <img src={featured.image} alt={featured.imageAlt || featured.title} loading="lazy" /> : <div className="featured-case__placeholder">PORTAL CPS / NSA 2.0 EM BREVE</div>}
                 <span>TCC / 01</span>
               </div>
               <div className="featured-case__copy">
