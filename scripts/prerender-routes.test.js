@@ -127,7 +127,7 @@ describe("dynamic project prerendering", () => {
       expect(sitemap).toContain("https://portfolio.example.test/contact");
       await expect(readFile(join(cwd, "dist", "about", "index.html"), "utf8")).resolves.toContain("<title>Sobre — Luca Toniolo | LV Digital Works</title>");
       await expect(readFile(join(cwd, "dist", "contact", "index.html"), "utf8")).resolves.toContain("<title>Contato — Luca Toniolo | LV Digital Works</title>");
-      await expect(readFile(join(cwd, "dist", "index.html"), "utf8")).resolves.toContain("<title>LV Digital Works — Luca Toniolo</title>");
+      await expect(readFile(join(cwd, "dist", "index.html"), "utf8")).resolves.toContain("<title>LV Digital Works — Luca Toniolo, Creative Technologist</title>");
     } finally {
       await new Promise((resolve) => server.close(resolve));
       await rm(cwd, { recursive: true, force: true });
