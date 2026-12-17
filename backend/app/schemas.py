@@ -191,6 +191,13 @@ class ContactOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ContactEraseRequest(BaseModel):
+    """Explicit confirmation for irreversible removal of a contact message."""
+
+    model_config = ConfigDict(extra="forbid")
+    confirm: Literal[True]
+
+
 class ModelAssetVersionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     format: Literal["glb"] = "glb"
