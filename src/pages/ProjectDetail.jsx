@@ -198,7 +198,7 @@ export default function ProjectDetail({ area }) {
     project.area === "3d" && { id: "project-model", label: "Visualização 3D" },
     project.video && { id: "project-video", label: "Vídeo" },
     galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
-    hasProjectArchitecture(project.id) && { id: "project-architecture", label: "Arquitetura" },
+    hasProjectArchitecture(project.id) && project.portfolioOrigin !== "professional-confidential" && { id: "project-architecture", label: "Arquitetura" },
     project.caseStudy && { id: "project-story", label: "Processo" },
     technicalBreakdown && { id: "project-breakdown", label: "Leitura técnica" },
     project.codeSample && { id: "project-code", label: "Código" },
@@ -357,7 +357,9 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+          {project.portfolioOrigin !== "professional-confidential" && (
+            <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+          )}
 
           {technicalBreakdown && (
             <section id="project-breakdown" className="project-detail__story" aria-labelledby="project-breakdown-title">
