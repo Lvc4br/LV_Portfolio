@@ -535,13 +535,13 @@ public class A1 {
     tools: ["React", "Vite", "JavaScript", "FastAPI"],
     repositoryUrl: "https://github.com/Lab-Tecnico-Etec/lab-central/tree/main/projetos/tcc-etec",
     repositoryLabel: "Ver proposta e arquitetura do TCC",
-    description: "Proposta de TCC definida pela equipe para dois produtos complementares: NSA 2.0 e Portal CPS. Há protótipos separados em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC.",
-    visualLabel: "Proposta acadêmica · Protótipos",
+    description: "Estudo de caso acadêmico do TCC integrado NSA 2.0 + Portal CPS, documentado pela organização Lab Técnico ETEC. A proposta e seus componentes estão em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC. O protótipo pessoal independente de NSA 2.0 não integra este case.",
+    visualLabel: "Estudo de caso acadêmico · Proposta integrada",
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
       { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
-      { title: "Protótipos existentes", description: "O NSA 2.0 possui um protótipo React/Vite com dados simulados. O Portal CPS tem um repositório independente com frontend React/Vite e backend FastAPI, rotas públicas iniciais e conteúdo demonstrativo somente leitura." },
+      { title: "Registros da organização", description: "O case reúne a documentação da proposta integrada no repositório Lab-Tecnico-Etec/lab-central e o projeto Portal CPS Web na organização, com frontend React/Vite e backend FastAPI em desenvolvimento. O protótipo pessoal NSA 2.0 de outro repositório não é exibido, vinculado ou tratado como entrega do TCC." },
       { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
     ],
   },
