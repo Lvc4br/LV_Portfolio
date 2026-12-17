@@ -45,6 +45,15 @@ describe("portfolio navigation", () => {
     scrollTo.mockRestore();
   });
 
+  it("shows the CV with the portfolio contact form instead of publishing direct contact details", async () => {
+    await renderAppAt("/curriculo");
+
+    expect(screen.getByRole("heading", { name: "Luca Toniolo" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /contato pelo formulário do portfólio/i })).toHaveAttribute("href", "/contact");
+    expect(screen.queryByText(/lucatoniolo\.br@gmail\.com/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/95968-5911/)).not.toBeInTheDocument();
+  });
+
   it("renders the programming page at /work/code", async () => {
     await renderAppAt("/work/code");
 
