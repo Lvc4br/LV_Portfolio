@@ -6,9 +6,9 @@ import About from "./About.jsx";
 describe("home about statement", () => {
   it("introduces the individual practice and links to the editorial About and Contact pages", () => {
     render(<MemoryRouter><About /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /curious about the image.*precise about the system/i })).toBeInTheDocument();
-    expect(screen.getByText(/individual creative technologist/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /more about luca/i })).toHaveAttribute("href", "/about");
-    expect(screen.getByRole("link", { name: /start a conversation/i })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("heading", { name: /curioso com a imagem.*preciso com o sistema/i })).toBeInTheDocument();
+    expect(screen.getByText(/criador independente/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /mais sobre luca/i })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: /iniciar uma conversa/i })).toHaveAttribute("href", "/contact");
   });
 });
