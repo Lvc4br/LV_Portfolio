@@ -102,6 +102,7 @@ API privada (somente túnel SSH; Bearer obrigatório nas operações administrat
 - POST `/api/v1/admin/token` (senha + TOTP ou código de recuperação após ativação MFA)
 - CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions`, `PUT /api/v1/admin/models/{id}/versions/{version_id}/upload` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
 - Consulta e atualização de status de mensagens.
+- Consulta privada e paginada do feed de auditoria em `GET /api/v1/admin/audit`, com filtros por tipo de evento e entidade; a resposta contém apenas metadados operacionais.
 - Exclusão administrativa individual de mensagens mediante confirmação explícita; a operação registra evento de auditoria sem copiar nome, e-mail, assunto ou conteúdo para o log.
 - A exclusão é manual e sob demanda. Não existe prazo de retenção automática definido ou job de expurgo; a política e o prazo precisam ser aprovados antes de automatização.
 

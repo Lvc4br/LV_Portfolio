@@ -191,6 +191,18 @@ class ContactOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AdminAuditEventOut(BaseModel):
+    id: int
+    event_type: str
+    entity_type: str | None
+    entity_id: int | None
+    admin_subject: str | None
+    session_id: int | None
+    outcome: str
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ContactEraseRequest(BaseModel):
     """Explicit confirmation for irreversible removal of a contact message."""
 

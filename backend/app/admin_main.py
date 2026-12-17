@@ -437,6 +437,35 @@ def erase_contact_message(
     return {"status": "erased"}
 
 
+@app.get(
+    "/api/v1/admin/audit",
+    response_model=list[schemas.AdminAuditEventOut],
+    dependencies=[Depends(current_admin)],
+)
+def admin_audit_events(
+    event_type: str | None = None,
+    entity_type: str | None = None,
+    entity_id: int | None = None,
+    limit: int = 50,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+):
+    """Read-only, paginated audit feed; never returns contact-message contents."""
+    limit = min(max(limit, 1), 100)
+    offset = max(offset, 0)
+    query = db.query(models.AdminAuditEvent)
+    if event_type and event_type.strip():
+        query = query.filter(models.AdminAuditEvent.event_type == event_type.strip()[:80])
+    if entity_type and entity_type.strip():
+        query = query.filter(models.AdminAuditEvent.entity_type == entity_type.strip()[:40])
+    if entity_id is not None:
+        query = query.filter(models.AdminAuditEvent.entity_id == entity_id)
+    return query.order_by(
+        models.AdminAuditEvent.created_at.desc(),
+        models.AdminAuditEvent.id.desc(),
+    ).offset(offset).limit(limit).all()
+
+
 @app.get("/api/v1/admin/messages/summary", dependencies=[Depends(current_admin)])
 def admin_message_summary(db: Session = Depends(get_db)):
     from sqlalchemy import func
