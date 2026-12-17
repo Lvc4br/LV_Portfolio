@@ -48,7 +48,7 @@ export default function Highlights() {
                 <span>TCC / 01</span>
               </div>
               <div className="featured-case__copy">
-                <div><p className="eyebrow">{featured.category} / {featured.status}</p><h2>{ptBRProjectContent[featured.id]?.title || featured.title}</h2></div>
+                <div><p className="eyebrow">{featured.category === "Code" ? "Programação" : featured.category} / Proposta</p><h2>{ptBRProjectContent[featured.id]?.title || featured.title}</h2></div>
                 <div><p>{ptBRProjectContent[featured.id]?.description || featured.description}</p><span className="featured-case__cta">Ver TCC <b aria-hidden="true">↗</b></span></div>
               </div>
             </Link>
