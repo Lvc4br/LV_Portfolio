@@ -233,7 +233,7 @@ export default function ProjectDetail({ area }) {
             <p className="project-detail__notice">{project.galleryNotice}</p>
           )}
 
-          {(project.prototypeFile || project.demoUrl || project.repositoryUrl) && (
+          {(project.prototypeFile || project.demoUrl || project.repositoryUrl || project.repositoryLinks?.length) && (
             <div className="project-detail__actions">
               {project.prototypeFile && (
                 <a
@@ -268,6 +268,18 @@ export default function ProjectDetail({ area }) {
                   {project.repositoryLabel ?? "Ver código-fonte e créditos da equipe"} ↗
                 </a>
               )}
+              {project.repositoryLinks?.map((repository) => (
+                <a
+                  className="button"
+                  key={repository.url}
+                  href={repository.url}
+                  onClick={() => tracker.track("source_click")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {repository.label} · {repository.status} ↗
+                </a>
+              ))}
             </div>
           )}
 
