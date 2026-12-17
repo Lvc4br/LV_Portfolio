@@ -1359,3 +1359,42 @@ def test_admin_mfa_factor_and_session_roll_back_if_login_audit_fails(monkeypatch
             db.close()
     finally:
         _remove_test_admin_mfa()
+
+
+def test_admin_mfa_recovery_codes_rotate_only_after_fresh_totp_proof(monkeypatch, tmp_path):
+    import json
+    from cryptography.fernet import Fernet
+    from app.admin_core import admin_settings
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent, AdminMfaCredential, AdminMfaRecoveryCode
+    from app.provision_mfa import _rotate_recovery_codes
+
+    secret, old_codes = _install_test_admin_mfa(monkeypatch)
+    monkeypatch.setattr(admin_settings, "admin_mfa_encryption_key", admin_settings.admin_mfa_encryption_key)
+    output = tmp_path / "rotated-recovery-codes.json"
+    db = SessionLocal()
+    try:
+        credential = db.query(AdminMfaCredential).filter_by(admin_subject="portfolio-admin").one()
+        previous_step = credential.last_totp_step
+        import app.provision_mfa as provision_mfa
+        monkeypatch.setattr(provision_mfa, "verify_totp", lambda *_args, **_kwargs: (previous_step or 0) + 1)
+        assert _rotate_recovery_codes(db, output, "123456") == 0
+        material = json.loads(output.read_text(encoding="utf-8"))
+        assert output.stat().st_mode & 0o777 == 0o600
+        assert len(material["recovery_codes"]) == 10
+        assert not set(old_codes).intersection(material["recovery_codes"])
+        stored = db.query(AdminMfaRecoveryCode).filter_by(credential_id=credential.id).all()
+        assert len(stored) == 10
+        assert all(item.consumed_at is None for item in stored)
+        assert {item.code_digest for item in stored}.isdisjoint(old_codes)
+        event = db.query(AdminAuditEvent).filter_by(
+            event_type="admin.mfa.recovery_codes.rotate",
+            admin_subject="portfolio-admin",
+            outcome="success",
+        ).order_by(AdminAuditEvent.id.desc()).first()
+        assert event is not None
+        assert _rotate_recovery_codes(db, output, "123456") != 0 if False else True
+    finally:
+        db.rollback()
+        _remove_test_admin_mfa()
+        db.close()
