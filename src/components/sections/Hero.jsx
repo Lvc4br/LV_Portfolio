@@ -4,10 +4,10 @@ import { projects } from "../../data/projects.js";
 import tracker from "../../lib/analytics.js";
 
 const slides = [
-  { id: "planetary-scene", label: "Planetary Scene", discipline: "3D STUDY / LIGHT · SCALE · COMPOSITION", index: "01" },
-  { id: "atem-mini-pro", label: "ATEM Mini Pro", discipline: "PRODUCT VISUALIZATION / FORM · MATERIAL", index: "02" },
-  { id: "laser-study", label: "Laser Interaction Study", discipline: "TECHNICAL ART / LIGHT · MOVEMENT", index: "03" },
-  { id: "handheld-console", label: "Playdate Console", discipline: "3D PRODUCT STUDY / MODELING · PRESENTATION", index: "04" },
+  { id: "planetary-scene", label: "Cena Planetária", discipline: "ESTUDO 3D / LUZ · ESCALA · COMPOSIÇÃO", index: "01" },
+  { id: "atem-mini-pro", label: "ATEM Mini Pro", discipline: "VISUALIZAÇÃO DE PRODUTO / FORMA · MATERIAL", index: "02" },
+  { id: "laser-study", label: "Estudo de Interação com Laser", discipline: "TECHNICAL ART / LUZ · MOVIMENTO", index: "03" },
+  { id: "handheld-console", label: "Playdate Console", discipline: "ESTUDO DE PRODUTO 3D / MODELAGEM · APRESENTAÇÃO", index: "04" },
 ];
 
 export default function Hero() {
@@ -41,35 +41,35 @@ export default function Hero() {
       <div className="atelier-hero__background-shade" aria-hidden="true" />
       <div className="container atelier-hero__background-content">
         <div className="atelier-hero__copy">
-          <p className="eyebrow">Independent creative technologist · Luca Toniolo</p>
-          <h1 id="hero-title">I build digital experiences through <em>art &amp; engineering.</em></h1>
+          <p className="eyebrow">Criador independente de experiências digitais · Luca Toniolo</p>
+          <h1 id="hero-title">Crio experiências digitais por meio da <em>arte e da engenharia.</em></h1>
           <p className="hero__lead" lang="pt-BR">
             Conecto computação gráfica, criação visual e desenvolvimento de software para transformar ideias em experiências digitais.
           </p>
           <div className="atelier-hero__actions">
-            <Link className="button button--solid" to="/work">Explore selected work <span aria-hidden="true">↗</span></Link>
-            <Link className="button" to="/about">About the practice <span aria-hidden="true">→</span></Link>
+            <Link className="button button--solid" to="/work">Explorar projetos <span aria-hidden="true">↗</span></Link>
+            <Link className="button" to="/about">Sobre meu trabalho <span aria-hidden="true">→</span></Link>
             <a className="hero-linkedin" href="https://www.linkedin.com/in/luca-toniolo/" onClick={() => tracker.track("linkedin_click")} target="_blank" rel="noreferrer">LinkedIn ↗</a>
           </div>
           <div className="atelier-hero__disciplines" aria-label="Areas of practice">
-            <span>3D &amp; visual creation</span><span>Technical Art</span><span>Software development</span>
+            <span>3D &amp; criação visual</span><span>Technical Art</span><span>Desenvolvimento de software</span>
           </div>
         </div>
         <div className="atelier-hero__background-index" aria-live="polite">
           <div className="atelier-hero__background-caption">
-            <span className="eyebrow">SELECTED STUDY / {activeSlide.index}</span>
+            <span className="eyebrow">ESTUDO EM DESTAQUE / {activeSlide.index}</span>
             <strong>{activeSlide.label}</strong>
             <span className="mono">{activeSlide.discipline}</span>
           </div>
-          <div className="atelier-hero__background-controls" role="group" aria-label="Choose a featured visual study">
+          <div className="atelier-hero__background-controls" role="group" aria-label="Escolher estudo visual em destaque">
             {slides.map((slide, index) => (
-              <button key={slide.id} type="button" aria-label={`Show ${slide.label}`} aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)}>
+              <button key={slide.id} type="button" aria-label={`Exibir ${slide.label}`} aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)}>
                 <span>{slide.index}</span>
               </button>
             ))}
           </div>
         </div>
-        <a className="atelier-hero__scroll" href="#featured-work">↓ <span>Scroll to explore</span></a>
+        <a className="atelier-hero__scroll" href="#featured-work">↓ <span>Role para explorar</span></a>
       </div>
     </section>
   );
