@@ -169,28 +169,17 @@ export const ptBRProjectContent = {
     ]
   },
   "tcc-etec": {
-    title: "Ecossistema Digital NSA 2.0 + Portal CPS",
-    description: "Proposta de TCC definida pela equipe para um ecossistema com dois componentes: NSA 2.0 e Portal CPS. O escopo final, a orientação, o calendário e a aprovação formal dependem da ETEC.",
-    visualLabel: "Proposta acadêmica · Protótipos",
+    title: "TCC — Portal CPS + NSA 2.0 (em breve)",
+    description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O repositório do NSA 2.0 ainda não existe; sua concepção está prevista para o próximo ano e, por enquanto, fica indicado apenas como Em breve.",
+    visualLabel: "TCC · Portal CPS em desenvolvimento · NSA 2.0 em breve",
     caseStudy: [
-      { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
-      { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
-      { title: "Registros disponíveis", description: "A organização mantém a documentação da proposta integrada e do escopo inicial. O Portal CPS possui repositório próprio na organização, com frontend React/Vite e backend FastAPI em desenvolvimento. O protótipo pessoal independente de NSA 2.0 não é apresentado como entrega da equipe." },
-      { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
+      { title: "Estrutura do TCC", description: "O trabalho será composto por dois repositórios independentes na organização Lab-Tecnico-Etec: um para o Portal CPS, desenvolvido como aplicação web, e outro para o NSA 2.0, cuja concepção está prevista para o próximo ano." },
+      { title: "Componente em desenvolvimento", description: "O Portal-CPS-Web é o repositório atualmente existente e em desenvolvimento. Ele concentra o componente web do CPS." },
+      { title: "Segundo componente", description: "NSA 2.0 — Em breve. O repositório ainda não existe e não há implementação ou funcionalidades a apresentar." },
+      { title: "Integração futura", description: "Os dois componentes serão integrados no contexto do TCC quando o desenvolvimento do segundo repositório começar. Esta página não apresenta essa integração como concluída." }
     ]
   },
 
-  "portal-cps-web": {
-    title: "Portal CPS Web",
-    description: "Protótipo acadêmico independente de portal público para descoberta e apresentação de projetos, unidades, eventos e oportunidades. O repositório já reúne frontend React/Vite, API FastAPI e conteúdo demonstrativo; autenticação editorial e integração institucional ainda não existem.",
-    visualLabel: "React · FastAPI · Protótipo acadêmico",
-    caseStudy: [
-      { title: "Objetivo", description: "Criar uma experiência web pública, responsiva e acessível para apresentar projetos, portfólios e iniciativas de inovação relacionadas ao ensino técnico." },
-      { title: "Arquitetura existente", description: "O blueprint documenta frontend React/Vite/JavaScript/CSS, backend FastAPI, SQLAlchemy, Alembic e banco SQLite local com PostgreSQL configurável. O frontend consome API HTTP e não acessa o banco diretamente." },
-      { title: "Evidências e estado atual", description: "O repositório registra primeiras rotas públicas para Showcase, unidades, eventos e oportunidades. Os dados atuais são fictícios/demonstrativos e a API pública é somente leitura." },
-      { title: "Limites", description: "Ainda não há painel editorial, autenticação, gestão de permissões ou integração institucional. O projeto é acadêmico independente e não representa produto oficial, parceria ou aprovação do Centro Paula Souza." }
-    ]
-  },
   "nexo-analytics": {
     title: "Nexo Analytics",
     description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions. Esta página documenta o escopo e a arquitetura; não representa uma demonstração pública conectada ao serviço.",
