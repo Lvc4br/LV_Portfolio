@@ -169,14 +169,14 @@ export const ptBRProjectContent = {
     ]
   },
   "tcc-etec": {
-    title: "TCC — Portal CPS + NSA 2.0 (em breve)",
-    description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O segundo componente, NSA 2.0, fica indicado apenas como Em breve, com concepção prevista para o próximo ano.",
-    visualLabel: "TCC · Portal CPS em desenvolvimento · NSA 2.0 em breve",
+    title: "TCC — Ecossistema CPS + NSA 2.0",
+    description: "Trabalho acadêmico colaborativo da organização Lab Técnico ETEC, estruturado em dois repositórios independentes: Portal CPS Web e NSA 2.0. Cada iniciativa mantém escopo, documentação e ciclo de desenvolvimento próprios; a integração no contexto do TCC é futura e não está concluída.",
+    visualLabel: "TCC · Dois repositórios · Desenvolvimento independente",
     caseStudy: [
-      { title: "Estrutura e escopo atual", description: "O trabalho está organizado em dois componentes previstos em repositórios independentes da organização Lab-Tecnico-Etec. Neste momento, o único repositório existente é o Portal-CPS-Web, que está em desenvolvimento. O NSA 2.0 permanece apenas como Em breve; sua concepção está prevista para o próximo ano. A integração entre os componentes ainda não foi realizada." },
-      { title: "Componente em desenvolvimento", description: "O Portal-CPS-Web é o repositório atualmente existente e em desenvolvimento. Ele concentra o componente web do CPS." },
-      { title: "Segundo componente", description: "NSA 2.0 — Em breve." },
-      { title: "Integração futura", description: "Os dois componentes serão integrados no contexto do TCC quando o desenvolvimento do segundo repositório começar. Esta página não apresenta essa integração como concluída." }
+      { title: "Organização do trabalho", description: "O TCC está organizado em dois repositórios separados na organização Lab-Tecnico-Etec: Portal-CPS-Web e NSA. Eles não são subpastas nem um único sistema já integrado." },
+      { title: "CPS — Portal CPS Web", description: "O repositório Portal-CPS-Web contém a preparação do MVP de uma experiência web pública para apresentar projetos, portfólios e iniciativas relacionadas ao ecossistema de ensino técnico. O README ressalta que não é um produto oficial do Centro Paula Souza e que integrações institucionais dependem de autorização." },
+      { title: "NSA 2.0 — Em breve", description: "O repositório NSA mantém a visão, requisitos, jornadas, decisões, arquitetura, riscos e pesquisa para evoluir a experiência do NSA utilizado nas Etecs. O estado atual é de consolidação documental; não há produto implementado ou integração oficial confirmada." },
+      { title: "Integração futura", description: "Os dois projetos poderão compor o trabalho final do TCC, mas permanecem repositórios e iniciativas independentes durante o desenvolvimento. Não apresentar integração, migração de dados ou autorização institucional como concluídas." },
     ]
   },
 
@@ -256,15 +256,14 @@ export const ptBRProjectContent = {
     ]
   },
   "ged-engineering-documents": {
-    title: "GED — Gerenciador de Engenharia e Documentos",
-    description: "Especificação de um aplicativo desktop Windows, local-first, para organizar, pesquisar, analisar e reutilizar documentos e projetos históricos de engenharia. O executável ainda não foi implementado.",
-    visualLabel: "Engineering Data · Especificação",
-    caseStudy: [
-      { title: "Objetivo", description: "Transformar arquivos históricos dispersos em uma base documental local, pesquisável, rastreável e confiável para apoiar engenheiros." },
-      { title: "Produto previsto", description: "A especificação prevê um aplicativo desktop para Windows, com operação offline e futura sincronização opcional. O servidor remoto não é requisito do MVP." },
-      { title: "Estado atual", description: "O repositório contém a especificação inicial. O aplicativo ainda precisa ser implementado, empacotado e validado em máquinas Windows e com arquivos reais." },
-      { title: "Próximo passo", description: "O próximo passo documentado é um MVP vertical com shell Tauri, interface Explorer, sidecar Python, SQLite, indexação de pastas, leitura CSV/PDF e relatório de divergências usando a amostra AB20A." }
-    ]
+    title: "GED — Projeto profissional da EGT Engenharia",
+    description: "Trabalho desenvolvido no contexto profissional da EGT Engenharia. O portfólio registra apenas sua existência, sem divulgar conteúdo interno, código, documentos ou especificações. Não é um produto independente disponível para venda ou licenciamento.",
+    visualLabel: "EGT Engenharia · Projeto profissional · Conteúdo restrito"
+  },
+  "ponte-egt": {
+    title: "Ponte — Projeto profissional da EGT Engenharia",
+    description: "Trabalho desenvolvido no contexto profissional da EGT Engenharia. O portfólio registra apenas sua existência, sem divulgar arquivos, especificações, desenhos, código ou informações internas.",
+    visualLabel: "EGT Engenharia · Projeto profissional · Conteúdo restrito"
   },
   diagnostics: {
     title: "Diagnostics",
