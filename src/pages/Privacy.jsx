@@ -42,10 +42,12 @@ export default function Privacy() {
         <section className="resume-page__section">
           <h2>Responsável pelo tratamento</h2>
           <p>
-            O responsável por este portfólio é Luca Toniolo. Para dúvidas, solicitações
-            ou exercício dos seus direitos sobre dados pessoais, utilize o formulário
-            disponível na página de contato. O formulário será habilitado quando a API
-            própria estiver operacional.
+            O responsável por este portfólio é Luca Toniolo. Quando a API própria estiver
+            operacional, o formulário da página de contato será o canal para dúvidas,
+            solicitações e exercício dos seus direitos. Enquanto o formulário estiver
+            desabilitado, use o perfil público do LinkedIn apenas para solicitar um canal
+            alternativo de atendimento; não envie dados pessoais ou documentos por mensagem
+            nessa plataforma.
           </p>
         </section>
 
@@ -126,11 +128,13 @@ export default function Privacy() {
             Nos termos da legislação aplicável, incluindo a LGPD, você pode solicitar
             confirmação do tratamento, acesso, correção, informação sobre compartilhamento
             e, quando cabível, anonimização, bloqueio, eliminação ou revogação do
-            consentimento. As mensagens serão mantidas pelo período necessário para
-            responder e acompanhar o contato profissional, sendo revistas para exclusão
-            quando deixarem de ser necessárias. Para exercer seus direitos ou solicitar
-            a exclusão, utilize o formulário da página de contato e identifique
-            sua solicitação de privacidade na mensagem.
+            consentimento. Quando o serviço estiver ativo, as mensagens serão mantidas
+            pelo período necessário para responder e acompanhar o contato profissional,
+            sendo revistas para exclusão quando deixarem de ser necessárias. Como o
+            formulário ainda está desabilitado, não há envio de solicitações por ele neste
+            momento. Para solicitar um canal alternativo para exercer seus direitos, entre
+            em contato pelo <a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">perfil público no LinkedIn</a>,
+            sem incluir dados pessoais sensíveis ou documentos na mensagem inicial.
           </p>
         </section>
 

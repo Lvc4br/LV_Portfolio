@@ -11,7 +11,8 @@ afterEach(() => {
 describe("Privacy analytics preference", () => {
   it("documents the portfolio form and does not publish a direct email contact", () => {
     render(<Privacy />);
-    expect(screen.getByText(/formulário será habilitado quando a API própria estiver operacional/i)).toBeInTheDocument();
+    expect(screen.getByText(/enquanto o formulário estiver desabilitado/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /perfil público no linkedin/i })).toHaveAttribute("href", "https://www.linkedin.com/in/luca-toniolo/");
     expect(screen.queryByRole("link", { name: /lucatoniolo\.br@gmail\.com/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Getform/i)).not.toBeInTheDocument();
   });
