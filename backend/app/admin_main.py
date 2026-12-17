@@ -637,6 +637,64 @@ def _validate_glb_file(path: str, total: int, header: bytes) -> None:
                     raise ValueError("Invalid embedded buffer length")
             elif binary_length is not None:
                 raise ValueError("Unexpected GLB binary chunk")
+
+            logical_buffer_length = buffers[0]["byteLength"] if buffers else 0
+            buffer_views = document.get("bufferViews", [])
+            if not isinstance(buffer_views, list):
+                raise ValueError("Invalid bufferViews collection")
+            for buffer_view in buffer_views:
+                if not isinstance(buffer_view, dict):
+                    raise ValueError("Invalid bufferView entry")
+                buffer_index = buffer_view.get("buffer", 0)
+                byte_offset = buffer_view.get("byteOffset", 0)
+                byte_length = buffer_view.get("byteLength")
+                if (
+                    type(buffer_index) is not int
+                    or buffer_index != 0
+                    or type(byte_offset) is not int
+                    or byte_offset < 0
+                    or type(byte_length) is not int
+                    or byte_length <= 0
+                    or byte_offset + byte_length > logical_buffer_length
+                ):
+                    raise ValueError("Invalid bufferView range")
+                byte_stride = buffer_view.get("byteStride")
+                if byte_stride is not None and (
+                    type(byte_stride) is not int
+                    or byte_stride < 4
+                    or byte_stride > 252
+                    or byte_stride % 4 != 0
+                ):
+                    raise ValueError("Invalid bufferView byteStride")
+
+            accessors = document.get("accessors", [])
+            if not isinstance(accessors, list):
+                raise ValueError("Invalid accessors collection")
+            for accessor in accessors:
+                if not isinstance(accessor, dict):
+                    raise ValueError("Invalid accessor entry")
+                buffer_view_index = accessor.get("bufferView")
+                accessor_offset = accessor.get("byteOffset", 0)
+                accessor_count = accessor.get("count")
+                component_type = accessor.get("componentType")
+                accessor_type = accessor.get("type")
+                if (
+                    buffer_view_index is not None
+                    and (
+                        type(buffer_view_index) is not int
+                        or buffer_view_index < 0
+                        or buffer_view_index >= len(buffer_views)
+                    )
+                ):
+                    raise ValueError("Invalid accessor bufferView reference")
+                if type(accessor_offset) is not int or accessor_offset < 0:
+                    raise ValueError("Invalid accessor byteOffset")
+                if type(accessor_count) is not int or accessor_count < 1:
+                    raise ValueError("Invalid accessor count")
+                if component_type not in {5120, 5121, 5122, 5123, 5125, 5126}:
+                    raise ValueError("Invalid accessor componentType")
+                if accessor_type not in {"SCALAR", "VEC2", "VEC3", "VEC4", "MAT2", "MAT3", "MAT4"}:
+                    raise ValueError("Invalid accessor type")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
         raise HTTPException(422, "Estrutura interna do GLB inválida")
 

@@ -211,3 +211,8 @@ Além do limite de bytes (`MAX_MODEL_UPLOAD_BYTES`, padrão 100 MiB), o upload v
 | `MAX_MODEL_ANIMATIONS` | 250 |
 
 Um limite estrutural excedido retorna HTTP 413; coleções malformadas continuam sendo rejeitadas como GLB inválido (HTTP 422). Valores de configuração ausentes usam os padrões acima; valores inválidos ou menores que 1 impedem o processamento com erro de configuração. Os padrões são um orçamento inicial de segurança, não uma certificação de compatibilidade com todo acervo artístico. Devem ser calibrados com modelos reais antes da ativação em produção. A validação ainda não decodifica imagens nem substitui inspeção/renderização isolada do conteúdo 3D.
+
+
+### Validação de referências internas do GLB
+
+A validação estrutural também verifica se cada `bufferView` referencia o buffer embutido permitido e se seu intervalo (`byteOffset + byteLength`) permanece dentro do `byteLength` lógico declarado. O `byteStride`, quando informado, deve respeitar o intervalo de 4 a 252 bytes e alinhamento de 4 bytes. Accessors são verificados quanto ao índice de `bufferView`, offset, contagem, tipo e componente. Referências inválidas são rejeitadas com HTTP 422 antes do armazenamento. Essa verificação é estrutural; não substitui um validador glTF completo nem a análise isolada/renderização do modelo.
