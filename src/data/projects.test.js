@@ -42,6 +42,7 @@ describe("project catalogue integrity", () => {
     });
     expect(projects.find(({ id }) => id === "engineering-platform")?.portfolioTier).toBe("flagship");
     expect(projects.find(({ id }) => id === "tcc-etec")?.portfolioTier).toBe("flagship");
+    expect(projects.find(({ id }) => id === "tcc-etec")?.portfolioOrigin).toBe("academic-team");
     expect(projects.find(({ id }) => id === "collaboration-platform")?.portfolioTier).toBe("tool");
     expect(projects.find(({ id }) => id === "universal-cicd")?.portfolioTier).toBe("tool");
     expect(projects.find(({ id }) => id === "mouse-target")?.portfolioTier).toBe("study");
@@ -128,6 +129,25 @@ describe("project catalogue integrity", () => {
     expect(project.codeSample.language).toBe("PowerShell");
     expect(project.codeSample.code).toContain("-Approve");
     expect(project.codeSample.code).toContain("-TimeoutSeconds");
+  });
+
+  it("keeps EGT professional projects confidential and unavailable for commercial distribution", () => {
+    const ged = projects.find(({ id }) => id === "ged-engineering-documents");
+    const ponte = projects.find(({ id }) => id === "ponte-egt");
+    [ged, ponte].forEach((project) => {
+      expect(project.portfolioOrigin).toBe("professional-confidential");
+      expect(project.repositoryUrl).toBeUndefined();
+      expect(project.demoUrl).toBeUndefined();
+      expect(project.sourceNotice).toMatch(/não oferece o projeto para venda/i);
+    });
+  });
+
+  it("keeps the TCC repositories separate and identifies the NSA as forthcoming", () => {
+    const tcc = projects.find(({ id }) => id === "tcc-etec");
+    expect(tcc.repositoryLinks).toHaveLength(2);
+    expect(tcc.repositoryLinks[0].url).toBe("https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web");
+    expect(tcc.repositoryLinks[1].url).toBe("https://github.com/Lab-Tecnico-Etec/NSA");
+    expect(tcc.repositoryLinks[1].status).toMatch(/Em breve/i);
   });
 
   it("uses unique, URL-safe project identifiers", () => {
