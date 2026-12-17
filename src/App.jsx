@@ -63,7 +63,7 @@ function RouteMetadata() {
       description = "Acompanhamento transparente da etapa preparatória do Trabalho de Conclusão de Curso.";
     } else if (path === "/experience") {
       title = "Experiência profissional — Luca Toniolo";
-      description = "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.";
+      description = "Trajetória profissional e experiência como Aprendiz de Desenvolvimento de Sistemas.";
     } else if (path === "/lab") {
       title = "Laboratório interativo — Luca Toniolo";
       description = "Laboratório de materiais 3D com propriedades físicas interativas renderizadas em Three.js.";
