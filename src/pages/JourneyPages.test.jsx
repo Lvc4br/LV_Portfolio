@@ -32,10 +32,14 @@ describe("portfolio journey pages", () => {
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
   });
 
-  it("does not present the TCC as started or approved", () => {
+  it("does not present the TCC as started or approved or describe the unimplemented NSA 2.0", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
     expect(screen.getByText(/tema proposto.*aprovação acadêmica pendente/i)).toBeInTheDocument();
     expect(screen.getByText(/tema foi escolhido pela equipe como proposta/i)).toBeInTheDocument();
+    expect(screen.getByText(/Portal CPS Web, cujo repositório já existe e está em desenvolvimento/i)).toBeInTheDocument();
+    expect(screen.getByText(/NSA 2.0 — Em breve/i)).toBeInTheDocument();
+    expect(screen.getByText(/não há implementação a apresentar neste momento/i)).toBeInTheDocument();
+    expect(screen.queryByText(/plataforma para gestão e acompanhamento escolar/i)).not.toBeInTheDocument();
   });
 
   it("shows the EGT role and confirmed start date without inventing duties", () => {
