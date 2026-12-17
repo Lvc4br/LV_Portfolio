@@ -48,7 +48,7 @@ export default function InteractiveLab() {
       <section className="section journey-section">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">01 / Material Lab</span>
+            <span className="eyebrow">01 / Laboratório de Materiais</span>
             <div>
               <h2 className="section-title">Superfície e resposta à luz.</h2>
               <p className="section-copy">Rugosidade, metalness, verniz e emissão atualizam a instância de THREE.MeshPhysicalMaterial.</p>
@@ -82,7 +82,7 @@ export default function InteractiveLab() {
       <section className="section journey-section">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">02 / Procedural Geometry</span>
+            <span className="eyebrow">02 / Geometria Procedural</span>
             <div>
               <h2 className="section-title">Forma construída por parâmetros.</h2>
               <p className="section-copy">Gere uma malha toroidal deformada com THREE.BufferGeometry. Os limites dos segmentos protegem o custo da atualização em tempo real.</p>
