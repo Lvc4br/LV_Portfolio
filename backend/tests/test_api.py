@@ -338,6 +338,45 @@ def test_admin_contact_erasure_requires_confirmation_and_writes_minimal_audit():
     assert repeated.status_code == 404
 
 
+def test_admin_audit_feed_is_private_filtered_and_paginated():
+    slug = f"audit-feed-project-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Audit feed test"},
+    )
+    assert created.status_code == 200, created.text
+    project_id = created.json()["id"]
+
+    endpoint = "/api/v1/admin/audit"
+    assert admin_client.get(endpoint).status_code == 401
+
+    response = admin_client.get(
+        endpoint,
+        headers=admin_headers(),
+        params={"event_type": "project.create", "entity_type": "project", "entity_id": project_id},
+    )
+    assert response.status_code == 200, response.text
+    events = response.json()
+    assert len(events) == 1
+    event = events[0]
+    assert event["event_type"] == "project.create"
+    assert event["entity_type"] == "project"
+    assert event["entity_id"] == project_id
+    assert event["admin_subject"] == "portfolio-admin"
+    assert event["outcome"] == "success"
+    assert "message" not in event
+    assert "email" not in event
+
+    paginated = admin_client.get(
+        endpoint,
+        headers=admin_headers(),
+        params={"limit": 1, "offset": 0},
+    )
+    assert paginated.status_code == 200
+    assert len(paginated.json()) <= 1
+
+
 def test_storage_reconciliation_detects_corrupted_public_copy(monkeypatch):
     class IntegrityStorage(FakeStorage):
         def list_bucket_objects(self, *, public=False, page_size=1000):
