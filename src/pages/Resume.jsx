@@ -45,22 +45,10 @@ const programmingProjects = [
 
 
   {
-    name: "Ecossistema Digital NSA 2.0 + Portal CPS (proposta de TCC)",
-    detail: "Tema definido pela equipe; protótipos separados em desenvolvimento e aprovação formal da ETEC pendente.",
-    href: "https://github.com/Lab-Tecnico-Etec/lab-central/tree/main/projetos/tcc-etec",
-    link: "Proposta e arquitetura",
-  },
-  {
-    name: "NSA 2.0 (protótipo demonstrativo)",
-    detail: "Interface React/Vite com dados simulados; sem autenticação real, backend acadêmico ou integração institucional.",
-    href: "https://github.com/Lvc4br/NSA-teste",
-    link: "Protótipo",
-  },
-  {
-    name: "Portal CPS Web (protótipo acadêmico)",
-    detail: "Frontend React/Vite e API FastAPI com rotas públicas iniciais e conteúdo demonstrativo somente leitura; sem autenticação editorial ou integração institucional.",
+    name: "TCC — Portal CPS + NSA 2.0 (em breve)",
+    detail: "Dois repositórios previstos na organização Lab Técnico ETEC. O Portal CPS Web está em desenvolvimento; o repositório do NSA 2.0 ainda não existe e está indicado apenas como Em breve.",
     href: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web",
-    link: "Repositório",
+    link: "Repositório do Portal CPS",
   },
   {
     name: "Engineering Platform (em desenvolvimento)",
