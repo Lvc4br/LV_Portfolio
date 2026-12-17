@@ -120,7 +120,7 @@ export default function Resume() {
 
         <section className="resume-page__section">
           <h2>Objetivo profissional</h2>
-          <p>Busco oportunidade profissional em desenvolvimento de sistemas, automação e IA aplicada, integrando programação e computação gráfica 3D/Technical Art. Atualmente atuo como Aprendiz de Desenvolvimento de Sistemas na EGT Engenharia, desenvolvendo soluções em Python para automatizar tarefas e gerenciar dados. Tenho conhecimentos em Python, SQL/PostgreSQL, desenvolvimento web e Blender, além de projetos próprios em software e visualização 3D.</p>
+          <p>Busco oportunidade profissional em desenvolvimento de sistemas, automação e IA aplicada, integrando programação e computação gráfica 3D/Technical Art. Atualmente atuo como Aprendiz de Desenvolvimento de Sistemas na EGT Engenharia, em atividades de desenvolvimento de sistemas. Tenho conhecimentos em Python, SQL/PostgreSQL, desenvolvimento web e Blender, além de projetos próprios em software e visualização 3D.</p>
         </section>
 
         <section className="resume-page__section">
