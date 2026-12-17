@@ -57,12 +57,12 @@ const paths = [...staticPaths, ...remotePaths];
 
 const pageMetadata = {
   "/about": {
-    title: "About Luca Toniolo — LV Digital Works",
-    description: "An independent creative technologist working between 3D, visual creation, Technical Art and software development.",
+    title: "Sobre — Luca Toniolo | LV Digital Works",
+    description: "Conheça a trajetória, os interesses e os projetos de Luca Toniolo em desenvolvimento de software, 3D e Technical Art.",
   },
   "/contact": {
-    title: "Contact — LV Digital Works",
-    description: "Verified public profiles and portfolio destinations for Luca Toniolo.",
+    title: "Contato — Luca Toniolo | LV Digital Works",
+    description: "Entre em contato com Luca Toniolo e conheça seus canais profissionais e projetos.",
   },
   "/academic": {
     title: "Formação e projetos acadêmicos — Luca Toniolo",
