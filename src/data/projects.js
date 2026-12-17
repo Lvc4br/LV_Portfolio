@@ -631,27 +631,6 @@ public class A1 {
 
 
   {
-    id: "nsa-2",
-    portfolioTier: "study",
-    number: "21",
-    title: "NSA 2.0 — Protótipo Acadêmico",
-    category: "Code",
-    area: "code",
-    status: "In progress",
-    tools: ["React", "Vite", "JavaScript", "sessionStorage"],
-    repositoryUrl: "https://github.com/Lvc4br/NSA-teste",
-    repositoryLabel: "Ver protótipo e código no GitHub",
-    description: "Protótipo demonstrativo de interface acadêmica com navegação SPA, layout compartilhado, alternância de perfis simulados e dados locais. Não possui autenticação real, backend acadêmico ou integração institucional.",
-    visualLabel: "React · Protótipo com dados simulados",
-    visual: "visual--tool",
-    caseStudy: [
-      { title: "Objetivo", description: "Explorar a experiência de uma plataforma de gestão e acompanhamento escolar como parte da proposta acadêmica do ecossistema NSA 2.0 + Portal CPS." },
-      { title: "O que está implementado", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
-      { title: "Limites de segurança", description: "A sessão é simulada com estado local e sessionStorage. Não há autenticação real, backend, banco de dados, autorização no servidor nem persistência de notas e frequência. Não utilizar dados reais de estudantes." },
-      { title: "Contexto acadêmico", description: "É uma base experimental de interface para uma proposta de TCC ainda dependente de aprovação formal, orientação e definição do escopo final pela ETEC." }
-    ]
-  },
-  {
     id: "portal-cps-web",
     portfolioTier: "flagship",
     number: "22",
