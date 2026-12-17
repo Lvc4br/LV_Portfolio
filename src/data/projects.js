@@ -546,7 +546,8 @@ public class A1 {
     ],
   },
 
-  {\n    id: "nexo-analytics",
+  {
+    id: "nexo-analytics",
     portfolioTier: "flagship",
     number: "12",
     title: "Nexo Analytics",
