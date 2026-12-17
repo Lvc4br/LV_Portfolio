@@ -57,9 +57,9 @@ function ProjectRow({ project, index }) {
       <div className="work-list-copy">
         <div className="project-meta-line">
           <span>{categories.find((item) => item.id === getCategory(project))?.label}</span>
-          <span className="status-dot">{project.status}</span>
+          <span className="status-dot">{{ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivado" }[project.status] || project.status}</span>
         </div>
-        <p className="project-kicker">{project.category} / {project.portfolioTier === "flagship" ? "Projeto principal" : project.portfolioTier === "tool" ? "Ferramenta" : "Estudo"}</p>
+        <p className="project-kicker">{project.category === "Code" ? "Programação" : project.category} / {project.portfolioTier === "flagship" ? "Projeto principal" : project.portfolioTier === "tool" ? "Ferramenta" : "Estudo"}</p>
         <h2><Link to={destination}>{title}</Link></h2>
         <p>{description}</p>
         <Link className="text-link" to={destination} >Ver projeto <span aria-hidden="true">↗</span></Link>
