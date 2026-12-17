@@ -938,7 +938,6 @@ def test_admin_mutations_write_transactional_audit_events():
 def _install_test_admin_mfa(monkeypatch):
     import pyotp
     from datetime import datetime, timezone
-    from cryptography.fernet import Fernet
     from app.admin_core import admin_settings
     from app.db import SessionLocal
     from app.mfa import encrypt_totp_secret, generate_recovery_codes, recovery_code_digest, generate_totp_secret
@@ -1370,7 +1369,7 @@ def test_admin_mfa_recovery_codes_rotate_only_after_fresh_totp_proof(monkeypatch
     from app.mfa import recovery_code_digest
     from app.provision_mfa import _rotate_recovery_codes
 
-    secret, old_codes = _install_test_admin_mfa(monkeypatch)
+    _, old_codes = _install_test_admin_mfa(monkeypatch)
     output = tmp_path / "rotated-recovery-codes.json"
     db = SessionLocal()
     try:
