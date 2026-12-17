@@ -8,7 +8,7 @@ export default function Experience() {
         <div className="container">
           <p className="eyebrow">Trajetória profissional</p>
           <h1 className="section-title">Experiência<br />em construção.</h1>
-          <p className="section-copy">Minha trajetória profissional e o aprendizado no encontro entre tecnologia, processos e desenvolvimento.</p>
+          <p className="section-copy">Minha trajetória profissional e os aprendizados no encontro entre tecnologia, processos e desenvolvimento.</p>
         </div>
       </section>
       <section className="section journey-section">

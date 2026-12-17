@@ -67,7 +67,7 @@ export default function Gallery3D() {
             return (
               <article className="discipline-card" id={item.id} key={item.id}>
                 <div className="discipline-card__intro">
-                  <span className="eyebrow">{item.number} / DISCIPLINA 3D</span>
+                  <span className="eyebrow">{item.number} / ÁREA DE 3D</span>
                   <h2>{item.title}</h2>
                   <p>{item.text}</p>
                 </div>
@@ -77,7 +77,7 @@ export default function Gallery3D() {
                     {related.map((project) => <Link key={project.id} to={`/work/3d/${project.id}`}>{project.apiTitle || project.title}<span aria-hidden="true">↗</span></Link>)}
                   </div>
                 ) : (
-                  <p className="discipline-card__note">Ainda não há um estudo específico publicado nesta área. Esta seção será atualizada quando houver evidências visuais do processo.</p>
+                  <p className="discipline-card__note">Ainda não há um estudo específico publicado nesta área. Esta seção será atualizada quando houver registros visuais do processo.</p>
                 )}
               </article>
             );

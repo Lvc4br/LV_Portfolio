@@ -28,14 +28,14 @@ describe("portfolio journey pages", () => {
   it("describes academic work and links to the professional journey", () => {
     render(<MemoryRouter><Academic /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
-    expect(screen.getByText("Ainda não iniciado")).toBeInTheDocument();
+    expect(screen.getByText("Tema proposto · Validação pendente")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
   });
 
   it("does not present the TCC as started or approved", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
-    expect(screen.getByText(/ainda não iniciado/i)).toBeInTheDocument();
-    expect(screen.getByText(/não apresenta um tema fictício/i)).toBeInTheDocument();
+    expect(screen.getByText(/tema proposto.*aprovação acadêmica pendente/i)).toBeInTheDocument();
+    expect(screen.getByText(/tema foi escolhido pela equipe como proposta/i)).toBeInTheDocument();
   });
 
   it("shows the EGT role and confirmed start date without inventing duties", () => {

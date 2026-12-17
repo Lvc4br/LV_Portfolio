@@ -24,12 +24,12 @@ export default function Academic() {
             <a className="button" href={`${hubUrl}/tree/main/projetos/estufa-inteligente`} target="_blank" rel="noreferrer">Ver documentação ↗</a>
           </article>
           <article className="journey-card journey-card--muted">
-            <span className="eyebrow">02 / Projeto acadêmico</span>
-            <p className="journey-status">Ainda não iniciado</p>
+            <span className="eyebrow">02 / Trabalho de Conclusão de Curso</span>
+            <p className="journey-status">Tema proposto · Validação pendente</p>
             <h2>Trabalho de Conclusão de Curso</h2>
-            <p>O tema e o escopo ainda dependem das definições oficiais da ETEC e do grupo. A página registra o estado atual sem antecipar decisões.</p>
+            <p>A equipe definiu como proposta o ecossistema digital NSA 2.0 + Portal CPS. A aprovação formal da ETEC, a orientação, o calendário e o recorte final ainda dependem de validação.</p>
             <div className="tag-row"><span>ETEC</span><span>Planejamento</span></div>
-            <Link className="button button--solid" to="/academic/tcc">Acompanhar TCC ↗</Link>
+            <Link className="button button--solid" to="/academic/tcc">Conhecer a proposta de TCC ↗</Link>
           </article>
           <article className="journey-card">
             <span className="eyebrow">03 / Trajetória profissional</span>
