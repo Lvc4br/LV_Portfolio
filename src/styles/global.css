@@ -1585,18 +1585,8 @@ body, .nav, .nav__links, .project-card__visual, .featured-project,
 }
 
 
-/* Immersive presentation: hide scrollbar chrome without disabling page scrolling. */
-html, body, * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
+/* Keep native scrollbars available for pointer, touch and keyboard users.
+   Decorative scrollbar styling must not remove the browser's scroll affordance. */
 
 /* Keep the 3D experience fully immersive while fullscreen is active. */
 body.is-3d-fullscreen {
