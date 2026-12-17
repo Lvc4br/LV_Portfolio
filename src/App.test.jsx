@@ -30,7 +30,7 @@ describe("portfolio navigation", () => {
   it("renders the home page at the root path", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { name: /I build digital experiences through/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Crio experiências digitais por meio da/i })).toBeInTheDocument();
   });
 
   it("opens the complete project list at the top without smooth-scroll drift", async () => {
@@ -238,7 +238,7 @@ describe("responsive navigation controls", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.click(screen.getByRole("link", { name: "Work" }));
+    await user.click(screen.getByRole("link", { name: "Projetos" }));
 
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
