@@ -23,8 +23,8 @@ export default function Experience() {
               <p className="eyebrow">Experiência profissional · 01</p>
               <h2>EGT Engenharia</h2>
               <p className="section-copy">Aprendiz de Desenvolvimento de Sistemas · Início em 16/11/2026.</p>
-              <p className="section-copy">Atuação no desenvolvimento de soluções internas em Python, com foco em automação de tarefas e organização e gestão de dados, utilizando recursos de IA como apoio ao trabalho.</p>
-              <div className="journey-note"><strong>Escopo e transparência</strong><p>As iniciativas seguem em evolução. Informações sobre processos, dados, ferramentas específicas e resultados serão acrescentadas somente quando puderem ser confirmadas e divulgadas. Não são publicados documentos, dados ou informações internas da empresa.</p></div>
+              <p className="section-copy">Atuação em atividades de desenvolvimento de sistemas. O escopo das tarefas, as ferramentas utilizadas e as entregas específicas estão em consolidação e serão detalhados somente quando puderem ser confirmados e divulgados.</p>
+              <div className="journey-note"><strong>Escopo e transparência</strong><p>As informações profissionais serão atualizadas conforme as atividades e entregas forem confirmadas e puderem ser divulgadas. Não são publicados documentos, dados ou informações internas da empresa.</p></div>
               <Link className="experience-entry__link" to="/curriculo">Ver currículo completo <span aria-hidden="true">↗</span></Link>
             </div>
           </article>
