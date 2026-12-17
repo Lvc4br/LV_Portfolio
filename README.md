@@ -33,7 +33,7 @@ flowchart TD
     B --> C[App.jsx / React Router]
     C --> D[Pages and components]
     D --> E[projects.js + local assets]
-    D --> F[Getform contact]
+    D --> F[API própria de contato — pendente de publicação]
     D -. opcional .-> G[Nexo tracker]
     G --> H[POST /api/v1/collect]
 ```
@@ -73,7 +73,7 @@ Os dados de cada projeto são definidos em `src/data/projects.js`. O status da p
 - React 19, React DOM, React Router 7
 - Vite 8, JavaScript e CSS
 - Nexo Analytics opcional
-- Getform para formulário de contato
+- Formulário de contato preparado para `POST /api/v1/contact`; permanece desabilitado até a publicação e configuração da API própria
 - Vitest, Testing Library, jsdom e ESLint
 - Sharp para otimização de imagens
 
@@ -155,7 +155,7 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário continua usando Getform. Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: o frontend aguarda a API própria (`VITE_API_BASE_URL`) e mantém o envio desabilitado enquanto ela não estiver publicada. Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
