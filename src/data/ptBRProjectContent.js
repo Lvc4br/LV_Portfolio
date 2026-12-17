@@ -170,26 +170,16 @@ export const ptBRProjectContent = {
   },
   "tcc-etec": {
     title: "Ecossistema Digital NSA 2.0 + Portal CPS",
-    description: "Proposta de TCC definida pela equipe para dois produtos complementares: NSA 2.0 e Portal CPS. Há protótipos separados em desenvolvimento; aprovação formal, orientação, calendário e recorte final dependem da ETEC.",
+    description: "Proposta de TCC definida pela equipe para um ecossistema com dois componentes: NSA 2.0 e Portal CPS. O escopo final, a orientação, o calendário e a aprovação formal dependem da ETEC.",
     visualLabel: "Proposta acadêmica · Protótipos",
     caseStudy: [
       { title: "Objetivo", description: "Projetar um ecossistema com NSA 2.0 para gestão e acompanhamento escolar e Portal CPS para descoberta pública, projetos, portfólios, eventos e oportunidades, mantendo dados privados e conteúdo público separados." },
       { title: "Estado acadêmico", description: "O tema foi definido pela equipe como proposta de TCC. Aprovação formal da ETEC, orientação, calendário e escopo final ainda não estão confirmados." },
-      { title: "Protótipos existentes", description: "O NSA 2.0 possui um protótipo React/Vite com dados simulados. O Portal CPS tem um repositório independente com frontend React/Vite e backend FastAPI, rotas públicas iniciais e conteúdo demonstrativo somente leitura." },
+      { title: "Registros disponíveis", description: "A organização mantém a documentação da proposta integrada e do escopo inicial. O Portal CPS possui repositório próprio na organização, com frontend React/Vite e backend FastAPI em desenvolvimento. O protótipo pessoal independente de NSA 2.0 não é apresentado como entrega da equipe." },
       { title: "Limites e governança", description: "Não há integração oficial com sistemas do Centro Paula Souza, autenticação institucional ou uso autorizado de dados reais. A entrega acadêmica deve ser delimitada com o orientador e usar dados fictícios ou autorizados." }
     ]
   },
-  "nsa-2": {
-    title: "NSA 2.0 — Protótipo Acadêmico",
-    description: "Protótipo demonstrativo de interface acadêmica com navegação SPA, layout compartilhado, alternância de perfis simulados e dados locais. Não possui autenticação real, backend acadêmico ou integração institucional.",
-    visualLabel: "React · Protótipo com dados simulados",
-    caseStudy: [
-      { title: "Objetivo", description: "Explorar a experiência de uma plataforma de gestão e acompanhamento escolar como parte da proposta acadêmica do ecossistema NSA 2.0 + Portal CPS." },
-      { title: "Evidências implementadas", description: "O repositório registra telas demonstrativas, navegação SPA, layout compartilhado e alternância de perfis simulados, com dados mantidos em objetos locais." },
-      { title: "Limites de segurança", description: "A sessão é simulada com estado local e sessionStorage. Não há autenticação real, backend, banco de dados, autorização no servidor nem persistência de notas e frequência. Não utilizar dados reais de estudantes." },
-      { title: "Contexto acadêmico", description: "É uma base experimental de interface para uma proposta de TCC ainda dependente de aprovação formal, orientação e definição do escopo final pela ETEC." }
-    ]
-  },
+
   "portal-cps-web": {
     title: "Portal CPS Web",
     description: "Protótipo acadêmico independente de portal público para descoberta e apresentação de projetos, unidades, eventos e oportunidades. O repositório já reúne frontend React/Vite, API FastAPI e conteúdo demonstrativo; autenticação editorial e integração institucional ainda não existem.",
