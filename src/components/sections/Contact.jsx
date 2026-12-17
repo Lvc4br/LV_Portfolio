@@ -102,7 +102,15 @@ export default function Contact() {
             </label>
           </div>
 
-          {!apiConfigured && <p className="contact__feedback" role="status">O formulário está preparado para a API própria, mas o serviço ainda não está publicado. Nenhum dado será enviado a terceiros.</p>}
+          {!apiConfigured && (
+            <p className="contact__feedback" role="status">
+              O formulário está preparado para a API própria, mas o serviço ainda não está publicado.
+              Nenhum dado será enviado a terceiros. Enquanto isso, use o{" "}
+              <a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">
+                LinkedIn para solicitar um canal alternativo de contato
+              </a>.
+            </p>
+          )}
 
           <button className="button button--solid" type="submit" disabled={sending || !apiConfigured}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
