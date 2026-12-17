@@ -17,6 +17,12 @@ const tierOptions = [
   { id: "tool", label: "Ferramentas" },
   { id: "study", label: "Estudos" },
 ];
+const originOptions = [
+  { id: "all", label: "Todas as origens" },
+  { id: "independent", label: "Autorais / independentes" },
+  { id: "academic-team", label: "Acadêmicos / colaborativos" },
+  { id: "professional-confidential", label: "Profissionais · EGT" },
+];
 const statusOptions = [
   { id: "all", label: "Todos os estados" },
   { id: "Complete", label: "Concluído" },
@@ -59,7 +65,7 @@ function ProjectRow({ project, index }) {
           <span>{categories.find((item) => item.id === getCategory(project))?.label}</span>
           <span className="status-dot">{{ Complete: "Concluído", "In progress": "Em andamento", Planned: "Planejado", Archive: "Arquivado" }[project.status] || project.status}</span>
         </div>
-        <p className="project-kicker">{project.category === "Code" ? "Programação" : project.category} / {project.portfolioTier === "flagship" ? "Projeto principal" : project.portfolioTier === "tool" ? "Ferramenta" : "Estudo"}</p>
+        <p className="project-kicker">{project.category === "Code" ? "Programação" : project.category} / {project.portfolioTier === "flagship" ? "Projeto principal" : project.portfolioTier === "tool" ? "Ferramenta" : "Estudo"}{project.portfolioOrigin === "academic-team" ? " / Acadêmico · Equipe" : project.portfolioOrigin === "professional-confidential" ? " / EGT Engenharia · Profissional" : ""}</p>
         <h2><Link to={destination}>{title}</Link></h2>
         <p>{description}</p>
         <Link className="text-link" to={destination} >Ver projeto <span aria-hidden="true">↗</span></Link>
@@ -73,17 +79,20 @@ export default function Work() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeStatus, setActiveStatus] = useState("all");
   const [activeTier, setActiveTier] = useState("all");
+  const [activeOrigin, setActiveOrigin] = useState("all");
 
   const visibleProjects = useMemo(() => sortProjects(catalog.filter((project) =>
     (activeCategory === "all" || getCategory(project) === activeCategory) &&
     (activeStatus === "all" || project.status === activeStatus) &&
-    (activeTier === "all" || project.portfolioTier === activeTier)
-  )), [catalog, activeCategory, activeStatus, activeTier]);
+    (activeTier === "all" || project.portfolioTier === activeTier) &&
+    (activeOrigin === "all" || (project.portfolioOrigin || "independent") === activeOrigin)
+  )), [catalog, activeCategory, activeStatus, activeTier, activeOrigin]);
 
   const reset = () => {
     setActiveCategory("all");
     setActiveStatus("all");
     setActiveTier("all");
+    setActiveOrigin("all");
   };
 
   return (
@@ -112,6 +121,12 @@ export default function Work() {
             </select>
           </label>
           <label className="work-status-filter">
+            <span className="sr-only">Filtrar por origem do projeto</span>
+            <select value={activeOrigin} onChange={(event) => setActiveOrigin(event.target.value)}>
+              {originOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            </select>
+          </label>
+          <label className="work-status-filter">
             <span className="sr-only">Filtrar por estado do projeto</span>
             <select value={activeStatus} onChange={(event) => setActiveStatus(event.target.value)}>
               {statusOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -129,7 +144,7 @@ export default function Work() {
             <button className="button button-dark" type="button" onClick={reset}>Mostrar todos os projetos</button>
           </div>
         )}
-        {(activeCategory !== "all" || activeStatus !== "all" || activeTier !== "all") && (
+        {(activeCategory !== "all" || activeStatus !== "all" || activeTier !== "all" || activeOrigin !== "all") && (
           <button className="work-reset" type="button" onClick={reset}>Limpar filtros ×</button>
         )}
       </section>
