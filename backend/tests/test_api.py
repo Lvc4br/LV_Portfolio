@@ -281,6 +281,63 @@ def test_admin_message_summary_requires_auth_and_counts():
     assert {"new", "read", "replied", "archived", "total"} <= response.json().keys()
 
 
+def test_admin_contact_erasure_requires_confirmation_and_writes_minimal_audit():
+    from app.db import SessionLocal
+    from app.models import AdminAuditEvent, ContactMessage
+
+    payload = {
+        "name": "Pessoa solicitante",
+        "email": "privacy-request@example.com",
+        "subject": "Solicitação de privacidade",
+        "message": "Solicito a exclusão dos meus dados de contato.",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    created = client.post("/api/v1/contact", json=payload)
+    assert created.status_code == 200, created.text
+
+    db = SessionLocal()
+    try:
+        item = db.query(ContactMessage).filter_by(email=payload["email"]).order_by(ContactMessage.id.desc()).first()
+        assert item is not None
+        message_id = item.id
+    finally:
+        db.close()
+
+    endpoint = f"/api/v1/admin/messages/{message_id}"
+    assert admin_client.request("DELETE", endpoint, json={"confirm": False}).status_code == 401
+    assert admin_client.request(
+        "DELETE", endpoint, headers=admin_headers(), json={"confirm": False}
+    ).status_code == 422
+
+    erased = admin_client.request(
+        "DELETE", endpoint, headers=admin_headers(), json={"confirm": True}
+    )
+    assert erased.status_code == 200, erased.text
+    assert erased.json() == {"status": "erased"}
+
+    db = SessionLocal()
+    try:
+        assert db.query(ContactMessage).filter_by(id=message_id).first() is None
+        event = db.query(AdminAuditEvent).filter_by(
+            event_type="contact.erase",
+            entity_type="contact_message",
+            entity_id=message_id,
+        ).one()
+        assert event.admin_subject == "portfolio-admin"
+        assert event.session_id is not None
+        assert event.outcome == "success"
+        assert payload["email"] not in (event.event_type or "")
+    finally:
+        db.close()
+
+    repeated = admin_client.request(
+        "DELETE", endpoint, headers=admin_headers(), json={"confirm": True}
+    )
+    assert repeated.status_code == 404
+
+
 def test_storage_reconciliation_detects_corrupted_public_copy(monkeypatch):
     class IntegrityStorage(FakeStorage):
         def list_bucket_objects(self, *, public=False, page_size=1000):
