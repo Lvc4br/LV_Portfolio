@@ -420,6 +420,23 @@ def update_message_status(
     return {"status": status}
 
 
+@app.delete("/api/v1/admin/messages/{message_id}", dependencies=[Depends(current_admin)])
+def erase_contact_message(
+    message_id: int,
+    payload: schemas.ContactEraseRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Erase one contact message after explicit confirmation; audit only its ID."""
+    item = db.query(models.ContactMessage).filter_by(id=message_id).first()
+    if not item:
+        raise HTTPException(404, "Mensagem não encontrada")
+    _audit_mutation(db, request, "contact.erase", "contact_message", item.id)
+    db.delete(item)
+    db.commit()
+    return {"status": "erased"}
+
+
 @app.get("/api/v1/admin/messages/summary", dependencies=[Depends(current_admin)])
 def admin_message_summary(db: Session = Depends(get_db)):
     from sqlalchemy import func
