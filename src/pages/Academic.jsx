@@ -35,7 +35,7 @@ export default function Academic() {
             <span className="eyebrow">03 / Trajetória profissional</span>
             <p className="journey-status">Em andamento</p>
             <h2>Experiência na EGT</h2>
-            <p>Registro da experiência como Jovem Aprendiz em Desenvolvimento de Sistemas, atualizado conforme atividades e aprendizados confirmados.</p>
+            <p>Registro da experiência como Aprendiz de Desenvolvimento de Sistemas, atualizado conforme atividades e aprendizados confirmados.</p>
             <Link className="button" to="/experience">Ver experiência ↗</Link>
           </article>
         </div>
