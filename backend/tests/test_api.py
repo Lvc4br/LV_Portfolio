@@ -1406,7 +1406,7 @@ def test_admin_mfa_recovery_codes_rotate_only_after_fresh_totp_proof(monkeypatch
 
 
 def test_upload_rejects_glb_over_configured_complexity_budget(monkeypatch):
-    asset = create_asset("Complexity Budget")
+    asset = create_asset(f"Complexity Budget {uuid.uuid4().hex[:8]}")
     version = create_version(asset.json()["id"])
     fake = FakeStorage()
     admin_app.state.object_storage = fake
@@ -1426,7 +1426,7 @@ def test_upload_rejects_glb_over_configured_complexity_budget(monkeypatch):
 
 
 def test_upload_rejects_invalid_glb_complexity_collection():
-    asset = create_asset("Invalid Complexity Collection")
+    asset = create_asset(f"Invalid Complexity Collection {uuid.uuid4().hex[:8]}")
     version = create_version(asset.json()["id"])
     fake = FakeStorage()
     admin_app.state.object_storage = fake
