@@ -127,7 +127,7 @@ export default function Resume() {
           <h2>Experiência profissional</h2>
           <h3>Aprendiz de Desenvolvimento de Sistemas — EGT Engenharia LTDA</h3>
           <p className="resume-page__muted">São Paulo/SP · nov/2026 – atual</p>
-          <p>Desenvolvimento de softwares em Python para automatizar tarefas e gerenciar dados, com foco em eficiência e alinhados à NBR ISO 9001 (gestão da qualidade), com apoio de IA. Contrato de aprendizagem até dez/2027.</p>
+          <p>Atuação em atividades de desenvolvimento de sistemas. O escopo das tarefas, as ferramentas utilizadas e as entregas específicas estão em consolidação e serão detalhados somente quando puderem ser confirmados e divulgados. Contrato de aprendizagem previsto até dez/2027.</p>
         </section>
 
         <section className="resume-page__section">
