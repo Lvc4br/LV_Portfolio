@@ -9,17 +9,6 @@ import tracker from "./lib/analytics.js";
 
 beforeEach(() => {
   vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
-  it("presents EGT projects as confidential portfolio records without architecture disclosure", async () => {
-    for (const [path, title] of [
-      ["/work/code/ged-engineering-documents", "GED — Projeto profissional da EGT Engenharia"],
-      ["/work/code/ponte-egt", "Ponte — Projeto profissional da EGT Engenharia"],
-    ]) {
-      await renderAppAt(path);
-      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
-      expect(screen.getByText(/conteúdo restrito|não oferece o projeto/i)).toBeInTheDocument();
-      expect(screen.queryByRole("region", { name: /diagrama de arquitetura/i })).not.toBeInTheDocument();
-    }
-  });
 
 });
 
@@ -396,5 +385,17 @@ describe("contact form", () => {
     expect(screen.getByLabelText(/^e-mail/i)).toHaveValue("");
     expect(screen.getByLabelText(/^mensagem/i)).toHaveValue("");
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
+  });
+
+  it("presents EGT projects as confidential portfolio records without architecture disclosure", async () => {
+    for (const [path, title] of [
+      ["/work/code/ged-engineering-documents", "GED — Projeto profissional da EGT Engenharia"],
+      ["/work/code/ponte-egt", "Ponte — Projeto profissional da EGT Engenharia"],
+    ]) {
+      await renderAppAt(path);
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+      expect(screen.getByText(/conteúdo restrito|não oferece o projeto/i)).toBeInTheDocument();
+      expect(screen.queryByRole("region", { name: /diagrama de arquitetura/i })).not.toBeInTheDocument();
+    }
   });
 });
