@@ -173,7 +173,7 @@ export const ptBRProjectContent = {
     description: "Projeto de TCC organizado em dois repositórios da organização Lab Técnico ETEC. O Portal CPS Web é o componente atualmente em desenvolvimento. O segundo componente, NSA 2.0, fica indicado apenas como Em breve, com concepção prevista para o próximo ano.",
     visualLabel: "TCC · Portal CPS em desenvolvimento · NSA 2.0 em breve",
     caseStudy: [
-      { title: "Estrutura do TCC", description: "O trabalho será composto por dois repositórios independentes na organização Lab-Tecnico-Etec: um para o Portal CPS, desenvolvido como aplicação web, e outro para o NSA 2.0, cuja concepção está prevista para o próximo ano." },
+      { title: "Estrutura e escopo atual", description: "O trabalho está organizado em dois componentes previstos em repositórios independentes da organização Lab-Tecnico-Etec. Neste momento, o único repositório existente é o Portal-CPS-Web, que está em desenvolvimento. O NSA 2.0 permanece apenas como Em breve; sua concepção está prevista para o próximo ano. A integração entre os componentes ainda não foi realizada." },
       { title: "Componente em desenvolvimento", description: "O Portal-CPS-Web é o repositório atualmente existente e em desenvolvimento. Ele concentra o componente web do CPS." },
       { title: "Segundo componente", description: "NSA 2.0 — Em breve." },
       { title: "Integração futura", description: "Os dois componentes serão integrados no contexto do TCC quando o desenvolvimento do segundo repositório começar. Esta página não apresenta essa integração como concluída." }
