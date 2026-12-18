@@ -73,7 +73,7 @@ def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
     ).read_text(encoding="utf-8")
 
     assert re.search(
-        r'ports:\s*\n\s*- "127\\.0\\.0\\.1:8082:8080"',
+        r'ports:\s*\n\s*- "127\.0\.0\.1:8082:8080"',
         compose,
     ), "Admin UI must bind only to loopback for SSH-tunnel access"
     assert "admin-api:" in nginx
