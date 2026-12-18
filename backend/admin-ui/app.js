@@ -1,6 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 let accessToken = null;
-let activeView = "overview";
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
@@ -87,7 +86,6 @@ function modelPayload(source) {
   )]));
 }
 function switchView(view) {
-  activeView = view;
   document.querySelectorAll(".tab").forEach((button) => {
     const active = button.dataset.view === view;
     button.classList.toggle("is-active", active);
