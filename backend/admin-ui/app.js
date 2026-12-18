@@ -407,4 +407,7 @@ $("#create-version").addEventListener("click", createAndUploadVersion);
 $("#reconcile-storage").addEventListener("click", reconcileStorage);
 $("#refresh-audit").addEventListener("click", loadAudit);
 window.addEventListener("pagehide", () => { accessToken = null; });
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) showLogin("Sessão local encerrada. Autentique-se novamente.");
+});
 showLogin();
