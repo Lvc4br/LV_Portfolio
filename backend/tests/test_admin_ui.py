@@ -53,6 +53,9 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert "ADMIN_MFA_ENCRYPTION_KEY" not in config
     assert "set $admin_api admin-api:8001;" in nginx
     assert "proxy_pass http://$admin_api;" in nginx
+    assert "location = /admin" in nginx
+    assert "location ^~ /admin/" in nginx
+    assert "rewrite ^/admin/(.*)$ /$1 last;" in nginx
     assert "frame-ancestors 'none'" in nginx
     assert 'X-Robots-Tag "noindex, nofollow, noarchive"' in nginx
     assert "client_body_temp_path /tmp/" in nginx
