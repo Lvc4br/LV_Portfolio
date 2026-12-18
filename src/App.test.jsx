@@ -9,6 +9,7 @@ import tracker from "./lib/analytics.js";
 
 beforeEach(() => {
   vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
+
 });
 
 afterEach(() => {
@@ -104,10 +105,9 @@ describe("portfolio navigation", () => {
     ["/work/code/nexo-analytics", "Nexo Analytics", "Fluxo de telemetria", "API FastAPI"],
     ["/work/code/java-lab", "Java Lab", "Fluxo de execução Java", "Judge0 CE"],
     ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura do núcleo financeiro", "PostgreSQL / Neon"],
-    ["/work/code/tcc-etec", "TCC — Portal CPS + NSA 2.0 (em breve)", "Estrutura do TCC", "NSA 2.0 — Em breve"],
+    ["/work/code/tcc-etec", "TCC — Ecossistema CPS + NSA 2.0", "Estrutura do TCC", "NSA 2.0 — Em breve"],
     ["/work/code/engineering-platform", "Engineering Platform", "Marcos de engenharia", "M3"],
     ["/work/code/collaboration-platform", "Collaboration Platform", "Fundação de colaboração", "Protocolo"],
-    ["/work/code/ged-engineering-documents", "GED — Gerenciador de Engenharia e Documentos", "Arquitetura proposta", "Explorer"],
     ["/work/code/diagnostics", "Diagnostics", "Arquitetura conceitual", "Runtime / SDK"],
     ["/work/code/universal-cicd", "Universal CI/CD", "Pipeline de automação", "Relatório JSON"],
   ])("shows an evidence-labeled architecture diagram for %s", async (path, project, heading, node) => {
@@ -385,5 +385,15 @@ describe("contact form", () => {
     expect(screen.getByLabelText(/^e-mail/i)).toHaveValue("");
     expect(screen.getByLabelText(/^mensagem/i)).toHaveValue("");
     expect(screen.getByText("0 / 280")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["/work/code/ged-engineering-documents", "GED — Projeto profissional da EGT Engenharia"],
+    ["/work/code/ponte-egt", "Ponte — Projeto profissional da EGT Engenharia"],
+  ])("presents %s as confidential professional work without architecture disclosure", async (path, title) => {
+    await renderAppAt(path);
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    expect(screen.getByText(/conteúdo restrito|não oferece o projeto/i)).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /diagrama de arquitetura/i })).not.toBeInTheDocument();
   });
 });

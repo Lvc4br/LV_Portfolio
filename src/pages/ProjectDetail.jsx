@@ -198,7 +198,7 @@ export default function ProjectDetail({ area }) {
     project.area === "3d" && { id: "project-model", label: "Visualização 3D" },
     project.video && { id: "project-video", label: "Vídeo" },
     galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
-    hasProjectArchitecture(project.id) && { id: "project-architecture", label: "Arquitetura" },
+    hasProjectArchitecture(project.id) && project.portfolioOrigin !== "professional-confidential" && { id: "project-architecture", label: "Arquitetura" },
     project.caseStudy && { id: "project-story", label: "Processo" },
     technicalBreakdown && { id: "project-breakdown", label: "Leitura técnica" },
     project.codeSample && { id: "project-code", label: "Código" },
@@ -233,7 +233,7 @@ export default function ProjectDetail({ area }) {
             <p className="project-detail__notice">{project.galleryNotice}</p>
           )}
 
-          {(project.prototypeFile || project.demoUrl || project.repositoryUrl) && (
+          {(project.prototypeFile || project.demoUrl || project.repositoryUrl || project.repositoryLinks?.length) && (
             <div className="project-detail__actions">
               {project.prototypeFile && (
                 <a
@@ -268,6 +268,18 @@ export default function ProjectDetail({ area }) {
                   {project.repositoryLabel ?? "Ver código-fonte e créditos da equipe"} ↗
                 </a>
               )}
+              {project.repositoryLinks?.map((repository) => (
+                <a
+                  className="button"
+                  key={repository.url}
+                  href={repository.url}
+                  onClick={() => tracker.track("source_click")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {repository.label} · {repository.status} ↗
+                </a>
+              ))}
             </div>
           )}
 
@@ -345,7 +357,9 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+          {project.portfolioOrigin !== "professional-confidential" && (
+            <ProjectArchitecture projectId={project.id} projectTitle={project.title} />
+          )}
 
           {technicalBreakdown && (
             <section id="project-breakdown" className="project-detail__story" aria-labelledby="project-breakdown-title">
