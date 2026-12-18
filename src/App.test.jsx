@@ -9,7 +9,7 @@ import tracker from "./lib/analytics.js";
 
 beforeEach(() => {
   vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
-
+  vi.stubEnv("VITE_CONTACT_ENABLED", "true");
 });
 
 afterEach(() => {
