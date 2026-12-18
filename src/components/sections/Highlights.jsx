@@ -8,7 +8,7 @@ const selected = selectedIds.map((id) => projects.find((project) => project.id =
 
 const collections = [
   { title: "3D & Arte Digital", description: "Composição, escala, luz e construção visual.", to: "/work/3d" },
-  { title: "Software & Engenharia", description: "Interfaces, protótipos e experiências digitais estruturadas.", to: "/work/software" },
+  { title: "Software & Engenharia", description: "Interfaces, protótipos e experiências digitais estruturadas.", to: "/work/code" },
   { title: "Technical Art", description: "Questões visuais exploradas na fronteira com a tecnologia.", to: "/work/3d" },
   { title: "Experimentos", description: "Processos, referências e investigações em desenvolvimento.", to: "/work" },
 ];
