@@ -73,10 +73,13 @@ describe("project catalogue integrity", () => {
     expect(planetary.specialties).toContain("wireframe-topology");
   });
 
-  it("connects the Playdate project to its committed GLB model", () => {
+  it("keeps the Playdate project renders while withholding its corrupted interactive model", () => {
     const playdate = projects.find(({ id }) => id === "handheld-console");
 
-    expect(playdate?.modelUrl).toBe(`${import.meta.env.BASE_URL}models/inbox/gameboy.glb`);
+    expect(playdate).toBeDefined();
+    expect(playdate?.modelUrl).toBeUndefined();
+    expect(playdate?.image).toBeTruthy();
+    expect(playdate?.gallery?.length).toBeGreaterThan(0);
   });
 
   it("provides Brazilian Portuguese content for every published project", () => {

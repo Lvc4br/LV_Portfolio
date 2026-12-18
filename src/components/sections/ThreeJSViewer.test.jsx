@@ -287,4 +287,14 @@ describe("ThreeJSViewer", () => {
     expect(firstMaterialDispose).toHaveBeenCalledOnce();
     expect(secondMaterialDispose).toHaveBeenCalledOnce();
   });
+
+  it("starts a procedural cube demo without requesting a GLB file", async () => {
+    createThreeScene.mockResolvedValueOnce(createSceneResult());
+    render(<ThreeJSViewer modelTitle="Cubo de teste" />);
+
+    expect(screen.getByText("Cubo de teste")).toBeInTheDocument();
+    await activateViewer();
+    await waitFor(() => expect(createThreeScene).toHaveBeenCalledOnce());
+    expect(createThreeScene.mock.calls[0][1]).toBeNull();
+  });
 });
