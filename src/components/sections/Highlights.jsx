@@ -60,7 +60,7 @@ export default function Highlights() {
         <div className="container">
           <div className="selected-work__intro">
             <div><span className="eyebrow">Trabalhos selecionados</span><h2 className="section-title">Diferentes questões. Uma prática conectada.</h2><p className="section-copy">Estudos visuais, software em evolução e experimentações. Cada projeto apresenta seu escopo e estado atual.</p></div>
-            <Link className="selected-work__all" to="/work">Ver todos os projetos <span aria-hidden="true">↗</span></Link>
+            <Link className="selected-work__all" to="/work" aria-label="Ver todos os projetos">Ver todos os projetos <span aria-hidden="true">↗</span></Link>
           </div>
           <div className="editorial-projects">{selected.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
         </div>
