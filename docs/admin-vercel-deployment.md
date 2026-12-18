@@ -15,7 +15,7 @@ O proprietário autorizou que a API administrativa seja acessível pela internet
 ## Rotas
 
 - Dashboard: `https://luca-toniolo.vercel.app/admin`
-- API: domínio próprio do segundo projeto Vercel, configurado em `backend/admin-ui/config.js`.
+- API: domínio próprio do segundo projeto Vercel. O projeto público define `ADMIN_API_BASE_URL` (somente a origem HTTPS, não é segredo) e o build gera `dist/admin/config.js` com esse endereço. O arquivo-fonte `backend/admin-ui/config.js` mantém o modo same-origin para OCI.
 - O projeto público não cria proxy para `/api/v1/admin/*`; a API administrativa é uma implantação independente.
 
 ## Variáveis necessárias no projeto administrativo
@@ -34,7 +34,7 @@ Definir diretamente no painel Vercel do projeto administrativo, sem copiar valor
 - `ADMIN_MFA_ENCRYPTION_KEY`: chave Fernet exclusiva.
 - `ADMIN_MFA_RECOVERY_PEPPER`: segredo independente, com pelo menos 32 caracteres.
 
-OCI variables não são necessárias para a leitura/edição básica de contatos e catálogo. Upload e publicação de GLB exigem armazenamento OCI configurado e validado.
+OCI variables não são necessárias para a leitura/edição básica de contatos e catálogo. O upload GLB é desativado no dashboard Vercel por causa do limite de corpo das funções serverless; o modo OCI continua com upload habilitado e depende dos buckets OCI configurados e validados.
 
 ## Bloqueios antes de ativar produção
 
@@ -42,7 +42,7 @@ OCI variables não são necessárias para a leitura/edição básica de contatos
 2. Não há Redis compartilhado provisionado. O runtime de produção deve falhar fechado até receber uma URL Redis segura.
 3. Não há hash de senha, JWT secret, chave Fernet, pepper nem credencial TOTP operacional provisionados para este projeto. Criar/configurar esses valores diretamente no ambiente de destino.
 4. O endpoint Vercel deve ser testado com OPTIONS/CORS, health/readiness, login sem MFA (rejeitado), login com MFA, replay TOTP, recovery code de uso único, expiração/revogação e isolamento da API pública.
-5. O upload GLB atual envia o arquivo pelo endpoint multipart. O limite de corpo das funções Vercel é inferior ao limite de 100 MiB do backend; portanto upload de modelos grandes não pode ser considerado funcional nesta hospedagem. Implementar upload direto e restrito para OCI (ou usar host de API com limite apropriado) antes de habilitar esse fluxo.
+5. O upload GLB é desativado no modo Vercel; o modo OCI privado preserva o envio multipart. Para reativar no Vercel, implementar upload direto e restrito para OCI com URL assinada de curta duração e validação server-side de hash/tamanho antes da publicação.
 6. Vercel Hobby pode limitar a frequência de builds. Não atualizar o plano nem contratar infraestrutura paga sem aprovação específica.
 
 ## Segurança operacional
