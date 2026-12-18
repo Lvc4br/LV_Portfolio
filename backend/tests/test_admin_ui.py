@@ -46,4 +46,9 @@ def test_admin_ui_uses_same_origin_private_proxy():
     assert "proxy_pass http://$admin_api;" in nginx
     assert "frame-ancestors 'none'" in nginx
     assert 'X-Robots-Tag "noindex, nofollow, noarchive"' in nginx
+    assert "client_body_temp_path /tmp/" in nginx
+    assert "proxy_temp_path /tmp/" in nginx
+    assert "fastcgi_temp_path /tmp/" in nginx
+    assert "uwsgi_temp_path /tmp/" in nginx
+    assert "scgi_temp_path /tmp/" in nginx
     assert "default-src 'self'" in nginx
