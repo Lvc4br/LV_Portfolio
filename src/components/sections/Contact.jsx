@@ -6,6 +6,7 @@ const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
 export default function Contact() {
   const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
+  const contactEnabled = apiConfigured && import.meta.env.VITE_CONTACT_ENABLED === "true";
   const apiDeploymentLabel = apiConfigured ? (import.meta.env.VITE_API_DEPLOYMENT_LABEL?.trim() || "AMBIENTE TEMPORÁRIO · VERCEL") : "";
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -14,7 +15,7 @@ export default function Contact() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (sending) return;
+    if (sending || !contactEnabled) return;
     const form = event.currentTarget;
 
     setSending(true);
@@ -109,17 +110,18 @@ export default function Contact() {
             </label>
           </div>
 
-          {!apiConfigured && (
+          {!contactEnabled && (
             <p className="contact__feedback" role="status">
-              O formulário está preparado para a API própria, mas o serviço ainda não está publicado.
-              Nenhum dado será enviado a terceiros. Enquanto isso, use o{" "}
+              {apiConfigured
+                ? "O endpoint está configurado no ambiente temporário, mas o envio público permanece desativado até a validação completa do backend e da persistência. Nenhum dado será enviado neste estágio."
+                : "O formulário está preparado para a API própria, mas o serviço ainda não está publicado. Nenhum dado será enviado a terceiros."} Enquanto isso, use o{" "}
               <a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">
                 LinkedIn para solicitar um canal alternativo de contato
               </a>.
             </p>
           )}
 
-          <button className="button button--solid" type="submit" disabled={sending || !apiConfigured}>
+          <button className="button button--solid" type="submit" disabled={sending || !contactEnabled}>
             {sending ? "Enviando..." : "Enviar mensagem →"}
           </button>
 

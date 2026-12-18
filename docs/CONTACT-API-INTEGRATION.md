@@ -2,7 +2,7 @@
 
 ## Contrato
 
-Quando `VITE_API_BASE_URL` estiver configurada no build público, o formulário envia `POST /api/v1/contact` em JSON com nome, e-mail, assunto, mensagem, honeypot, confirmação de ciência e versão do aviso de privacidade.
+Quando `VITE_API_BASE_URL` estiver configurada **e** `VITE_CONTACT_ENABLED=true`, o formulário envia `POST /api/v1/contact` em JSON com nome, e-mail, assunto, mensagem, honeypot, confirmação de ciência e versão do aviso de privacidade.
 
 O cliente:
 - aceita somente origem HTTPS fora de localhost;
@@ -14,11 +14,11 @@ O cliente:
 
 ## Comportamento quando a API não está operacional
 
-O formulário fica desabilitado quando `VITE_API_BASE_URL` não está configurada. Quando a variável está configurada, o botão permite tentar o envio; isso não garante que o backend esteja saudável. Se a API estiver indisponível, o frontend informa a falha e não encaminha os dados a outro serviço.
+O formulário fica desabilitado por padrão. A variável `VITE_API_BASE_URL` apenas define a origem da API; ela não habilita o envio. O botão só é habilitado quando `VITE_CONTACT_ENABLED=true`, após validar `/health`, `/ready`, CORS e persistência no PostgreSQL. Se a API estiver indisponível, o frontend informa a falha e não encaminha os dados a outro serviço.
 
 **Não existe fallback para Getform nem envio automático a um terceiro provedor.** Isso evita compartilhamento inesperado e envios duplicados.
 
-**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas o runtime FastAPI ainda não foi validado e a inicialização de produção está bloqueada pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. Portanto, o formulário pode aparecer habilitado, mas não deve ser tratado como funcional nem usado para contatos reais até validar `/health`, `/ready` e o POST com persistência.
+**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas `VITE_CONTACT_ENABLED` não está habilitada. O formulário permanece desativado enquanto o runtime FastAPI não for validado e a inicialização de produção estiver bloqueada pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`.
 
 ## Privacidade
 
@@ -26,4 +26,4 @@ O formulário solicita ciência do Aviso de Privacidade e envia a versão aprese
 
 ## Estado operacional
 
-O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel, mas o runtime FastAPI não está validado devido à ausência de Redis compartilhado (`RATE_LIMIT_STORAGE_URI`). A integração ponta a ponta e a persistência no PostgreSQL continuam pendentes.
+O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI não está validado devido à ausência de Redis compartilhado (`RATE_LIMIT_STORAGE_URI`). `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
