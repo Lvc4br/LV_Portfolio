@@ -121,8 +121,8 @@ def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
 
     config = json.loads((REPOSITORY_ROOT / "vercel.json").read_text(encoding="utf-8"))
     rewrites = config["rewrites"]
-    assert {"source": "/admin", "destination": "/backend/admin-ui/index.html"} in rewrites
-    assert {"source": "/admin/:asset*", "destination": "/backend/admin-ui/:asset*"} in rewrites
+    assert {"source": "/admin", "destination": "/admin/index.html"} in rewrites
+    assert not any(item["source"] == "/admin/:asset*" for item in rewrites)
     admin_headers = next(item for item in config["headers"] if item["source"] == "/admin")
     header_values = {item["key"]: item["value"] for item in admin_headers["headers"]}
     assert header_values["X-Robots-Tag"] == "noindex, nofollow, noarchive"
