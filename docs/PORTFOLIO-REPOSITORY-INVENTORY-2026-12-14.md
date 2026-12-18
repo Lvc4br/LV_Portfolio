@@ -1,6 +1,6 @@
 # Inventário dos repositórios e curadoria do portfólio
 
-**Data da revisão:** 14/12/2026  
+**Última atualização:** 18/12/2026  
 **Conta consultada:** `Lvc4br`  
 **Repositórios visíveis na consulta:** 24  
 **Objetivo:** distinguir projetos principais, ferramentas, estudos acadêmicos e repositórios de apoio/arquivo. A categoria indica o papel do projeto no portfólio, não seu nível de conclusão.
