@@ -1,8 +1,8 @@
 # Neon production migration runbook
 
-Status reviewed: 2026-11-30
+Status reviewed: 2026-12-18
 
-This runbook prepares the production schema upgrade from `0003_autoincrement_ids` to `0009_admin_mfa_credentials`. It is an operator checklist, not an authorization to change the production database.
+This runbook prepares the production schema upgrade from `0003_autoincrement_ids` to `0010_project_catalog_content`. It is an operator checklist, not an authorization to change the production database.
 
 ## Verified production target
 
@@ -11,7 +11,7 @@ This runbook prepares the production schema upgrade from `0003_autoincrement_ids
 - Database: `portfolio`
 - Schema: `public`
 - Last read-only verification: `alembic_version.version_num = 0003_autoincrement_ids`
-- Expected repository head: `0009_admin_mfa_credentials`
+- Expected repository head: `0010_project_catalog_content`
 
 Do not substitute a development branch or another Neon project. Reconfirm the target and current revision immediately before any write operation.
 
@@ -25,8 +25,9 @@ Do not substitute a development branch or another Neon project. Reconfirm the ta
 | `0007_admin_sessions_and_audit` | Creates admin session and audit tables and indexes; grants least-privilege access to `portfolio_admin` | New tables start empty. Audit events and sessions are persistent after rollout. |
 | `0008_admin_audit_entity` | Adds nullable entity type/id columns and an index to audit events | Additive and nullable. |
 | `0009_admin_mfa_credentials` | Creates encrypted MFA credential and recovery-code tables; revokes PUBLIC privileges and grants required access to `portfolio_admin` | New tables start empty. MFA is not provisioned by the migration; secrets must be configured separately on the server. |
+| `0010_project_catalog_content` | Adds catalogue presentation/content fields to `projects`, backfills existing rows with safe empty/default values and creates area/status indexes | Adds nullable fields, then makes most required catalogue fields non-null. `video` and `code_sample` remain nullable. Review the backfill semantics and preserve a restorable backup before applying. |
 
-All six revisions have passed the ephemeral PostgreSQL CI upgrade, downgrade and reapply path. This does not replace a production backup or a production-target preflight.
+All seven revisions (0004–0010) have passed the ephemeral PostgreSQL CI upgrade, downgrade and reapply path. This evidence is CI-only and does not authorize production execution or replace a production backup and target preflight.
 
 ## Mandatory preflight
 
@@ -36,7 +37,7 @@ All six revisions have passed the ephemeral PostgreSQL CI upgrade, downgrade and
 4. Record the current Alembic revision and inspect the current `model_assets` columns/indexes. Stop if the database has schema drift or is not at `0003_autoincrement_ids`.
 5. Confirm the three runtime/migration roles exist and that the migration connection uses `portfolio_owner`, never a runtime role.
 6. Confirm the backend release and environment variables are ready, including a strong JWT secret, Argon2 admin hash, Redis password, `ADMIN_MFA_REQUIRED=true`, MFA encryption key and recovery-code pepper.
-7. Ensure the deployment workflow is configured to check the database head before starting API containers. Do not bypass that check.
+7. Ensure the deployment workflow checks the database head before starting API containers. Do not bypass that check.
 
 ## Apply procedure
 
@@ -52,7 +53,7 @@ alembic check
 
 Use the production `MIGRATION_DATABASE_URL` for `portfolio_owner`. Never place the URL in command history, CI logs, chat, or a committed file. Do not run the migration from an API container.
 
-After the upgrade, verify the revision is `0009_admin_mfa_credentials`, inspect table/index presence, and verify that `portfolio_public` has no privileges on the admin MFA, sessions, or audit tables/sequences. Confirm `portfolio_admin` has only the intended privileges.
+After the upgrade, verify the revision is `0010_project_catalog_content`, inspect table/index presence, and verify that `portfolio_public` has no privileges on the admin MFA, sessions, or audit tables/sequences. Confirm `portfolio_admin` has only the intended privileges.
 
 ## Rollback and recovery
 
@@ -66,13 +67,13 @@ Do not treat `alembic downgrade` as the normal production rollback. Downgrades f
 
 ## Post-migration release checks
 
-- Confirm Alembic head is `0009_admin_mfa_credentials`.
+- Confirm Alembic head is `0010_project_catalog_content`.
 - Confirm runtime role separation and sequence/table grants.
 - Configure the server's `MIGRATION_DATABASE_URL`, `PUBLIC_DATABASE_URL` and `ADMIN_DATABASE_URL` without exposing them.
 - Provision the administrator MFA credential through the documented two-phase enrollment flow; do not bypass MFA.
-- Deploy the backend only after OCI, proxy, TLS, secrets and database checks are complete.
+- Deploy the backend only after hosting, proxy, TLS, secrets and database checks are complete.
 - Verify public `/ready`, public API behavior, admin access through an SSH tunnel, audit events, Redis rate limiting and logs.
-- Keep admin API and Redis private; never expose ports 8001 or 6379 publicly.
+- Keep admin API and Redis private; never expose ports 8001 or 6379.
 
 ## Explicitly not performed
 
