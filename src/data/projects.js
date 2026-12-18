@@ -535,7 +535,7 @@ public class A1 {
     tools: ["Web", "JavaScript", "Documentação de produto"],
     repositoryLinks: [
       { label: "Repositório CPS — Portal CPS Web", url: "https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web", status: "Em preparação do MVP" },
-      { label: "Repositório NSA — NSA 2.0", url: "https://github.com/Lab-Tecnico-Etec/NSA", status: "Em breve · concepção e requisitos" },
+      { label: "Repositório NSA — Em breve", url: "https://github.com/Lab-Tecnico-Etec/NSA", status: "Em breve · concepção e requisitos" },
     ],
     repositoryLabel: "Ver repositórios do TCC",
     description: "Academic work from Lab Técnico ETEC organized in two independent documentation repositories: Portal CPS Web, preparing its MVP, and NSA, consolidating its vision and requirements. Integration between the projects is future work; NSA has no published functional implementation.",
@@ -644,7 +644,7 @@ public class A1 {
     tools: ["C++", "CMake", "CAD", "Geometria computacional"],
     repositoryUrl: "https://github.com/Lvc4br/engineering-platform",
     repositoryLabel: "Ver projeto e relatórios técnicos",
-    description: "Independent, professional, unified, cross-platform platform in development to turn drawings, models, and technical knowledge into projects. This is a personal independent project, not EGT Engineering property or an internal initiative. Refer to the repository's pending-work register for module status.",
+    description: "Independent personal project under development. Module status, deliverables, and pending work are documented in the repository; it is not a production-ready professional product or an EGT Engineering initiative.",
     visualLabel: "Engineering · CAD · C++",
     visual: "visual--tool",
     caseStudy: [
