@@ -147,8 +147,9 @@ jobs:
           PY
       - name: Smoke test private admin UI container
         run: |
-          docker run -d --name lv-admin-ui-ci \
+          docker run -d --name lv-admin-ui-ci --entrypoint nginx \
             --user 101:101 --read-only --cap-drop ALL \
+            -g "daemon off;" \
             --security-opt no-new-privileges \
             --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755 \
