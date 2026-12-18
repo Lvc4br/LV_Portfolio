@@ -160,17 +160,18 @@ describe("project detail case study", () => {
     expect(document.getElementById("project-video")).toBeInTheDocument();
   });
 
-  it("passes the Playdate GLB asset to the interactive viewer", () => {
+  it("keeps a pending 3D placeholder for Playdate while preserving its video and renders", () => {
     renderProject("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: "Console Playdate" })).toBeInTheDocument();
-    const viewer = screen.getByRole("region", { name: /cena 3d interativa/i });
-    expect(viewer).toBeInTheDocument();
-    expect(viewer).toHaveAttribute("data-model-url", "/models/inbox/gameboy.glb");
+    const placeholder = screen.getByRole("region", { name: /espaço reservado para visualizador de modelo 3d interativo/i });
+    expect(placeholder).toBeInTheDocument();
+    expect(within(placeholder).getByRole("heading", { name: "Prévia interativa do modelo" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /cena 3d interativa/i })).not.toBeInTheDocument();
 
     const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
     const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
-    expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(placeholder.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
