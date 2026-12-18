@@ -155,14 +155,14 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: o frontend aguarda a API própria (`VITE_API_BASE_URL`) e mantém o envio desabilitado enquanto ela não estiver publicada. Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 18/12/2026, `VITE_API_BASE_URL` já está configurada no ambiente temporário da Vercel, mas o runtime da API ainda não foi validado como saudável porque falta Redis compartilhado (`RATE_LIMIT_STORAGE_URI`). O formulário pode aparecer habilitado no deployment temporário, mas o envio real ainda não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
 
-## Backend (fundação integrada; implantação pendente)
+## Backend (API temporária na Vercel; runtime não validado)
 
-A fundação FastAPI está integrada à `main`, mas ainda não está publicada nem conectada ao frontend. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), e [segurança de backend](backend/app/security_notes.md). Não use a API em produção até concluir a lista de pré-produção.
+A fundação FastAPI e o entrypoint público estão integrados à `main`, e o frontend já recebe `VITE_API_BASE_URL` no deployment temporário da Vercel. Isso não significa que a API esteja saudável: a configuração de produção exige Redis compartilhado em `RATE_LIMIT_STORAGE_URI`, ainda ausente. O dashboard administrativo permanece separado e não está publicado. Não use o envio de contato nem a API como operacionais até concluir os gates de runtime, banco, segurança e testes ponta a ponta. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), [integração frontend/API](docs/frontend-public-api-integration.md) e [segurança de backend](backend/app/security_notes.md).
 
 ## Estado e documentação de evolução
 
