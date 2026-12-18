@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 describe("Vercel API routing", () => {
   it("sends health and all public API paths to the FastAPI function before SPA rewrites", async () => {
-    const config = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+    const config = JSON.parse(await readFile("vercel.json", "utf8"));
     const rewrites = config.rewrites;
     const health = rewrites.findIndex((rule) => rule.source === "/health" && rule.destination === "/api/index.py");
     const ready = rewrites.findIndex((rule) => rule.source === "/ready" && rule.destination === "/api/index.py");
