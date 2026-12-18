@@ -46,7 +46,8 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert 'fetch(`${adminApiBaseUrl}/api/v1/admin/token`' in script
     assert 'if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.")' in script
     config = (ADMIN_UI / "config.js").read_text(encoding="utf-8")
-    assert 'window.LV_ADMIN_API_BASE_URL = "";' in config
+    assert "window.LV_ADMIN_API_BASE_URL = window.location.origin;" in config
+    assert "window.LV_ADMIN_UPLOAD_ENABLED = true;" in config
     assert "ADMIN_PASSWORD_HASH" not in config
     assert "JWT_SECRET" not in config
     assert "ADMIN_MFA_ENCRYPTION_KEY" not in config
@@ -72,6 +73,10 @@ def test_build_copies_admin_ui_into_vite_output():
     assert "node scripts/copy-admin-ui.mjs" in build
     assert 'process.env.VERCEL !== "1"' in copy_script
     assert build.index("vite build") < build.index("copy-admin-ui.mjs") < build.index("prerender-routes.js")
-    for filename in ("index.html", "app.js", "styles.css", "config.js"):
+    for filename in ("index.html", "app.js", "styles.css"):
         assert filename in copy_script
+    assert "ADMIN_API_BASE_URL" in copy_script
+    assert "window.LV_ADMIN_UPLOAD_ENABLED = false;" in copy_script
+    assert "JSON.stringify(apiBaseUrl)" in copy_script
+    assert "if (!adminUploadEnabled)" in (ADMIN_UI / "app.js").read_text(encoding="utf-8")
     assert 'path.join(root, "dist", "admin")' in copy_script
