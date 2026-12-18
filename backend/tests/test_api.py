@@ -1486,6 +1486,7 @@ def test_upload_rejects_accessor_reference_to_missing_buffer_view():
     assert response.status_code == 422
     assert fake.objects == {}
 
+
 def test_upload_rejects_accessor_data_exceeding_buffer_view_range():
     global _admin_token
     _admin_token = None
@@ -1508,7 +1509,7 @@ def test_upload_rejects_accessor_data_exceeding_buffer_view_range():
     response = upload_version(
         asset.json()["id"],
         version.json()["id"],
-        make_glb(json.dumps(document), b"\\x00" * 8),
+        make_glb(json.dumps(document), b"\x00" * 8),
     )
     assert response.status_code == 422
     assert response.json()["detail"] == "Estrutura interna do GLB inválida"
@@ -1537,7 +1538,7 @@ def test_upload_rejects_misaligned_small_component_matrix_accessor():
     response = upload_version(
         asset.json()["id"],
         version.json()["id"],
-        make_glb(json.dumps(document), b"\\x00" * 16),
+        make_glb(json.dumps(document), b"\x00" * 16),
     )
     assert response.status_code == 422
     assert response.json()["detail"] == "Estrutura interna do GLB inválida"
@@ -1566,7 +1567,7 @@ def test_upload_accepts_padded_small_component_matrix_accessor():
     response = upload_version(
         asset.json()["id"],
         version.json()["id"],
-        make_glb(json.dumps(document), b"\\x00" * 12),
+        make_glb(json.dumps(document), b"\x00" * 12),
     )
     assert response.status_code == 200, response.text
     assert fake.objects
