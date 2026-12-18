@@ -259,3 +259,5 @@ main `42dd770e9caf4fd0bd6156c4895f4a4549f12e3b` (13/12/2026). Frontend CI #49176
 3. Hosting FastAPI e endpoint HTTPS; somente depois configurar `VITE_API_BASE_URL`.
 4. OCI/Object Storage, round-trip de upload/publicação GLB, admin MFA e recuperação.
 5. Configurar branch protection com permissão administrativa.
+
+> **Atualização posterior — 18/12/2026:** o modelo GLB do Playdate citado neste registro histórico foi removido do repositório por corrupção. A referência documenta uma verificação anterior e não representa disponibilidade atual. O visualizador permanece com um cubo procedural de teste até a reexportação e validação de um novo modelo.
