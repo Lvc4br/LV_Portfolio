@@ -34,8 +34,8 @@ export default function Navbar() {
   return (
     <header className="nav">
       <div className="container nav__inner">
-        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="Luca Toniolo — Início">
-          LUCA TONIOLO
+        <NavLink className="nav__brand" to="/" end onClick={closeMenu} aria-label="LV Digital Works — Início">
+          LV <span>DIGITAL WORKS</span>
         </NavLink>
         <nav id="primary-navigation" aria-label="Navegação principal" className={open ? "nav__links is-open" : "nav__links"}>
           <NavLink to="/work" end onClick={closeMenu}>Projetos</NavLink>
