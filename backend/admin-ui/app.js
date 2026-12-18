@@ -158,7 +158,7 @@ async function loadMessages() {
         <div class="card-actions">
           <label class="inline-label" for="status-${item.id}">Status</label>
           <select id="status-${item.id}" data-message-status="${item.id}">
-            ${["new", "read", "replied", "archived"].map((value) => `<option value="${value}" ${value === item.status ? "selected" : ""}>${value}</option>`).join("")}
+            ${["new", "read", "replied", "archived"].map((value) => `<option value="${value}" ${value === item.status ? "selected" : ""}>${messageStatusLabels[value] || value}</option>`).join("")}
           </select>
           <button class="button button-quiet button-small" data-delete-message="${item.id}" type="button">Excluir com auditoria</button>
         </div>
@@ -316,7 +316,7 @@ async function reconcileStorage() {
     const result = await api("/storage/reconciliation");
     $("#reconciliation-output").textContent = JSON.stringify(result, null, 2);
   } catch (error) {
-    $("#reconciliation-output").textContent = `Não foi possível consultar o storage: ${error.message}`;
+    $("#reconciliation-output").textContent = `Não foi possível consultar o armazenamento: ${error.message}`;
   }
 }
 
