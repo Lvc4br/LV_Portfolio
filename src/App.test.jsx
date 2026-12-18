@@ -105,7 +105,7 @@ describe("portfolio navigation", () => {
     ["/work/code/nexo-analytics", "Nexo Analytics", "Fluxo de telemetria", "API FastAPI"],
     ["/work/code/java-lab", "Java Lab", "Fluxo de execução Java", "Judge0 CE"],
     ["/work/code/sfi", "SFI — Sistema Financeiro Inteligente", "Arquitetura do núcleo financeiro", "PostgreSQL / Neon"],
-    ["/work/code/tcc-etec", "TCC — Ecossistema CPS + NSA 2.0", "Estrutura do TCC", "NSA 2.0 — Em breve"],
+    ["/work/code/tcc-etec", "TCC — Portal CPS Web + NSA (planejado)", "Estrutura do TCC", "NSA — Em breve"],
     ["/work/code/engineering-platform", "Engineering Platform", "Marcos de engenharia", "M3"],
     ["/work/code/collaboration-platform", "Collaboration Platform", "Fundação de colaboração", "Protocolo"],
     ["/work/code/diagnostics", "Diagnostics", "Arquitetura conceitual", "Runtime / SDK"],
