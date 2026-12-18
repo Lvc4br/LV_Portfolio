@@ -41,4 +41,5 @@ def test_admin_ui_uses_same_origin_private_proxy():
     assert 'fetch(`/api/v1/admin${path}`' in script
     assert "proxy_pass http://admin-api:8001;" in nginx
     assert "frame-ancestors 'none'" in nginx
+    assert 'X-Robots-Tag "noindex, nofollow, noarchive"' in nginx
     assert "default-src 'self'" in nginx
