@@ -84,7 +84,7 @@ jobs:
               all_services = json.load(handle)
           services = runtime["services"]
           migration_services = all_services["services"]
-          assert set(services) == {"api", "admin-api", "redis"}
+          assert set(services) == {"api", "admin-api", "admin-ui", "redis"}
           assert "migrate" in migration_services
           assert migration_services["migrate"]["profiles"] == ["migrations"]
           api_env = services["api"]["environment"]
@@ -119,6 +119,14 @@ jobs:
           assert services["admin-api"]["ports"][0]["published"] == "8001"
           assert services["api"]["ports"][0]["host_ip"] == "127.0.0.1"
           assert services["admin-api"]["ports"][0]["host_ip"] == "127.0.0.1"
+          assert services["admin-ui"]["ports"][0]["published"] == "8082"
+          assert services["admin-ui"]["ports"][0]["target"] == 8080
+          assert services["admin-ui"]["ports"][0]["host_ip"] == "127.0.0.1"
+          assert services["admin-ui"]["user"] == "101:101"
+          assert services["admin-ui"]["read_only"] is True
+          assert services["admin-ui"]["cap_drop"] == ["ALL"]
+          assert "backend_services" in services["admin-ui"]["networks"]
+          assert "admin-api" in services["admin-ui"]["depends_on"]
           api_command = services["api"]["command"]
           assert "--proxy-headers" in api_command
           assert "--forwarded-allow-ips=172.30.0.1" in api_command
@@ -128,10 +136,39 @@ jobs:
           assert networks["proxy_ingress"]["ipam"]["config"][0]["gateway"] == "172.30.0.1"
           with open("../deploy/oci/nginx-api.conf.example", encoding="utf-8") as handle:
               nginx = handle.read()
+          with open("admin-ui/nginx.conf", encoding="utf-8") as handle:
+              admin_ui_nginx = handle.read()
+          assert "proxy_pass http://admin-api:8001;" in admin_ui_nginx
+          assert "frame-ancestors 'none'" in admin_ui_nginx
+          assert "127.0.0.1:8082" not in nginx
           assert "proxy_set_header X-Forwarded-For $remote_addr;" in nginx
           assert "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;" not in nginx
           print("Compose trust boundaries and trusted proxy configured.")
           PY
+      - name: Smoke test private admin UI container
+        run: |
+          docker run -d --name lv-admin-ui-ci --entrypoint nginx \
+            --user 101:101 --read-only --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755 \
+            -p 127.0.0.1:18082:8080 \
+            -v "$PWD/admin-ui/index.html:/usr/share/nginx/html/index.html:ro" \
+            -v "$PWD/admin-ui/app.js:/usr/share/nginx/html/app.js:ro" \
+            -v "$PWD/admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro" \
+            -v "$PWD/admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            nginx:stable-alpine -g "daemon off;"
+          trap 'docker rm -f lv-admin-ui-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18082/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18082/health >/dev/null
+          curl -fsSI http://127.0.0.1:18082/ > /tmp/admin-ui-headers.txt
+          grep -qi '^X-Robots-Tag: noindex, nofollow, noarchive' /tmp/admin-ui-headers.txt
+          curl -fsS http://127.0.0.1:18082/app.js | grep -q 'accessToken'
+          docker rm -f lv-admin-ui-ci >/dev/null
+          trap - EXIT
       - name: Build backend container image
         run: docker build --tag lv-portfolio-api:ci .
 
