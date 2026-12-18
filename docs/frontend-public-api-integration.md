@@ -4,13 +4,13 @@
 
 O frontend usa a variável de build `VITE_API_BASE_URL`. Ela deve apontar para a origem HTTPS da API pública, sem barra final e sem o prefixo `/api/v1`.
 
-Exemplo de variável no ambiente de build:
+Para desenvolvimento local:
 
 ```dotenv
-VITE_API_BASE_URL=https://api.seudominio.com
+VITE_API_BASE_URL=http://localhost:8000
 ```
 
-A URL acima é ilustrativa. Não a configure como valor real até existir um domínio/API implantado e testado. Para desenvolvimento local, pode-se usar `http://localhost:8000`.
+No deployment temporário da Vercel, a variável está configurada para a própria origem pública do deployment. O bundle também recebe o rótulo `AMBIENTE TEMPORÁRIO · VERCEL`. Essa configuração permite preparar a integração no frontend, mas não comprova que a API esteja respondendo.
 
 Vite incorpora variáveis `VITE_*` no bundle público. Portanto, nunca coloque tokens, senhas, chaves OCI, URLs privadas com credenciais ou qualquer segredo nessa variável.
 
@@ -20,11 +20,7 @@ Se a variável estiver ausente ou vazia, a biblioteca 3D não faz requisição r
 
 A API pública lê `CORS_ORIGINS` como uma lista separada por vírgulas. Em produção, cada origem deve ser HTTPS e corresponder exatamente à origem do site, incluindo subdomínio e porta quando aplicável.
 
-Exemplo ilustrativo no ambiente do backend:
-
-```dotenv
-CORS_ORIGINS=https://lucatoniolo.com,https://www.lucatoniolo.com
-```
+As origens do domínio oficial e do domínio temporário da Vercel estão cadastradas no ambiente de produção. Revise essa lista ao trocar o domínio e remova origens temporárias quando o ambiente definitivo estiver pronto.
 
 Não inclua caminhos como `/biblioteca-3d`, barras finais desnecessárias, curingas ou a origem administrativa. A API pública permite apenas os métodos GET e POST e os cabeçalhos Content-Type. A integração do catálogo usa GET sem credenciais.
 
@@ -41,15 +37,24 @@ O cliente só aceita formato GLB, estado `ready`, publicação explícita e URL 
 
 ## Checklist antes de ativar em produção
 
-1. Implantar a API pública em HTTPS e verificar `/health` e `/ready`.
-2. Configurar `CORS_ORIGINS` com a origem exata do portfólio.
-3. Configurar `VITE_API_BASE_URL` no ambiente de build do frontend e gerar um novo bundle.
-4. Publicar um GLB aprovado no bucket público; nunca expor o bucket de ingestão.
-5. Verificar GET 200, HEAD, tamanho e SHA-256 do arquivo publicado.
-6. Verificar CORS e Range (206/Content-Range quando solicitado) no domínio de armazenamento/CDN.
-7. Abrir a biblioteca 3D em navegador real e confirmar que o modelo aparece, carrega e pode ser orbitado.
-8. Confirmar que nenhuma rota administrativa está acessível pela internet pública.
+1. Provisionar Redis compartilhado e configurar `RATE_LIMIT_STORAGE_URI` como `redis://` ou `rediss://`.
+2. Verificar o startup da API e os endpoints `/health` e `/ready` no deployment.
+3. Confirmar conexão com PostgreSQL e operações de leitura sem executar migrations pendentes sem backup restaurável e aprovação.
+4. Configurar `CORS_ORIGINS` com as origens exatas do site e remover domínios temporários quando apropriado.
+5. Configurar `VITE_API_BASE_URL` no ambiente de build do frontend e gerar um novo bundle.
+6. Publicar um GLB aprovado no bucket público; nunca expor o bucket de ingestão.
+7. Verificar GET 200, HEAD, tamanho e SHA-256 do arquivo publicado.
+8. Verificar CORS e Range (206/Content-Range quando solicitado) no domínio de armazenamento/CDN.
+9. Abrir a biblioteca 3D em navegador real e confirmar que o modelo aparece, carrega e pode ser orbitado.
+10. Confirmar que nenhuma rota administrativa está acessível pela internet pública.
 
-## Estado desta integração
+## Estado desta integração — 18/12/2026
 
-O cliente de catálogo e o fallback local estão implementados no frontend. A variável de ambiente ainda não está configurada em produção, a API não foi implantada e a infraestrutura OCI ainda não foi provisionada. Portanto, o fluxo remoto ponta a ponta permanece pendente de implantação e validação real.
+- **Frontend/Vercel:** variáveis de produção para a origem da API e rótulo de ambiente temporário cadastradas; deployment de frontend concluído.
+- **Backend/API:** o código FastAPI e o entrypoint público existem no repositório, mas o runtime ainda não foi validado como saudável.
+- **Bloqueio de inicialização conhecido:** `APP_ENV=production` exige `RATE_LIMIT_STORAGE_URI` apontando para Redis compartilhado. Essa variável ainda não está configurada. Não substitua Redis por rate limit em memória para contornar a validação.
+- **PostgreSQL:** `DATABASE_URL` está cadastrada no ambiente; migrations 0004–0010 continuam pendentes. Não executar sem backup restaurável, preflight e aprovação explícita.
+- **Dashboard administrativo:** não está liberado no deployment público. A configuração independente de autenticação e MFA permanece pendente.
+- **Validação ponta a ponta:** pendente. O status READY do deployment comprova a conclusão do build/deployment, não a saúde da API, a conectividade com o banco nem o envio do formulário.
+
+O ambiente atual deve ser tratado como **temporário e não validado para uso real** até concluir os itens acima.
