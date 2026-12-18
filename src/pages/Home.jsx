@@ -10,8 +10,6 @@ import Contact from "../components/sections/Contact.jsx";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const INTERACTIVE_MODEL_URL = `${import.meta.env.BASE_URL}models/inbox/gameboy.glb`;
-
 export default function Home() {
   const location = useLocation();
 
@@ -37,7 +35,7 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
-      <LazyThreeJSViewer modelUrl={INTERACTIVE_MODEL_URL} modelTitle="Playdate Console" />
+      <LazyThreeJSViewer modelTitle="Cubo de teste · modelo provisório" />
       <CodeToRealityStory />
       <CodeTeaser />
       <Skills />
