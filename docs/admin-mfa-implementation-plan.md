@@ -84,5 +84,5 @@ Backend CI integral passou no commit `cd1e369`: migrations, `alembic check`, tes
 - Nenhuma migration 0009 foi aplicada no Neon principal.
 - Nenhuma credencial MFA real foi provisionada.
 - Nenhum secret real foi criado, enviado ou registrado no GitHub.
-- OCI, DNS, TLS, deploy e merge do PR #40 permanecem fora desta etapa e dependem de autorização explícita.
+- O host OCI permanece fora desta implantação. A publicação da Admin API em projeto Vercel separado foi autorizada pelo proprietário; a criação do projeto e a configuração operacional aguardam os gates documentados (Redis, migrations, secrets e enrollment TOTP).
 - A implementação está validada em CI. O proprietário autorizou em 18/12/2026 a exposição da API administrativa isolada na internet, protegida por senha + MFA. A ativação operacional continua pendente de migrations autorizadas (0004–0009), Redis compartilhado, criação do projeto Vercel separado, configuração de secrets e provisionamento TOTP controlado.
