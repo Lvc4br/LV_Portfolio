@@ -1,5 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
+const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED !== false;
 let accessToken = null;
 let editorState = null;
 let activeModelId = null;
@@ -275,6 +276,10 @@ async function loadVersions() {
   }
 }
 async function createAndUploadVersion() {
+  if (!adminUploadEnabled) {
+    showToast("Upload de GLB está desativado nesta hospedagem. Use o fluxo de armazenamento OCI quando estiver disponível.", true);
+    return;
+  }
   const file = $("#model-file").files[0];
   if (!file) { showToast("Selecione um arquivo GLB.", true); return; }
   if (!file.name.toLowerCase().endsWith(".glb")) { showToast("Somente arquivos .glb são aceitos.", true); return; }
@@ -409,6 +414,15 @@ $("#versions-list").addEventListener("click", (event) => {
 $("#create-version").addEventListener("click", createAndUploadVersion);
 $("#reconcile-storage").addEventListener("click", reconcileStorage);
 $("#refresh-audit").addEventListener("click", loadAudit);
+if (!adminUploadEnabled) {
+  $("#model-file").disabled = true;
+  $("#create-version").disabled = true;
+  $("#create-version").title = "Upload GLB indisponível nesta hospedagem.";
+  const uploadNotice = document.createElement("p");
+  uploadNotice.className = "muted";
+  uploadNotice.textContent = "Upload de GLB desativado nesta hospedagem: funções serverless têm limite de corpo menor que os modelos aceitos. O fluxo será reativado após integração de upload direto com OCI.";
+  $(".upload-box").append(uploadNotice);
+}
 window.addEventListener("pagehide", () => { accessToken = null; });
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) showLogin("Sessão local encerrada. Autentique-se novamente.");
