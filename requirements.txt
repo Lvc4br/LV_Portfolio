@@ -1,0 +1,8 @@
+fastapi>=0.167.0,<1
+sqlalchemy>=2.1.10
+psycopg[binary]>=3.2
+pydantic-settings>=2.5
+email-validator>=2.4.0
+slowapi>=0.1.9
+redis>=5.0
+cryptography>=50.0.2,<51
