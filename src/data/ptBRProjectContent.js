@@ -170,7 +170,7 @@ export const ptBRProjectContent = {
   },
   "tcc-etec": {
     title: "TCC — Portal CPS Web + NSA (planejado)",
-    description: "Trabalho acadêmico do Lab Técnico ETEC organizado em dois repositórios documentais independentes: Portal CPS Web, em preparação do MVP, e NSA, em consolidação de visão e requisitos. A integração entre os projetos ainda é futura; o NSA não possui implementação funcional publicada.",
+    description: "Trabalho acadêmico do Lab Técnico ETEC organizado em dois projetos independentes: Portal CPS Web, em preparação do MVP, e NSA — Em breve, com concepção prevista para uma etapa futura. Não há implementação funcional do NSA nem integração entre os projetos.",
     visualLabel: "TCC · Dois repositórios · Desenvolvimento independente",
     caseStudy: [
       { title: "Organização do trabalho", description: "O TCC está organizado em dois repositórios separados na organização Lab-Tecnico-Etec: Portal-CPS-Web e NSA. Eles não são subpastas nem um único sistema já integrado." },
