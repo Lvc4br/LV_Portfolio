@@ -1571,4 +1571,4 @@ def test_upload_accepts_padded_small_component_matrix_accessor():
     )
     assert response.status_code == 200, response.text
     assert fake.objects
-\n
+
