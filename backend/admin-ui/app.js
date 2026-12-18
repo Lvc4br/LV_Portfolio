@@ -1,4 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
+const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\\/+$/, "");
 let accessToken = null;
 let editorState = null;
 let activeModelId = null;
@@ -48,13 +49,14 @@ function showDashboard() {
   switchView("overview");
 }
 async function api(path, options = {}) {
+  if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
   if (!accessToken) throw new Error("Sessão encerrada. Entre novamente.");
   const headers = new Headers(options.headers || {});
   headers.set("Authorization", `Bearer ${accessToken}`);
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`/api/v1/admin${path}`, {
+  const response = await fetch(`${adminApiBaseUrl}/api/v1/admin${path}`, {
     ...options,
     headers,
     cache: "no-store",
@@ -338,7 +340,8 @@ $("#login-form").addEventListener("submit", async (event) => {
   button.disabled = true;
   $("#login-error").hidden = true;
   try {
-    const response = await fetch("/api/v1/admin/token", {
+    if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
+    const response = await fetch(`${adminApiBaseUrl}/api/v1/admin/token`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
