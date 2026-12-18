@@ -538,7 +538,7 @@ public class A1 {
       { label: "Repositório NSA — Em breve", url: "https://github.com/Lab-Tecnico-Etec/NSA", status: "Em breve · concepção e requisitos" },
     ],
     repositoryLabel: "Ver repositórios do TCC",
-    description: "Academic work from Lab Técnico ETEC organized in two independent documentation repositories: Portal CPS Web, preparing its MVP, and NSA, consolidating its vision and requirements. Integration between the projects is future work; NSA has no published functional implementation.",
+    description: "Academic work from Lab Técnico ETEC organized around two independent projects: Portal CPS Web, preparing its MVP, and NSA — a future project planned for a later stage. No functional NSA implementation or integration between the projects is presented.",
     visualLabel: "TCC · Dois repositórios · Desenvolvimento independente",
     visual: "visual--tool",
     caseStudy: [
