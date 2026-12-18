@@ -11,6 +11,8 @@ const projectFields = [
   "repository_label", "prototype_file", "model_url"
 ];
 const modelFields = ["slug", "name", "description", "category", "thumbnail_url", "format", "tags", "viewer_config", "published"];
+const messageStatusLabels = { new: "Nova", read: "Lida", replied: "Respondida", archived: "Arquivada" };
+const processingStatusLabels = { pending: "Pendente", processing: "Processando", ready: "Pronto", failed: "Falhou", quarantined: "Em quarentena" };
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -117,7 +119,7 @@ async function loadOverview() {
   $("#metric-projects").textContent = projects?.length ?? "—";
   $("#metric-models").textContent = models?.length ?? "—";
   const serviceRows = [
-    ["Inbox", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
+    ["Caixa de entrada", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
     ["Catálogo", projectsResult, projects ? `${projects.length} projetos` : ""],
     ["Modelos 3D", modelsResult, models ? `${models.length} registros` : ""]
   ];
@@ -150,7 +152,7 @@ async function loadMessages() {
     }
     list.innerHTML = messages.map((item) => `
       <article class="message-card">
-        <div class="message-top"><div><span class="eyebrow">CONTATO #${item.id}</span><h3>${escapeHtml(item.name)}</h3><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><span class="status-pill status-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></div>
+        <div class="message-top"><div><span class="eyebrow">CONTATO #${item.id}</span><h3>${escapeHtml(item.name)}</h3><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><span class="status-pill status-${escapeHtml(item.status)}">${escapeHtml(messageStatusLabels[item.status] || item.status)}</span></div>
         <p class="message-subject">${escapeHtml(item.subject || "Sem assunto")} · <time>${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</time></p>
         <p class="message-body">${escapeHtml(item.message)}</p>
         <div class="card-actions">
@@ -246,7 +248,7 @@ async function loadModels() {
   try {
     const items = await api("/models");
     root.innerHTML = `<table><thead><tr><th>ID</th><th>Modelo</th><th>Estado</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${items.map((item) => `
-      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.processing_status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-model="${item.id}">Editar</button><button class="button button-quiet button-small" data-versions-model="${item.id}">Versões</button></td></tr>`).join("")}</tbody></table>`;
+      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(processingStatusLabels[item.processing_status] || item.processing_status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-model="${item.id}">Editar</button><button class="button button-quiet button-small" data-versions-model="${item.id}">Versões</button></td></tr>`).join("")}</tbody></table>`;
     root.dataset.items = JSON.stringify(items);
     setStatus(`${items.length} modelo(s) carregado(s).`);
   } catch (error) {
@@ -265,7 +267,7 @@ async function loadVersions() {
   try {
     const versions = await api(`/models/${activeModelId}/versions`);
     $("#versions-list").innerHTML = versions.length ? versions.map((version) => `
-      <article class="version-row"><div><strong>v${version.version_number}</strong><small>${escapeHtml(version.processing_status)} · ${version.size_bytes ? (version.size_bytes / 1024 / 1024).toFixed(2) + " MB" : "sem arquivo"} · ${version.is_active ? "ativa" : "inativa"}</small><code>${escapeHtml(version.checksum_sha256 || "SHA-256 pendente")}</code></div>${version.processing_status === "ready" && !version.is_active ? `<button class="button button-secondary button-small" data-activate-version="${version.id}">Ativar e publicar</button>` : ""}</article>`).join("") : '<div class="empty-state">Nenhuma versão criada.</div>';
+      <article class="version-row"><div><strong>v${version.version_number}</strong><small>${escapeHtml(processingStatusLabels[version.processing_status] || version.processing_status)} · ${version.size_bytes ? (version.size_bytes / 1024 / 1024).toFixed(2) + " MB" : "sem arquivo"} · ${version.is_active ? "ativa" : "inativa"}</small><code>${escapeHtml(version.checksum_sha256 || "SHA-256 pendente")}</code></div>${version.processing_status === "ready" && !version.is_active ? `<button class="button button-secondary button-small" data-activate-version="${version.id}">Ativar e publicar</button>` : ""}</article>`).join("") : '<div class="empty-state">Nenhuma versão criada.</div>';
   } catch (error) {
     $("#versions-list").innerHTML = `<div class="empty-state is-error">${escapeHtml(error.message)}</div>`;
   }
@@ -284,7 +286,7 @@ async function createAndUploadVersion() {
     await loadVersions();
     await loadModels();
   } catch (error) {
-    showToast(`Upload não concluído: ${error.message}. A versão pode permanecer pendente; confira a lista antes de tentar novamente.`, true);
+    showToast(`Envio não concluído: ${error.message}. A versão pode permanecer pendente; confira a lista antes de tentar novamente.`, true);
     await loadVersions();
   }
 }
