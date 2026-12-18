@@ -1,5 +1,9 @@
 # Relatório de continuidade — LV_Portfolio
 
+> **Arquivo histórico — não representa o estado atual em 18/12/2026.** Este documento preserva verificações e decisões feitas em 13/12. Desde então, a `main` e a infraestrutura mudaram: o frontend está publicado na Vercel, `VITE_API_BASE_URL` foi cadastrada no ambiente temporário, mas o runtime da API segue sem validação por falta de Redis compartilhado; a branch Neon foi novamente consultada em modo read-only e a revisão live registrada é `0003_autoincrement_ids`; as migrations 0004–0010 continuam pendentes. Para o estado operacional atual, consulte [README](../README.md), [integração frontend/API](frontend-public-api-integration.md), [status do backend](backend-mvp-status.md) e [runbook Neon](neon-production-migration-runbook.md). O nome atual do case acadêmico é **TCC — Portal CPS Web + NSA (planejado)**; referências históricas a “NSA 2.0” não descrevem o escopo atual nem uma implementação funcional.
+
+---
+
 **Data:** 13/12/2026  
 **Base auditada:** `e972579993f96800756ff19e12445a572be876ae` (13/12/2026)
 **Escopo:** estado pós-catálogo de 22 projetos, triagem de pull requests antigas e publicação.
