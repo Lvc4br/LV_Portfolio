@@ -311,6 +311,11 @@ async function reconcileStorage() {
   }
 }
 
+$("#factor-type").addEventListener("change", () => {
+  const isTotp = $("#factor-type").value === "totp";
+  $("#factor-code").inputMode = isTotp ? "numeric" : "text";
+  $("#factor-code").autocomplete = isTotp ? "one-time-code" : "off";
+});
 $("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new URLSearchParams();
