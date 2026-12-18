@@ -101,7 +101,7 @@ services:
       start_period: 10s
 
   admin-ui:
-    image: nginx:stable-alpine
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     restart: unless-stopped
     user: "101:101"
     entrypoint: ["nginx"]
