@@ -20,6 +20,13 @@ describe("Resume page", () => {
     expect(screen.getByText(/as atividades, ferramentas e entregas serão detalhadas conforme forem confirmadas/i)).toBeInTheDocument();
   });
 
+  it("keeps the EGT-owned GED out of public CV project links", () => {
+    render(<Resume />);
+
+    expect(screen.queryByRole("link", { name: /especificação/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/GED — Gerenciador de Engenharia e Documentos/i)).not.toBeInTheDocument();
+  });
+
   it("keeps the public contact route and professional profile links available", () => {
     render(<Resume />);
 
