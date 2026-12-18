@@ -66,4 +66,4 @@ O repositório [ponte](https://github.com/Lvc4br/ponte) está sendo reorientado 
 
 ## 7. Limites da auditoria
 
-A revisão consultou nomes de repositórios e READMEs disponíveis. Ela não equivale a auditoria integral de cada árvore, build, testes, issues e segurança dos 24 repositórios. A atualização do catálogo do portfólio também não significa que esses projetos tenham sido sincronizados automaticamente com uma API em produção; o catálogo local permanece como fallback e a integração de backend do portfólio continua pendente.
+A revisão consultou nomes de repositórios e READMEs disponíveis. Ela não equivale a auditoria integral de cada árvore, build, testes, issues e segurança dos 24 repositórios. A atualização do catálogo do portfólio não significa que os projetos tenham sido sincronizados com uma API saudável em produção: o catálogo local permanece como fallback. Em 18/12/2026, o frontend tem `VITE_API_BASE_URL` cadastrada no deployment temporário da Vercel, mas a API FastAPI ainda não foi validada em runtime porque falta Redis compartilhado (`RATE_LIMIT_STORAGE_URI`).
