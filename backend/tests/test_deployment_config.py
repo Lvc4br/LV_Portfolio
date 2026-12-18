@@ -96,6 +96,7 @@ def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
     assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
     assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
     assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]
+    assert "./admin-ui/config.js:/usr/share/nginx/html/config.js:ro" in compose
 
 
 def test_vercel_admin_api_is_a_separate_backend_function():
