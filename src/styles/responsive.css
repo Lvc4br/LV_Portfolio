@@ -338,7 +338,13 @@
   }
 
   .nav__brand {
-    font-size: 21px;
+    font-size: 20px;
+    gap: 5px;
+  }
+
+  .nav__brand span {
+    font-size: 8px;
+    letter-spacing: .1em;
   }
 
   .nav__menu {
