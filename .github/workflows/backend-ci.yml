@@ -151,7 +151,7 @@ jobs:
             --user 101:101 --read-only --cap-drop ALL \
             --security-opt no-new-privileges \
             --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-            --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m \
+            --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755 \
             -p 127.0.0.1:18082:8080 \
             -v "$PWD/admin-ui/index.html:/usr/share/nginx/html/index.html:ro" \
             -v "$PWD/admin-ui/app.js:/usr/share/nginx/html/app.js:ro" \
