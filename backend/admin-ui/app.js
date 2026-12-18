@@ -348,8 +348,16 @@ $("#login-form").addEventListener("submit", async (event) => {
   }
 });
 $("#logout-button").addEventListener("click", async () => {
-  try { await api("/logout", { method: "POST" }); } catch { /* clear local token even if the server is unreachable */ }
-  showLogin("Sessão encerrada.");
+  let serverRevoked = false;
+  try {
+    await api("/logout", { method: "POST" });
+    serverRevoked = true;
+  } catch {
+    // The local bearer token is discarded even when the private API cannot confirm revocation.
+  }
+  showLogin(serverRevoked
+    ? "Sessão encerrada e revogada no servidor."
+    : "Token local descartado, mas a revogação no servidor não foi confirmada. A sessão expira automaticamente.");
 });
 document.querySelectorAll(".tab").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
 $("#message-status").addEventListener("change", loadMessages);
