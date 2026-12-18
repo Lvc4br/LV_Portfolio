@@ -112,6 +112,8 @@ def test_vercel_admin_api_is_a_separate_backend_function():
     assert "from app.admin_main import app" in admin_entrypoint
     assert "admin_main" not in public_entrypoint
     assert '"maxDuration": 60' in admin_vercel
+    assert '"source": "/api/:path*"' in admin_vercel
+    assert '"source": "/health"' in admin_vercel
 
 
 def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
