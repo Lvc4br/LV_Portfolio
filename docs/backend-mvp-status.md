@@ -1,6 +1,6 @@
 # Backend MVP — status de implementação
 
-Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72cc952db8859a04219d03be3e1d`). Backend CI da `main` concluído com sucesso em 29/11/2026, incluindo testes, migrations, consistência Alembic, Compose, build Docker e integração PostgreSQL 16 com grants e testes da API. O backend ainda não foi implantado e não está conectado ao frontend.
+Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72cc952db8859a04219d03be3e1d`). Backend CI da `main` concluiu com sucesso os testes, migrations, consistência Alembic, Compose, build Docker e integração PostgreSQL 16. Em 18/12/2026, a API pública tem entrypoint e deployment temporário na Vercel, e o frontend está configurado para chamá-la; porém o runtime ainda não foi validado como saudável. O startup em `APP_ENV=production` está bloqueado pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. A Admin API permanece separada e não publicada.
 
 ## Implementado
 
@@ -31,7 +31,7 @@ Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72
 - Armazenamento em memória apenas para desenvolvimento; configuração de produção exige URI Redis compartilhada.
 - Docker agora inclui os arquivos Alembic e aplica migrações antes de iniciar o servidor.
 
-Backend CI integral validado também no commit integrado à `main` (`90628f69b60e72cc952db8859a04219d03be3e1d`): migrations, `alembic check`, testes SQLite, Compose, build Docker e integração PostgreSQL 16 com grants e testes API. O backend continua não implantado e não deve ser exposto publicamente antes da revisão operacional/segurança.
+Backend CI integral validado também no commit integrado à `main` (`90628f69b60e72cc952db8859a04219d03be3e1d`): migrations, `alembic check`, testes SQLite, Compose, build Docker e integração PostgreSQL 16 com grants e testes API. O deployment temporário da função pública na Vercel não substitui a validação operacional; não considerar a API pronta enquanto o Redis compartilhado e os testes de runtime não estiverem concluídos.
 
 ## Segurança administrativa — MFA implementada e validada em CI
 
@@ -50,9 +50,9 @@ Backend CI integral validado também no commit integrado à `main` (`90628f69b60
 2. Adicionar procedimento auditado de rotação/recuperação MFA e gestão de identidade administrativa.
 3. Validar rate limiting Redis e limites do proxy em ambiente real controlado.
 4. Fazer revisão de compatibilidade e plano de rollback das migrations 0004–0010; qualquer aplicação no Neon principal exige autorização explícita.
-5. Integrar o frontend somente depois de API e armazenamento publicados e validados; até lá, o formulário público permanece desabilitado quando a API não está configurada.
+5. Validar o runtime da API pública após configurar Redis compartilhado; confirmar `/health`, `/ready`, CORS, leitura PostgreSQL e POST de contato antes de habilitar o fluxo como operacional.
 6. Executar teste ponta a ponta com OCI real e carregamento de GLB no Three.js; upload simulado em CI não valida IAM, CORS ou infraestrutura real.
-7. Provisionar OCI, HTTPS, backups, monitoramento e recuperação somente após aprovação explícita.
+7. Definir o host definitivo (OCI ou alternativa aprovada), HTTPS, backups, monitoramento e recuperação somente após aprovação explícita de custo e arquitetura.
 
 ## Fora do escopo imediato
 
@@ -80,3 +80,17 @@ As PRs #226 e #227 foram integradas à `main` por squash merge, com Backend CI a
 - O fluxo GLB tem validação automatizada e armazenamento simulado em CI, mas falta teste real OCI e carregamento no viewer Three.js.
 
 Essas entregas melhoram a base de privacidade e observabilidade, mas **não alteram o status de não operacional em produção**.
+
+
+## Atualização operacional — 18 de dezembro de 2026
+
+- **Frontend/Vercel:** o site está publicado. As variáveis de produção incluem `VITE_API_BASE_URL` apontando para a origem temporária do site e o rótulo `AMBIENTE TEMPORÁRIO · VERCEL`.
+- **API pública:** `api/index.py` e o app FastAPI estão integrados. Há deployment da função no projeto Vercel, mas o estado READY do build não comprova startup saudável nem conectividade com o PostgreSQL.
+- **Bloqueio de runtime:** `backend/app/core.py` rejeita `APP_ENV=production` sem `RATE_LIMIT_STORAGE_URI` em Redis compartilhado (`redis://` ou `rediss://`). A variável ainda não está configurada. Não reduzir a proteção para armazenamento em memória em produção.
+- **Banco:** `DATABASE_URL` está cadastrada com a role pública. O Neon principal permanece registrado na revisão `0003_autoincrement_ids`; migrations `0004`–`0010` seguem pendentes. Não executar sem backup restaurável, preflight e autorização explícita.
+- **Contato:** o formulário frontend está configurado para a API, mas o envio ponta a ponta ainda não foi validado e não deve ser anunciado como funcional.
+- **Administração:** a Admin API, o login com MFA e as rotas CRUD existem no código e têm validação de CI; não há dashboard frontend operacional nem deployment privado. Não expor as rotas administrativas pela Vercel pública.
+- **Armazenamento 3D:** OCI/buckets/IAM ainda não foram provisionados; upload real, publicação e carregamento GLB continuam pendentes.
+- **Custo:** Railway/Redis ou infraestrutura definitiva só devem ser provisionados após conexão autorizada e avaliação explícita de custo.
+
+Esta atualização substitui a afirmação anterior de que a variável frontend ainda não estava configurada, mas não altera o status da API como **não validada para produção**.
