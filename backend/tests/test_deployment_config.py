@@ -87,6 +87,7 @@ def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
 
 
 def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
+    compose = (REPOSITORY_ROOT / "backend" / "compose.yaml").read_text(encoding="utf-8")
     workflow = (
         REPOSITORY_ROOT / ".github" / "workflows" / "deploy-oci-backend.yml"
     ).read_text(encoding="utf-8")
