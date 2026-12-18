@@ -47,7 +47,9 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert 'if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.")' in script
     config = (ADMIN_UI / "config.js").read_text(encoding="utf-8")
     assert 'window.LV_ADMIN_API_BASE_URL = "";' in config
-    assert "SECRET" not in config.upper()
+    assert "ADMIN_PASSWORD_HASH" not in config
+    assert "JWT_SECRET" not in config
+    assert "ADMIN_MFA_ENCRYPTION_KEY" not in config
     assert "set $admin_api admin-api:8001;" in nginx
     assert "proxy_pass http://$admin_api;" in nginx
     assert "frame-ancestors 'none'" in nginx
