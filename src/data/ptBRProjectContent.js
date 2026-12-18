@@ -2,7 +2,7 @@ export const ptBRProjectContent = {
 
   "mouse-target": {
     title: "MouseTarget — Experimentos de interação",
-    description: "Estudo de front-end sobre eventos de mouse, coordenadas relativas e efeitos visuais controlados pelo cursor.",
+    description: "Experimento de front-end sem framework sobre eventos de mouse, coordenadas relativas ao elemento e efeitos visuais responsivos ao cursor. A implementação principal demonstra cartões com realce radial; há também um experimento separado de partículas. Não é biblioteca de produção.",
     visualLabel: "Estudo de interação",
     caseStudy: [
       { title: "Objetivo", description: "Praticar eventos de ponteiro, cálculo de coordenadas relativas e comunicação entre JavaScript e propriedades CSS." },
@@ -12,7 +12,7 @@ export const ptBRProjectContent = {
   },
   "galeria-fotos": {
     title: "Galeria de Fotos",
-    description: "Galeria responsiva com busca, filtros, modal de imagens, navegação por teclado e alternância de tema.",
+    description: "Galeria de fotos responsiva desenvolvida durante a aula de Programação Web com HTML, CSS e JavaScript. O README descreve coleção de 12 fotos, busca, filtros, modal ampliado, navegação por teclado e alternância de tema claro/escuro.",
     visualLabel: "Galeria web",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma galeria de imagens responsiva para praticar organização de conteúdo, filtros e interações acessíveis." },
@@ -22,7 +22,7 @@ export const ptBRProjectContent = {
   },
   "game-tabuada": {
     title: "Game da Tabuada",
-    description: "Jogo educativo de multiplicação com interface retrô e recorde local.",
+    description: "Jogo educativo desenvolvido como desafio da ETEC para praticar multiplicação de forma interativa, com visual inspirado em arcade retrô. O recorde fica salvo no navegador via localStorage.",
     visualLabel: "Jogo educativo",
     caseStudy: [
       { title: "Objetivo", description: "Transformar exercícios de multiplicação em uma experiência interativa e simples de jogar no navegador." },
@@ -32,7 +32,7 @@ export const ptBRProjectContent = {
   },
   "aprendizado-escolar-2025": {
     title: "Aprendizado Escolar — 2025",
-    description: "Exercício acadêmico de front-end com menu, navegação sticky e carrossel.",
+    description: "Projeto acadêmico estático para praticar recriação de uma página temática de concessionária com menu, navegação sticky e carrossel de imagens. Não é site oficial nem aplicação conectada a concessionária.",
     visualLabel: "Estudo de front-end",
     caseStudy: [
       { title: "Objetivo", description: "Praticar estruturação de páginas, estilos responsivos e interações de navegação com tecnologias web nativas." },
@@ -42,7 +42,7 @@ export const ptBRProjectContent = {
   },
   "csharp-learning": {
     title: "Estudos de C# — MicroSoftLearn",
-    description: "Exercícios de C# e .NET em aplicativo de console.",
+    description: "Repositório de aprendizagem de C# e fundamentos de programação. O conteúdo atual é um aplicativo de console .NET com exemplos de tipos, variáveis, entrada/saída, data/hora e operadores; não é aplicação web.",
     visualLabel: "Estudos C#",
     caseStudy: [
       { title: "Objetivo", description: "Registrar exercícios progressivos de C# e fundamentos da plataforma .NET." },
@@ -169,20 +169,20 @@ export const ptBRProjectContent = {
     ]
   },
   "tcc-etec": {
-    title: "TCC — Ecossistema CPS + NSA 2.0",
-    description: "Trabalho acadêmico colaborativo da organização Lab Técnico ETEC, estruturado em dois repositórios independentes: Portal CPS Web e NSA 2.0. Cada iniciativa mantém escopo, documentação e ciclo de desenvolvimento próprios; a integração no contexto do TCC é futura e não está concluída.",
+    title: "TCC — Portal CPS Web + NSA (planejado)",
+    description: "Trabalho acadêmico do Lab Técnico ETEC organizado em dois projetos independentes: Portal CPS Web, em preparação do MVP, e NSA — Em breve, com concepção prevista para uma etapa futura. Não há implementação funcional do NSA nem integração entre os projetos.",
     visualLabel: "TCC · Dois repositórios · Desenvolvimento independente",
     caseStudy: [
       { title: "Organização do trabalho", description: "O TCC está organizado em dois repositórios separados na organização Lab-Tecnico-Etec: Portal-CPS-Web e NSA. Eles não são subpastas nem um único sistema já integrado." },
       { title: "CPS — Portal CPS Web", description: "O repositório Portal-CPS-Web contém a preparação do MVP de uma experiência web pública para apresentar projetos, portfólios e iniciativas relacionadas ao ecossistema de ensino técnico. O README ressalta que não é um produto oficial do Centro Paula Souza e que integrações institucionais dependem de autorização." },
-      { title: "NSA 2.0 — Em breve", description: "O repositório NSA mantém a visão, requisitos, jornadas, decisões, arquitetura, riscos e pesquisa para evoluir a experiência do NSA utilizado nas Etecs. O estado atual é de consolidação documental; não há produto implementado ou integração oficial confirmada." },
+      { title: "NSA — Em breve", description: "O repositório NSA reúne a concepção e os requisitos iniciais. O desenvolvimento funcional será planejado para uma etapa futura; não há produto implementado ou integração oficial confirmada." },
       { title: "Integração futura", description: "Os dois projetos poderão compor o trabalho final do TCC, mas permanecem repositórios e iniciativas independentes durante o desenvolvimento. Não apresentar integração, migração de dados ou autorização institucional como concluídas." },
     ]
   },
 
   "nexo-analytics": {
     title: "Nexo Analytics",
-    description: "Projeto em evolução de telemetria para aplicações web, com dashboard em React, API em Python/FastAPI e SDK de coleta de eventos. O projeto conta com integração contínua no GitHub Actions. Esta página documenta o escopo e a arquitetura; não representa uma demonstração pública conectada ao serviço.",
+    description: "Projeto de analytics para instrumentar eventos de um site, receber e validar dados por API e consultar métricas em dashboard administrativo. O repositório reúne SDK JavaScript, API FastAPI e painel React. Está em desenvolvimento e validação; não afirma existir serviço público de produção ativo.",
     visualLabel: "React · FastAPI · Telemetria",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver uma solução de telemetria para aplicações web, organizando eventos de uso e disponibilizando uma visão analítica por meio de um dashboard." },
@@ -194,7 +194,7 @@ export const ptBRProjectContent = {
   },
   "java-lab": {
     title: "Java Lab",
-    description: "Biblioteca web para consultar, editar e executar exercícios Java diretamente no navegador, com integração à API Judge0 CE e CI no GitHub Actions.",
+    description: "Ambiente web de estudo para explorar exercícios Java, editar uma cópia do código e acompanhar a execução. O código original permanece preservado; as alterações são locais à sessão e a execução depende do serviço externo Judge0 CE.",
     visualLabel: "Java · Execução no navegador",
     caseStudy: [
       { title: "Objetivo", description: "Organizar exercícios Java em uma biblioteca web na qual a pessoa possa consultar o enunciado, editar o código e experimentar a execução sem precisar configurar um ambiente Java local." },
@@ -205,7 +205,7 @@ export const ptBRProjectContent = {
   },
   "sfi": {
     title: "SFI — Sistema Financeiro Inteligente",
-    description: "Plataforma Web/API em evolução para educação e gestão financeira. A main já reúne contas, movimentações, saldos, orçamentos, transferências, recorrências, cartões, importações CSV/OFX e ingestão fiscal XML com revisão humana; ainda não está pronta para beta público ou produção.",
+    description: "Plataforma de educação financeira, gestão financeira pessoal, planejamento de consumo e construção patrimonial. Web/API estão integrados; o shell Desktop Windows Tauri 2 está integrado, mas em homologação. Mobile está no roadmap. Não é release de produção.",
     visualLabel: "Finanças · Em desenvolvimento",
     caseStudy: [
       { title: "Objetivo do produto", description: "Estruturar uma plataforma que reúna informações financeiras pessoais e recursos de educação financeira, ajudando a visualizar contas, orçamento, dívidas, objetivos e relatórios em um só lugar." },
@@ -217,7 +217,7 @@ export const ptBRProjectContent = {
   "universal-cicd": {
     title: "Universal CI/CD",
     repositoryLabel: "Ver repositório no GitHub",
-    description: "Orquestrador modular de CI/CD multiplataforma em PowerShell 7.2+, versão 0.5.0-dev. Detecta projetos, gera planos sem executar comandos, exige aprovação explícita para execução e produz relatórios JSON. A matriz inicial inclui adaptadores para Python, JavaScript/TypeScript, Go, Rust, C#/.NET, Java, PHP, Ruby, Lua, C/C++, Kotlin, Swift, Dart, HTML, CSS e SQL; a maturidade varia entre ecossistemas.",
+    description: "Orquestrador modular de CI/CD para projetos de diferentes linguagens. Núcleo PowerShell 7.2+, multiplataforma, com detecção, planejamento, execução aprovada, timeout, captura de saída e relatórios JSON. Estado 0.5.0-dev; maturidade dos adaptadores varia por ecossistema.",
     visualLabel: "PowerShell · Pipelines",
     codeSample: {
       title: "cicd.ps1 / execução com aprovação",
@@ -235,7 +235,7 @@ export const ptBRProjectContent = {
 
   "engineering-platform": {
     title: "Engineering Platform",
-    description: "Plataforma independente em desenvolvimento para fluxos de engenharia, CAD e criação digital. O marco M3 foi aceito e M4/M5 estão liberados; hardening e integrações reais permanecem pendentes.",
+    description: "Projeto pessoal independente em desenvolvimento. O estado dos módulos, entregas e pendências está registrado no repositório; não é um produto pronto para uso profissional nem uma iniciativa da EGT Engenharia.",
     visualLabel: "Engineering · CAD · C++",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
@@ -246,7 +246,7 @@ export const ptBRProjectContent = {
   },
   "collaboration-platform": {
     title: "Collaboration Platform",
-    description: "Plataforma open source de colaboração em tempo real para editores de código. Está em pre-alpha: protocolo versionado, domínio de sessões, API HTTP local e adaptadores de persistência já existem; o servidor padrão ainda usa memória.",
+    description: "Plataforma open source de colaboração em tempo real para editores de código, inicialmente direcionada ao Visual Studio Code, mantendo o protocolo e domínio independentes do editor. Estado pre-alpha: protocolo versionado, domínio de sessões, API HTTP local e adaptadores de persistência implementados; o servidor padrão ainda usa armazenamento em memória.",
     visualLabel: "Developer Tools · Pre-alpha",
     caseStudy: [
       { title: "Objetivo", description: "Criar uma alternativa multiplataforma de colaboração em código, começando pelo Visual Studio Code e mantendo o protocolo independente do editor." },
@@ -267,7 +267,7 @@ export const ptBRProjectContent = {
   },
   diagnostics: {
     title: "Diagnostics",
-    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
+    description: "Sistema independente de gerenciamento técnico de logs, rastreabilidade, diagnóstico e preservação de falhas. O Diagnostics observa eventos autorizados; não controla, corrige ou administra as aplicações. Os componentes estão descritos no repositório e a implementação é progressiva.",
     visualLabel: "Observability · Arquitetura conceitual",
     caseStudy: [
       { title: "Objetivo", description: "Criar uma camada independente de diagnóstico técnico que registre evidências autorizadas e ajude a reconstruir tarefas, operações, dependências, falhas e recuperação." },
@@ -278,7 +278,7 @@ export const ptBRProjectContent = {
   },
   "estufa-inteligente": {
     title: "Estufa Inteligente",
-    description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
+    description: "Projeto de automação desenvolvido com a equipe do Lab Técnico ETEC para monitorar condições ambientais e automatizar irrigação de pequena estufa usando Arduino, sensores e bomba d'água. O protótipo utiliza sensor de umidade do solo, DHT11 e módulo relé para controlar a irrigação conforme leitura do solo.",
     visualLabel: "Protótipo concluído · Arduino · Equipe",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
