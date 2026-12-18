@@ -6,6 +6,7 @@ const MAX_CHARS = 280;
 const BASE_PATH = import.meta.env.BASE_URL;
 export default function Contact() {
   const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
+  const apiDeploymentLabel = apiConfigured ? (import.meta.env.VITE_API_DEPLOYMENT_LABEL?.trim() || "AMBIENTE TEMPORÁRIO · VERCEL") : "";
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -62,6 +63,12 @@ export default function Contact() {
         </div>
 
         <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Visualizar currículo ↗</a></div>
+
+        {apiDeploymentLabel && (
+          <p className="contact__deployment-status" role="status">
+            <span aria-hidden="true" /> {apiDeploymentLabel}
+          </p>
+        )}
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
