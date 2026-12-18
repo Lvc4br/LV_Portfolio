@@ -65,7 +65,7 @@ export default function Contact() {
         <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Visualizar currículo ↗</a></div>
 
         {apiDeploymentLabel && (
-          <p className="contact__deployment-status" role="status">
+          <p className="contact__deployment-status" role="note">
             <span aria-hidden="true" /> {apiDeploymentLabel}
           </p>
         )}
