@@ -10,8 +10,9 @@ def test_private_admin_ui_is_not_indexable_and_has_no_external_assets():
     assert 'name="robots" content="noindex, nofollow, noarchive"' in html
     assert 'src="https://' not in html
     assert 'href="https://' not in html
-    assert 'type="module" src="/app.js"' in html
-    assert 'href="/styles.css"' in html
+    assert 'type="module" src="/admin/app.js"' in html
+    assert 'href="/admin/styles.css"' in html
+    assert 'src="/admin/config.js"' in html
 
 
 def test_admin_bearer_token_is_memory_only():
@@ -38,10 +39,15 @@ def test_login_requires_password_and_second_factor_fields():
     assert 'form.set("recovery_code", factor)' in script
 
 
-def test_admin_ui_uses_same_origin_private_proxy():
+def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
     nginx = (ADMIN_UI / "nginx.conf").read_text(encoding="utf-8")
-    assert 'fetch(`/api/v1/admin${path}`' in script
+    assert 'fetch(`${adminApiBaseUrl}/api/v1/admin${path}`' in script
+    assert 'fetch(`${adminApiBaseUrl}/api/v1/admin/token`' in script
+    assert 'if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.")' in script
+    config = (ADMIN_UI / "config.js").read_text(encoding="utf-8")
+    assert 'window.LV_ADMIN_API_BASE_URL = "";' in config
+    assert "SECRET" not in config.upper()
     assert "set $admin_api admin-api:8001;" in nginx
     assert "proxy_pass http://$admin_api;" in nginx
     assert "frame-ancestors 'none'" in nginx
