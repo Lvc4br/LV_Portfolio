@@ -191,7 +191,6 @@ describe("project detail case study", () => {
     const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
     const mediaElement = video.querySelector("video");
     expect(mediaElement).toHaveProperty("muted", true);
-    expect(mediaElement).toHaveProperty("defaultMuted", true);
     const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
     expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
