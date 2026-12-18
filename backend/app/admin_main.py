@@ -695,6 +695,43 @@ def _validate_glb_file(path: str, total: int, header: bytes) -> None:
                     raise ValueError("Invalid accessor componentType")
                 if accessor_type not in {"SCALAR", "VEC2", "VEC3", "VEC4", "MAT2", "MAT3", "MAT4"}:
                     raise ValueError("Invalid accessor type")
+
+                # Verify the accessor's complete byte range inside its bufferView.
+                # Matrix columns with 1- or 2-byte components are padded to 4-byte boundaries.
+                if buffer_view_index is not None:
+                    component_sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
+                    component_size = component_sizes[component_type]
+                    if accessor_type == "SCALAR":
+                        element_size = component_size
+                    elif accessor_type.startswith("VEC"):
+                        element_size = component_size * int(accessor_type[-1])
+                    else:
+                        dimension = int(accessor_type[-1])
+                        column_size = component_size * dimension
+                        if component_size < 4:
+                            column_size = (column_size + 3) // 4 * 4
+                        element_size = column_size * dimension
+
+                    buffer_view = buffer_views[buffer_view_index]
+                    view_offset = buffer_view.get("byteOffset", 0)
+                    view_length = buffer_view["byteLength"]
+                    stride = buffer_view.get("byteStride", element_size)
+                    matrix_alignment_invalid = (
+                        accessor_type.startswith("MAT")
+                        and component_size < 4
+                        and (view_offset + accessor_offset) % 4 != 0
+                    )
+                    if (
+                        (view_offset + accessor_offset) % component_size != 0
+                        or accessor_offset % component_size != 0
+                        or matrix_alignment_invalid
+                        or stride < element_size
+                        or stride % component_size != 0
+                    ):
+                        raise ValueError("Invalid accessor alignment or stride")
+                    required_length = (accessor_count - 1) * stride + element_size
+                    if accessor_offset + required_length > view_length:
+                        raise ValueError("Accessor data exceeds bufferView range")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
         raise HTTPException(422, "Estrutura interna do GLB inválida")
 
