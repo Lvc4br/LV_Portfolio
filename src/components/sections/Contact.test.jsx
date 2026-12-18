@@ -36,7 +36,15 @@ describe("Contact form", () => {
     expect(screen.queryByRole("button", { name: /copiar e-mail/i })).not.toBeInTheDocument();
   });
 
-  it("sends JSON to the portfolio API and reports success", async () => {
+  it("keeps the public form disabled until contact delivery is explicitly enabled", () => {
+    render(<Contact />);
+    expect(screen.getByRole("button", { name: /enviar mensagem/i })).toBeDisabled();
+    expect(screen.getByText(/envio público permanece desativado/i)).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("sends JSON to the portfolio API and reports success when explicitly enabled", async () => {
+    vi.stubEnv("VITE_CONTACT_ENABLED", "true");
     fetch.mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) });
     render(<Contact />);
     fillAndSubmit();
