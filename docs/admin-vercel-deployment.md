@@ -40,7 +40,7 @@ OCI variables não são necessárias para a leitura/edição básica de contatos
 
 ## Bloqueios antes de ativar produção
 
-1. O Neon principal foi verificado na revisão `0003_autoincrement_ids`; as migrations `0004–0009` necessárias ao modelo atual do backend administrativo ainda não foram aplicadas. Não executar migrations automaticamente no startup. Exigir backup verificável e plano de restore isolado, seguido de aprovação explícita para a janela de mudança.
+1. O Neon principal foi verificado na revisão `0003_autoincrement_ids`; as migrations `0004–0010` necessárias ao modelo atual do backend administrativo ainda não foram aplicadas. Não executar migrations automaticamente no startup. Exigir backup verificável e plano de restore isolado, seguido de aprovação explícita para a janela de mudança.
 2. Não há Redis compartilhado provisionado. O runtime de produção deve falhar fechado até receber uma URL Redis segura.
 3. Não há hash de senha, JWT secret, chave Fernet, pepper nem credencial TOTP operacional provisionados para este projeto. Criar/configurar esses valores diretamente no ambiente de destino.
 4. O endpoint Vercel deve ser testado com OPTIONS/CORS, health/readiness, login sem MFA (rejeitado), login com MFA, replay TOTP, recovery code de uso único, expiração/revogação e isolamento da API pública.
