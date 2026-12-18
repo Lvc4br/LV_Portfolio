@@ -113,3 +113,5 @@ Nenhuma migration, provisionamento de infraestrutura, mudança de billing ou dep
 - The production deployment smoke event after PR #144 completed successfully with 44/44 checks. Cross-origin redirects are blocked by the smoke script.
 - Backend CI evidence after PR #145: 90 passed/2 skipped SQLite; 92 passed PostgreSQL; migrations 0001–0010 upgrade/downgrade/reapply and Alembic check passed; non-root Docker image build passed; pip-audit reported no known vulnerabilities; pytest warnings-as-errors passed.
 - No backend deployment, Neon migration, OCI provisioning, secrets, billing or infrastructure changes were made. Neon branch remains archived/compute suspended; `VITE_API_BASE_URL` absent. Browser visual/WebGL QA remains unperformed.
+
+> **Atualização posterior — 18/12/2026:** o modelo GLB do Playdate citado neste registro histórico foi removido do repositório por corrupção. A referência documenta uma verificação anterior e não representa disponibilidade atual. O visualizador permanece com um cubo procedural de teste até a reexportação e validação de um novo modelo.
