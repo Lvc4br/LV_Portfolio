@@ -74,7 +74,7 @@ const pageMetadata = {
   },
   "/experience": {
     title: "Experiência profissional — Luca Toniolo",
-    description: "Trajetória profissional e experiência como Jovem Aprendiz em Desenvolvimento de Sistemas.",
+    description: "Trajetória profissional e experiência como Aprendiz de Desenvolvimento de Sistemas.",
   },
   "/lab": {
     title: "Laboratório interativo — Luca Toniolo",

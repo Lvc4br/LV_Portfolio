@@ -22,8 +22,9 @@ export default function Experience() {
             <div className="experience-entry__content">
               <p className="eyebrow">Experiência profissional · 01</p>
               <h2>EGT Engenharia</h2>
-              <p className="section-copy">Jovem Aprendiz · Desenvolvimento de Sistemas. Início em 16/11/2026.</p>
-              <div className="journey-note"><strong>Descrição responsável</strong><p>As atividades, ferramentas e entregas serão detalhadas à medida que forem confirmadas e puderem ser divulgadas. Não são publicados documentos, dados ou informações internas da empresa.</p></div>
+              <p className="section-copy">Aprendiz de Desenvolvimento de Sistemas · Início em 16/11/2026.</p>
+              <p className="section-copy">Atuação em atividades de desenvolvimento de sistemas. O escopo das tarefas, as ferramentas utilizadas e as entregas específicas estão em consolidação e serão detalhados somente quando puderem ser confirmados e divulgados.</p>
+              <div className="journey-note"><strong>Escopo e transparência</strong><p>As informações profissionais serão atualizadas conforme as atividades e entregas forem confirmadas e puderem ser divulgadas. Não são publicados documentos, dados ou informações internas da empresa.</p></div>
               <Link className="experience-entry__link" to="/curriculo">Ver currículo completo <span aria-hidden="true">↗</span></Link>
             </div>
           </article>
