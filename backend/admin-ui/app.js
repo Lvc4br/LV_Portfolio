@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\\/+$/, "");
+const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
 let accessToken = null;
 let editorState = null;
 let activeModelId = null;
