@@ -201,6 +201,11 @@ describe("portfolio navigation", () => {
 });
 
 describe("responsive navigation controls", () => {
+  it("identifies the LV Digital Works brand in the primary navigation", () => {
+    render(<MemoryRouter><Navbar /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "LV Digital Works — Início" })).toHaveTextContent("LV DIGITAL WORKS");
+  });
+
   it("opens the mobile navigation and closes it with Escape", async () => {
     const user = userEvent.setup();
     render(

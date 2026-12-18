@@ -208,11 +208,19 @@ ul {
   justify-content:space-between; 
 }
 .nav__brand { 
+  display:inline-flex;
+  align-items:baseline;
+  gap:7px;
   border:0; 
   background:none; 
   cursor:pointer; 
   font:800 24px var(--sans); 
   letter-spacing:-.08em; 
+  white-space:nowrap;
+}
+.nav__brand span {
+  font:600 9px var(--mono);
+  letter-spacing:.14em;
 }
 .nav__brand span,.footer__logo span { 
   color:var(--accent1); 
