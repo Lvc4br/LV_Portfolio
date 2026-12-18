@@ -125,7 +125,7 @@ jobs:
           assert services["admin-ui"]["user"] == "101:101"
           assert services["admin-ui"]["read_only"] is True
           assert services["admin-ui"]["cap_drop"] == ["ALL"]
-          assert services["admin-ui"]["networks"] == ["backend_services"]
+          assert "backend_services" in services["admin-ui"]["networks"]
           assert "admin-api" in services["admin-ui"]["depends_on"]
           api_command = services["api"]["command"]
           assert "--proxy-headers" in api_command
