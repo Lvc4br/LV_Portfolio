@@ -1485,3 +1485,89 @@ def test_upload_rejects_accessor_reference_to_missing_buffer_view():
     )
     assert response.status_code == 422
     assert fake.objects == {}
+
+def test_upload_rejects_accessor_data_exceeding_buffer_view_range():
+    global _admin_token
+    _admin_token = None
+    asset = create_asset(f"Accessor Range Overflow {uuid.uuid4().hex[:8]}")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    document = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": 8}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 4}],
+        "accessors": [{
+            "bufferView": 0,
+            "byteOffset": 0,
+            "count": 2,
+            "componentType": 5126,
+            "type": "SCALAR",
+        }],
+    }
+    response = upload_version(
+        asset.json()["id"],
+        version.json()["id"],
+        make_glb(json.dumps(document), b"\\x00" * 8),
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Estrutura interna do GLB inválida"
+    assert fake.objects == {}
+
+
+def test_upload_rejects_misaligned_small_component_matrix_accessor():
+    global _admin_token
+    _admin_token = None
+    asset = create_asset(f"Misaligned Matrix Accessor {uuid.uuid4().hex[:8]}")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    document = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": 16}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 13}],
+        "accessors": [{
+            "bufferView": 0,
+            "byteOffset": 1,
+            "count": 1,
+            "componentType": 5121,
+            "type": "MAT3",
+        }],
+    }
+    response = upload_version(
+        asset.json()["id"],
+        version.json()["id"],
+        make_glb(json.dumps(document), b"\\x00" * 16),
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Estrutura interna do GLB inválida"
+    assert fake.objects == {}
+
+
+def test_upload_accepts_padded_small_component_matrix_accessor():
+    global _admin_token
+    _admin_token = None
+    asset = create_asset(f"Padded Matrix Accessor {uuid.uuid4().hex[:8]}")
+    version = create_version(asset.json()["id"])
+    fake = FakeStorage()
+    admin_app.state.object_storage = fake
+    document = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": 12}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 12}],
+        "accessors": [{
+            "bufferView": 0,
+            "byteOffset": 0,
+            "count": 1,
+            "componentType": 5121,
+            "type": "MAT3",
+        }],
+    }
+    response = upload_version(
+        asset.json()["id"],
+        version.json()["id"],
+        make_glb(json.dumps(document), b"\\x00" * 12),
+    )
+    assert response.status_code == 200, response.text
+    assert fake.objects
+\n
