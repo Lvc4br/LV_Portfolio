@@ -29,6 +29,7 @@ def production_admin_settings(**overrides):
         "jwt_secret": "unique-production-jwt-secret-value-123456",
         "jwt_expire_minutes": 20,
         "admin_mfa_required": True,
+        "cors_origins": "https://luca-toniolo.vercel.app",
         "admin_mfa_encryption_key": Fernet.generate_key().decode("ascii"),
         "admin_mfa_recovery_pepper": "test-production-recovery-pepper-32chars",
     }
@@ -208,3 +209,20 @@ def test_admin_settings_reject_recovery_pepper_reused_from_encryption_key():
     values["admin_mfa_recovery_pepper"] = values["admin_mfa_encryption_key"]
     with pytest.raises(ValidationError, match="RECOVERY_PEPPER must be independent"):
         AdminSettings(**values)
+
+
+def test_admin_settings_reject_wildcard_cors_in_production():
+    with pytest.raises(ValidationError, match="explicit HTTPS origins"):
+        AdminSettings(**production_admin_settings(cors_origins="*"))
+
+
+def test_admin_settings_reject_http_cors_in_production():
+    with pytest.raises(ValidationError, match="explicit HTTPS origins"):
+        AdminSettings(**production_admin_settings(cors_origins="http://luca-toniolo.vercel.app"))
+
+
+def test_admin_settings_accept_exact_https_dashboard_origin():
+    admin = AdminSettings(**production_admin_settings(
+        cors_origins="https://luca-toniolo.vercel.app"
+    ))
+    assert admin.cors_origins == "https://luca-toniolo.vercel.app"
