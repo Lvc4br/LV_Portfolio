@@ -10,7 +10,11 @@ const { createThreeScene } = vi.hoisted(() => ({
 vi.mock("./threeViewerEngine.js", () => ({ createThreeScene }));
 
 async function activateViewer() {
-  fireEvent.click(await screen.findByRole("button", { name: /ativar visualizador 3d/i }));
+  const button = await screen.findByRole("button", { name: /ativar visualizador 3d/i });
+  await act(async () => {
+    fireEvent.click(button);
+    await Promise.resolve();
+  });
 }
 
 function createSceneResult() {

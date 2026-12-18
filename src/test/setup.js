@@ -17,3 +17,13 @@ if (typeof window !== "undefined" && !window.matchMedia) {
     })),
   });
 }
+
+
+// jsdom reports scrollTo as unimplemented; provide a deterministic browser stub.
+if (typeof window !== "undefined") {
+  Object.defineProperty(window, "scrollTo", {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
+}
