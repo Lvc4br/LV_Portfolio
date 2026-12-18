@@ -60,3 +60,17 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert "uwsgi_temp_path /tmp/" in nginx
     assert "scgi_temp_path /tmp/" in nginx
     assert "default-src 'self'" in nginx
+
+
+def test_build_copies_admin_ui_into_vite_output():
+    import json
+
+    package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
+    build = package["scripts"]["build"]
+    copy_script = (REPOSITORY_ROOT / "scripts" / "copy-admin-ui.mjs").read_text(encoding="utf-8")
+
+    assert "node scripts/copy-admin-ui.mjs" in build
+    assert build.index("vite build") < build.index("copy-admin-ui.mjs") < build.index("prerender-routes.js")
+    for filename in ("index.html", "app.js", "styles.css", "config.js"):
+        assert filename in copy_script
+    assert 'path.join(root, "dist", "admin")' in copy_script
