@@ -88,6 +88,7 @@ services:
       - "127.0.0.1:8001:8001"
     networks:
       - backend_services
+      - admin_ui_ingress
     healthcheck:
       test:
         - CMD
@@ -124,7 +125,7 @@ services:
       admin-api:
         condition: service_healthy
     networks:
-      - backend_services
+      - admin_ui_ingress
     healthcheck:
       test:
         - CMD-SHELL
@@ -165,3 +166,5 @@ networks:
         - subnet: 172.30.0.0/24
           gateway: 172.30.0.1
   backend_services:
+  admin_ui_ingress:
+    internal: true
