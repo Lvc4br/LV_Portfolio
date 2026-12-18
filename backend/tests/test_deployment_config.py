@@ -127,4 +127,7 @@ def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
     header_values = {item["key"]: item["value"] for item in admin_headers["headers"]}
     assert header_values["X-Robots-Tag"] == "noindex, nofollow, noarchive"
     assert header_values["X-Frame-Options"] == "DENY"
+    assert header_values["Cache-Control"] == "no-store"
+    asset_headers = next(item for item in config["headers"] if item["source"] == "/admin/:asset*")
+    assert {item["key"]: item["value"] for item in asset_headers["headers"]}["Cache-Control"] == "no-store"
     assert "frame-ancestors 'none'" in header_values["Content-Security-Policy"]
