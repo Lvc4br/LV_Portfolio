@@ -9,6 +9,7 @@ import uuid
 from typing import Any
 from urllib.parse import quote
 from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, text, update
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -53,10 +54,18 @@ def _audit_mutation(db: Session, request: Request, event_type: str, entity_type:
 app = FastAPI(
     title="LV Portfolio Private Admin API",
     version="1.0.0",
-    description="API privada de administração. Não publicar atrás do proxy público.",
+    description="API administrativa isolada, protegida por senha, MFA e sessões revogáveis.",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in admin_settings.cors_origins.split(",") if origin.strip()],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
