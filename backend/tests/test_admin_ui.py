@@ -1,0 +1,45 @@
+from pathlib import Path
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+ADMIN_UI = REPOSITORY_ROOT / "backend" / "admin-ui"
+
+
+def test_private_admin_ui_is_not_indexable_and_has_no_external_assets():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    assert 'name="robots" content="noindex, nofollow, noarchive"' in html
+    assert 'src="https://' not in html
+    assert 'href="https://' not in html
+    assert 'type="module" src="/app.js"' in html
+    assert 'href="/styles.css"' in html
+
+
+def test_admin_bearer_token_is_memory_only():
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert "let accessToken = null" in script
+    assert 'headers.set("Authorization", `Bearer ${accessToken}`)' in script
+    assert 'window.addEventListener("pagehide", () => { accessToken = null; })' in script
+    assert "localStorage" not in script
+    assert "sessionStorage" not in script
+    assert "indexedDB" not in script
+
+
+def test_login_requires_password_and_second_factor_fields():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'name="username"' in html
+    assert 'name="password"' in html
+    assert 'id="factor-type"' in html
+    assert 'id="factor-code"' in html
+    assert 'form.set("totp_code", factor)' in script
+    assert 'form.set("recovery_code", factor)' in script
+
+
+def test_admin_ui_uses_same_origin_private_proxy():
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    nginx = (ADMIN_UI / "nginx.conf").read_text(encoding="utf-8")
+    assert 'fetch(`/api/v1/admin${path}`' in script
+    assert "proxy_pass http://admin-api:8001;" in nginx
+    assert "frame-ancestors 'none'" in nginx
+    assert 'X-Robots-Tag "noindex, nofollow, noarchive"' in nginx
+    assert "default-src 'self'" in nginx
