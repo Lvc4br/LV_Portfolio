@@ -39,7 +39,8 @@ def test_admin_ui_uses_same_origin_private_proxy():
     script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
     nginx = (ADMIN_UI / "nginx.conf").read_text(encoding="utf-8")
     assert 'fetch(`/api/v1/admin${path}`' in script
-    assert "proxy_pass http://admin-api:8001;" in nginx
+    assert "set $admin_api admin-api:8001;" in nginx
+    assert "proxy_pass http://$admin_api;" in nginx
     assert "frame-ancestors 'none'" in nginx
     assert 'X-Robots-Tag "noindex, nofollow, noarchive"' in nginx
     assert "default-src 'self'" in nginx
