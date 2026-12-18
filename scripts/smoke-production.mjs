@@ -84,10 +84,6 @@ for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
 
 await request("/work/3d/__dynamic-catalog-fallback__");
 
-const model = await request("/models/inbox/gameboy.glb");
-if (model.ok && !model.headers.get("content-type")?.includes("model/gltf-binary")) {
-  failures.push("/models/inbox/gameboy.glb: expected model/gltf-binary content-type");
-}
 
 const unknown = await request("/__production-smoke-route-that-must-not-exist__", 404);
 if (unknown.status !== 404) failures.push("unknown route should return HTTP 404");

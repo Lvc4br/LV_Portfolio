@@ -21,7 +21,7 @@ A limitação principal não é ausência de páginas. É a profundidade e consi
 | Projeto | Evidência já descrita no código | Potencial de breakdown | Lacuna antes de publicar |
 |---|---|---|---|
 | ATEM Mini Pro | Cinco renders: ângulos, topo e conexões; Blender | Alto — product visualization | Capturas de viewport/wireframe, materiais, iluminação e processo real, se disponíveis |
-| Playdate Console | Cinco renders, vídeo 360°, Blender; referência a GLB | Alto — modelagem e apresentação de produto | Verificar se o GLB referenciado corresponde ao projeto; capturas de malha, materiais e configuração do vídeo |
+| Playdate Console | Cinco renders, vídeo 360° e Blender; modelo interativo removido por corrupção em 18/12/2026 | Alto — modelagem e apresentação de produto | Reexportar e validar um novo GLB antes de reintegrar o visualizador; capturas de malha, materiais e configuração do vídeo |
 | Colosseum | Doze pranchas de referência histórica; projeto em andamento | Alto no futuro — visualização arquitetônica | Modelo 3D atual, evidência de modelagem e separação entre fonte histórica e interpretação |
 | Constelação Floral | Painel conceitual e três moodboards; conceito em desenvolvimento | Médio — direção de arte e design de conceito | Renders/modelos 3D e evidência de processo técnico antes de classificá-lo como Technical Art |
 | Coca-Cola Bottle | Duas renderizações com iluminação distinta; Blender | Médio — materiais e iluminação | Wireframe, setup de iluminação, shader/material e processo, se registrados |
@@ -56,7 +56,8 @@ A limitação principal não é ausência de páginas. É a profundidade e consi
 ### Grupo B — evoluir após coleta de evidências
 
 **4. Playdate Console**
-- Confirmar a correspondência entre o GLB carregado e o modelo apresentado.
+- O GLB anterior foi removido por corrupção em 18/12/2026; o visualizador permanece em espaço reservado até uma nova exportação.
+- Validar o novo GLB e sua correspondência com as renderizações antes de publicá-lo.
 - Validar o vídeo 360°.
 - Adicionar breakdown de modelagem, materiais e detalhes físicos somente com evidências.
 
@@ -82,7 +83,7 @@ A limitação principal não é ausência de páginas. É a profundidade e consi
 3. **Categorias misturam disciplina e capacidade:** `category`/ `area` atuais atendem à navegação existente, mas não são suficientes para filtrar Technical Art.
 4. **Evidência e narrativa estão misturadas:** texto explicativo pode parecer uma prova de processo mesmo quando só existem renders finais.
 5. **Localização duplicada:** conteúdo inglês e pt-BR precisa permanecer sincronizado quando os estudos forem ampliados.
-6. **GLB do Playdate:** confirmar que `models/inbox/gameboy.glb` é o asset correto antes de descrevê-lo como o mesmo modelo da galeria.
+6. **Modelo interativo do Playdate:** o GLB anterior foi removido por corrupção; não associar o futuro arquivo às renderizações até validar a nova exportação.
 7. **Links de projeto:** preservar a cautela existente no Ice Cream Panda; não expor link de repositório sem confirmar sua correspondência.
 
 ## 5. Modelo de conteúdo recomendado
