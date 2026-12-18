@@ -309,7 +309,18 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          {project.area === "3d" && !project.modelUrl && (
+          {project.area === "3d" && project.id === "handheld-console" && !project.modelUrl && (
+            <section id="project-model" className="project-detail__model" aria-label="Visualizador 3D de teste do Playdate">
+              <div className="project-detail__model-heading">
+                <span className="eyebrow">3D interativo / Three.js</span>
+                <span>OBJETO PROCEDURAL · TESTE</span>
+              </div>
+              <ThreeJSViewer modelTitle="Cubo de teste — substituto temporário" compact />
+              <p className="project-detail__model-note">O GLB anterior foi removido por corrupção. Este cubo procedural serve apenas para testar órbita, zoom, iluminação e controles do visualizador; não representa o console. Ele será substituído quando o novo modelo for exportado e validado.</p>
+            </section>
+          )}
+
+          {project.area === "3d" && !project.modelUrl && project.id !== "handheld-console" && (
             <section id="project-model" className="project-detail__model" aria-label="Espaço reservado para visualizador de modelo 3D interativo">
               <div className="project-detail__model-heading">
                 <span className="eyebrow">3D interativo / Three.js</span>
