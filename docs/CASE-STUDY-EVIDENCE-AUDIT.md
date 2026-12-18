@@ -56,7 +56,8 @@ A limitação principal não é ausência de páginas. É a profundidade e consi
 ### Grupo B — evoluir após coleta de evidências
 
 **4. Playdate Console**
-- Confirmar a correspondência entre o GLB carregado e o modelo apresentado.
+- O GLB anterior foi removido por corrupção em 18/12/2026; o visualizador permanece em espaço reservado até uma nova exportação.
+- Validar o novo GLB e sua correspondência com as renderizações antes de publicá-lo.
 - Validar o vídeo 360°.
 - Adicionar breakdown de modelagem, materiais e detalhes físicos somente com evidências.
 
