@@ -48,19 +48,19 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
-  it("presents the seven published Estufa Inteligente evidence photos", () => {
+  it("presents the hardware schematic and seven published Estufa Inteligente evidence photos", () => {
     renderProject("/work/code/estufa-inteligente");
 
     expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
     const gallery = screen.getByRole("region", { name: "Galeria de imagens de Estufa Inteligente" });
     expect(within(gallery).getByRole("img", {
-      name: "Vista frontal da maquete da Estufa Inteligente.",
+      name: /Esquema lógico base de hardware.*Documento preliminar/i,
     })).toHaveAttribute(
       "src",
-      "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg",
+      "/assets/projects/estufa-hardware.svg",
     );
-    expect(within(gallery).getByText("1 / 7")).toBeInTheDocument();
-    expect(within(gallery).getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(7);
+    expect(within(gallery).getByText("1 / 8")).toBeInTheDocument();
+    expect(within(gallery).getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(8);
     expect(screen.getByRole("link", { name: /ver projeto colaborativo no github/i })).toHaveAttribute(
       "href",
       "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
