@@ -28,8 +28,6 @@ async function startFixture({ missingScript = false, networkFailure = false, red
       response.writeHead(200, { "content-type": "text/plain" }).end(`User-agent: *\\nAllow: /\\nSitemap: ${origin}/sitemap.xml\\n`);
     } else if (request.url === "/sitemap.xml") {
       response.writeHead(200, { "content-type": "application/xml" }).end(`<?xml version="1.0"?><urlset><url><loc>${origin}/</loc></url><url><loc>${origin}/work</loc></url></urlset>`);
-    } else if (request.url === "/models/inbox/gameboy.glb") {
-      response.writeHead(200, { "content-type": "model/gltf-binary" }).end("glTF");
     } else if (request.url === "/__production-smoke-route-that-must-not-exist__") {
       response.writeHead(404).end("Not found");
     } else if (request.url?.startsWith("/")) {
@@ -63,7 +61,7 @@ async function runSmoke(baseUrl) {
 }
 
 describe("production HTTP smoke regression", () => {
-  it("accepts a healthy site, assets, sitemap, aliases, GLB and intentional 404", async () => {
+  it("accepts a healthy site, assets, sitemap, aliases and intentional 404", async () => {
     const { server, baseUrl } = await startFixture();
     try {
       const result = await runSmoke(baseUrl);
@@ -71,7 +69,7 @@ describe("production HTTP smoke regression", () => {
       const report = JSON.parse(result.stdout);
       expect(report.failed).toBe(0);
       expect(report.totalChecks).toBeGreaterThanOrEqual(10);
-      expect(report.checks.some((check) => check.path === "/models/inbox/gameboy.glb" && check.ok)).toBe(true);
+      expect(report.checks.some((check) => check.path.startsWith("/models/inbox/"))).toBe(false);
       expect(report.checks.some((check) => check.expectedStatus === 404 && check.ok)).toBe(true);
     } finally {
       await new Promise((resolve) => server.close(resolve));
