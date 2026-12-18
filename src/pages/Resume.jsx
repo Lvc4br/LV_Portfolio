@@ -65,12 +65,6 @@ const programmingProjects = [
     link: "Repositório",
   },
   {
-    name: "GED — Gerenciador de Engenharia e Documentos (especificação)",
-    detail: "Projeto de aplicativo desktop Windows, local-first, ainda na fase de especificação; executável não implementado.",
-    href: "https://github.com/Lvc4br/Gerenciador-de-dados",
-    link: "Especificação",
-  },
-  {
     name: "Diagnostics (arquitetura conceitual)",
     detail: "Conceito de observabilidade técnica passiva; Runtime, Supervisor e Manager ainda não implementados.",
     href: "https://github.com/Lvc4br/Diagnostics",
