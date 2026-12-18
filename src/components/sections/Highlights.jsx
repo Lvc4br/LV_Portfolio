@@ -44,7 +44,7 @@ export default function Highlights() {
             </div>
             <Link to={`/work/${featured.area}/${featured.id}`} className="featured-case__link">
               <div className="featured-case__image">
-                {featured.image ? <img src={featured.image} alt={featured.imageAlt || featured.title} loading="lazy" /> : <div className="featured-case__placeholder">PORTAL CPS / NSA 2.0 EM BREVE</div>}
+                {featured.image ? <img src={featured.image} alt={featured.imageAlt || featured.title} loading="lazy" /> : <div className="featured-case__placeholder">PORTAL CPS / NSA — EM BREVE</div>}
                 <span>TCC / 01</span>
               </div>
               <div className="featured-case__copy">
@@ -52,7 +52,7 @@ export default function Highlights() {
                 <div><p>{ptBRProjectContent[featured.id]?.description || featured.description}</p><span className="featured-case__cta">Ver TCC <b aria-hidden="true">↗</b></span></div>
               </div>
             </Link>
-            <div className="featured-case__disclosure"><strong>Escopo e situação acadêmica.</strong><p>Proposta da equipe para um ecossistema com NSA 2.0, voltado à gestão e ao acompanhamento escolar, e Portal CPS, destinado à apresentação pública de unidades, projetos, portfólios e iniciativas educacionais. O tema ainda depende de validação formal pela ETEC; os protótipos e a visão ampliada não representam um sistema institucional integrado ou em produção.</p></div>
+            <div className="featured-case__disclosure"><strong>Escopo e situação acadêmica.</strong><p>Proposta de TCC organizada em dois projetos independentes: Portal CPS Web, em desenvolvimento, e NSA — Em breve, cuja concepção está prevista para uma etapa futura. A integração entre eles ainda não existe e o tema depende de validação formal pela ETEC.</p></div>
           </div>
         </section>
       )}
