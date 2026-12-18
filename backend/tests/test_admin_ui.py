@@ -19,6 +19,7 @@ def test_admin_bearer_token_is_memory_only():
     assert "let accessToken = null" in script
     assert 'headers.set("Authorization", `Bearer ${accessToken}`)' in script
     assert 'window.addEventListener("pagehide", () => { accessToken = null; })' in script
+    assert 'if (event.persisted) showLogin("Sessão local encerrada. Autentique-se novamente.")' in script
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "indexedDB" not in script
