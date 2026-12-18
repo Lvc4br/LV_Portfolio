@@ -27,7 +27,7 @@ for (const file of files) {
   await cp(path.join(source, file), path.join(destination, file));
 }
 const publicConfig = [
-  \`window.LV_ADMIN_API_BASE_URL = \${JSON.stringify(apiBaseUrl)};\`,
+  "window.LV_ADMIN_API_BASE_URL = " + JSON.stringify(apiBaseUrl) + ";",
   "window.LV_ADMIN_UPLOAD_ENABLED = false;",
   ""
 ].join("\n");
