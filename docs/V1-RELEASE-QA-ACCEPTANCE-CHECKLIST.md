@@ -148,3 +148,13 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - O check de Vercel para o commit permanece em failure com destino de build rate limit do plano Hobby. Não é evidência de erro de compilação do código, mas a publicação oficial em Vercel não foi confirmada para este SHA.
 - Esta atualização **não** muda os estados de aceitação manual: FE-02 a FE-06, FE-08 e FE-10, e todos os itens 3D-01 a 3D-07 permanecem BLOCKED até evidência de navegador/dispositivo real. FE-07 e gates de backend continuam bloqueados pela API ainda não operacional. O deploy de Pages não substitui QA visual, GPU/WebGL ou teste com tecnologia assistiva.
 - Não houve upgrade de plano, alteração de secrets, provisionamento de cloud, migração de banco ou mudança de backend.
+
+
+## 15. Evidências pós-merge PR #241 — 18/12/2026
+
+- Main atualizada: `1c71b8e5ef937ee94d1bf2426ce2c0e2f5922509` (merge squash da PR #241, documentação de QA).
+- O deployment de Production da Vercel está `READY` para este SHA: deployment `dpl_3cxpBu6hzoaQ1AMCjir6x9cAatH9`; alias oficial informado no projeto: https://luca-toniolo.vercel.app. Isto confirma publicação do commit documental mais recente; não substitui testes visuais de browser.
+- A PR #241 teve CI completo aprovado (run #1751): lint, testes, build de produção e verificação de subpath Pages.
+- CI pós-merge #1752 e GitHub Pages #271 foram iniciados no SHA atual; resultados serão registrados somente após conclusão.
+- FE-02 a FE-06, FE-08, FE-10 e 3D-01 a 3D-07 continuam BLOCKED por ausência de evidência real de browser/dispositivo/GPU/assistive tech. FE-07 e BE-01 a BE-08 permanecem bloqueados conforme condições operacionais documentadas.
+- Nenhuma alteração de secrets, infraestrutura paga, banco de dados, migrações ou backend foi feita.
