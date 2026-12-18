@@ -65,12 +65,6 @@ const programmingProjects = [
     link: "Repositório",
   },
   {
-    name: "GED — Gerenciador de Engenharia e Documentos (especificação)",
-    detail: "Projeto de aplicativo desktop Windows, local-first, ainda na fase de especificação; executável não implementado.",
-    href: "https://github.com/Lvc4br/Gerenciador-de-dados",
-    link: "Especificação",
-  },
-  {
     name: "Diagnostics (arquitetura conceitual)",
     detail: "Conceito de observabilidade técnica passiva; Runtime, Supervisor e Manager ainda não implementados.",
     href: "https://github.com/Lvc4br/Diagnostics",
@@ -120,14 +114,14 @@ export default function Resume() {
 
         <section className="resume-page__section">
           <h2>Objetivo profissional</h2>
-          <p>Busco oportunidade profissional em desenvolvimento de sistemas, automação e IA aplicada, integrando programação e computação gráfica 3D/Technical Art. Atualmente atuo como Aprendiz de Desenvolvimento de Sistemas na EGT Engenharia, desenvolvendo soluções em Python para automatizar tarefas e gerenciar dados. Tenho conhecimentos em Python, SQL/PostgreSQL, desenvolvimento web e Blender, além de projetos próprios em software e visualização 3D.</p>
+          <p>Busco oportunidade profissional em desenvolvimento de sistemas, automação e IA aplicada, integrando programação e computação gráfica 3D/Technical Art. Atualmente atuo como Aprendiz de Desenvolvimento de Sistemas na EGT Engenharia. Tenho conhecimentos em Python, SQL/PostgreSQL, desenvolvimento web e Blender, além de projetos próprios em software e visualização 3D.</p>
         </section>
 
         <section className="resume-page__section">
           <h2>Experiência profissional</h2>
           <h3>Aprendiz de Desenvolvimento de Sistemas — EGT Engenharia LTDA</h3>
           <p className="resume-page__muted">São Paulo/SP · nov/2026 – atual</p>
-          <p>Desenvolvimento de softwares em Python para automatizar tarefas e gerenciar dados, com foco em eficiência e alinhados à NBR ISO 9001 (gestão da qualidade), com apoio de IA. Contrato de aprendizagem até dez/2027.</p>
+          <p>Atuação em andamento. As atividades, ferramentas e entregas serão detalhadas conforme forem confirmadas e puderem ser divulgadas. Contrato de aprendizagem até dez/2027.</p>
         </section>
 
         <section className="resume-page__section">
