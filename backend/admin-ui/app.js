@@ -56,7 +56,7 @@ async function api(path, options = {}) {
     ...options,
     headers,
     cache: "no-store",
-    credentials: "same-origin"
+    credentials: "omit"
   });
   if (response.status === 401) {
     showLogin("A sessão expirou ou foi revogada. Autentique-se novamente.");
@@ -341,7 +341,7 @@ $("#login-form").addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
       cache: "no-store",
-      credentials: "same-origin"
+      credentials: "omit"
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.access_token) throw new Error(data.detail || "Não foi possível autenticar. Confira usuário, senha e segundo fator.");
