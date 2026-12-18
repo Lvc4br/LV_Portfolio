@@ -18,9 +18,11 @@ O proprietário autorizou que a API administrativa seja acessível pela internet
 - API: domínio próprio do segundo projeto Vercel. O projeto público define `ADMIN_API_BASE_URL` (somente a origem HTTPS, não é segredo) e o build gera `dist/admin/config.js` com esse endereço. O arquivo-fonte `backend/admin-ui/config.js` mantém o modo same-origin para OCI.
 - O projeto público não cria proxy para `/api/v1/admin/*`; a API administrativa é uma implantação independente.
 
-## Variáveis necessárias no projeto administrativo
+## Variáveis necessárias
 
-Definir diretamente no painel Vercel do projeto administrativo, sem copiar valores secretos para GitHub, frontend ou chat:
+No projeto público `luca-toniolo`, definir `ADMIN_API_BASE_URL` como a origem HTTPS do segundo projeto (valor público, sem credenciais). O build valida a origem e gera `dist/admin/config.js`; enquanto a variável estiver vazia, o login falha fechado. Não inserir segredos nesse projeto.
+
+No projeto administrativo, definir diretamente no painel Vercel, sem copiar valores secretos para GitHub, frontend ou chat:
 
 - `APP_ENV=production`
 - `DATABASE_URL`: URL direta da role `portfolio_admin` (não a role owner nem public).
