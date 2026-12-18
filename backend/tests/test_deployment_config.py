@@ -84,3 +84,15 @@ def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
     )
     assert "frame-ancestors 'none'" in nginx
     assert "Cache-Control \"no-store\"" in nginx
+
+
+def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
+    workflow = (
+        REPOSITORY_ROOT / ".github" / "workflows" / "deploy-oci-backend.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "test -f backend/admin-ui/index.html" in workflow
+    assert "docker compose -f compose.yaml pull admin-ui redis" in workflow
+    assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
+    assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
+    assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]
