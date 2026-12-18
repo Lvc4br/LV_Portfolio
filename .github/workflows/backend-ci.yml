@@ -149,7 +149,6 @@ jobs:
         run: |
           docker run -d --name lv-admin-ui-ci --entrypoint nginx \
             --user 101:101 --read-only --cap-drop ALL \
-            -g "daemon off;" \
             --security-opt no-new-privileges \
             --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755 \
@@ -158,7 +157,7 @@ jobs:
             -v "$PWD/admin-ui/app.js:/usr/share/nginx/html/app.js:ro" \
             -v "$PWD/admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro" \
             -v "$PWD/admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro" \
-            nginx:stable-alpine
+            nginx:stable-alpine -g "daemon off;"
           trap 'docker rm -f lv-admin-ui-ci >/dev/null 2>&1 || true' EXIT
           for attempt in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:18082/health >/dev/null; then break; fi
