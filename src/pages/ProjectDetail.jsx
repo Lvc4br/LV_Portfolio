@@ -121,7 +121,6 @@ function ProjectVideo({ title, video, poster }) {
         controls
         playsInline
         muted
-        defaultMuted
         preload="metadata"
         poster={resolveProjectAsset(poster)}
         aria-label={video.title}
