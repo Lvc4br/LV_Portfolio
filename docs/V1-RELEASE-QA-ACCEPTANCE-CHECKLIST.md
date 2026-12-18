@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `abfcd7c7a69b9707dde77a3baaf5d2cc656f9675` (18/12/2026, PR #245). Frontend CI #1762 passed: dependency audits, lint, 232 tests across 36 files, production build, and GitHub Pages subpath build. Vercel Production deployment `dpl_EF6Y6GMJbY5cbtLAKDEUoaFxuMsT` is READY on this exact SHA and carries the official `luca-toniolo.vercel.app` alias. Production HTTP smoke #628 passed 43/43 checks, including the published routes/assets and an expected 404 for a nonexistent route. GitHub Pages workflow #275 completed its build/upload successfully; its deploy job was still queued at this snapshot. These results confirm CI, HTTP availability and Production deployment, not real-browser acceptance. FE-02–FE-06, FE-10 and 3D-01–3D-07 remain blocked pending browser/device/accessibility/GPU evidence; FE-07 and BE-01 remain blocked until an operational production API is configured and tested. FE-01 and FE-08 are partial as recorded below. Main protection and release tag criteria remain unresolved.
+**Current baseline:** main `71b2fe404c6aae6d7e0316f3614dcdde04beb415` (18/12/2026, PR #247). Frontend CI #1767 passed: dependency audits, lint, 234 tests across 36 files, production build, and GitHub Pages subpath build. GitHub Pages workflow #277 completed build and deploy successfully. Vercel Production deployment `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` is READY on this exact SHA and carries the official `luca-toniolo.vercel.app` alias. Production HTTP smoke #643 passed 43/43 checks, including published routes/assets and an expected 404 for a nonexistent route. These results confirm CI, HTTP availability and Production deployment, not real-browser acceptance. FE-02–FE-06, FE-10 and 3D-01–3D-07 remain blocked pending browser/device/accessibility/GPU evidence; FE-07 and BE-01 remain blocked until an operational production API is configured and tested. FE-01 and FE-08 are partial as recorded below. Main protection and release tag criteria remain unresolved.
 
 ## 1. Release evidence rules
 
@@ -19,14 +19,14 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | PARTIAL — Production HTTP smoke #628 passed 43/43 checks (routes, assets and expected 404); browser refresh/render QA still blocked |
+| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | PARTIAL — Production HTTP smoke #643 passed 43/43 checks on main `71b2fe4` (routes, assets and expected 404); browser refresh/render QA still blocked |
 | FE-02 | Navigation | Desktop and mobile navigation open/close correctly; active section is accurate; Escape closes overlays; focus remains usable. | BLOCKED — browser QA not recorded |
 | FE-03 | Responsive layout | Test at 360, 390, 768, 1024, 1440 px widths; no horizontal overflow, clipped controls, or unreadable text. | BLOCKED — browser QA not recorded |
 | FE-04 | Keyboard | All links, buttons, dialogs, galleries, and viewer controls are reachable; visible focus; logical order; no keyboard trap. | BLOCKED — browser QA not recorded |
 | FE-05 | Reduced motion | Enable OS `prefers-reduced-motion: reduce`; nonessential motion is removed/reduced and no scroll/pin interaction blocks navigation. | BLOCKED — browser QA not recorded |
 | FE-06 | Themes and contrast | Review light/dark themes (where supported), text contrast, focus contrast, disabled states, and error/success messages. | BLOCKED — browser QA not recorded |
 | FE-07 | Contact form | Validate required fields, invalid email, pending, success, API unavailable, timeout, duplicate submission, and accessible announcements. | BLOCKED — production API unavailable/unconfirmed |
-| FE-08 | Content and links | Check all project titles, descriptions, attribution, source links, social links, mail link, and external-link behavior; no placeholder claims. | PARTIAL — fixed the Software & Engenharia collection's invalid destination and added a regression test; full content/external-link review still pending |
+| FE-08 | Content and links | Check all project titles, descriptions, attribution, source links, social links, mail link, and external-link behavior; no placeholder claims. | PARTIAL — fixed the Software & Engenharia destination; corrected the EGT role wording and removed the EGT-owned GED repository from the public CV. Full content/external-link review still pending |
 | FE-09 | SEO and crawler files | Confirm canonical, title/description, Open Graph, robots, sitemap, and route-specific metadata on the actual production deployment. | PARTIAL — root title/description/canonical/OG plus robots and sitemap verified over HTTP; route-specific metadata still requires separate assertions |
 | FE-10 | Browser console/network | No uncaught exceptions, failed required assets, unexpected 4xx/5xx, or repeated warnings during core flows. | BLOCKED — browser QA not recorded |
 
@@ -59,8 +59,8 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PARTIAL — frontend CI #1762 passed (232 tests/36 files); Pages #275 build/upload passed and deploy was queued at this snapshot. Backend source was not changed by PR #245; last backend CI evidence remains on its recorded backend SHA. |
-| REL-02 | Vercel Production | Production deployment uses the release commit; deployment state READY; domain and all smoke tests match the release. | PASS — deployment `dpl_EF6Y6GMJbY5cbtLAKDEUoaFxuMsT` READY on main `abfcd7c`; official alias assigned; Production HTTP smoke #628 passed 43/43 checks. Browser acceptance remains separate. |
+| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PARTIAL — frontend CI #1767 passed (234 tests/36 files), and Pages #277 build/deploy passed on `71b2fe4`. Backend source was not changed by PR #247; last backend CI evidence remains on its recorded backend SHA. |
+| REL-02 | Vercel Production | Production deployment uses the release commit; deployment state READY; domain and all smoke tests match the release. | PASS — deployment `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` READY on main `71b2fe4`; official alias assigned; Production HTTP smoke #643 passed 43/43 checks. Browser acceptance remains separate. |
 | REL-03 | Branch protection | `main` requires PR review/approval policy, required CI checks, and prohibits force-push/deletion. | BLOCKED — GitHub reports `main.protected=false` |
 | REL-04 | Release artifact | Version/tag, changelog, rollback target, release notes, and verified production URL recorded. | BLOCKED — no V1.0.0 release tag |
 
@@ -172,3 +172,15 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - A consulta agregada do Vercel não encontrou runtime errors na janela de uma hora consultada. Isso não substitui console/network de navegador.
 - Nenhuma alteração foi feita em backend, API, banco, secrets, infraestrutura ou billing.
 - Permanecem bloqueados os testes visuais reais de navegação, responsividade, teclado, reduced motion, contraste, console/network e WebGL/GLB em navegador/dispositivo/GPU. O formulário permanece intencionalmente indisponível enquanto a API própria não estiver publicada.
+
+
+## 17. CV confidentiality and current frontend baseline — 18 Dec 2026
+
+- PR #247 ajustou a página de currículo para não atribuir ao cargo na EGT entregas específicas de automação Python que ainda não foram confirmadas para divulgação.
+- O GED e o link para `Lvc4br/Gerenciador-de-dados` foram removidos do currículo público. GED e Ponte permanecem identificados apenas como trabalhos profissionais da EGT, sem código, documentação interna, demonstração ou oferta comercial.
+- As competências Python continuam listadas como habilidades; projetos pessoais/independentes permanecem separados da experiência profissional.
+- Testes de regressão garantem que a descrição não volte a atribuir entregas não verificadas à EGT e que o GED não reapareça como projeto público no CV.
+- PR #247 CI #1764 passou com 234 testes em 36 arquivos, lint, auditorias e builds. Merge commit: `71b2fe404c6aae6d7e0316f3614dcdde04beb415`.
+- CI pós-merge #1767 passou; GitHub Pages #277 concluiu build e deploy; Vercel Production `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` está READY no mesmo SHA.
+- Production HTTP smoke #643 passou 43/43 verificações, sem falhas. A consulta de runtime errors na janela observada não encontrou erros.
+- Não foi realizado QA visual em navegador real. Permanecem bloqueados: navegação e layout em larguras reais, teclado/foco, reduced motion, contraste, console/network e WebGL/GLB com GPU. O formulário permanece dependente do backend/API de produção, ainda não publicado.
