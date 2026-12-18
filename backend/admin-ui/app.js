@@ -107,24 +107,33 @@ function switchView(view) {
 }
 async function loadOverview() {
   setStatus("Atualizando indicadores…");
-  try {
-    const [summary, projects, models] = await Promise.all([
-      api("/messages/summary"), api("/projects"), api("/models")
-    ]);
-    $("#metric-total").textContent = summary.total ?? "—";
-    $("#metric-new").textContent = summary.new ?? "—";
-    $("#metric-projects").textContent = projects.length;
-    $("#metric-models").textContent = models.length;
-    $("#service-state").innerHTML = [
-      ["Admin API", "Autenticada"],
-      ["Inbox", `${summary.total ?? 0} registros`],
-      ["Catálogo", `${projects.length} projetos`],
-      ["Modelos 3D", `${models.length} registros`]
-    ].map(([name, value]) => `<div class="service-row"><span>${escapeHtml(name)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
-    setStatus("Dados administrativos carregados.");
-  } catch (error) {
-    setStatus(error.message, true);
-  }
+  const results = await Promise.allSettled([
+    api("/messages/summary"), api("/projects"), api("/models")
+  ]);
+  const [summaryResult, projectsResult, modelsResult] = results;
+  const summary = summaryResult.status === "fulfilled" ? summaryResult.value : null;
+  const projects = projectsResult.status === "fulfilled" ? projectsResult.value : null;
+  const models = modelsResult.status === "fulfilled" ? modelsResult.value : null;
+  $("#metric-total").textContent = summary?.total ?? "—";
+  $("#metric-new").textContent = summary?.new ?? "—";
+  $("#metric-projects").textContent = projects?.length ?? "—";
+  $("#metric-models").textContent = models?.length ?? "—";
+  const serviceRows = [
+    ["Inbox", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
+    ["Catálogo", projectsResult, projects ? `${projects.length} projetos` : ""],
+    ["Modelos 3D", modelsResult, models ? `${models.length} registros` : ""]
+  ];
+  $("#service-state").innerHTML = [
+    '<div class="service-row"><span>Admin API</span><strong>Autenticada</strong></div>',
+    ...serviceRows.map(([name, result, detail]) => {
+      const value = result.status === "fulfilled" ? detail : `Indisponível: ${result.reason?.message || "falha na consulta"}`;
+      return `<div class="service-row"><span>${escapeHtml(name)}</span><strong>${escapeHtml(value)}</strong></div>`;
+    })
+  ].join("");
+  const failed = results.some((result) => result.status === "rejected");
+  setStatus(failed
+    ? "Painel conectado parcialmente. Verifique migrations pendentes, banco e serviços privados."
+    : "Dados administrativos carregados.", failed);
 }
 async function loadMessages() {
   const list = $("#messages-list");
