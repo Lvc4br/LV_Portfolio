@@ -12,17 +12,16 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 
 Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
-## Neon — último estado registrado (não revalidado em conexão)
+## Neon — estado live verificado em 18/12/2026
 
 - Projeto: `restless-pond-53230465`
 - Database: `portfolio`
-- Branch: `main` (`br-still-queen-b6c41rus`)
-- Região: São Paulo; PostgreSQL 16
-- Última revisão SQL registrada (29/11/2026): `alembic_version = 0003_autoincrement_ids`.
-- Inspeção de metadados Neon em 13/12/2026 encontrou a branch padrão `main` arquivada e o compute suspenso. Não foi possível abrir conexão SQL nem revalidar a revisão atualmente aplicada.
-- Trate `0003_autoincrement_ids` como última revisão historicamente registrada, não como estado live confirmado. Migrations `0004` a `0010` existem no repositório e passaram por validações isoladas de CI; não foram aplicadas ao Neon principal segundo o último registro disponível.
+- Branch principal: `main` (`br-still-queen-b6c41rus`), estado `ready`; PostgreSQL 16.16, região São Paulo.
+- Conexão SQL somente leitura confirmou `alembic_version = 0003_autoincrement_ids` em 18/12/2026.
+- A branch auxiliar `portfolio-recovery-inspection` (`br-fancy-cloud-b6vepc08`) também está `ready`; sua existência não significa que migrations tenham sido aplicadas nela.
+- Migrations `0004` a `0010` existem no repositório e passaram por validações isoladas de CI, mas **não estão aplicadas na branch principal**. Não executar `alembic upgrade head` no banco persistente sem backup restaurável, ensaio de recuperação, revisão de grants e aprovação explícita para o alvo e as versões.
 
-Último estado SQL registrado em 29/11: `0001_initial`, `0002_contact_consent`, `0003_autoincrement_ids`. O estado atual não foi consultado por conexão em 13/12 porque a branch Neon está arquivada e o compute suspenso. Migrations `0004_model_asset_metadata` a `0010_project_catalog_content` passaram em bancos efêmeros SQLite/PostgreSQL pelo CI; isso não autoriza aplicação no banco principal.
+A inspeção de metadados de 13/12 registrou estado arquivado/suspenso, mas essa informação foi superada pela verificação live de 18/12: a branch principal está pronta e a consulta SQL foi bem-sucedida. A revisão confirmada continua sendo `0003_autoincrement_ids`; as migrations `0004_model_asset_metadata` a `0010_project_catalog_content` permanecem pendentes no Neon principal.
 
 Roles:
 - `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
