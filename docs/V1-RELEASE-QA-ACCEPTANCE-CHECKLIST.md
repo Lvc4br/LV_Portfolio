@@ -134,3 +134,5 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Docker runtime usa usuário não-root `app`; dependências de teste isoladas em `requirements-dev.txt`.
 - CI pós-merge: 90 passed/2 skipped SQLite, 92 passed PostgreSQL; migration chain upgrade/downgrade/reapply, alembic check, Compose e Docker build aprovados.
 - Backend ainda NÃO está implantado nem conectado ao frontend; os gates operacionais continuam BLOCKED.
+
+> **Atualização posterior — 18/12/2026:** o modelo GLB do Playdate citado neste registro histórico foi removido do repositório por corrupção. A referência documenta uma verificação anterior e não representa disponibilidade atual. O visualizador permanece com um cubo procedural de teste até a reexportação e validação de um novo modelo.
