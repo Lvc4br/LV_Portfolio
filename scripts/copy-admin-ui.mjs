@@ -15,7 +15,7 @@ let apiBaseUrl = "";
 const configuredApiBaseUrl = (process.env.ADMIN_API_BASE_URL || "").trim();
 if (configuredApiBaseUrl) {
   const parsed = new URL(configuredApiBaseUrl);
-  if (parsed.protocol !== "https:" || parsed.origin !== configuredApiBaseUrl.replace(/\\/+$/, "")) {
+  if (parsed.protocol !== "https:" || parsed.origin !== configuredApiBaseUrl.replace(/\/+$/, "")) {
     throw new Error("ADMIN_API_BASE_URL must be an HTTPS origin without a path");
   }
   apiBaseUrl = parsed.origin;
@@ -27,8 +27,8 @@ for (const file of files) {
   await cp(path.join(source, file), path.join(destination, file));
 }
 const publicConfig = [
-  `window.LV_ADMIN_API_BASE_URL = ${JSON.stringify(apiBaseUrl)};`,
+  \`window.LV_ADMIN_API_BASE_URL = \${JSON.stringify(apiBaseUrl)};\`,
   "window.LV_ADMIN_UPLOAD_ENABLED = false;",
   ""
-].join("\\n");
+].join("\n");
 await writeFile(path.join(destination, "config.js"), publicConfig, "utf8");
