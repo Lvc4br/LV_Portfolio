@@ -7,8 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="dark">
   <title>LV Digital Works — Administração privada</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/admin/styles.css">
+  <script src="/admin/config.js"></script>
+  <script type="module" src="/admin/app.js"></script>
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -18,7 +19,7 @@
       <div class="login-card">
         <p class="eyebrow">ÁREA RESTRITA · ACESSO PRIVADO</p>
         <h1>Entrar no painel</h1>
-        <p class="muted">Autenticação com senha e segundo fator. O acesso administrativo não é disponibilizado no site público.</p>
+        <p class="muted">Autenticação com senha e segundo fator. A interface é servida separadamente; os dados exigem autenticação e segundo fator.</p>
         <form id="login-form" autocomplete="on">
           <label for="username">Usuário administrativo</label>
           <input id="username" name="username" autocomplete="username" required minlength="3">
@@ -69,7 +70,7 @@
         </div>
         <div class="panel-grid">
           <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SISTEMA</p><h2>Estado dos serviços</h2></div></div><div id="service-state" class="service-list"><p class="muted">Consultando APIs privadas…</p></div></article>
-          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SEGURANÇA</p><h2>Controles ativos</h2></div></div><ul class="security-list"><li>Senha + TOTP ou código de recuperação</li><li>Token JWT com expiração curta</li><li>Logout com revogação de sessão</li><li>Eventos administrativos auditados</li><li>API acessível somente pelo caminho privado</li></ul></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SEGURANÇA</p><h2>Controles ativos</h2></div></div><ul class="security-list"><li>Senha + TOTP ou código de recuperação</li><li>Token JWT com expiração curta</li><li>Logout com revogação de sessão</li><li>Eventos administrativos auditados</li><li>API isolada com CORS restrito e autenticação obrigatória</li></ul></article>
         </div>
       </section>
 
@@ -95,7 +96,7 @@
         <div id="audit-list" class="table-wrap"><p class="muted">Carregando eventos…</p></div>
       </section>
 
-      <footer class="dashboard-footer"><span>LV DIGITAL WORKS</span><span>PAINEL PRIVADO · ACESSO VIA TÚNEL SSH</span></footer>
+      <footer class="dashboard-footer"><span>LV DIGITAL WORKS</span><span>PAINEL PRIVADO · SENHA + MFA</span></footer>
     </section>
   </main>
 
