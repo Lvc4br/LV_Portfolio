@@ -17,7 +17,8 @@ describe("Resume page", () => {
     render(<Resume />);
 
     expect(screen.queryByText(/desenvolvendo soluções em Python para automatizar tarefas/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/as atividades, ferramentas e entregas serão detalhadas conforme forem confirmadas/i)).toBeInTheDocument();
+    expect(screen.getByText(/Atuação em atividades de desenvolvimento de sistemas/i)).toBeInTheDocument();
+    expect(screen.getByText(/o escopo das tarefas, as ferramentas utilizadas e as entregas específicas estão em consolidação/i)).toBeInTheDocument();
   });
 
   it("keeps the EGT-owned GED out of public CV project links", () => {
