@@ -4,8 +4,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import ProjectDetail from "./ProjectDetail.jsx";
 vi.mock("../components/sections/ThreeJSViewer.jsx", () => ({
-  default: ({ modelUrl }) => (
-    <section role="region" aria-label="Cena 3D interativa" data-model-url={modelUrl}>
+  default: ({ modelUrl, modelTitle = "Modelo 3D" }) => (
+    <section role="region" aria-label={`Cena 3D interativa: ${modelTitle}`} data-model-url={modelUrl}>
       Visualizador 3D de teste
     </section>
   ),
@@ -160,18 +160,18 @@ describe("project detail case study", () => {
     expect(document.getElementById("project-video")).toBeInTheDocument();
   });
 
-  it("keeps a pending 3D placeholder for Playdate while preserving its video and renders", () => {
+  it("uses a procedural cube in the Playdate interactive viewer while preserving video and renders", () => {
     renderProject("/work/3d/handheld-console");
 
     expect(screen.getByRole("heading", { name: "Console Playdate" })).toBeInTheDocument();
-    const placeholder = screen.getByRole("region", { name: /espaço reservado para visualizador de modelo 3d interativo/i });
-    expect(placeholder).toBeInTheDocument();
-    expect(within(placeholder).getByRole("heading", { name: "Prévia interativa do modelo" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /cena 3d interativa/i })).not.toBeInTheDocument();
+    const viewer = screen.getByRole("region", { name: /cena 3d interativa: cubo de teste/i });
+    expect(viewer).toBeInTheDocument();
+    expect(viewer).not.toHaveAttribute("data-model-url");
+    expect(screen.getByText(/este cubo procedural serve apenas para testar/i)).toBeInTheDocument();
 
     const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
     const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
-    expect(placeholder.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
