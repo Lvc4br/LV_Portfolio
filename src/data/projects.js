@@ -733,13 +733,25 @@ public class A1 {
     repositoryLabel: "Ver projeto colaborativo no GitHub",
     description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
     visualLabel: "Protótipo concluído · Arduino · Equipe",
+    image: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg",
+    imageAlt: "Vista frontal da maquete da Estufa Inteligente.",
+    galleryLabel: "Fotografias do protótipo",
+    gallery: [
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg", alt: "Vista frontal da maquete da Estufa Inteligente.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18.jpeg", alt: "Vista frontal ampla da estrutura da estufa e do cultivo representado.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.45.33.jpeg", alt: "Vista superior e lateral da maquete com a montagem eletrônica ao lado.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03%20%281%29.jpeg", alt: "Visão geral do protótipo sobre a bancada, com computador ao fundo.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.03.jpeg", alt: "Vista interna da maquete e dos elementos que representam o cultivo.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04%20%281%29.jpeg", alt: "Detalhe da protoboard, jumpers e componentes de sinalização.", kind: "photo" },
+      { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2021.48.04.jpeg", alt: "Detalhe da placa Arduino UNO, protoboard e ligações.", kind: "photo" }
+    ],
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
-      { title: "Evidências do repositório", description: "A documentação reúne fotografias do protótipo, vídeo de demonstração, arquitetura lógica, identificação de componentes, ligações de hardware e código-fonte." },
+      { title: "Evidências do repositório", description: "A galeria deste portfólio apresenta as sete fotografias publicadas no repositório da organização. A documentação também reúne esquema lógico, identificação de componentes, ligações de hardware e código-fonte." },
       { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
       { title: "Validação e limites", description: "O catálogo central da equipe registra o projeto como concluído e o funcionamento como confirmado pela equipe. Isso não equivale a certificação ou validação independente; documentação técnica e dados quantitativos de ensaio ainda podem ser ampliados." },
-      { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem áudio ainda está pendente de geração e verificação; por isso, o portfólio não incorpora nem promete esse vídeo." }
+      { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem faixa de áudio ainda precisa ser gerada e verificada antes da publicação. Os vídeos exibidos no portfólio são silenciados por padrão." }
     ]
   },
 

@@ -48,6 +48,25 @@ describe("project detail case study", () => {
     expect(screen.getByText("05 IMAGENS")).toBeInTheDocument();
   });
 
+  it("presents the seven published Estufa Inteligente evidence photos", () => {
+    renderProject("/work/code/estufa-inteligente");
+
+    expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
+    const gallery = screen.getByRole("region", { name: "Galeria de imagens de Estufa Inteligente" });
+    expect(within(gallery).getByRole("img", {
+      name: "Vista frontal da maquete da Estufa Inteligente.",
+    })).toHaveAttribute(
+      "src",
+      "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg",
+    );
+    expect(within(gallery).getByText("1 / 7")).toBeInTheDocument();
+    expect(within(gallery).getAllByRole("button", { name: /mostrar imagem/i })).toHaveLength(7);
+    expect(screen.getByRole("link", { name: /ver projeto colaborativo no github/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente",
+    );
+  });
+
   it("prioritizes the lead gallery image and defers secondary images", async () => {
     const user = userEvent.setup();
     renderProject();
@@ -170,6 +189,8 @@ describe("project detail case study", () => {
     expect(screen.getByText(/este cubo procedural serve apenas para testar/i)).toBeInTheDocument();
 
     const video = screen.getByRole("region", { name: "Vídeo de Console Playdate" });
+    const mediaElement = video.querySelector("video");
+    expect(mediaElement).toHaveProperty("muted", true);
     const gallery = screen.getByRole("region", { name: "Prévia visual do projeto" });
     expect(viewer.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
