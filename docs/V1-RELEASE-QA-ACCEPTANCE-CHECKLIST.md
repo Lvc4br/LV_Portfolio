@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `52f2185d5edce398862597542971136c1d03121e` (18/12/2026, PR #251). Frontend CI and Pages workflows passed; Production HTTP smoke #668 passed 43/43. The approved Chrome 159 / Ubuntu 26.04.1 desktop QA has now additionally verified reduced-motion emulation on the homepage and the keyboard skip link. FE-02 PASS; FE-03, FE-04, FE-05, FE-06, FE-08 and FE-10 PARTIAL; FE-01 remains PARTIAL. FE-07, 3D-02–3D-07 and operational backend gates remain blocked; 3D-01 remains partial because the sandbox could not create a WebGL context but did show the intended fallback. Main protection and release tag criteria remain unresolved.
+**Current baseline:** main `b79f067d4a28f04938fa0a449b9650c75dba8c71` (18/12/2026, PR #252). Frontend CI #1773 and Pages #280 completed successfully on the earlier `c147db4` baseline; post-merge CI #50333466205 and Pages #50333466309 completed successfully on this main SHA. Production HTTP smoke #668 passed 43/43. User confirms the 3D viewer itself works; the definitive GLB needed to validate model-specific animation is not yet available. FE-07 and BE-01–BE-08 remain operationally blocked; 3D-01 is user-confirmed but not independently revalidated on a supported GPU; 3D-02–3D-07 await the definitive model and device testing. Main protection and release tag criteria remain unresolved.
 
 ## 1. Release evidence rules
 
@@ -34,8 +34,8 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| 3D-01 | WebGL startup | Viewer initializes on a supported desktop and mobile browser; clear fallback appears when WebGL/context creation fails. | PARTIAL — the Lab preview displayed its explicit unsupported-WebGL fallback. Chrome/ANGLE/Mesa in the Vercel sandbox failed context creation (`EGL_BAD_MATCH`); successful startup on a supported GPU/browser remains unverified. |
-| 3D-02 | Canonical cube | the Vite-imported `assets/cubo.glb` model loads, is centered, framed, lit, and fully visible at landscape, square, and portrait aspect ratios. Do not request `/assets/cubo.glb` as a fixed public URL: Vite emits/embeds the imported asset. | BLOCKED — real browser/GPU test not recorded |
+| 3D-01 | WebGL startup | Viewer initializes on a supported desktop and mobile browser; clear fallback appears when WebGL/context creation fails. | PARTIAL — user confirms the viewer itself works. The earlier Vercel sandbox could not create a WebGL context (`EGL_BAD_MATCH`) and showed the fallback; independent GPU/browser verification remains pending. The missing definitive GLB is tracked separately under 3D-02. |
+| 3D-02 | Definitive GLB | The approved final GLB loads, is centered, framed, lit, and fully visible at landscape, square, and portrait aspect ratios. | BLOCKED — definitive model is not yet available; model-specific animation and presentation cannot be validated. |
 | 3D-03 | Camera resize | Resize/orientation changes preserve the model in frame; no clipping or sudden invalid camera position. | BLOCKED — real browser/GPU test not recorded |
 | 3D-04 | Controls | Pointer/touch orbit and zoom work; keyboard arrows, +/-, and Home work; controls do not hijack page scrolling. | BLOCKED — real browser/GPU test not recorded |
 | 3D-05 | GLB edge cases | Test missing URL, 404, invalid GLB, unsupported content, slow network, and oversized model; each fails safely with actionable feedback. | BLOCKED — real browser/GPU test not recorded |
@@ -48,7 +48,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 |---|---|---|---|
 | BE-01 | Public API | Production HTTPS health/readiness, CORS allowlist, rate limiting, and contact submission verified end-to-end. | BLOCKED — no production deployment confirmed; `VITE_API_BASE_URL` is absent from Vercel Production env |
 | BE-02 | Admin isolation | Admin API reachable only via approved private path/SSH tunnel; no public proxy, DNS, or firewall exposure. | BLOCKED — infrastructure not confirmed |
-| BE-03 | Database migration | Exact target branch/database identified; migrations 0004–0010 reviewed; backup restored into isolated DB; upgrade and rollback rehearsed; explicit approval recorded. | BLOCKED — Neon `main` branch is archived and compute suspended; migration state cannot be queried until a cost-approved resume; no production changes made |
+| BE-03 | Database migration | Exact target branch/database identified; migrations 0004–0010 reviewed; backup restored into isolated DB; upgrade and rollback rehearsed; explicit approval recorded. | BLOCKED — read-only Neon check on 18/12/2026 confirms `main` is READY, PostgreSQL 16, database `portfolio`, roles `portfolio_owner`, `portfolio_admin` and `portfolio_public` exist, and Alembic is at `0003_autoincrement_ids`. Migrations 0004–0010 remain unapplied; backup/restore rehearsal and migration approval are pending. No schema changes were made. |
 | BE-04 | Object storage | Private ingest and public-read publish buckets verified; IAM least privilege; no public ingest/listing; lifecycle/retention defined. | BLOCKED — OCI resources not confirmed |
 | BE-05 | GLB publishing | Upload → validation → private ingest → approval/activation → checksum/size verification → public delivery → viewer load all pass. | BLOCKED — end-to-end infrastructure test not performed |
 | BE-06 | Admin MFA | Private admin login, TOTP, replay rejection, one-time recovery code, logout revocation, backup and recovery procedures tested. | BLOCKED — production MFA not provisioned |
@@ -222,3 +222,13 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - **FE-05 update:** PARTIAL. Reduced-motion media emulation and computed styles are verified on the homepage. Other route-specific animations, scroll interactions and any sticky/pinned content still require inspection.
 - **No production code changed:** this round only gathered evidence. The browser's reduced-motion emulation is a test setting, not a change to the user's OS preference or the live site.
 - **Release gate:** manual accessibility acceptance remains open; no WCAG conformance claim is made.
+
+
+## 16. Atualização operacional verificada — 18/12/2026
+
+- Main SHA: `b79f067d4a28f04938fa0a449b9650c75dba8c71`. GitHub Actions pós-merge CI run `50333466205` e Pages run `50333466309` concluíram com `success`.
+- O usuário confirmou que o visualizador 3D funciona. A ausência do GLB definitivo impede a validação de animações e do comportamento do modelo final; isso não deve ser descrito como falha geral do WebGL.
+- O backend FastAPI já contém `GET /health`, `GET /ready`, catálogo público de projetos/modelos e `POST /api/v1/contact`; o endpoint de contato persiste mensagens no PostgreSQL, exige consentimento de privacidade e aplica rate limit de 3 envios por hora. O frontend já implementa `submitContactMessage` e usa exclusivamente a API própria, sem Getform.
+- Neon foi inspecionado em modo somente leitura: projeto `restless-pond-53230465`, branch `br-still-queen-b6c41rus` (`main`) com estado `ready`, PostgreSQL 16; database `portfolio`; roles `portfolio_owner`, `portfolio_admin`, `portfolio_public`; Alembic revision `0003_autoincrement_ids`. Foram encontradas as tabelas `alembic_version`, `contact_messages`, `model_assets` e `projects`.
+- O schema do banco está atrás das migrations atuais (0004–0010). Nenhuma migration, DDL, alteração de role, provisionamento ou mudança de secret foi executada.
+- Próxima sequência: validar backend em ambiente local/isolado; revisar permissões das roles e migrations; preparar backup e restore isolado; obter aprovação para qualquer custo de infraestrutura; depois publicar API e configurar `VITE_API_BASE_URL` no frontend.
