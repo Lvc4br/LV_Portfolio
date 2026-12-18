@@ -2,7 +2,7 @@
 
 **Purpose:** provide a repeatable, evidence-based release gate for the portfolio. A passing CI run, HTTP 200 response, or successful static build is not a substitute for browser-based acceptance.
 
-**Current baseline:** main `71b2fe404c6aae6d7e0316f3614dcdde04beb415` (18/12/2026, PR #247). Frontend CI #1767 passed: dependency audits, lint, 234 tests across 36 files, production build, and GitHub Pages subpath build. GitHub Pages workflow #277 completed build and deploy successfully. Vercel Production deployment `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` is READY on this exact SHA and carries the official `luca-toniolo.vercel.app` alias. Production HTTP smoke #643 passed 43/43 checks, including published routes/assets and an expected 404 for a nonexistent route. These results confirm CI, HTTP availability and Production deployment, not real-browser acceptance. FE-02–FE-06, FE-10 and 3D-01–3D-07 remain blocked pending browser/device/accessibility/GPU evidence; FE-07 and BE-01 remain blocked until an operational production API is configured and tested. FE-01 and FE-08 are partial as recorded below. Main protection and release tag criteria remain unresolved.
+**Current baseline:** main `4babbbb1a9e2739aff732959bd84c7bcc1bc2dab` (18/12/2026, PR #249). Frontend CI #1771 passed: dependency audits, lint, 234 tests across 36 files, production build, and GitHub Pages subpath build. Test logs contained zero React `act(...)` warnings and zero jsdom `scrollTo` warnings. GitHub Pages workflow #279 completed build and deploy successfully. Vercel Production deployment `dpl_2dV4A7DJRJ9m1CygRWbmnb7opkCo` is READY on this exact SHA and carries the official `luca-toniolo.vercel.app` alias. Production HTTP smoke #656 passed 43/43 checks, including published routes/assets and an expected 404 for a nonexistent route. These results confirm CI, HTTP availability and Production deployment, not real-browser acceptance. FE-02–FE-06, FE-10 and 3D-01–3D-07 remain blocked pending browser/device/accessibility/GPU evidence; FE-07 and BE-01 remain blocked until an operational production API is configured and tested. FE-01 and FE-08 are partial as recorded below. Main protection and release tag criteria remain unresolved.
 
 ## 1. Release evidence rules
 
@@ -19,7 +19,7 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | PARTIAL — Production HTTP smoke #643 passed 43/43 checks on main `71b2fe4` (routes, assets and expected 404); browser refresh/render QA still blocked |
+| FE-01 | Direct route loading | Home, work index, every published project detail, academic, experience, and lab pages load directly and after refresh; no unintended 404 or blank screen. | PARTIAL — Production HTTP smoke #656 passed 43/43 checks on main `4babbbb` (routes, assets and expected 404); browser refresh/render QA still blocked |
 | FE-02 | Navigation | Desktop and mobile navigation open/close correctly; active section is accurate; Escape closes overlays; focus remains usable. | BLOCKED — browser QA not recorded |
 | FE-03 | Responsive layout | Test at 360, 390, 768, 1024, 1440 px widths; no horizontal overflow, clipped controls, or unreadable text. | BLOCKED — browser QA not recorded |
 | FE-04 | Keyboard | All links, buttons, dialogs, galleries, and viewer controls are reachable; visible focus; logical order; no keyboard trap. | BLOCKED — browser QA not recorded |
@@ -59,8 +59,8 @@ Do not mark a check PASS based only on source inspection or an automated DOM tes
 
 | ID | Check | Acceptance criteria | Current status |
 |---|---|---|---|
-| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PARTIAL — frontend CI #1767 passed (234 tests/36 files), and Pages #277 build/deploy passed on `71b2fe4`. Backend source was not changed by PR #247; last backend CI evidence remains on its recorded backend SHA. |
-| REL-02 | Vercel Production | Production deployment uses the release commit; deployment state READY; domain and all smoke tests match the release. | PASS — deployment `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` READY on main `71b2fe4`; official alias assigned; Production HTTP smoke #643 passed 43/43 checks. Browser acceptance remains separate. |
+| REL-01 | GitHub Actions | Frontend CI, backend CI, and Pages deployment pass on the exact release commit. | PARTIAL — frontend CI #1771 passed (234 tests/36 files), and Pages #279 build/deploy passed on `4babbbb`. Backend source was not changed by PR #249; last backend CI evidence remains on its recorded backend SHA. |
+| REL-02 | Vercel Production | Production deployment uses the release commit; deployment state READY; domain and all smoke tests match the release. | PASS — deployment `dpl_2dV4A7DJRJ9m1CygRWbmnb7opkCo` READY on main `4babbbb`; official alias assigned; Production HTTP smoke #656 passed 43/43 checks. Browser acceptance remains separate. |
 | REL-03 | Branch protection | `main` requires PR review/approval policy, required CI checks, and prohibits force-push/deletion. | BLOCKED — GitHub reports `main.protected=false` |
 | REL-04 | Release artifact | Version/tag, changelog, rollback target, release notes, and verified production URL recorded. | BLOCKED — no V1.0.0 release tag |
 
@@ -184,3 +184,13 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - CI pós-merge #1767 passou; GitHub Pages #277 concluiu build e deploy; Vercel Production `dpl_G4zCYwr6iZVS8rXqvfFE81nGCepV` está READY no mesmo SHA.
 - Production HTTP smoke #643 passou 43/43 verificações, sem falhas. A consulta de runtime errors na janela observada não encontrou erros.
 - Não foi realizado QA visual em navegador real. Permanecem bloqueados: navegação e layout em larguras reais, teclado/foco, reduced motion, contraste, console/network e WebGL/GLB com GPU. O formulário permanece dependente do backend/API de produção, ainda não publicado.
+
+
+## 18. Test harness cleanup and final automated baseline — 18 Dec 2026
+
+- PR #249 sincronizou a ativação assíncrona do visualizador Three.js com `act` e adicionou stub determinístico de `window.scrollTo` para jsdom. Alterações somente em arquivos de teste; runtime de produção não foi alterado.
+- Antes da correção, a CI registrava avisos repetidos de React `act` e avisos de `scrollTo` não implementado no jsdom. Após a correção, CI #1770 e pós-merge #1771 registraram zero avisos dessas duas categorias.
+- CI #1771 passou com 234 testes em 36 arquivos, lint, auditorias, build de produção e build de subpath.
+- GitHub Pages #279 concluiu build e deploy. Vercel Production `dpl_2dV4A7DJRJ9m1CygRWbmnb7opkCo` está READY no SHA exato `4babbbb1a9e2739aff732959bd84c7bcc1bc2dab`.
+- Production HTTP smoke #656 passou 43/43 verificações, sem falhas. Vercel não registrou runtime errors na janela consultada.
+- O frontend tem cobertura automatizada e deploys confirmados, mas ainda não recebe aceite visual final: não há evidência de navegação em browser real, responsividade em dispositivos, teclado/foco, reduced motion, contraste, console/network ou WebGL/GLB com GPU.
