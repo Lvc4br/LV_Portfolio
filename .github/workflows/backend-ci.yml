@@ -170,7 +170,8 @@ jobs:
           curl -fsS http://127.0.0.1:18082/health >/dev/null
           curl -fsSI http://127.0.0.1:18082/ > /tmp/admin-ui-headers.txt
           grep -qi '^X-Robots-Tag: noindex, nofollow, noarchive' /tmp/admin-ui-headers.txt
-          curl -fsS http://127.0.0.1:18082/app.js | grep -q 'accessToken'
+          curl -fsS http://127.0.0.1:18082/app.js -o /tmp/admin-ui-app.js
+          grep -q 'accessToken' /tmp/admin-ui-app.js
           docker rm -f lv-admin-ui-ci >/dev/null
           trap - EXIT
       - name: Build backend container image
