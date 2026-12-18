@@ -117,6 +117,7 @@ services:
       - ./admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
+      - /etc/nginx/conf.d:rw,noexec,nosuid,size=1m
     depends_on:
       admin-api:
         condition: service_healthy
