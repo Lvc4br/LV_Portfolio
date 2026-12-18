@@ -96,3 +96,33 @@ def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
     assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
     assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
     assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]
+
+
+def test_vercel_admin_api_is_a_separate_backend_function():
+    admin_entrypoint = (
+        REPOSITORY_ROOT / "backend" / "api" / "index.py"
+    ).read_text(encoding="utf-8")
+    public_entrypoint = (
+        REPOSITORY_ROOT / "api" / "index.py"
+    ).read_text(encoding="utf-8")
+    admin_vercel = (
+        REPOSITORY_ROOT / "backend" / "vercel.json"
+    ).read_text(encoding="utf-8")
+
+    assert "from app.admin_main import app" in admin_entrypoint
+    assert "admin_main" not in public_entrypoint
+    assert '"maxDuration": 60' in admin_vercel
+
+
+def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
+    import json
+
+    config = json.loads((REPOSITORY_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    rewrites = config["rewrites"]
+    assert {"source": "/admin", "destination": "/backend/admin-ui/index.html"} in rewrites
+    assert {"source": "/admin/:asset*", "destination": "/backend/admin-ui/:asset*"} in rewrites
+    admin_headers = next(item for item in config["headers"] if item["source"] == "/admin")
+    header_values = {item["key"]: item["value"] for item in admin_headers["headers"]}
+    assert header_values["X-Robots-Tag"] == "noindex, nofollow, noarchive"
+    assert header_values["X-Frame-Options"] == "DENY"
+    assert "frame-ancestors 'none'" in header_values["Content-Security-Policy"]
