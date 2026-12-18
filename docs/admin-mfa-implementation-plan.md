@@ -1,7 +1,7 @@
 # MFA administrativa — implementação e critérios
 
 **Status:** implementação funcional validada no Backend CI (SQLite + PostgreSQL 16 + Docker build) no commit `cd1e369`; ainda não provisionada nem ativada em produção.  
-**Escopo:** somente a API administrativa privada. A vitrine pública continua sem login, sessão ou painel administrativo.
+**Escopo:** API administrativa isolada em deployment separado, acessível pela internet apenas com senha + MFA. A API pública do portfólio continua sem login, sessão ou rotas administrativas.
 
 ## O que já foi implementado
 
@@ -85,4 +85,4 @@ Backend CI integral passou no commit `cd1e369`: migrations, `alembic check`, tes
 - Nenhuma credencial MFA real foi provisionada.
 - Nenhum secret real foi criado, enviado ou registrado no GitHub.
 - OCI, DNS, TLS, deploy e merge do PR #40 permanecem fora desta etapa e dependem de autorização explícita.
-- A implementação está validada em CI. A ativação operacional em produção continua pendente de revisão final, aplicação autorizada da migration 0009 e provisionamento controlado no ambiente privado.
+- A implementação está validada em CI. O proprietário autorizou em 18/12/2026 a exposição da API administrativa isolada na internet, protegida por senha + MFA. A ativação operacional continua pendente de migrations autorizadas (0004–0009), Redis compartilhado, criação do projeto Vercel separado, configuração de secrets e provisionamento TOTP controlado.
