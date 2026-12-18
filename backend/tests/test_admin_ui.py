@@ -70,6 +70,7 @@ def test_build_copies_admin_ui_into_vite_output():
     copy_script = (REPOSITORY_ROOT / "scripts" / "copy-admin-ui.mjs").read_text(encoding="utf-8")
 
     assert "node scripts/copy-admin-ui.mjs" in build
+    assert 'process.env.VERCEL !== "1"' in copy_script
     assert build.index("vite build") < build.index("copy-admin-ui.mjs") < build.index("prerender-routes.js")
     for filename in ("index.html", "app.js", "styles.css", "config.js"):
         assert filename in copy_script
