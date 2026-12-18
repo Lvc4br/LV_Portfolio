@@ -13,6 +13,13 @@ describe("Resume page", () => {
     print.mockRestore();
   });
 
+  it("does not attribute unverified Python automation deliveries to the EGT role", () => {
+    render(<Resume />);
+
+    expect(screen.queryByText(/desenvolvendo soluções em Python para automatizar tarefas/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/as atividades, ferramentas e entregas serão detalhadas conforme forem confirmadas/i)).toBeInTheDocument();
+  });
+
   it("keeps the public contact route and professional profile links available", () => {
     render(<Resume />);
 
