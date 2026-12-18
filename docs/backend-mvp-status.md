@@ -89,7 +89,7 @@ Essas entregas melhoram a base de privacidade e observabilidade, mas **não alte
 - **Bloqueio de runtime:** `backend/app/core.py` rejeita `APP_ENV=production` sem `RATE_LIMIT_STORAGE_URI` em Redis compartilhado (`redis://` ou `rediss://`). A variável ainda não está configurada. Não reduzir a proteção para armazenamento em memória em produção.
 - **Banco:** `DATABASE_URL` está cadastrada com a role pública. O Neon principal permanece registrado na revisão `0003_autoincrement_ids`; migrations `0004`–`0010` seguem pendentes. Não executar sem backup restaurável, preflight e autorização explícita.
 - **Contato:** o formulário frontend está configurado para a API, mas o envio ponta a ponta ainda não foi validado e não deve ser anunciado como funcional.
-- **Administração:** a Admin API, o login com MFA e as rotas CRUD existem no código e têm validação de CI; não há dashboard frontend operacional nem deployment privado. Não expor as rotas administrativas pela Vercel pública.
+- **Administração:** a Admin API, login com MFA, rotas CRUD e uma interface estática de dashboard (`backend/admin-ui`) estão implementados no repositório. O Compose serve a interface somente em `127.0.0.1:8082`, com proxy interno para `admin-api:8001`; o serviço ainda não foi executado em host real nem implantado privadamente. Login e CRUD dependem das migrations 0007–0010, banco, Redis e MFA provisionada. Não expor a UI ou a Admin API pela Vercel pública.
 - **Armazenamento 3D:** OCI/buckets/IAM ainda não foram provisionados; upload real, publicação e carregamento GLB continuam pendentes.
 - **Custo:** Railway/Redis ou infraestrutura definitiva só devem ser provisionados após conexão autorizada e avaliação explícita de custo.
 
