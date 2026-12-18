@@ -1,6 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
-const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED !== false;
+const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED === true;
 let accessToken = null;
 let editorState = null;
 let activeModelId = null;
