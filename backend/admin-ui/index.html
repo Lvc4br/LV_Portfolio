@@ -62,7 +62,7 @@
 
       <section id="view-overview" class="view">
         <div class="metric-grid">
-          <article class="metric-card"><span>Mensagens totais</span><strong id="metric-total">—</strong><small>Inbox administrativa</small></article>
+          <article class="metric-card"><span>Mensagens totais</span><strong id="metric-total">—</strong><small>Caixa de entrada administrativa</small></article>
           <article class="metric-card"><span>Novas mensagens</span><strong id="metric-new">—</strong><small>Aguardando leitura</small></article>
           <article class="metric-card"><span>Projetos cadastrados</span><strong id="metric-projects">—</strong><small>Catálogo editorial</small></article>
           <article class="metric-card"><span>Modelos 3D</span><strong id="metric-models">—</strong><small>Ativos e versões</small></article>
@@ -85,7 +85,7 @@
 
       <section id="view-models" class="view" hidden>
         <div class="section-toolbar"><div><p class="eyebrow">ATIVOS</p><h2>Biblioteca 3D</h2></div><button id="new-model" class="button button-primary" type="button">Novo modelo +</button></div>
-        <p class="callout">O upload permanece privado até a ativação explícita. A publicação depende dos buckets OCI e da verificação de integridade; não use este fluxo antes de configurar e validar o storage.</p>
+        <p class="callout">O upload permanece privado até a ativação explícita. A publicação depende dos buckets OCI e da verificação de integridade; não use este fluxo antes de configurar e validar o armazenamento.</p>
         <div id="models-list" class="table-wrap"><p class="muted">Carregando modelos…</p></div>
         <article class="panel reconciliation-panel"><div class="panel-heading"><div><p class="eyebrow">SOMENTE LEITURA</p><h3>Reconciliação de armazenamento</h3></div><button id="reconcile-storage" class="button button-secondary" type="button">Executar leitura</button></div><pre id="reconciliation-output">Nenhuma consulta executada.</pre></article>
       </section>
@@ -114,7 +114,7 @@
       <div class="dialog-heading"><div><p class="eyebrow">VERSIONAMENTO</p><h2 id="versions-title">Versões do modelo</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
       <div id="versions-list" class="stack-list"></div>
       <div class="upload-box"><label for="model-file">Enviar nova versão GLB</label><input id="model-file" type="file" accept=".glb,model/gltf-binary"><button id="create-version" class="button button-secondary" type="button">Criar versão e enviar arquivo</button></div>
-      <p class="muted">A versão enviada fica privada. A ativação publica o arquivo e exige storage OCI configurado e checksum correspondente.</p>
+      <p class="muted">A versão enviada fica privada. A ativação publica o arquivo e exige armazenamento OCI configurado e hash SHA-256 correspondente.</p>
     </form>
   </dialog>
 
