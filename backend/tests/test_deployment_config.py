@@ -77,7 +77,8 @@ def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
         compose,
     ), "Admin UI must bind only to loopback for SSH-tunnel access"
     assert "admin-api:" in nginx
-    assert "proxy_pass http://admin-api:8001;" in nginx
+    assert "set $admin_api admin-api:8001;" in nginx
+    assert "proxy_pass http://$admin_api;" in nginx
     assert "proxy_pass http://127.0.0.1:8001;" not in public_nginx, (
         "The public Nginx vhost must never expose the Admin API"
     )
