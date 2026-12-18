@@ -22,7 +22,8 @@ function NavigationHarness() {
 describe("editorial primary navigation", () => {
   it("exposes the links em português para Projetos, Sobre, Laboratório e Contato", () => {
     render(<NavigationHarness />);
-    expect(screen.getByRole("link", { name: /luca toniolo/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "LV Digital Works — Início" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "LV Digital Works — Início" })).toHaveTextContent("LV DIGITAL WORKS");
     expect(screen.getByRole("link", { name: "Projetos" })).toHaveAttribute("href", "/work");
     expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "Laboratório" })).toHaveAttribute("href", "/lab");
