@@ -99,6 +99,38 @@ services:
       retries: 3
       start_period: 10s
 
+  admin-ui:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    user: "101:101"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - ./admin-ui/index.html:/usr/share/nginx/html/index.html:ro
+      - ./admin-ui/app.js:/usr/share/nginx/html/app.js:ro
+      - ./admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro
+      - ./admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    depends_on:
+      admin-api:
+        condition: service_healthy
+    networks:
+      - backend_services
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -qO- http://127.0.0.1:8080/health >/dev/null"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
