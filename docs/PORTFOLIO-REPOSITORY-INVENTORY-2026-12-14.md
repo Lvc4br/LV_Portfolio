@@ -13,7 +13,7 @@
 | [SFI](https://github.com/Lvc4br/SFI) | Plataforma principal de educação e gestão financeira | Em desenvolvimento; não pronta para beta público/produção |
 | [nexo-analytics](https://github.com/Lvc4br/nexo-analytics) | Plataforma de analytics e telemetria | Em desenvolvimento; implantação pública não confirmada |
 | [Portal-CPS-Web](https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web) | Projeto acadêmico colaborativo de portal | Protótipo independente; sem autenticação editorial ou integração institucional |
-| [NSA 2.0 + Portal CPS](https://github.com/Lvc4br/NSA-teste) / [Portal-CPS-Web](https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web) | Macroprojeto acadêmico de TCC | Planejado/protótipos separados; não é um sistema institucional integrado |
+| [TCC — Portal CPS Web + NSA](https://github.com/Lab-Tecnico-Etec/Portal-CPS-Web) / [NSA — Em breve](https://github.com/Lab-Tecnico-Etec/NSA) | Trabalho acadêmico colaborativo organizado em dois projetos independentes | Portal CPS Web em desenvolvimento; NSA planejado para etapa futura, sem implementação funcional; integração ainda não realizada |
 
 ## 2. Ferramentas e produtos especializados
 
@@ -36,7 +36,6 @@
 | [MicroSoftLearn](https://github.com/Lvc4br/MicroSoftLearn) | Estudos de C#/.NET | Incluído como estudo em andamento |
 | [ETEC-Desenvolvimento-de-Sistemas](https://github.com/Lvc4br/ETEC-Desenvolvimento-de-Sistemas) | Exercícios Java da ETEC | Representado pelo item Java Fundamentals; evitar duplicação |
 | [Projetos-PW-ETEC](https://github.com/Lvc4br/Projetos-PW-ETEC) | Atividades colaborativas de Programação Web | Representado pelo projeto Pizzeria Website; manter crédito acadêmico/colaborativo |
-| [NSA-teste](https://github.com/Lvc4br/NSA-teste) | Protótipo acadêmico de interface | Já listado como protótipo; não apresentar como sistema acadêmico real |
 | [Estufa Inteligente](https://github.com/Lab-Tecnico-Etec/Estufa-Inteligente) | Protótipo educacional colaborativo | Já listado; preservar atribuição coletiva |
 
 Os estudos 3D (ATEM Mini Pro, Playdate Console, Coca-Cola Bottle, Planetary Scene e Laser Interaction Study), o Coliseu e a coleção Constelação Floral continuam na curadoria 3D existente, com os respectivos estados de conclusão/em andamento.
