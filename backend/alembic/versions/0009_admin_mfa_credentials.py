@@ -49,7 +49,7 @@ def upgrade():
         if admin_role_exists:
             op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_credentials TO portfolio_admin")
             op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq TO portfolio_admin")
-            op.execute("GRANT SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes TO portfolio_admin")
+            op.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON public.admin_mfa_recovery_codes TO portfolio_admin")
             op.execute("GRANT USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq TO portfolio_admin")
 
 
@@ -60,7 +60,7 @@ def downgrade():
             sa.text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portfolio_admin')")
         ).scalar()
         if admin_role_exists:
-            op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_recovery_codes FROM portfolio_admin")
+            op.execute("REVOKE SELECT, INSERT, UPDATE, DELETE ON public.admin_mfa_recovery_codes FROM portfolio_admin")
             op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_recovery_codes_id_seq FROM portfolio_admin")
             op.execute("REVOKE SELECT, INSERT, UPDATE ON public.admin_mfa_credentials FROM portfolio_admin")
             op.execute("REVOKE USAGE, SELECT ON SEQUENCE public.admin_mfa_credentials_id_seq FROM portfolio_admin")
