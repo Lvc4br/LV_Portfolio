@@ -35,10 +35,10 @@ describe("portfolio journey pages", () => {
   it("does not present the TCC as started or approved or describe an unimplemented NSA", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
     expect(screen.getByText(/tema proposto.*aprovação acadêmica pendente/i)).toBeInTheDocument();
-    expect(screen.getByText(/tema foi escolhido pela equipe como proposta/i)).toBeInTheDocument();
+    expect(screen.getByText(/A equipe propôs um TCC organizado em dois projetos independentes/i)).toBeInTheDocument();
     expect(screen.getByText(/Portal CPS Web, cujo repositório já existe e está em desenvolvimento/i)).toBeInTheDocument();
     expect(screen.getByText(/NSA — Em breve/i)).toBeInTheDocument();
-    expect(screen.getByText(/não há implementação a apresentar neste momento/i)).toBeInTheDocument();
+    expect(screen.getByText(/não há implementação funcional a apresentar/i)).toBeInTheDocument();
     expect(screen.queryByText(/plataforma para gestão e acompanhamento escolar/i)).not.toBeInTheDocument();
   });
 
