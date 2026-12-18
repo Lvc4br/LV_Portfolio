@@ -1,2 +1,2 @@
-// Public endpoint only. Never put credentials, tokens, or secret values here.
+// Public endpoint only; never put credentials or tokens in this file.
 window.LV_ADMIN_API_BASE_URL = "";
