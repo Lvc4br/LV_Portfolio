@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>LV Digital Works — Administração privada</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <main class="shell">
+    <section id="login-view" class="login-wrap">
+      <div class="brand-lockup"><span class="brand-mark">LV</span><span> DIGITAL WORKS <small>PRIVATE STUDIO</small></span></div>
+      <div class="login-card">
+        <p class="eyebrow">ÁREA RESTRITA · ACESSO PRIVADO</p>
+        <h1>Entrar no painel</h1>
+        <p class="muted">Autenticação com senha e segundo fator. O acesso administrativo não é disponibilizado no site público.</p>
+        <form id="login-form" autocomplete="on">
+          <label for="username">Usuário administrativo</label>
+          <input id="username" name="username" autocomplete="username" required minlength="3">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <label for="factor-type">Segundo fator</label>
+          <select id="factor-type" name="factor-type">
+            <option value="totp">Código autenticador (TOTP)</option>
+            <option value="recovery">Código de recuperação</option>
+          </select>
+          <label for="factor-code">Código</label>
+          <input id="factor-code" name="factor-code" inputmode="numeric" autocomplete="one-time-code" required>
+          <button class="button button-primary" type="submit">Autenticar <span aria-hidden="true">↗</span></button>
+          <p id="login-error" class="error" role="alert" hidden></p>
+        </form>
+        <p class="security-note"><span aria-hidden="true">◈</span> Sessão mantida apenas em memória nesta aba. Atualizar a página encerra o acesso local e exige novo login.</p>
+      </div>
+      <p class="footnote">LV DIGITAL WORKS · PRIVATE ADMINISTRATION · NO PUBLIC INDEXING</p>
+    </section>
+
+    <section id="dashboard-view" class="dashboard" hidden>
+      <header class="topbar">
+        <a class="brand-lockup brand-small" href="/" aria-label="LV Digital Works — Painel"><span class="brand-mark">LV</span><span> DIGITAL WORKS <small>PRIVATE STUDIO</small></span></a>
+        <div class="topbar-actions">
+          <span class="session-indicator"><i></i> Sessão autenticada</span>
+          <button id="logout-button" class="button button-quiet" type="button">Encerrar sessão</button>
+        </div>
+      </header>
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">OPERAÇÃO PRIVADA</p><h1>Painel de controle</h1><p class="muted">Conteúdo, contatos, ativos 3D e trilha de auditoria.</p></div>
+        <span class="private-stamp">PRIVATE / MFA</span>
+      </div>
+      <nav class="tabs" aria-label="Seções administrativas">
+        <button class="tab is-active" data-view="overview" type="button">Visão geral</button>
+        <button class="tab" data-view="messages" type="button">Contatos</button>
+        <button class="tab" data-view="projects" type="button">Projetos</button>
+        <button class="tab" data-view="models" type="button">Biblioteca 3D</button>
+        <button class="tab" data-view="audit" type="button">Auditoria</button>
+      </nav>
+      <p id="app-status" class="status-line" role="status" aria-live="polite"></p>
+
+      <section id="view-overview" class="view">
+        <div class="metric-grid">
+          <article class="metric-card"><span>Mensagens totais</span><strong id="metric-total">—</strong><small>Inbox administrativa</small></article>
+          <article class="metric-card"><span>Novas mensagens</span><strong id="metric-new">—</strong><small>Aguardando leitura</small></article>
+          <article class="metric-card"><span>Projetos cadastrados</span><strong id="metric-projects">—</strong><small>Catálogo editorial</small></article>
+          <article class="metric-card"><span>Modelos 3D</span><strong id="metric-models">—</strong><small>Ativos e versões</small></article>
+        </div>
+        <div class="panel-grid">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SISTEMA</p><h2>Estado dos serviços</h2></div></div><div id="service-state" class="service-list"><p class="muted">Consultando APIs privadas…</p></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SEGURANÇA</p><h2>Controles ativos</h2></div></div><ul class="security-list"><li>Senha + TOTP ou código de recuperação</li><li>Token JWT com expiração curta</li><li>Logout com revogação de sessão</li><li>Eventos administrativos auditados</li><li>API acessível somente pelo caminho privado</li></ul></article>
+        </div>
+      </section>
+
+      <section id="view-messages" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">INBOX</p><h2>Mensagens recebidas</h2></div><div class="toolbar-controls"><input id="message-search" placeholder="Buscar nome, e-mail ou assunto" aria-label="Buscar mensagens"><select id="message-status" aria-label="Filtrar status"><option value="">Todos os status</option><option value="new">Novas</option><option value="read">Lidas</option><option value="replied">Respondidas</option><option value="archived">Arquivadas</option></select><button id="refresh-messages" class="button button-secondary" type="button">Atualizar</button></div></div>
+        <div id="messages-list" class="stack-list"><p class="muted">Carregando mensagens…</p></div>
+      </section>
+
+      <section id="view-projects" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Projetos publicados</h2></div><button id="new-project" class="button button-primary" type="button">Novo projeto +</button></div>
+        <div id="projects-list" class="table-wrap"><p class="muted">Carregando projetos…</p></div>
+      </section>
+
+      <section id="view-models" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">ASSETS</p><h2>Biblioteca 3D</h2></div><button id="new-model" class="button button-primary" type="button">Novo modelo +</button></div>
+        <p class="callout">O upload permanece privado até a ativação explícita. A publicação depende dos buckets OCI e da verificação de integridade; não use este fluxo antes de configurar e validar o storage.</p>
+        <div id="models-list" class="table-wrap"><p class="muted">Carregando modelos…</p></div>
+        <article class="panel reconciliation-panel"><div class="panel-heading"><div><p class="eyebrow">SOMENTE LEITURA</p><h3>Reconciliação de armazenamento</h3></div><button id="reconcile-storage" class="button button-secondary" type="button">Executar leitura</button></div><pre id="reconciliation-output">Nenhuma consulta executada.</pre></article>
+      </section>
+
+      <section id="view-audit" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">TRILHA DE EVENTOS</p><h2>Auditoria administrativa</h2></div><button id="refresh-audit" class="button button-secondary" type="button">Atualizar</button></div>
+        <div id="audit-list" class="table-wrap"><p class="muted">Carregando eventos…</p></div>
+      </section>
+
+      <footer class="dashboard-footer"><span>LV DIGITAL WORKS</span><span>PRIVATE ADMIN · ACCESS THROUGH SSH TUNNEL</span></footer>
+    </section>
+  </main>
+
+  <dialog id="json-dialog" class="editor-dialog">
+    <form method="dialog" id="json-form">
+      <div class="dialog-heading"><div><p class="eyebrow" id="editor-eyebrow">EDITOR</p><h2 id="editor-title">Editar registro</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
+      <label for="json-editor">Payload JSON</label>
+      <textarea id="json-editor" spellcheck="false" rows="22" required></textarea>
+      <p class="muted">O servidor valida o schema e rejeita campos desconhecidos. Revise o conteúdo antes de salvar.</p>
+      <div class="dialog-actions"><button class="button button-quiet" value="cancel">Cancelar</button><button id="save-json" class="button button-primary" type="button">Validar e salvar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="versions-dialog" class="editor-dialog">
+    <form method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">VERSIONAMENTO</p><h2 id="versions-title">Versões do modelo</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
+      <div id="versions-list" class="stack-list"></div>
+      <div class="upload-box"><label for="model-file">Enviar nova versão GLB</label><input id="model-file" type="file" accept=".glb,model/gltf-binary"><button id="create-version" class="button button-secondary" type="button">Criar versão e enviar arquivo</button></div>
+      <p class="muted">A versão enviada fica privada. A ativação publica o arquivo e exige storage OCI configurado e checksum correspondente.</p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
