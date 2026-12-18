@@ -27,7 +27,7 @@ export default function Academic() {
             <span className="eyebrow">02 / Trabalho de Conclusão de Curso</span>
             <p className="journey-status">Tema proposto · Validação pendente</p>
             <h2>Trabalho de Conclusão de Curso</h2>
-            <p>A equipe definiu como proposta o ecossistema digital NSA 2.0 + Portal CPS. A aprovação formal da ETEC, a orientação, o calendário e o recorte final ainda dependem de validação.</p>
+            <p>A equipe propôs um TCC com dois projetos independentes: Portal CPS Web, em desenvolvimento, e NSA — Em breve, cuja concepção está prevista para uma etapa futura. A integração entre eles ainda não existe. A aprovação formal da ETEC, a orientação, o calendário e o recorte final ainda dependem de validação.</p>
             <div className="tag-row"><span>ETEC</span><span>Planejamento</span></div>
             <Link className="button button--solid" to="/academic/tcc">Conhecer a proposta de TCC ↗</Link>
           </article>
