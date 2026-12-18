@@ -71,11 +71,11 @@ function RouteMetadata() {
       title = "Currículo — Luca Toniolo";
       description = "Currículo profissional de Luca Toniolo: desenvolvimento de sistemas, Python, inteligência artificial e produção 3D.";
     } else if (path === "/about") {
-      title = "About Luca Toniolo — LV Digital Works";
-      description = "An independent creative technologist working between 3D, visual creation, Technical Art and software development.";
+      title = "Sobre Luca Toniolo — LV Digital Works";
+      description = "Conheça o trabalho de Luca Toniolo entre computação gráfica 3D, criação visual, Technical Art e desenvolvimento de software.";
     } else if (path === "/contact") {
-      title = "Contact — LV Digital Works";
-      description = "Verified public profiles and portfolio destinations for Luca Toniolo.";
+      title = "Contato — LV Digital Works";
+      description = "Canais profissionais e perfis públicos de Luca Toniolo para oportunidades, projetos e colaborações.";
     } else if (path === "/work") {
       title = "Projetos selecionados — Luca Toniolo";
       description = "Conheça projetos selecionados de software, visualização 3D, front-end e tecnologia criativa de Luca Toniolo.";
