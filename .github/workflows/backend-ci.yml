@@ -145,6 +145,30 @@ jobs:
           assert "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;" not in nginx
           print("Compose trust boundaries and trusted proxy configured.")
           PY
+      - name: Smoke test private admin UI container
+        run: |
+          docker run -d --name lv-admin-ui-ci \
+            --user 101:101 --read-only --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --tmpfs /etc/nginx/conf.d:rw,noexec,nosuid,size=1m \
+            -p 127.0.0.1:18082:8080 \
+            -v "$PWD/admin-ui/index.html:/usr/share/nginx/html/index.html:ro" \
+            -v "$PWD/admin-ui/app.js:/usr/share/nginx/html/app.js:ro" \
+            -v "$PWD/admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro" \
+            -v "$PWD/admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            nginx:stable-alpine
+          trap 'docker rm -f lv-admin-ui-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18082/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18082/health >/dev/null
+          curl -fsSI http://127.0.0.1:18082/ > /tmp/admin-ui-headers.txt
+          grep -qi '^X-Robots-Tag: noindex, nofollow, noarchive' /tmp/admin-ui-headers.txt
+          curl -fsS http://127.0.0.1:18082/app.js | grep -q 'accessToken'
+          docker rm -f lv-admin-ui-ci >/dev/null
+          trap - EXIT
       - name: Build backend container image
         run: docker build --tag lv-portfolio-api:ci .
 
