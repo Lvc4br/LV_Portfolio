@@ -733,10 +733,11 @@ public class A1 {
     repositoryLabel: "Ver projeto colaborativo no GitHub",
     description: "Projeto educacional colaborativo concluído do Lab Técnico ETEC: protótipo com Arduino UNO para monitorar umidade do solo e condições ambientais e acionar irrigação automaticamente. A equipe relata funcionamento satisfatório; a documentação técnica segue em consolidação.",
     visualLabel: "Protótipo concluído · Arduino · Equipe",
-    image: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg",
-    imageAlt: "Vista frontal da maquete da Estufa Inteligente.",
+    image: "assets/projects/estufa-hardware.svg",
+    imageAlt: "Esquema lógico base de hardware da Estufa Inteligente, derivado do firmware e identificado como preliminar, não validado eletricamente.",
     galleryLabel: "Fotografias do protótipo",
     gallery: [
+      { src: "assets/projects/estufa-hardware.svg", alt: "Esquema lógico base de hardware: Arduino UNO, sensores, LEDs, módulo relé e carga de irrigação. Documento preliminar, não é diagrama elétrico validado.", kind: "technical-diagram" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg", alt: "Vista frontal da maquete da Estufa Inteligente.", kind: "photo" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18.jpeg", alt: "Vista frontal ampla da estrutura da estufa e do cultivo representado.", kind: "photo" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.45.33.jpeg", alt: "Vista superior e lateral da maquete com a montagem eletrônica ao lado.", kind: "photo" },
@@ -748,7 +749,7 @@ public class A1 {
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Desenvolver um protótipo educacional de monitoramento e irrigação automatizada, conectando sensores, microcontrolador e controle de acionamento." },
-      { title: "Evidências do repositório", description: "A galeria deste portfólio apresenta as sete fotografias publicadas no repositório da organização. A documentação também reúne esquema lógico, identificação de componentes, ligações de hardware e código-fonte." },
+      { title: "Evidências do repositório", description: "A capa e a primeira imagem da galeria utilizam o esquema lógico base de hardware publicado na documentação da organização; as sete fotografias de evidência também estão incluídas. O diagrama é preliminar, derivado do firmware e explicitamente não validado como esquema elétrico." },
       { title: "Colaboração e autoria", description: "Este é um projeto coletivo da organização Lab Técnico ETEC. A apresentação no portfólio identifica sua natureza colaborativa e não atribui individualmente todo o trabalho." },
       { title: "Validação e limites", description: "O catálogo central da equipe registra o projeto como concluído e o funcionamento como confirmado pela equipe. Isso não equivale a certificação ou validação independente; documentação técnica e dados quantitativos de ensaio ainda podem ser ampliados." },
       { title: "Mídia e privacidade", description: "O vídeo original foi removido da branch pública por conter vozes de terceiros. Uma versão pública sem faixa de áudio ainda precisa ser gerada e verificada antes da publicação. Os vídeos exibidos no portfólio são silenciados por padrão." }
