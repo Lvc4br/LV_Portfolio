@@ -136,3 +136,15 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Backend ainda NÃO está implantado nem conectado ao frontend; os gates operacionais continuam BLOCKED.
 
 > **Atualização posterior — 18/12/2026:** o modelo GLB do Playdate citado neste registro histórico foi removido do repositório por corrupção. A referência documenta uma verificação anterior e não representa disponibilidade atual. O visualizador permanece com um cubo procedural de teste até a reexportação e validação de um novo modelo.
+
+
+
+## 14. Atualização de evidências após PRs #239 e #240 — 18/12/2026
+
+- Main/release candidate: `3a74afe07a9e0d3f1f98a32a9157af5d5bbe7260`.
+- PR #239 integrou assets e descrições de projetos revisadas com base nas fontes; esclareceu o estado de TCC/NSA e incorporou o diagrama lógico original de hardware da Estufa. O diagrama é preliminar e não equivale a esquema elétrico validado.
+- PR #240 corrigiu a documentação do formulário para refletir o envio somente à API própria, sem fallback Getform, e alinhou títulos/descrições de Sobre e Contato ao PT-BR.
+- Frontend CI #1750 (run `50218054134`) concluiu com sucesso no SHA acima. GitHub Pages #270 (run `50218054105`) concluiu build e deploy com sucesso; URL publicada: https://lvc4br.github.io/LV_Portfolio/.
+- O check de Vercel para o commit permanece em failure com destino de build rate limit do plano Hobby. Não é evidência de erro de compilação do código, mas a publicação oficial em Vercel não foi confirmada para este SHA.
+- Esta atualização **não** muda os estados de aceitação manual: FE-02 a FE-06, FE-08 e FE-10, e todos os itens 3D-01 a 3D-07 permanecem BLOCKED até evidência de navegador/dispositivo real. FE-07 e gates de backend continuam bloqueados pela API ainda não operacional. O deploy de Pages não substitui QA visual, GPU/WebGL ou teste com tecnologia assistiva.
+- Não houve upgrade de plano, alteração de secrets, provisionamento de cloud, migração de banco ou mudança de backend.
