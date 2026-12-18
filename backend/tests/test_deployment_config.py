@@ -61,3 +61,38 @@ def test_backend_container_runs_as_non_root():
         "The backend runtime container must drop root privileges"
     )
     assert "COPY --chown=app:app app ./app" in dockerfile
+
+
+def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
+    compose = (REPOSITORY_ROOT / "backend" / "compose.yaml").read_text(encoding="utf-8")
+    nginx = (
+        REPOSITORY_ROOT / "backend" / "admin-ui" / "nginx.conf"
+    ).read_text(encoding="utf-8")
+    public_nginx = (
+        REPOSITORY_ROOT / "deploy" / "oci" / "nginx-api.conf.example"
+    ).read_text(encoding="utf-8")
+
+    assert re.search(
+        r'ports:\s*\n\s*- "127\.0\.0\.1:8082:8080"',
+        compose,
+    ), "Admin UI must bind only to loopback for SSH-tunnel access"
+    assert "admin-api:" in nginx
+    assert "set $admin_api admin-api:8001;" in nginx
+    assert "proxy_pass http://$admin_api;" in nginx
+    assert "proxy_pass http://127.0.0.1:8001;" not in public_nginx, (
+        "The public Nginx vhost must never expose the Admin API"
+    )
+    assert "frame-ancestors 'none'" in nginx
+    assert "Cache-Control \"no-store\"" in nginx
+
+
+def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
+    workflow = (
+        REPOSITORY_ROOT / ".github" / "workflows" / "deploy-oci-backend.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "test -f backend/admin-ui/index.html" in workflow
+    assert "docker compose -f compose.yaml pull admin-ui redis" in workflow
+    assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
+    assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
+    assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]

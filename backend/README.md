@@ -5,7 +5,8 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 ## Arquitetura
 
 - `api`: API pública, publicada somente em `127.0.0.1:8000`.
-- `admin-api`: serviço administrativo separado, publicado somente em `127.0.0.1:8001`; acesso operacional via túnel SSH.
+- `admin-api`: serviço administrativo separado, publicado somente em `127.0.0.1:8001`.
+- `admin-ui`: painel estático privado servido por Nginx em `127.0.0.1:8082`; proxy interno para `admin-api`, sem DNS ou proxy público.
 - `migrate`: serviço one-shot que executa Alembic antes das APIs e é o único consumidor de `MIGRATION_DATABASE_URL`.
 - `redis`: rate limiting em rede interna, sem porta publicada.
 - Nginx termina TLS e encaminha somente para `127.0.0.1:8000`. A rede `proxy_ingress` usa gateway fixo `172.30.0.1`; o Uvicorn da API pública só confia nesse proxy para interpretar `X-Forwarded-For`. O Nginx sobrescreve esse cabeçalho com `$remote_addr`, impedindo que o visitante injete um IP arbitrário.
@@ -75,7 +76,7 @@ docker compose -f compose.yaml config --quiet
 docker compose -f compose.yaml --profile migrations run --rm migrate
 
 # Inicie explicitamente os serviços de runtime; o perfil de migrations não é iniciado por padrão.
-docker compose -f compose.yaml up -d --build api admin-api redis
+docker compose -f compose.yaml up -d --build api admin-api admin-ui redis
 docker compose -f compose.yaml ps
 docker compose -f compose.yaml logs --tail=100 api admin-api
 ```
@@ -88,7 +89,7 @@ Health:
 - `GET /health`: liveness.
 - `GET /ready`: readiness com consulta ao banco.
 
-Acesso administrativo: `ssh -L 8001:127.0.0.1:8001 usuario@servidor`, depois acesse `http://127.0.0.1:8001` localmente. Não crie DNS/proxy/firewall público para 8001.
+Painel administrativo: `ssh -L 8082:127.0.0.1:8082 usuario@servidor`, depois acesse `http://127.0.0.1:8082` localmente. O painel exige usuário, senha e TOTP (ou código de recuperação). O token JWT permanece apenas em memória na aba; atualizar/fechar a página encerra a sessão local. O Nginx do painel encaminha `/api/` somente para `admin-api:8001` na rede Docker privada. Não crie DNS, proxy ou firewall público para 8082 ou 8001. O Nginx público continua encaminhando somente a API pública na porta 8000.
 
 ## Endpoints
 
@@ -97,7 +98,7 @@ API pública:
 - GET `/api/v1/models`, `/api/v1/models/{id}` e `/api/v1/models/slug/{slug}`
 - POST `/api/v1/contact`
 
-API privada (somente túnel SSH; Bearer obrigatório nas operações administrativas):
+API privada (somente via painel/túnel SSH; Bearer obrigatório nas operações administrativas):
 - POST `/api/v1/admin/token` (senha + TOTP ou código de recuperação após ativação MFA)
 - CRUD de projetos e modelos em `/api/v1/admin/*`\n- Versionamento privado de modelos: `GET/POST /api/v1/admin/models/{id}/versions`, `PUT /api/v1/admin/models/{id}/versions/{version_id}/upload` e `POST /api/v1/admin/models/{id}/versions/{version_id}/activate`
 - Consulta e atualização de status de mensagens.
@@ -144,7 +145,7 @@ Pré-requisitos ainda a provisionar/verificar:
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. Somente então configurar `VITE_API_BASE_URL` no build do frontend. O frontend atual mantém o formulário desabilitado até essa configuração; não há fallback ativo para Getform.
+Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` já está configurada no deployment temporário da Vercel, mas a API ainda não foi validada como saudável porque falta Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. O formulário pode aparecer habilitado; não usar para contatos reais até validar `/health`, `/ready` e a persistência no PostgreSQL. Não há fallback ativo para Getform.
 
 ## Segurança e limitações conhecidas
 

@@ -39,6 +39,10 @@ jobs:
           test -f backend/Dockerfile
           test -f backend/compose.yaml
           test -f backend/requirements.txt
+          test -f backend/admin-ui/index.html
+          test -f backend/admin-ui/app.js
+          test -f backend/admin-ui/styles.css
+          test -f backend/admin-ui/nginx.conf
           test ! -e backend/.env
 
       - name: Configure SSH
@@ -90,14 +94,16 @@ jobs:
             set -eu
             cd /opt/luca-portfolio-backend
             docker compose -f compose.yaml config --quiet
+            docker compose -f compose.yaml pull admin-ui redis
             docker compose -f compose.yaml build migrate api admin-api
             # Migration execution is isolated behind the explicit migrations profile.
             # This command only reads the schema state and fails if any head is missing.
             docker compose -f compose.yaml --profile migrations run --rm migrate alembic current --check-heads
             # Explicitly target runtime services; the migration service is never started here.
-            docker compose -f compose.yaml up -d --build api admin-api redis
+            docker compose -f compose.yaml up -d --build api admin-api admin-ui redis
             public_ready=0
             admin_ready=0
+            admin_ui_ready=0
             for attempt in $(seq 1 30); do
               if curl --fail --silent http://127.0.0.1:8000/ready >/dev/null; then
                 public_ready=1
@@ -105,13 +111,16 @@ jobs:
               if curl --fail --silent http://127.0.0.1:8001/ready >/dev/null; then
                 admin_ready=1
               fi
-              if [ "$public_ready" -eq 1 ] && [ "$admin_ready" -eq 1 ]; then
-                echo "Public API and private admin service are healthy."
+              if curl --fail --silent http://127.0.0.1:8082/health >/dev/null; then
+                admin_ui_ready=1
+              fi
+              if [ "$public_ready" -eq 1 ] && [ "$admin_ready" -eq 1 ] && [ "$admin_ui_ready" -eq 1 ]; then
+                echo "Public API, private admin API and private dashboard are healthy."
                 exit 0
               fi
               sleep 5
             done
             docker compose -f compose.yaml ps
-            docker compose -f compose.yaml logs --tail=100 api admin-api
+            docker compose -f compose.yaml logs --tail=100 api admin-api admin-ui
             exit 1
           '
