@@ -12,11 +12,13 @@ O cliente:
 - só apresenta sucesso após receber `{"status":"received"}`;
 - não registra nome, e-mail ou conteúdo da mensagem em logs de analytics.
 
-## Comportamento enquanto a API não estiver publicada
+## Comportamento quando a API não está operacional
 
-O formulário fica desabilitado quando `VITE_API_BASE_URL` não está configurada. A interface informa que o serviço ainda não está conectado ao banco de dados e orienta a iniciar contato pelo LinkedIn.
+O formulário fica desabilitado quando `VITE_API_BASE_URL` não está configurada. Quando a variável está configurada, o botão permite tentar o envio; isso não garante que o backend esteja saudável. Se a API estiver indisponível, o frontend informa a falha e não encaminha os dados a outro serviço.
 
-**Não existe fallback para Getform nem envio automático a outro provedor.** Se a API estiver configurada e falhar, a interface informa o erro e não encaminha os dados a um segundo serviço. Isso evita compartilhamento inesperado e envios duplicados.
+**Não existe fallback para Getform nem envio automático a um terceiro provedor.** Isso evita compartilhamento inesperado e envios duplicados.
+
+**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas o runtime FastAPI ainda não foi validado e a inicialização de produção está bloqueada pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. Portanto, o formulário pode aparecer habilitado, mas não deve ser tratado como funcional nem usado para contatos reais até validar `/health`, `/ready` e o POST com persistência.
 
 ## Privacidade
 
@@ -24,4 +26,4 @@ O formulário solicita ciência do Aviso de Privacidade e envia a versão aprese
 
 ## Estado operacional
 
-O cliente está implementado e coberto por testes automatizados. O backend FastAPI ainda não está implantado em produção e `VITE_API_BASE_URL` não está configurada no bundle público. Portanto, o formulário permanece intencionalmente desabilitado; a integração ponta a ponta depende da implantação e validação da API e do banco de dados.
+O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel, mas o runtime FastAPI não está validado devido à ausência de Redis compartilhado (`RATE_LIMIT_STORAGE_URI`). A integração ponta a ponta e a persistência no PostgreSQL continuam pendentes.
