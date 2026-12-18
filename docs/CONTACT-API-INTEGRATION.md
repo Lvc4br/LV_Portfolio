@@ -2,7 +2,7 @@
 
 ## Contrato
 
-Com `VITE_API_BASE_URL` configurada, o formulário envia `POST /api/v1/contact` usando JSON com nome, e-mail, assunto, mensagem, honeypot, confirmação de ciência e versão do aviso de privacidade.
+Quando `VITE_API_BASE_URL` estiver configurada no build público, o formulário envia `POST /api/v1/contact` em JSON com nome, e-mail, assunto, mensagem, honeypot, confirmação de ciência e versão do aviso de privacidade.
 
 O cliente:
 - aceita somente origem HTTPS fora de localhost;
@@ -12,12 +12,16 @@ O cliente:
 - só apresenta sucesso após receber `{"status":"received"}`;
 - não registra nome, e-mail ou conteúdo da mensagem em logs de analytics.
 
-## Fallback e privacidade
+## Comportamento enquanto a API não estiver publicada
 
-Se a origem da API não estiver configurada, o formulário mantém o Getform como canal existente. Se a API estiver configurada mas falhar, o formulário informa erro e **não** envia automaticamente a mesma mensagem a um segundo provedor. Isso evita encaminhar dados pessoais a outro destinatário sem transparência ou criar envios duplicados.
+O formulário fica desabilitado quando `VITE_API_BASE_URL` não está configurada. A interface informa que o serviço ainda não está conectado ao banco de dados e orienta a iniciar contato pelo LinkedIn.
 
-O aviso de privacidade deve continuar descrevendo ambos os caminhos e ser revisado antes de alterar provedor, retenção ou localização do armazenamento.
+**Não existe fallback para Getform nem envio automático a outro provedor.** Se a API estiver configurada e falhar, a interface informa o erro e não encaminha os dados a um segundo serviço. Isso evita compartilhamento inesperado e envios duplicados.
+
+## Privacidade
+
+O formulário solicita ciência do Aviso de Privacidade e envia a versão apresentada no momento do contato. O aviso público informa que os dados só serão recebidos e armazenados pelo backend próprio quando a API estiver operacional. Antes de habilitar o envio em produção, devem ser confirmados e documentados o provedor, a localização do banco, o prazo de retenção, o canal para exercício de direitos e a configuração de segurança.
 
 ## Estado operacional
 
-O cliente está preparado e testado, mas o backend FastAPI ainda não está implantado em produção. O envio pela API só será utilizado quando uma origem pública HTTPS for configurada; até lá, o canal Getform permanece ativo.
+O cliente está implementado e coberto por testes automatizados. O backend FastAPI ainda não está implantado em produção e `VITE_API_BASE_URL` não está configurada no bundle público. Portanto, o formulário permanece intencionalmente desabilitado; a integração ponta a ponta depende da implantação e validação da API e do banco de dados.

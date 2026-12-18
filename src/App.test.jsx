@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, vi } from "vitest";
@@ -28,6 +28,15 @@ async function renderAppAt(path) {
 }
 
 describe("portfolio navigation", () => {
+  it.each([
+    ["/about", "Sobre Luca Toniolo — LV Digital Works", /Conheça o trabalho de Luca Toniolo entre computação gráfica 3D/i],
+    ["/contact", "Contato — LV Digital Works", /Canais profissionais e perfis públicos de Luca Toniolo/i],
+  ])("keeps Portuguese route metadata for %s", async (path, title, description) => {
+    await renderAppAt(path);
+    await waitFor(() => expect(document.title).toBe(title));
+    expect(document.querySelector('meta[name="description"]')?.content).toMatch(description);
+  });
+
   it("renders the home page at the root path", async () => {
     await renderAppAt("/");
 

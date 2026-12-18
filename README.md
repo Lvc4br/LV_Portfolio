@@ -73,7 +73,7 @@ Os dados de cada projeto são definidos em `src/data/projects.js`. O status da p
 - React 19, React DOM, React Router 7
 - Vite 8, JavaScript e CSS
 - Nexo Analytics opcional
-- Formulário de contato preparado para `POST /api/v1/contact`; permanece desabilitado até a publicação e configuração da API própria
+- Formulário de contato preparado para `POST /api/v1/contact`; permanece desabilitado até a publicação e configuração da API própria. Não há fallback para Getform ou outro provedor; enquanto isso, o contato pode começar pelo LinkedIn.
 - Vitest, Testing Library, jsdom e ESLint
 - Sharp para otimização de imagens
 
