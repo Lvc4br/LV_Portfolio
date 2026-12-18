@@ -103,6 +103,8 @@ services:
     image: nginx:stable-alpine
     restart: unless-stopped
     user: "101:101"
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
     read_only: true
     security_opt:
       - no-new-privileges:true
