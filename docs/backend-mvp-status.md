@@ -1,6 +1,6 @@
 # Backend MVP — status de implementação
 
-Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72cc952db8859a04219d03be3e1d`). Backend CI da `main` concluiu com sucesso os testes, migrations, consistência Alembic, Compose, build Docker e integração PostgreSQL 16. Em 18/12/2026, a API pública tem entrypoint e deployment temporário na Vercel, e o frontend está configurado para chamá-la; porém o runtime ainda não foi validado como saudável. O startup em `APP_ENV=production` está bloqueado pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. A Admin API permanece separada e não publicada.
+Status: fundação integrada à `main` pelo PR #40 (merge squash `90628f69b60e72cc952db8859a04219d03be3e1d`). Backend CI da `main` concluiu com sucesso os testes, migrations, consistência Alembic, Compose, build Docker e integração PostgreSQL 16. Em 18/12/2026, a API pública tem entrypoint e deployment temporário na Vercel, e o frontend está configurado para chamá-la; porém o runtime ainda não foi validado como saudável. A PR #277 propõe substituir Redis/SlowAPI por contadores atômicos PostgreSQL; a migration 0011 ainda não foi aplicada no Neon principal. A Admin API permanece separada e não publicada.
 
 ## Implementado
 
@@ -89,8 +89,8 @@ Essas entregas melhoram a base de privacidade e observabilidade, mas **não alte
 - **Bloqueio de runtime:** a PR #277 remove a exigência de `RATE_LIMIT_STORAGE_URI` e introduz contadores PostgreSQL; a migration `0011_postgres_rate_limits` ainda precisa passar no CI e ser aplicada no Neon principal após backup/restore e aprovação explícita.
 - **Banco:** `DATABASE_URL` está cadastrada com a role pública. O Neon principal permanece registrado na revisão `0003_autoincrement_ids`; migrations `0004`–`0010` seguem pendentes. Não executar sem backup restaurável, preflight e autorização explícita.
 - **Contato:** o formulário frontend está configurado para a API, mas o envio ponta a ponta ainda não foi validado e não deve ser anunciado como funcional.
-- **Administração:** a Admin API, login com MFA, rotas CRUD e interface estática (`backend/admin-ui`) estão implementados. Backend CI #50408013346 passou nos testes da UI, isolamento Compose, smoke Nginx, build da imagem e integração PostgreSQL. O Compose serve a UI somente em `127.0.0.1:8082`, com proxy interno para `admin-api:8001`; ainda não foi executada em host real nem implantada privadamente. Login/CRUD dependem das migrations 0007–0010 no alvo, Redis e MFA provisionada. Não expor a UI ou a Admin API pela Vercel pública.
+- **Administração:** a Admin API, login com MFA, rotas CRUD e interface estática (`backend/admin-ui`) estão implementados. Backend CI #50408013346 passou nos testes da UI, isolamento Compose, smoke Nginx, build da imagem e integração PostgreSQL. O Compose serve a UI somente em `127.0.0.1:8082`, com proxy interno para `admin-api:8001`; ainda não foi executada em host real nem implantada privadamente. Login/CRUD dependem das migrations 0007–0011 no alvo e da MFA provisionada. Não expor a UI ou a Admin API pela Vercel pública.
 - **Armazenamento 3D:** OCI/buckets/IAM ainda não foram provisionados; upload real, publicação e carregamento GLB continuam pendentes.
-- **Custo:** Railway/Redis ou infraestrutura definitiva só devem ser provisionados após conexão autorizada e avaliação explícita de custo.
+- **Custo:** Nenhum serviço externo de cache deve ser provisionado; o rate limiting usa PostgreSQL. Infraestrutura definitiva só deve ser provisionada após conexão autorizada e avaliação explícita de custo.
 
 Esta atualização substitui a afirmação anterior de que a variável frontend ainda não estava configurada, mas não altera o status da API como **não validada para produção**.
