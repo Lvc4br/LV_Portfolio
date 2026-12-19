@@ -155,7 +155,7 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 18/12/2026, `VITE_API_BASE_URL` já está configurada no ambiente temporário da Vercel, mas o runtime da API ainda não foi validado como saudável; a PR #277 prepara rate limiting compartilhado via PostgreSQL e a migration correspondente ainda não foi aplicada. O formulário pode aparecer habilitado no deployment temporário, mas o envio real ainda não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 19/12/2026, `VITE_API_BASE_URL` está configurada no projeto frontend da Vercel, mas o runtime da API ainda não foi validado como saudável. `VITE_CONTACT_ENABLED=false` mantém o formulário desativado; o rate limiting compartilhado via PostgreSQL depende de migrations ainda não aplicadas no banco principal. O envio real não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
