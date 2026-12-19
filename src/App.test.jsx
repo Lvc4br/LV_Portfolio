@@ -33,7 +33,7 @@ describe("portfolio navigation", () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     await renderAppAt("/");
 
-    await user.click(screen.getByRole("link", { name: "Ver todos os projetos" }));
+    await user.click(screen.getByRole("link", { name: "Explorar todo o catálogo" }));
     await screen.findByRole("heading", { name: /ideias que ganham forma/i });
 
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: "instant" });

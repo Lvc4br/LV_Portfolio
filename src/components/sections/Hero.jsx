@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import tracker from "../../lib/analytics.js";
 import { createMotionMedia, gsap, useGSAP } from "../../lib/motion.js";
 import { projects } from "../../data/projects.js";
@@ -16,7 +16,6 @@ const featuredProjects = ["atem-mini-pro", "planetary-scene", "laser-study", "ha
 
 export default function Hero() {
   const heroRef = useRef(null);
-  const carouselRef = useRef(null);
   const [activeImage, setActiveImage] = useState(0);
 
   useGSAP(() => {
@@ -43,39 +42,11 @@ export default function Hero() {
     return () => media.revert();
   }, { scope: heroRef, dependencies: [] });
 
-  useEffect(() => {
-    const carousel = carouselRef.current;
-    if (!carousel || featuredProjects.length < 2) return undefined;
-    const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let timer = null;
-    let isInView = true;
-    const syncTimer = () => {
-      window.clearInterval(timer);
-      timer = null;
-      if (!motionPreference?.matches && isInView && document.visibilityState === "visible") {
-        timer = window.setInterval(() => setActiveImage((current) => (current + 1) % featuredProjects.length), 6500);
-      }
-    };
-    const observer = "IntersectionObserver" in window
-      ? new IntersectionObserver(([entry]) => { isInView = entry.isIntersecting; syncTimer(); }, { threshold: 0.1 })
-      : null;
-    observer?.observe(carousel);
-    document.addEventListener("visibilitychange", syncTimer);
-    motionPreference?.addEventListener?.("change", syncTimer);
-    syncTimer();
-    return () => {
-      window.clearInterval(timer);
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", syncTimer);
-      motionPreference?.removeEventListener?.("change", syncTimer);
-    };
-  }, []);
-
   const activeProject = featuredProjects[activeImage] || featuredProjects[0];
 
   return (
     <section id="home" className="hero" ref={heroRef} aria-labelledby="hero-title">
-      <div className="hero__carousel" ref={carouselRef} aria-label="Projetos concluídos em destaque">
+      <div className="hero__carousel" role="group" aria-label="Projetos concluídos em destaque">
         {featuredProjects.map((project, index) => (
           <figure className={`hero__slide${index === activeImage ? " is-active" : ""}`} key={project.id} aria-hidden={index !== activeImage}>
             <img src={project.image} alt={project.imageAlt || `Projeto ${project.title}`} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" />
