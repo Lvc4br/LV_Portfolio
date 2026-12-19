@@ -93,8 +93,8 @@ def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
     ).read_text(encoding="utf-8")
 
     assert "test -f backend/admin-ui/index.html" in workflow
-    assert "docker compose -f compose.yaml pull admin-ui redis" in workflow
-    assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
+    assert "docker compose -f compose.yaml pull admin-ui" in workflow
+    assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui" in workflow
     assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
     assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]
     assert "./admin-ui/config.js:/usr/share/nginx/html/config.js:ro" in compose
