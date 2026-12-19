@@ -27,6 +27,7 @@ Pendentes no Neon principal:
 - `0008_admin_audit_entity`
 - `0009_admin_mfa_credentials`
 - `0010_project_catalog_content`
+- `0011_postgres_rate_limits` (proposta na PR #277; pendente de merge, validação e aprovação para produção)
 
 As migrations pendentes estão versionadas e a cadeia completa passou pelas verificações de upgrade, consistência e downgrade/reapply em bancos PostgreSQL efêmeros no Backend CI. Isso não equivale a um ensaio de restauração do Neon nem autoriza sua aplicação no banco principal.
 
@@ -39,7 +40,7 @@ As migrations pendentes estão versionadas e a cadeia completa passou pelas veri
 - As tabelas MFA, sessões, auditoria e versões de modelos definidas nas migrations pendentes ainda não existem no Neon principal; não confundir os grants previstos nessas migrations com privilégios live.
 - A role legada `portfolio_app` ainda existe com privilégios antigos. Não a use em novos serviços. Revogação final somente após confirmar que nenhum deploy legado depende dela.
 
-As migrations `0006`–`0009` definem grants específicos para tabelas privadas. A API pública não deve receber acesso às tabelas administrativas. Eventos de auditoria são append-only para a role administrativa; códigos de recuperação MFA podem ser removidos durante rotação, mas credenciais MFA não recebem DELETE da role administrativa.
+A migration `0011_postgres_rate_limits` prevê grants mínimos de SELECT/INSERT/UPDATE/DELETE na tabela de contadores para `portfolio_public` e `portfolio_admin`; a tabela ainda não existe no Neon principal. As migrations `0006`–`0009` definem grants específicos para tabelas privadas. A API pública não deve receber acesso às tabelas administrativas. Eventos de auditoria são append-only para a role administrativa; códigos de recuperação MFA podem ser removidos durante rotação, mas credenciais MFA não recebem DELETE da role administrativa.
 
 ## Variáveis privadas
 
@@ -61,8 +62,8 @@ Nunca reutilize a URL legada `portfolio_app` para novos serviços. Não comparti
 6. Aplicar migrations usando somente o serviço `migrate` e `MIGRATION_DATABASE_URL`; nunca executar upgrade a partir de uma API.
 7. Verificar `/ready`, grants efetivos, fluxos de contato, MFA e auditoria antes do cutover.
 
-Não expor as portas 8000, 8001 ou 6379. A API administrativa deve permanecer fora do DNS/proxy público e ser acessada operacionalmente por túnel SSH.
+Não expor as portas 8000 ou 8001. A API administrativa deve permanecer fora do DNS/proxy público e ser acessada operacionalmente por túnel SSH.
 
 ## Estado de hospedagem
 
-Em 18/12/2026, o frontend está publicado na Vercel. O deployment do frontend não comprova que a API FastAPI esteja saudável ou conectada ao frontend. A API requer Redis compartilhado para iniciar em `APP_ENV=production`; a variável `RATE_LIMIT_STORAGE_URI` ainda está pendente. OCI continua sendo uma opção planejada, não uma infraestrutura provisionada. A publicação de recursos pagos requer avaliação e aprovação explícita de custo.
+Em 18/12/2026, o frontend está publicado na Vercel. O deployment do frontend não comprova que a API FastAPI esteja saudável ou conectada ao frontend. A proposta de rate limiting PostgreSQL está na PR #277; a migration `0011_postgres_rate_limits` ainda não foi aplicada no Neon principal. OCI continua sendo uma opção planejada, não uma infraestrutura provisionada. A publicação de recursos pagos requer avaliação e aprovação explícita de custo.

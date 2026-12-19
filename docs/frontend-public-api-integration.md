@@ -37,7 +37,7 @@ O cliente só aceita formato GLB, estado `ready`, publicação explícita e URL 
 
 ## Checklist antes de ativar em produção
 
-1. Provisionar Redis compartilhado e configurar `RATE_LIMIT_STORAGE_URI` como `redis://` ou `rediss://`.
+1. Mesclar e validar a implementação PostgreSQL da PR #277; depois preparar backup/restore e obter aprovação específica antes de aplicar a migration `0011_postgres_rate_limits` no Neon principal.
 2. Verificar o startup da API e os endpoints `/health` e `/ready` no deployment.
 3. Confirmar conexão com PostgreSQL e operações de leitura sem executar migrations pendentes sem backup restaurável e aprovação.
 4. Configurar `CORS_ORIGINS` com as origens exatas do site e remover domínios temporários quando apropriado.
@@ -52,7 +52,7 @@ O cliente só aceita formato GLB, estado `ready`, publicação explícita e URL 
 
 - **Frontend/Vercel:** variáveis de produção para a origem da API e rótulo de ambiente temporário cadastradas; deployment de frontend concluído.
 - **Backend/API:** o código FastAPI e o entrypoint público existem no repositório, mas o runtime ainda não foi validado como saudável.
-- **Bloqueio de inicialização confirmado por runtime log:** a chamada direta a `/api` chega à função Python, mas a importação de `api/index.py` falha porque `APP_ENV=production` exige `RATE_LIMIT_STORAGE_URI` apontando para Redis compartilhado. Essa variável ainda não está configurada. As rotas aninhadas `/api/v1/*` também precisavam de rewrites explícitos para a função; a correção está na PR #271. Não substitua Redis por rate limit em memória para contornar a validação.
+- **Bloqueio de runtime:** a validação antiga que exigia Redis está sendo removida pela PR #277. A nova implementação depende da tabela PostgreSQL `rate_limit_buckets` (migration 0011), ainda não aplicada no Neon principal. As rotas aninhadas `/api/v1/*` também precisavam de rewrites explícitos para a função; a correção está na PR #271. Não usar armazenamento em memória como substituto.
 - **PostgreSQL:** `DATABASE_URL` está cadastrada no ambiente; migrations 0004–0010 continuam pendentes. Não executar sem backup restaurável, preflight e aprovação explícita.
 - **Dashboard administrativo:** não está liberado no deployment público. A configuração independente de autenticação e MFA permanece pendente.
 - **Validação ponta a ponta:** pendente. O status READY do deployment comprova a conclusão do build/deployment, não a saúde da API, a conectividade com o banco nem o envio do formulário.

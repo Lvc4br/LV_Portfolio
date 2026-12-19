@@ -1,19 +1,15 @@
 from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException, Request, Response
+from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
 from fastapi.middleware.cors import CORSMiddleware
 from .core import settings
 from .db import get_db
 from . import models, schemas
-from .rate_limit import limiter
+from .rate_limit import rate_limit
 
 app = FastAPI(title="LV Portfolio Public API", version="1.0.0", description="API pública da vitrine do portfólio.")
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -90,12 +86,10 @@ def get_model(asset_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/contact")
-@limiter.limit("3/hour")
 def submit_contact(
-    request: Request,
-    response: Response,
     payload: schemas.ContactIn,
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("public-contact", 3, 3600)),
 ):
     if payload.honeypot:
         return {"status": "received"}

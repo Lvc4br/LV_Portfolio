@@ -4,10 +4,10 @@
 
 ## Estado implementado e limites — 18/12/2026
 
-- A API pública FastAPI possui entrypoint/deployment temporário na Vercel e o frontend tem `VITE_API_BASE_URL` configurada; o runtime não está saudável/validado porque `RATE_LIMIT_STORAGE_URI` exige Redis compartilhado ainda não provisionado.
+- A API pública FastAPI possui entrypoint/deployment temporário na Vercel e o frontend tem `VITE_API_BASE_URL` configurada; o runtime ainda não está validado; a PR #277 substitui Redis por contadores PostgreSQL, mas a migration 0011 ainda não foi aplicada no Neon principal.
 - A Admin API separada e a interface estática `backend/admin-ui` estão implementadas no repositório. O Compose serve a UI somente em `127.0.0.1:8082` e encaminha `/api/` internamente para `admin-api:8001`. O Nginx público não encaminha para a Admin API nem para o painel.
 - O painel inclui inbox, status de mensagens, edição do catálogo, gestão/versionamento de modelos GLB, feed de auditoria e reconciliação read-only. O token fica somente em memória e o login exige senha + TOTP/código de recuperação.
-- O painel ainda não foi executado em um host real. O uso operacional depende de túnel SSH, Redis, migrations 0007–0010, banco, secrets e MFA provisionada.
+- O painel ainda não foi executado em um host real. O uso operacional depende de túnel SSH, migrations 0007–0011, banco, secrets e MFA provisionada.
 - Neon principal permanece em `0003_autoincrement_ids`; migrations 0004–0010 não foram executadas. OCI/buckets/IAM continuam sem provisionamento.
 - O formulário de contato ainda não foi validado ponta a ponta; não anunciar o envio como funcional.
 
@@ -20,7 +20,7 @@ Evoluir o portfólio de uma SPA com catálogo local para uma aplicação full-st
 - **Banco:** PostgreSQL (Neon inicialmente considerado).
 - **Armazenamento de mídia:** imagens, vídeos, GLB/GLTF e thumbnails; não armazenar binários grandes diretamente em tabelas.
 - **Infraestrutura:** Vercel para apresentação no estágio atual; Oracle Cloud (OCI) como opção futura, não implantada.
-- **Containers:** Docker Compose com API pública, Admin API privada, painel estático privado e Redis interno.
+- **Containers:** Docker Compose com API pública, Admin API privada e painel estático privado; o rate limiting usa PostgreSQL.
 - **CI/CD:** GitHub Actions para lint, testes, build, migrações verificadas e, futuramente, deploy.
 - **Documentação:** OpenAPI/Swagger, decisões arquiteturais (ADR) e guias operacionais.
 

@@ -13,14 +13,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, text, update
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from .db import get_db
 from . import models, schemas
 from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
-from .rate_limit import limiter
+from .rate_limit import rate_limit
 from .admin_core import admin_settings
 from .mfa import decrypt_totp_secret, verify_totp, recovery_code_digest
 
@@ -67,8 +65,6 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
     max_age=600,
 )
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 @app.get("/health")
@@ -86,14 +82,12 @@ def readiness(db: Session = Depends(get_db)):
 
 
 @app.post("/api/v1/admin/token")
-@limiter.limit("5/minute")
 def login(
-    request: Request,
-    response: Response,
     form: OAuth2PasswordRequestForm = Depends(),
     totp_code: str | None = Form(default=None),
     recovery_code: str | None = Form(default=None),
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-login", 5, 60)),
 ):
     now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
 
@@ -823,7 +817,6 @@ def create_model_version(
     response_model=schemas.ModelAssetVersionOut,
     dependencies=[Depends(current_admin)],
 )
-@limiter.limit("10/hour")
 async def upload_model_version(
     asset_id: int,
     version_id: int,
@@ -831,6 +824,7 @@ async def upload_model_version(
     response: Response,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-model-upload", 10, 3600)),
 ):
     version = (
         db.query(models.ModelAssetVersion)
