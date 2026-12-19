@@ -14,7 +14,7 @@ O cliente:
 
 ## Comportamento quando a API não está operacional
 
-O formulário fica desabilitado por padrão. A variável `VITE_API_BASE_URL` apenas define a origem da API; ela não habilita o envio. O botão só é habilitado quando `VITE_CONTACT_ENABLED=true`, após validar `/health`, `/ready`, CORS e persistência no PostgreSQL. Se a API estiver indisponível, o frontend informa a falha e não encaminha os dados a outro serviço.
+O formulário fica desabilitado por padrão. A variável `VITE_API_BASE_URL` apenas define a origem da API; ela não habilita o envio. O botão só é habilitado quando `VITE_CONTACT_ENABLED=true`, após validar `/health`, `/ready` (incluindo a estrutura do schema), CORS e persistência no PostgreSQL. Se a API estiver indisponível, o frontend informa a falha e não encaminha os dados a outro serviço.
 
 **Não existe fallback para Getform nem envio automático a um terceiro provedor.** Isso evita compartilhamento inesperado e envios duplicados.
 
@@ -26,4 +26,4 @@ O formulário solicita ciência do Aviso de Privacidade e envia a versão aprese
 
 ## Estado operacional
 
-O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI ainda não está validado; a proposta de rate limiting PostgreSQL está na PR #277 e sua migration ainda não foi aplicada. `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
+O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI ainda não está validado; o rate limiting PostgreSQL foi integrado pela PR #277 (migration `0011_postgres_rate_limits`), mas a migration de produção ainda não foi aplicada. `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
