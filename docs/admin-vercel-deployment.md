@@ -19,7 +19,7 @@ Existe um projeto Vercel chamado luca-toniolo-admin-api, com deployments em esta
 
 A inspeção de metadados do projeto encontrou:
 
-- Proteção SSO desativada e proteção por senha desativada.
+- A proteção por senha continua desativada; em 19/12/2026, a proteção SSO foi ativada para todos os deployments do projeto como contenção temporária. Isso exige autenticação Vercel, mas **não substitui** a hospedagem privada por rede privada e túnel SSH descrita nesta política.
 - Variáveis administrativas obrigatórias ausentes: ADMIN_USERNAME, ADMIN_PASSWORD_HASH, JWT_SECRET, ADMIN_MFA_ENCRYPTION_KEY e ADMIN_MFA_RECOVERY_PEPPER.
 - APP_ENV=production e ADMIN_MFA_REQUIRED=true estão configuradas. A validação de segurança em AdminSettings deve impedir o startup quando os segredos obrigatórios não existem; deployment Ready significa apenas que o build foi implantado.
 - Não foram encontrados logs de runtime nem evidência de health/readiness bem-sucedidos. Os endpoints não foram validados ponta a ponta.
