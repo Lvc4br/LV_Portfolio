@@ -16,7 +16,7 @@
 - Falhas de autenticação são auditadas sem registrar username, senha, código, segredo, URI ou token.
 - O serviço público não recebe as variáveis secretas MFA; migration e API pública também não as recebem.
 - As configurações administrativas são instanciadas somente em app.admin_core, importado pela API privada e pelo CLI; a API pública importa apenas app.core.Settings.
-- O container migrate usa MIGRATION_MODE=true, exige a URL direta de portfolio_owner e não recebe ADMIN_DATABASE_URL, secrets MFA, Redis ou configuração de CORS de API.
+- O container migrate usa MIGRATION_MODE=true, exige a URL direta de portfolio_owner e não recebe ADMIN_DATABASE_URL, secrets MFA ou configuração de CORS de API.
 - CI inclui verificação de grants nas tabelas MFA.
 
 ## Provisionamento em duas fases
@@ -84,5 +84,5 @@ Backend CI integral passou no commit `cd1e369`: migrations, `alembic check`, tes
 - Nenhuma migration 0009 foi aplicada no Neon principal.
 - Nenhuma credencial MFA real foi provisionada.
 - Nenhum secret real foi criado, enviado ou registrado no GitHub.
-- O host OCI permanece fora desta implantação. A publicação da Admin API em projeto Vercel separado foi autorizada pelo proprietário; a criação do projeto e a configuração operacional aguardam os gates documentados (Redis, migrations, secrets e enrollment TOTP).
-- A implementação está validada em CI. O proprietário autorizou em 18/12/2026 a exposição da API administrativa isolada na internet, protegida por senha + MFA. A ativação operacional continua pendente de migrations autorizadas (0004–0010), Redis compartilhado, criação do projeto Vercel separado, configuração de secrets e provisionamento TOTP controlado.
+- O host OCI permanece fora desta implantação. A publicação da Admin API em projeto Vercel separado foi autorizada pelo proprietário; a criação do projeto e a configuração operacional aguardam os gates documentados (migrations, secrets e enrollment TOTP).
+- A implementação está validada em CI. O proprietário autorizou em 18/12/2026 a exposição da API administrativa isolada na internet, protegida por senha + MFA. A ativação operacional continua pendente de migrations autorizadas (0004–0011), configuração de secrets e provisionamento TOTP controlado. A PR #277 substitui Redis por rate limiting PostgreSQL.
