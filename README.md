@@ -25,7 +25,7 @@ GitHub Pages permanece como fluxo alternativo legado, não como endereço oficia
 
 ## Arquitetura
 
-A aplicação publicada segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI já está integrada à `main`, mas ainda não foi implantada nem conectada ao frontend.
+A aplicação pública segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI está versionada e possui um deployment temporário na Vercel em estado `Ready`; isso comprova o build/deploy, não a saúde do runtime nem a integração ponta a ponta com o frontend.
 
 ```mermaid
 flowchart TD
@@ -73,7 +73,7 @@ Os dados de cada projeto são definidos em `src/data/projects.js`. O status da p
 - React 19, React DOM, React Router 7
 - Vite 8, JavaScript e CSS
 - Nexo Analytics opcional
-- Formulário de contato preparado para `POST /api/v1/contact`; permanece desabilitado até a publicação e configuração da API própria. Não há fallback para Getform ou outro provedor; enquanto isso, o contato pode começar pelo LinkedIn.
+- Formulário de contato preparado para `POST /api/v1/contact`; permanece desabilitado em produção enquanto API, persistência e rate limiting não forem validados ponta a ponta. Não há fallback para Getform ou outro provedor; enquanto isso, o contato pode começar pelo LinkedIn.
 - Vitest, Testing Library, jsdom e ESLint
 - Sharp para otimização de imagens
 
@@ -155,14 +155,14 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 18/12/2026, `VITE_API_BASE_URL` já está configurada no ambiente temporário da Vercel, mas o runtime da API ainda não foi validado como saudável; a PR #277 prepara rate limiting compartilhado via PostgreSQL e a migration correspondente ainda não foi aplicada. O formulário pode aparecer habilitado no deployment temporário, mas o envio real ainda não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 19/12/2026, `VITE_API_BASE_URL` está configurada no projeto frontend da Vercel, mas o runtime da API ainda não foi validado como saudável. `VITE_CONTACT_ENABLED=false` mantém o formulário desativado; o rate limiting compartilhado via PostgreSQL depende de migrations ainda não aplicadas no banco principal. O envio real não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
 
 ## Backend (API temporária na Vercel; runtime não validado)
 
-A fundação FastAPI e o entrypoint público estão integrados à `main`, e o frontend já recebe `VITE_API_BASE_URL` no deployment temporário da Vercel. Isso não significa que a API esteja saudável: a proposta de rate limiting PostgreSQL está na PR #277 e ainda depende da migration 0011, não aplicada no banco principal. O dashboard administrativo tem interface privada em `backend/admin-ui`, servida pelo Compose somente em `127.0.0.1:8082` e encaminhada internamente à Admin API. Ainda não foi implantado em host privado; acesso futuro deve ocorrer por túnel SSH, nunca pela Vercel pública. Não use o envio de contato nem a API como operacionais até concluir os gates de runtime, banco, segurança e testes ponta a ponta. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), [integração frontend/API](docs/frontend-public-api-integration.md) e [segurança de backend](backend/app/security_notes.md).
+A fundação FastAPI e o entrypoint público estão integrados à `main`. Existe um deployment temporário da API na Vercel em estado `Ready`, mas o runtime ainda não passou por smoke test de saúde e persistência. O frontend mantém o formulário desativado (`VITE_CONTACT_ENABLED=false`). O rate limiting PostgreSQL depende de migrations ainda não aplicadas no banco principal. O dashboard administrativo tem interface privada em `backend/admin-ui`, servida pelo Compose somente em `127.0.0.1:8082` e encaminhada internamente à Admin API. Ainda não foi implantado em host privado; acesso futuro deve ocorrer por túnel SSH, nunca pela Vercel pública. Não use o envio de contato nem a API como operacionais até concluir os gates de runtime, banco, segurança e testes ponta a ponta. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), [integração frontend/API](docs/frontend-public-api-integration.md) e [segurança de backend](backend/app/security_notes.md).
 
 ## Estado e documentação de evolução
 
