@@ -174,6 +174,7 @@ class RateLimitBucket(Base):
     __tablename__ = "rate_limit_buckets"
     __table_args__ = (
         Index("ix_rate_limit_buckets_expires_at", "expires_at"),
+        CheckConstraint("hits > 0", name="ck_rate_limit_buckets_hits_positive"),
     )
     scope: Mapped[str] = mapped_column(String(80), primary_key=True)
     client_key: Mapped[str] = mapped_column(String(64), primary_key=True)
