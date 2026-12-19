@@ -37,6 +37,18 @@ describe("project detail case study", () => {
     unmount();
   });
 
+  it("presents the ATEM technical breakdown in Portuguese and distinguishes evidence from unverified specifications", () => {
+    renderProject();
+
+    expect(screen.getByRole("heading", { name: "Leitura técnica das evidências" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Volume externo e silhueta" })).toBeInTheDocument();
+    expect(screen.getByText("3 imagens")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Painel superior e controles" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Painel traseiro e conexões" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "O que ainda não é possível afirmar" })).toBeInTheDocument();
+    expect(screen.getByText(/não CAD validado para produção/i)).toBeInTheDocument();
+  });
+
   it("prioritizes the project preview and exposes its image gallery", () => {
     renderProject();
 
@@ -141,8 +153,8 @@ describe("project detail case study", () => {
     const breakdown = screen.getByRole("region", { name: "Leitura técnica das evidências" });
     expect(within(breakdown).getByText("3 imagens")).toBeInTheDocument();
     expect(within(breakdown).getAllByText("1 imagem")).toHaveLength(2);
-    expect(within(breakdown).getByRole("heading", { name: "Conexões traseiras" })).toBeInTheDocument();
-    expect(within(breakdown).getByText(/não disponibiliza um arquivo-fonte Blender/i)).toBeInTheDocument();
+    expect(within(breakdown).getByRole("heading", { name: "Painel traseiro e conexões" })).toBeInTheDocument();
+    expect(within(breakdown).getByText(/não há, nesta publicação, arquivo-fonte Blender/i)).toBeInTheDocument();
     expect(within(breakdown).getByText(/não comprovam dimensões, tolerâncias/i)).toBeInTheDocument();
   });
 
