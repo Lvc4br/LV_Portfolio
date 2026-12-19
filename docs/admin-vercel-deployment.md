@@ -24,6 +24,8 @@ No projeto público `luca-toniolo`, definir `ADMIN_API_BASE_URL` como a origem H
 
 No projeto administrativo, definir diretamente no painel Vercel, sem copiar valores secretos para GitHub, frontend ou chat:
 
+Antes de cadastrar os segredos, gere-os localmente em `backend/` com `python scripts/generate_admin_secrets.py`. O script solicita a senha sem exibi-la, cria hash Argon2id e chaves independentes, grava `.env.admin.generated` com permissão `0600` e não imprime os valores. Copie cada variável para o ambiente Production do projeto `luca-toniolo-admin-api`; não envie o arquivo ou os valores no chat. O arquivo `.env.*` é ignorado pelo Git.
+
 - `APP_ENV=production`
 - `DATABASE_URL`: URL direta da role `portfolio_admin` (não a role owner nem public).
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app`
