@@ -87,6 +87,7 @@ def test_private_admin_ui_is_loopback_only_and_uses_private_api_proxy():
 
 
 def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
+    compose = (REPOSITORY_ROOT / "backend" / "compose.yaml").read_text(encoding="utf-8")
     workflow = (
         REPOSITORY_ROOT / ".github" / "workflows" / "deploy-oci-backend.yml"
     ).read_text(encoding="utf-8")
@@ -96,3 +97,40 @@ def test_private_admin_ui_is_in_the_manual_oci_deployment_gate():
     assert "docker compose -f compose.yaml up -d --build api admin-api admin-ui redis" in workflow
     assert "curl --fail --silent http://127.0.0.1:8082/health" in workflow
     assert "admin-ui" in workflow.split("docker compose -f compose.yaml logs --tail=100", 1)[1]
+    assert "./admin-ui/config.js:/usr/share/nginx/html/config.js:ro" in compose
+
+
+def test_vercel_admin_api_is_a_separate_backend_function():
+    admin_entrypoint = (
+        REPOSITORY_ROOT / "backend" / "api" / "index.py"
+    ).read_text(encoding="utf-8")
+    public_entrypoint = (
+        REPOSITORY_ROOT / "api" / "index.py"
+    ).read_text(encoding="utf-8")
+    admin_vercel = (
+        REPOSITORY_ROOT / "backend" / "vercel.json"
+    ).read_text(encoding="utf-8")
+
+    assert "from app.admin_main import app" in admin_entrypoint
+    assert "admin_main" not in public_entrypoint
+    assert '"maxDuration": 60' in admin_vercel
+    assert '"source": "/api/:path*"' in admin_vercel
+    assert '"source": "/health"' in admin_vercel
+
+
+def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
+    import json
+
+    config = json.loads((REPOSITORY_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    rewrites = config["rewrites"]
+    assert {"source": "/admin", "destination": "/admin/index.html"} in rewrites
+    assert not any(item["source"] == "/admin/:asset*" for item in rewrites)
+    admin_headers = next(item for item in config["headers"] if item["source"] == "/admin")
+    header_values = {item["key"]: item["value"] for item in admin_headers["headers"]}
+    assert header_values["X-Robots-Tag"] == "noindex, nofollow, noarchive"
+    assert header_values["X-Frame-Options"] == "DENY"
+    assert header_values["Cache-Control"] == "no-store"
+    asset_headers = next(item for item in config["headers"] if item["source"] == "/admin/:asset*")
+    assert {item["key"]: item["value"] for item in asset_headers["headers"]}["Cache-Control"] == "no-store"
+    assert "frame-ancestors 'none'" in header_values["Content-Security-Policy"]
+    assert "connect-src 'self' https://*.vercel.app" in header_values["Content-Security-Policy"]

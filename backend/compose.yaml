@@ -117,6 +117,7 @@ services:
       - ./admin-ui/index.html:/usr/share/nginx/html/index.html:ro
       - ./admin-ui/app.js:/usr/share/nginx/html/app.js:ro
       - ./admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro
+      - ./admin-ui/config.js:/usr/share/nginx/html/config.js:ro
       - ./admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m,uid=101,gid=101,mode=0755

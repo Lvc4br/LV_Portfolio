@@ -43,6 +43,7 @@ class AdminSettings(BaseSettings):
     admin_password_hash: str = ""
     jwt_secret: str = "development-only-secret-change-before-deploy-000000"
     jwt_expire_minutes: int = 20
+    cors_origins: str = "http://localhost:4173,http://localhost:5173"
     admin_mfa_required: bool = False
     admin_mfa_encryption_key: str = ""
     admin_mfa_recovery_pepper: str = ""
@@ -60,6 +61,9 @@ class AdminSettings(BaseSettings):
                 raise ValueError("JWT_SECRET must be a unique secret of at least 32 characters")
             if self.jwt_expire_minutes < 5 or self.jwt_expire_minutes > 60:
                 raise ValueError("JWT_EXPIRE_MINUTES must be between 5 and 60 in production")
+            origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+            if not origins or "*" in origins or any(not origin.startswith("https://") for origin in origins):
+                raise ValueError("CORS_ORIGINS must contain explicit HTTPS origins for the admin API")
             if not self.admin_mfa_required:
                 raise ValueError("ADMIN_MFA_REQUIRED must be enabled in production")
             if self.admin_mfa_encryption_key == self.jwt_secret:

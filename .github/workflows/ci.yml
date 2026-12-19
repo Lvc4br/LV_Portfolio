@@ -78,6 +78,16 @@ jobs:
 
       - name: Run production build
         run: npm run build
+        env:
+          VERCEL: "1"
+
+      - name: Verify Vercel admin dashboard output
+        run: |
+          test -f dist/admin/index.html
+          test -f dist/admin/app.js
+          test -f dist/admin/styles.css
+          grep -Fq 'window.LV_ADMIN_API_BASE_URL = "";' dist/admin/config.js
+          grep -Fq 'window.LV_ADMIN_UPLOAD_ENABLED = false;' dist/admin/config.js
 
       - name: Verify GitHub Pages subpath build
         run: |
@@ -90,7 +100,8 @@ jobs:
               sitemapUsesPagesPath: sitemap.includes("https://lvc4br.github.io/LV_Portfolio/"),
               assetsUsePagesPath: html.includes("/LV_Portfolio/assets/"),
               workRoutePrerendered: fs.existsSync("dist/work/index.html"),
-              libraryRoutePrerendered: fs.existsSync("dist/biblioteca-3d/index.html")
+              libraryRoutePrerendered: fs.existsSync("dist/biblioteca-3d/index.html"),
+              adminDashboardNotPublishedToPages: !fs.existsSync("dist/admin")
             };
             console.log("GitHub Pages build checks:", JSON.stringify(checks));
             if (Object.values(checks).some((passed) => !passed)) process.exit(1);
