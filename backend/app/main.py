@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
@@ -29,6 +29,25 @@ def health():
 def readiness(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
+        inspector = inspect(db.get_bind())
+        required_models = (
+            models.Project,
+            models.ModelAsset,
+            models.ContactMessage,
+            models.RateLimitBucket,
+        )
+        for model in required_models:
+            table = model.__table__
+            if not inspector.has_table(table.name):
+                raise HTTPException(status_code=503, detail="Database schema is not ready")
+            available_columns = {
+                column["name"] for column in inspector.get_columns(table.name)
+            }
+            required_columns = {column.name for column in table.columns}
+            if not required_columns.issubset(available_columns):
+                raise HTTPException(status_code=503, detail="Database schema is not ready")
+    except HTTPException:
+        raise
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable")
     return {"status": "ready"}
