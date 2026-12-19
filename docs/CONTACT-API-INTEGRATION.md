@@ -18,7 +18,7 @@ O formulário fica desabilitado por padrão. A variável `VITE_API_BASE_URL` ape
 
 **Não existe fallback para Getform nem envio automático a um terceiro provedor.** Isso evita compartilhamento inesperado e envios duplicados.
 
-**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas `VITE_CONTACT_ENABLED` não está habilitada. O formulário permanece desativado enquanto o runtime FastAPI não for validado, a migration `0011_postgres_rate_limits` não estiver aplicada com autorização e a persistência no Neon não tiver sido testada.
+**Estado em 19/12/2026:** `VITE_API_BASE_URL` aponta para a origem de produção `https://luca-toniolo.vercel.app`; `VITE_CONTACT_ENABLED=true` foi habilitada após a aplicação das migrations `0004–0011` no Neon de produção, validação da API, conferência do schema e verificação das permissões da role `portfolio_public`. O formulário envia diretamente à API própria; não existe fallback para provedor terceirizado.
 
 ## Privacidade
 
@@ -26,4 +26,4 @@ O formulário solicita ciência do Aviso de Privacidade e envia a versão aprese
 
 ## Estado operacional
 
-O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI ainda não está validado; o rate limiting PostgreSQL foi integrado pela PR #277 (migration `0011_postgres_rate_limits`), mas a migration de produção ainda não foi aplicada. `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
+O cliente está implementado e coberto por testes automatizados. O frontend e a função pública estão publicados na Vercel. O schema de produção está na revisão Alembic `0011_postgres_rate_limits`; a role `portfolio_public` tem permissão de INSERT em `contact_messages` e acesso ao rate limiting, sem acesso às tabelas administrativas. O teste HTTP de produção ainda deve confirmar o preflight CORS e a execução do envio sem registrar dados pessoais sintéticos.
