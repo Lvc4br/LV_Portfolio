@@ -7,7 +7,7 @@ const BASE_PATH = import.meta.env.BASE_URL;
 export default function Contact() {
   const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
   const contactEnabled = apiConfigured && import.meta.env.VITE_CONTACT_ENABLED === "true";
-  const apiDeploymentLabel = apiConfigured ? (import.meta.env.VITE_API_DEPLOYMENT_LABEL?.trim() || "AMBIENTE TEMPORÁRIO · VERCEL") : "";
+  const apiDeploymentLabel = apiConfigured ? (import.meta.env.VITE_API_DEPLOYMENT_LABEL?.trim() || "API PRÓPRIA · NEON POSTGRESQL") : "";
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
