@@ -77,7 +77,7 @@ Do not treat `alembic downgrade` as the normal production rollback. Downgrades f
 - Configure `MIGRATION_DATABASE_URL` only for the controlled migration operator. In the public Vercel project, `DATABASE_URL` must use `portfolio_public`; in the separate admin Vercel project, `DATABASE_URL` must use `portfolio_admin`. Do not assume `PUBLIC_DATABASE_URL` or `ADMIN_DATABASE_URL` are read by the current SQLAlchemy runtime.
 - Provision the administrator MFA credential through the documented two-phase enrollment flow; do not bypass MFA.
 - Deploy the backend only after hosting, proxy, TLS, secrets and database checks are complete.
-- Verify public `/ready`, public API behavior, and admin access through the isolated Vercel API with password + TOTP, exact-origin CORS, revocable sessions, audit events, Redis rate limiting and logs.
+- Verify public `/ready`, public API behavior, and admin access through the isolated Vercel API with password + TOTP, exact-origin CORS, revocable sessions, audit events, PostgreSQL rate limiting and logs.
 - Keep the Admin API private on OCI and never expose port 8001. The admin API is internet-reachable only in its separate Vercel project after all production security gates pass; never route admin paths through the public portfolio API.
 
 ## Explicitly not performed
