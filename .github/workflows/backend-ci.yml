@@ -64,7 +64,6 @@ jobs:
           ADMIN_DATABASE_URL: postgresql://portfolio_admin:ci-placeholder@localhost:5432/portfolio
           MIGRATION_DATABASE_URL: postgresql://portfolio_owner:ci-placeholder@localhost:5432/portfolio
           CORS_ORIGINS: https://portfolio.example.test
-          REDIS_PASSWORD: ci-only-placeholder-not-a-secret
           ADMIN_USERNAME: ci-admin
           ADMIN_PASSWORD_HASH: $argon2id$ci-placeholder
           JWT_SECRET: ci-only-jwt-secret-not-for-production-123456
@@ -84,7 +83,7 @@ jobs:
               all_services = json.load(handle)
           services = runtime["services"]
           migration_services = all_services["services"]
-          assert set(services) == {"api", "admin-api", "admin-ui", "redis"}
+          assert set(services) == {"api", "admin-api", "admin-ui"}
           assert "migrate" in migration_services
           assert migration_services["migrate"]["profiles"] == ["migrations"]
           api_env = services["api"]["environment"]
@@ -114,6 +113,10 @@ jobs:
           assert migrate_env["MIGRATION_MODE"] == "true"
           assert "ADMIN_USERNAME" not in migrate_env
           assert "ADMIN_DATABASE_URL" not in migrate_env
+          assert "RATE_LIMIT_STORAGE_URI" not in api_env
+          assert "RATE_LIMIT_STORAGE_URI" not in admin_env
+          assert "REDIS_URL" not in api_env
+          assert "REDIS_URL" not in admin_env
           assert "RATE_LIMIT_STORAGE_URI" not in migrate_env
           assert services["api"]["ports"][0]["published"] == "8000"
           assert services["admin-api"]["ports"][0]["published"] == "8001"
@@ -202,20 +205,10 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      redis:
-        image: redis:7
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     env:
       PYTHONPATH: .
       APP_ENV: test
       DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/portfolio_test
-      RATE_LIMIT_STORAGE_URI: redis://localhost:6379
       JWT_SECRET: test-only-secret-not-for-production
     defaults:
       run:
