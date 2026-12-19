@@ -817,7 +817,6 @@ def create_model_version(
     response_model=schemas.ModelAssetVersionOut,
     dependencies=[Depends(current_admin)],
 )
-@limiter.limit("10/hour")
 async def upload_model_version(
     asset_id: int,
     version_id: int,
@@ -825,6 +824,7 @@ async def upload_model_version(
     response: Response,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-model-upload", 10, 3600)),
 ):
     version = (
         db.query(models.ModelAssetVersion)
