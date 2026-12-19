@@ -28,7 +28,6 @@ Pendentes no Neon principal:
 - `0009_admin_mfa_credentials`
 - `0010_project_catalog_content`
 - `0011_postgres_rate_limits` (proposta na PR #277; pendente de merge, validação e aprovação para produção)
-- `0011_postgres_rate_limits` (proposta na PR #277; pendente de merge, validação e aprovação para produção)
 
 As migrations pendentes estão versionadas e a cadeia completa passou pelas verificações de upgrade, consistência e downgrade/reapply em bancos PostgreSQL efêmeros no Backend CI. Isso não equivale a um ensaio de restauração do Neon nem autoriza sua aplicação no banco principal.
 
@@ -41,7 +40,7 @@ As migrations pendentes estão versionadas e a cadeia completa passou pelas veri
 - As tabelas MFA, sessões, auditoria e versões de modelos definidas nas migrations pendentes ainda não existem no Neon principal; não confundir os grants previstos nessas migrations com privilégios live.
 - A role legada `portfolio_app` ainda existe com privilégios antigos. Não a use em novos serviços. Revogação final somente após confirmar que nenhum deploy legado depende dela.
 
-A migration `0011_postgres_rate_limits` prevê grants mínimos de SELECT/INSERT/UPDATE/DELETE na tabela de contadores para `portfolio_public` e `portfolio_admin`; a tabela ainda não existe no Neon principal. A migration `0011_postgres_rate_limits` prevê grants mínimos de SELECT/INSERT/UPDATE/DELETE na tabela de contadores para `portfolio_public` e `portfolio_admin`; a tabela ainda não existe no Neon principal. As migrations `0006`–`0009` definem grants específicos para tabelas privadas. A API pública não deve receber acesso às tabelas administrativas. Eventos de auditoria são append-only para a role administrativa; códigos de recuperação MFA podem ser removidos durante rotação, mas credenciais MFA não recebem DELETE da role administrativa.
+A migration `0011_postgres_rate_limits` prevê grants mínimos de SELECT/INSERT/UPDATE/DELETE na tabela de contadores para `portfolio_public` e `portfolio_admin`; a tabela ainda não existe no Neon principal. As migrations `0006`–`0009` definem grants específicos para tabelas privadas. A API pública não deve receber acesso às tabelas administrativas. Eventos de auditoria são append-only para a role administrativa; códigos de recuperação MFA podem ser removidos durante rotação, mas credenciais MFA não recebem DELETE da role administrativa.
 
 ## Variáveis privadas
 
