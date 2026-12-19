@@ -40,6 +40,8 @@ OCI variables não são necessárias para a leitura/edição básica de contatos
 
 ## Bloqueios antes de ativar produção
 
+O procedimento de backup, validação em clone, execução e recuperação do schema está detalhado em [`neon-production-migration-runbook.md`](./neon-production-migration-runbook.md). A autorização da API pública não substitui a aprovação separada exigida pelo runbook para alterar o Neon de produção.
+
 1. O Neon principal foi verificado na revisão `0003_autoincrement_ids`; as migrations `0004–0010` necessárias ao modelo atual do backend administrativo ainda não foram aplicadas. Não executar migrations automaticamente no startup. Exigir backup verificável e plano de restore isolado, seguido de aprovação explícita para a janela de mudança.
 2. Não há Redis compartilhado provisionado. O runtime de produção deve falhar fechado até receber uma URL Redis segura.
 3. Não há hash de senha, JWT secret, chave Fernet, pepper nem credencial TOTP operacional provisionados para este projeto. Criar/configurar esses valores diretamente no ambiente de destino.
