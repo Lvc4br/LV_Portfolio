@@ -8,7 +8,6 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 - `admin-api`: serviço administrativo separado, publicado somente em `127.0.0.1:8001`.
 - `admin-ui`: painel estático privado servido por Nginx em `127.0.0.1:8082`; proxy interno para `admin-api`, sem DNS ou proxy público.
 - `migrate`: serviço one-shot que executa Alembic antes das APIs e é o único consumidor de `MIGRATION_DATABASE_URL`.
-- `redis`: rate limiting em rede interna, sem porta publicada.
 - Nginx termina TLS e encaminha somente para `127.0.0.1:8000`. A rede `proxy_ingress` usa gateway fixo `172.30.0.1`; o Uvicorn da API pública só confia nesse proxy para interpretar `X-Forwarded-For`. O Nginx sobrescreve esse cabeçalho com `$remote_addr`, impedindo que o visitante injete um IP arbitrário.
 
 Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
@@ -60,9 +59,8 @@ Configure em `/opt/luca-portfolio-backend/.env` no servidor, com permissão `060
 - `ADMIN_MFA_ENCRYPTION_KEY`: chave Fernet aleatória e exclusiva, independente do JWT secret.
 - `ADMIN_MFA_RECOVERY_PEPPER`: segredo HMAC independente com pelo menos 32 caracteres.
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app` (ajustar somente para a origem pública real do frontend).
-- `REDIS_PASSWORD`: segredo aleatório forte e exclusivo.
 
-O Compose fornece Redis internamente e constrói `RATE_LIMIT_STORAGE_URI`. A API pública recebe apenas `PUBLIC_DATABASE_URL`, CORS e Redis; a API privada recebe `ADMIN_DATABASE_URL`, credenciais administrativas, secrets MFA e Redis. Os secrets MFA não são passados à API pública nem ao serviço `migrate`. A credencial proprietária só é passada ao serviço `migrate`, que não precisa de Redis.
+O Compose não depende de cache externo. As APIs pública e administrativa usam contadores de rate limiting compartilhados na tabela `rate_limit_buckets` do PostgreSQL, com grants mínimos separados para `portfolio_public` e `portfolio_admin`. Os secrets MFA não são passados à API pública nem ao serviço `migrate`. A credencial proprietária só é passada ao serviço `migrate`.
 
 Gerar segredos localmente em ambiente confiável. Nunca compartilhar credenciais em issues, commits, logs ou chat público. Se alguma credencial for exposta, rotacione-a no Neon/servidor.
 
@@ -76,14 +74,14 @@ docker compose -f compose.yaml config --quiet
 docker compose -f compose.yaml --profile migrations run --rm migrate
 
 # Inicie explicitamente os serviços de runtime; o perfil de migrations não é iniciado por padrão.
-docker compose -f compose.yaml up -d --build api admin-api admin-ui redis
+docker compose -f compose.yaml up -d --build api admin-api admin-ui
 docker compose -f compose.yaml ps
 docker compose -f compose.yaml logs --tail=100 api admin-api
 ```
 
 O serviço `migrate` pertence ao perfil opcional `migrations` e **não** é iniciado por `docker compose up` sem esse perfil. O comando explícito acima executa `alembic upgrade head`; portanto, altera o schema do banco configurado. Antes de executá-lo em qualquer ambiente persistente, confirme o banco/branch, backup recuperável, plano de rollback e autorização. Em produção, não execute migrations como parte de um deploy comum: siga o runbook Neon e obtenha aprovação explícita para as versões e o alvo.
 
-O serviço de migration recebe `MIGRATION_MODE=true`, que desativa apenas as validações de CORS/Redis específicas das APIs; exige `MIGRATION_DATABASE_URL` direta e não usa o pooler. O processo de migration não instancia configurações nem recebe secrets da API administrativa. Nunca execute migrations com uma URL de runtime.
+O serviço de migration recebe `MIGRATION_MODE=true`, que desativa apenas as validações de CORS específicas das APIs; exige `MIGRATION_DATABASE_URL` direta e não usa o pooler. O processo de migration não instancia configurações nem recebe secrets da API administrativa. Nunca execute migrations com uma URL de runtime.
 
 Health:
 - `GET /health`: liveness.
@@ -145,12 +143,12 @@ Pré-requisitos ainda a provisionar/verificar:
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` já está configurada no deployment temporário da Vercel, mas a API ainda não foi validada como saudável porque falta Redis compartilhado em `RATE_LIMIT_STORAGE_URI`. O formulário pode aparecer habilitado; não usar para contatos reais até validar `/health`, `/ready` e a persistência no PostgreSQL. Não há fallback ativo para Getform.
+Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` já está configurada no deployment temporário da Vercel, mas a API ainda não foi validada como saudável porque a migration `0011_postgres_rate_limits` ainda não foi aplicada no Neon principal. O formulário pode aparecer habilitado; não usar para contatos reais até validar `/health`, `/ready` e a persistência no PostgreSQL. Não há fallback ativo para Getform.
 
 ## Segurança e limitações conhecidas
 
 - Não publicar a API administrativa nem guardar login/token no frontend.
-- Redis é privado e protegido por senha.
+- Rate limiting é armazenado no PostgreSQL, sem serviço Redis separado.
 - Em produção, CORS deve conter somente origens HTTPS explícitas.
 - A rede Docker `proxy_ingress` reserva `172.30.0.1` como gateway confiável do proxy; se a sub-rede for alterada no Compose, atualizar também `--forwarded-allow-ips` e validar o caminho Nginx → Docker.
 - Rate limit: login administrativo 5/min e contato 3/h por IP.
