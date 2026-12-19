@@ -28,22 +28,25 @@ describe("portfolio journey pages", () => {
   it("describes academic work and links to the professional journey", () => {
     render(<MemoryRouter><Academic /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "Estufa Inteligente" })).toBeInTheDocument();
-    expect(screen.getByText("Ainda não iniciado")).toBeInTheDocument();
+    expect(screen.getByText("Em desenvolvimento")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver experiência/i })).toHaveAttribute("href", "/experience");
   });
 
-  it("does not present the TCC as started or approved", () => {
+  it("presents the TCC as a proposal pending academic approval", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
-    expect(screen.getByText(/ainda não iniciado/i)).toBeInTheDocument();
-    expect(screen.getByText(/não apresenta um tema fictício/i)).toBeInTheDocument();
+    expect(screen.getByText(/tema proposto.*aprovação acadêmica pendente/i)).toBeInTheDocument();
+    expect(screen.getByText(/A equipe propôs um TCC organizado em dois projetos independentes/i)).toBeInTheDocument();
+    expect(screen.getByText(/não há implementação funcional a apresentar/i)).toBeInTheDocument();
+    expect(screen.queryByText(/plataforma para gestão e acompanhamento escolar/i)).not.toBeInTheDocument();
   });
 
   it("shows the EGT role and confirmed start date without inventing duties", () => {
     render(<MemoryRouter><Experience /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: "EGT Engenharia" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /da visão à plataforma/i })).toBeInTheDocument();
-    expect(screen.getByText(/Jovem Aprendiz · Desenvolvimento de Sistemas/)).toBeInTheDocument();
-    expect(screen.getByText(/atividades, ferramentas e entregas serão detalhadas/)).toBeInTheDocument();
+    expect(screen.getByText(/Aprendiz de Desenvolvimento de Sistemas · Início em 16\\/11\\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Atuação em atividades de desenvolvimento de sistemas/i)).toBeInTheDocument();
+    expect(screen.getByText(/escopo das tarefas, as ferramentas utilizadas e as entregas específicas estão em consolidação/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver currículo completo/i })).toHaveAttribute("href", "/curriculo");
   });
 
