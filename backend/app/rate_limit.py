@@ -27,8 +27,12 @@ def rate_limit(scope: str, limit: int, window_seconds: int):
     def enforce(request: Request, db: Session = Depends(get_db)) -> None:
         # Vercel terminates the public connection and supplies X-Forwarded-For.
         # For local/direct development, fall back to the ASGI client address.
-        forwarded = request.headers.get("x-forwarded-for", "")
-        client_ip = forwarded.split(",", 1)[0].strip() if forwarded else ""
+        client_ip = (request.headers.get("x-real-ip") or "").strip()
+        if not client_ip:
+            # Vercel documents X-Forwarded-For as its edge-observed client IP
+            # and overwrites the incoming value to prevent spoofing.
+            forwarded = request.headers.get("x-forwarded-for", "")
+            client_ip = forwarded.split(",", 1)[0].strip() if forwarded else ""
         if not client_ip and request.client:
             client_ip = request.client.host
         if not client_ip:
