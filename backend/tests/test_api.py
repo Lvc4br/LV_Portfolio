@@ -14,6 +14,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 
 from fastapi.testclient import TestClient
 from app.main import app as public_app
+import app.main as public_main
 from app.admin_main import app as admin_app
 from app.db import SessionLocal
 from app import models
@@ -125,6 +126,28 @@ def test_health_and_readiness():
     assert admin_client.get("/health").json() == {"status": "ok"}
     assert client.get("/ready").status_code == 200
     assert admin_client.get("/ready").status_code == 200
+
+
+def test_readiness_rejects_incomplete_database_schema(monkeypatch):
+    real_inspect = public_main.inspect
+
+    class IncompleteInspector:
+        def __init__(self, bind):
+            self.delegate = real_inspect(bind)
+
+        def has_table(self, table_name):
+            return self.delegate.has_table(table_name)
+
+        def get_columns(self, table_name):
+            columns = self.delegate.get_columns(table_name)
+            if table_name == "projects":
+                return [column for column in columns if column["name"] != "number"]
+            return columns
+
+    monkeypatch.setattr(public_main, "inspect", lambda bind: IncompleteInspector(bind))
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Database schema is not ready"
 
 
 def test_public_project_list():
