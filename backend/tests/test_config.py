@@ -15,7 +15,6 @@ def production_settings(**overrides):
         "database_url": "postgresql://portfolio_app:secret@db.example/portfolio",
         "migration_database_url": "postgresql://portfolio_owner:secret@db.example/portfolio",
         "cors_origins": "https://luca-toniolo.vercel.app",
-        "rate_limit_storage_uri": "rediss://:secret@redis.example:6379/0",
     }
     values.update(overrides)
     return values
@@ -96,11 +95,10 @@ def test_admin_settings_reject_invalid_fernet_key():
         AdminSettings(**production_admin_settings(admin_mfa_encryption_key="not-a-fernet-key"))
 
 
-def test_migration_mode_does_not_require_api_cors_or_redis():
+def test_migration_mode_does_not_require_api_cors_or_external_cache():
     settings = Settings(**production_settings(
         migration_mode=True,
         cors_origins="",
-        rate_limit_storage_uri="memory://",
     ))
     assert settings.migration_mode is True
 
@@ -122,7 +120,6 @@ def test_public_api_imports_in_production_without_admin_secrets():
         "APP_ENV": "production",
         "DATABASE_URL": "postgresql+psycopg://public:placeholder@localhost/portfolio",
         "CORS_ORIGINS": "https://portfolio.example.test",
-        "RATE_LIMIT_STORAGE_URI": "redis://localhost:6379/0",
     })
     result = subprocess.run(
         [sys.executable, "-c", "from app.main import app; assert app.title"],
@@ -151,7 +148,6 @@ def test_migration_settings_load_without_redis_or_admin_secrets():
         "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
         "MIGRATION_DATABASE_URL": "postgresql+psycopg://owner:placeholder@localhost/portfolio",
         "CORS_ORIGINS": "",
-        "RATE_LIMIT_STORAGE_URI": "memory://",
     })
     result = subprocess.run(
         [sys.executable, "-c", "from app.core import settings; assert settings.migration_mode"],
@@ -228,21 +224,8 @@ def test_admin_settings_accept_exact_https_dashboard_origin():
     assert admin.cors_origins == "https://luca-toniolo.vercel.app"
 
 
-def test_production_settings_accepts_vercel_upstash_redis_url_alias(monkeypatch):
-    monkeypatch.delenv("RATE_LIMIT_STORAGE_URI", raising=False)
-    monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setenv("DATABASE_URL", "postgresql://portfolio_app:secret@db.example/portfolio")
-    monkeypatch.setenv("CORS_ORIGINS", "https://luca-toniolo.vercel.app")
-    monkeypatch.setenv("REDIS_URL", "rediss://default:secret@redis.example:6379")
+def test_legacy_redis_environment_variables_are_ignored(monkeypatch):
+    monkeypatch.setenv("REDIS_URL", "rediss://legacy.example:6379")
+    monkeypatch.setenv("RATE_LIMIT_STORAGE_URI", "rediss://legacy.example:6379")
     settings = Settings(_env_file=None)
-    assert settings.rate_limit_storage_uri.startswith("rediss://")
-
-
-def test_explicit_rate_limit_storage_uri_takes_precedence_over_redis_url(monkeypatch):
-    monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setenv("DATABASE_URL", "postgresql://portfolio_app:secret@db.example/portfolio")
-    monkeypatch.setenv("CORS_ORIGINS", "https://luca-toniolo.vercel.app")
-    monkeypatch.setenv("RATE_LIMIT_STORAGE_URI", "rediss://primary:secret@redis.example:6379")
-    monkeypatch.setenv("REDIS_URL", "rediss://fallback:secret@redis.example:6379")
-    settings = Settings(_env_file=None)
-    assert settings.rate_limit_storage_uri.startswith("rediss://primary:")
+    assert not hasattr(settings, "rate_limit_storage_uri")
