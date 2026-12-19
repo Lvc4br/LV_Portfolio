@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, PrimaryKeyConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects import postgresql
 from .db import Base
@@ -173,6 +173,7 @@ class AdminMfaRecoveryCode(Base):
 class RateLimitBucket(Base):
     __tablename__ = "rate_limit_buckets"
     __table_args__ = (
+        PrimaryKeyConstraint("scope", "client_key", "window_start", name="pk_rate_limit_buckets"),
         Index("ix_rate_limit_buckets_expires_at", "expires_at"),
         CheckConstraint("hits > 0", name="ck_rate_limit_buckets_hits_positive"),
     )
