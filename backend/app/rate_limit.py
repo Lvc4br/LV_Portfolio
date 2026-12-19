@@ -9,7 +9,7 @@ import secrets
 import time
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import delete
+from sqlalchemy import delete, select, tuple_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
@@ -87,10 +87,28 @@ def rate_limit(scope: str, limit: int, window_seconds: int):
             # Fail closed: never silently disable abuse protection if PostgreSQL fails.
             raise HTTPException(status_code=503, detail="Rate limiting temporarily unavailable")
 
-        # Opportunistic bounded cleanup; expired rows are not needed for enforcement.
+        # Opportunistic cleanup deletes at most 500 expired buckets per pass.
+        # A hard cap avoids a large DELETE transaction on a busy shared database.
         if secrets.randbelow(100) == 0:
             try:
-                db.execute(delete(RateLimitBucket).where(RateLimitBucket.expires_at < now - 3600))
+                expired_keys = (
+                    select(
+                        RateLimitBucket.scope,
+                        RateLimitBucket.client_key,
+                        RateLimitBucket.window_start,
+                    )
+                    .where(RateLimitBucket.expires_at < now - 3600)
+                    .limit(500)
+                )
+                db.execute(
+                    delete(RateLimitBucket).where(
+                        tuple_(
+                            RateLimitBucket.scope,
+                            RateLimitBucket.client_key,
+                            RateLimitBucket.window_start,
+                        ).in_(expired_keys)
+                    )
+                )
                 db.commit()
             except SQLAlchemyError:
                 db.rollback()
