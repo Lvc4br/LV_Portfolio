@@ -133,3 +133,4 @@ def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
     asset_headers = next(item for item in config["headers"] if item["source"] == "/admin/:asset*")
     assert {item["key"]: item["value"] for item in asset_headers["headers"]}["Cache-Control"] == "no-store"
     assert "frame-ancestors 'none'" in header_values["Content-Security-Policy"]
+    assert "connect-src 'self' https://*.vercel.app" in header_values["Content-Security-Policy"]
