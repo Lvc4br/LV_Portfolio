@@ -131,7 +131,7 @@ def test_public_api_imports_in_production_without_admin_secrets():
     assert result.returncode == 0, result.stderr
 
 
-def test_migration_settings_load_without_redis_or_admin_secrets():
+def test_migration_settings_load_without_external_cache_or_admin_secrets():
     env = os.environ.copy()
     for key in (
         "ADMIN_USERNAME",
@@ -176,7 +176,6 @@ def test_private_admin_api_fails_startup_without_production_mfa():
         "APP_ENV": "production",
         "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
         "CORS_ORIGINS": "https://portfolio.example.test",
-        "RATE_LIMIT_STORAGE_URI": "redis://localhost:6379/0",
         "ADMIN_USERNAME": "portfolio-admin",
         "ADMIN_PASSWORD_HASH": "non-empty-test-hash",
         "JWT_SECRET": "test-only-production-jwt-secret-123456",
