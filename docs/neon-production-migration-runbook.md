@@ -6,7 +6,7 @@ This runbook prepares the production schema upgrade from `0003_autoincrement_ids
 
 ## Current deployment decision
 
-Em 18/12/2026, o proprietário autorizou a API administrativa isolada a ser acessível pela internet, protegida por senha + MFA obrigatório. Isso não autoriza alterações no banco de produção. O admin será hospedado em um projeto Vercel separado; o projeto público permanece com a role `portfolio_public`. A autorização para migrations 0004–0010 continua pendente e deve ser solicitada separadamente depois da revisão do backup/restore.
+Em 18/12/2026, o proprietário autorizou a API administrativa isolada a ser acessível pela internet, protegida por senha + MFA obrigatório. Isso não autoriza alterações no banco de produção. O admin será hospedado em um projeto Vercel separado; o projeto público permanece com a role `portfolio_public`. A autorização para migrations 0004–0011 continua pendente e deve ser solicitada separadamente depois da revisão do backup/restore.
 
 ## Verified production target
 
@@ -78,7 +78,7 @@ Do not treat `alembic downgrade` as the normal production rollback. Downgrades f
 - Provision the administrator MFA credential through the documented two-phase enrollment flow; do not bypass MFA.
 - Deploy the backend only after hosting, proxy, TLS, secrets and database checks are complete.
 - Verify public `/ready`, public API behavior, and admin access through the isolated Vercel API with password + TOTP, exact-origin CORS, revocable sessions, audit events, Redis rate limiting and logs.
-- Keep Redis private and never expose OCI ports 8001 or 6379. The admin API is internet-reachable only in its separate Vercel project after all production security gates pass; never route admin paths through the public portfolio API.
+- Keep the Admin API private on OCI and never expose port 8001. The admin API is internet-reachable only in its separate Vercel project after all production security gates pass; never route admin paths through the public portfolio API.
 
 ## Explicitly not performed
 
