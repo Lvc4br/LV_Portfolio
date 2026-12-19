@@ -288,3 +288,11 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - The public API HTTP health/readiness and contact-persistence tests remain BLOCKED because the available HTTP inspection channel cannot reach the Vercel routes. No form submission was made; `VITE_CONTACT_ENABLED=false` remains required until API runtime, CORS, PostgreSQL and rate limiting pass.
 - Admin API remains BLOCKED: its Vercel aliases are public, private hosting is not established, and required credentials/MFA provisioning are absent. No admin secrets were added and no public exposure was enabled.
 - Release status remains **NOT ACCEPTED**. The isolated restore rehearsal closes only the narrow question of whether the existing snapshot is restorable; it does not satisfy current backup freshness or the remaining backend/admin gates.
+
+
+## 13. Schema rehearsal on the restored branch — 19/12/2026
+
+- On the isolated restored branch `br-royal-bird-b6sxreen` only, the SQL DDL represented by migrations 0004 through 0011 was replayed in ordered, per-migration transactions. All statements completed without SQL errors.
+- Post-rehearsal inspection confirmed 10 public tables and the expected additions: model metadata columns, model asset versions, admin sessions/audit, audit entity references, MFA credential/recovery tables, project catalogue fields, and PostgreSQL rate-limit buckets.
+- This was a schema-equivalence rehearsal, not an Alembic-managed upgrade: the restored branch's `alembic_version` remains `0003_autoincrement_ids`. The official migration chain and Alembic revision bookkeeping still require execution and validation through the backend's Alembic runner. Do not mistake this isolated rehearsal for a production migration or mark main as upgraded.
+- The restored branch remains isolated. No SQL was executed against main, no production data was changed, and no restore finalization occurred.
