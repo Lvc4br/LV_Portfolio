@@ -733,11 +733,11 @@ public class A1 {
     repositoryLabel: "Ver projeto colaborativo no GitHub",
     description: "Automation project developed with the Lab Técnico ETEC team to monitor environmental conditions and automate irrigation of a small greenhouse using Arduino, sensors, and a water pump. The prototype uses a soil moisture sensor, DHT11, and relay module to control irrigation based on soil readings.",
     visualLabel: "Protótipo concluído · Arduino · Equipe",
-    image: "assets/projects/estufa-hardware.svg",
+    image: "/assets/projects/estufa-hardware.svg",
     imageAlt: "Esquema lógico base de hardware da Estufa Inteligente, derivado do firmware e identificado como preliminar, não validado eletricamente.",
     galleryLabel: "Fotografias do protótipo",
     gallery: [
-      { src: "assets/projects/estufa-hardware.svg", alt: "Esquema lógico base de hardware: Arduino UNO, sensores, LEDs, módulo relé e carga de irrigação. Documento preliminar, não é diagrama elétrico validado.", kind: "technical-diagram" },
+      { src: "/assets/projects/estufa-hardware.svg", alt: "Esquema lógico base de hardware: Arduino UNO, sensores, LEDs, módulo relé e carga de irrigação. Documento preliminar, não é diagrama elétrico validado.", kind: "technical-diagram" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18%20%281%29.jpeg", alt: "Vista frontal da maquete da Estufa Inteligente.", kind: "photo" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.39.18.jpeg", alt: "Vista frontal ampla da estrutura da estufa e do cultivo representado.", kind: "photo" },
       { src: "https://raw.githubusercontent.com/Lab-Tecnico-Etec/Estufa-Inteligente/main/evidencias/fotos/WhatsApp%20Image%202026-12-03%20at%2018.45.33.jpeg", alt: "Vista superior e lateral da maquete com a montagem eletrônica ao lado.", kind: "photo" },
