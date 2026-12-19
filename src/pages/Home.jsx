@@ -2,7 +2,6 @@ import Hero from "../components/sections/Hero.jsx";
 import CodeToRealityStory from "../components/sections/CodeToRealityStory.jsx";
 import Highlights from "../components/sections/Highlights.jsx";
 import ThreeDTeaser from "../components/sections/ThreeDTeaser.jsx";
-import LazyThreeJSViewer from "../components/sections/LazyThreeJSViewer.jsx";
 import CodeTeaser from "../components/sections/CodeTeaser.jsx";
 import Skills from "../components/sections/Skills.jsx";
 import About from "../components/sections/About.jsx";
@@ -35,7 +34,6 @@ export default function Home() {
       <Hero />
       <Highlights />
       <ThreeDTeaser />
-      <LazyThreeJSViewer modelTitle="Cubo de teste · modelo provisório" />
       <CodeToRealityStory />
       <CodeTeaser />
       <Skills />
