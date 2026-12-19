@@ -226,3 +226,23 @@ def test_admin_settings_accept_exact_https_dashboard_origin():
         cors_origins="https://luca-toniolo.vercel.app"
     ))
     assert admin.cors_origins == "https://luca-toniolo.vercel.app"
+
+
+def test_production_settings_accepts_vercel_upstash_redis_url_alias(monkeypatch):
+    monkeypatch.delenv("RATE_LIMIT_STORAGE_URI", raising=False)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://portfolio_app:secret@db.example/portfolio")
+    monkeypatch.setenv("CORS_ORIGINS", "https://luca-toniolo.vercel.app")
+    monkeypatch.setenv("REDIS_URL", "rediss://default:secret@redis.example:6379")
+    settings = Settings(_env_file=None)
+    assert settings.rate_limit_storage_uri.startswith("rediss://")
+
+
+def test_explicit_rate_limit_storage_uri_takes_precedence_over_redis_url(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://portfolio_app:secret@db.example/portfolio")
+    monkeypatch.setenv("CORS_ORIGINS", "https://luca-toniolo.vercel.app")
+    monkeypatch.setenv("RATE_LIMIT_STORAGE_URI", "rediss://primary:secret@redis.example:6379")
+    monkeypatch.setenv("REDIS_URL", "rediss://fallback:secret@redis.example:6379")
+    settings = Settings(_env_file=None)
+    assert settings.rate_limit_storage_uri.startswith("rediss://primary:")
