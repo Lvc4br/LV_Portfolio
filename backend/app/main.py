@@ -29,7 +29,7 @@ def health():
 def readiness(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
-        inspector = inspect(db.get_bind())
+        inspector = inspect(db.connection())
         required_models = (
             models.Project,
             models.ModelAsset,
