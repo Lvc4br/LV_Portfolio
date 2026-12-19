@@ -7,6 +7,7 @@ Atualizado em 19/12/2026. Este documento diferencia código versionado, configur
 - **Site público:** publicado na Vercel; o deploy de frontend existe.
 - **Backend:** FastAPI e rotas de contato/catálogo estão no repositório. O runtime público ainda precisa de smoke HTTP real com banco e persistência.
 - **Rate limiting:** a PR #277 implementa contadores atômicos compartilhados no PostgreSQL, identificadores de cliente derivados por HMAC e sem Redis. CI do frontend/backend e integração PostgreSQL da PR foram reportados como aprovados. A migration `0011_postgres_rate_limits` não está aplicada no Neon principal.
+- **Higiene do rate limiter:** commit `4c9a12a` limita o cleanup opportunístico a 500 registros expirados por transação para evitar DELETEs sem teto no banco compartilhado; validação de CI para esse commit ainda pendente.
 - **Banco principal:** Alembic foi observado em `0003_autoincrement_ids`; revisions `0004–0011` ainda requerem backup restaurável, preflight e aprovação específica da janela antes da escrita.
 - **Dashboard admin:** UI e API estão implementadas em código, mas a autenticação/MFA não está provisionada com credenciais de produção. `ADMIN_API_BASE_URL` do frontend precisa apontar para uma API isolada e validada; manter fail-closed enquanto ausente.
 - **Contato:** manter `VITE_CONTACT_ENABLED=false` até confirmar API `/ready`, persistência PostgreSQL, rate limiting e teste ponta a ponta sem dados reais.
