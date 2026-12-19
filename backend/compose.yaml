@@ -22,10 +22,6 @@ services:
       APP_ENV: production
       DATABASE_URL: ${PUBLIC_DATABASE_URL:?Configure PUBLIC_DATABASE_URL with portfolio_public}
       CORS_ORIGINS: ${CORS_ORIGINS:?Configure exact HTTPS CORS_ORIGINS}
-      RATE_LIMIT_STORAGE_URI: redis://:${REDIS_PASSWORD:?Configure REDIS_PASSWORD}@redis:6379/0
-    depends_on:
-      redis:
-        condition: service_healthy
     command:
       - uvicorn
       - app.main:app
@@ -82,84 +78,7 @@ services:
       - --port
       - "8001"
     depends_on:
-      redis:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:8001:8001"
-    networks:
-      - backend_services
-      - admin_ui_ingress
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=3)"
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-  admin-ui:
-    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
-    restart: unless-stopped
-    user: "101:101"
-    entrypoint: ["nginx"]
-    command: ["-g", "daemon off;"]
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    ports:
-      - "127.0.0.1:8082:8080"
-    volumes:
-      - ./admin-ui/index.html:/usr/share/nginx/html/index.html:ro
-      - ./admin-ui/app.js:/usr/share/nginx/html/app.js:ro
-      - ./admin-ui/styles.css:/usr/share/nginx/html/styles.css:ro
-      - ./admin-ui/config.js:/usr/share/nginx/html/config.js:ro
-      - ./admin-ui/nginx.conf:/etc/nginx/nginx.conf:ro
-    tmpfs:
-      - /tmp:rw,noexec,nosuid,size=64m,uid=101,gid=101,mode=0755
-      - /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0755
-    depends_on:
-      admin-api:
-        condition: service_healthy
-    networks:
-      - admin_ui_ingress
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - "wget -qO- http://127.0.0.1:8080/health >/dev/null"
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?Configure REDIS_PASSWORD in backend/.env}
-    command:
-      - sh
-      - -c
-      - 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
-    volumes:
-      - redis-data:/data
-    networks:
-      - backend_services
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG'
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  redis-data:
-
+    
 networks:
   proxy_ingress:
     ipam:
