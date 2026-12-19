@@ -11,12 +11,12 @@ const specialtyLabels = {
   "wireframe-topology": "Wireframe e topologia",
 };
 
-export default function ProjectGrid({ projects }) {
+export default function ProjectGrid({ projects, featured = false }) {
   return (
-    <div className="work-grid">
+    <div className={`work-grid${featured ? " work-grid--featured" : ""}`}>
       {projects.map((project) => (
         <Link
-          className="project-card"
+          className={`project-card${project.id === "tcc-etec" ? " project-card--tcc" : ""}`}
           key={project.id}
           to={`/work/${project.area}/${project.id}`}
         >
@@ -29,8 +29,20 @@ export default function ProjectGrid({ projects }) {
                 decoding="async"
               />
             ) : (
-              <div className={`project-card__placeholder project-card__placeholder--${project.id}`} aria-hidden="true">
-                {ptBRProjectContent[project.id]?.visualLabel || project.visualLabel}
+              <div
+                className={`project-card__placeholder project-card__placeholder--${project.id}${project.id === "tcc-etec" ? " project-card__placeholder--progress" : ""}`}
+                aria-hidden={project.id === "tcc-etec" ? undefined : "true"}
+              >
+                {project.id === "tcc-etec" ? (
+                  <>
+                    <span className="tcc-placeholder__eyebrow">TCC · NSA 2.0 + PORTAL CPS</span>
+                    <strong>Apresentação visual em desenvolvimento</strong>
+                    <p>Os protótipos e o processo de criação estão sendo organizados para documentar esta proposta acadêmica.</p>
+                    <span className="tcc-placeholder__status">PROPOSTA ACADÊMICA · PROTÓTIPOS EM DESENVOLVIMENTO</span>
+                  </>
+                ) : (
+                  ptBRProjectContent[project.id]?.visualLabel || project.visualLabel
+                )}
               </div>
             )}
           </div>

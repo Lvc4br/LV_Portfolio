@@ -12,12 +12,12 @@ const specialtyLabels = {
 };
 
 const disciplines = [
-  { id: "modelagem", number: "01", title: "Modelagem", text: "Construção de formas, proporções e detalhes de produtos e objetos.", projectIds: ["atem-mini-pro", "handheld-console", "colosseum"] },
-  { id: "materiais", number: "02", title: "Materiais", text: "Estudos de superfícies, aparência, reflexos e leitura visual dos materiais.", projectIds: ["atem-mini-pro", "coca-cola-bottle", "jewelry"] },
-  { id: "iluminacao", number: "03", title: "Iluminação", text: "Uso de luz, contraste e sombras para destacar forma, profundidade e atmosfera.", projectIds: ["coca-cola-bottle", "planetary-scene", "laser-study"] },
-  { id: "ambientes", number: "04", title: "Ambientes e composição", text: "Organização espacial, enquadramento e construção de cenas com intenção visual.", projectIds: ["planetary-scene", "colosseum", "laser-study"] },
-  { id: "procedural", number: "05", title: "Procedural 3D", text: "Demonstração de geração paramétrica de malhas por código. O laboratório mostra uma geometria toroidal deformada com parâmetros ajustáveis; não representa um projeto de Geometry Nodes no Blender.", projectIds: [] },
-  { id: "visualizacao", number: "06", title: "Visualização", text: "Apresentação de produtos e cenas por meio de câmeras, renderização e narrativa visual.", projectIds: ["atem-mini-pro", "handheld-console", "planetary-scene"] },
+  { id: "modelagem", title: "Modelagem", text: "Construção de formas, proporções e detalhes de produtos e objetos.", projectIds: ["atem-mini-pro", "handheld-console", "colosseum"] },
+  { id: "materiais", title: "Materiais", text: "Estudos de superfícies, aparência, reflexos e leitura visual dos materiais.", projectIds: ["atem-mini-pro", "coca-cola-bottle", "jewelry"] },
+  { id: "iluminacao", title: "Iluminação", text: "Uso de luz, contraste e sombras para destacar forma, profundidade e atmosfera.", projectIds: ["coca-cola-bottle", "planetary-scene", "laser-study"] },
+  { id: "ambientes", title: "Ambientes e composição", text: "Organização espacial, enquadramento e construção de cenas com intenção visual.", projectIds: ["planetary-scene", "colosseum", "laser-study"] },
+  { id: "procedural", title: "Procedural 3D", text: "Demonstração de geração paramétrica de malhas por código. O laboratório mostra uma geometria toroidal deformada com parâmetros ajustáveis; não representa um projeto de Geometry Nodes no Blender.", projectIds: [] },
+  { id: "visualizacao", title: "Visualização", text: "Apresentação de produtos e cenas por meio de câmeras, renderização e narrativa visual.", projectIds: ["atem-mini-pro", "handheld-console", "planetary-scene"] },
 ];
 
 export default function Gallery3D() {
@@ -55,7 +55,7 @@ export default function Gallery3D() {
             </div>
           </div>
           <nav className="discipline-index" aria-label="Navegar pelas áreas de 3D">
-            {disciplines.map((item) => <a key={item.id} href={`#${item.id}`}><span>{item.number}</span>{item.title}</a>)}
+            {disciplines.map((item) => <a key={item.id} href={`#${item.id}`}>{item.title}</a>)}
           </nav>
         </div>
       </section>
@@ -67,7 +67,7 @@ export default function Gallery3D() {
             return (
               <article className="discipline-card" id={item.id} key={item.id}>
                 <div className="discipline-card__intro">
-                  <span className="eyebrow">{item.number} / DISCIPLINA 3D</span>
+                  <span className="eyebrow">DISCIPLINA 3D</span>
                   <h2>{item.title}</h2>
                   <p>{item.text}</p>
                 </div>

@@ -688,6 +688,7 @@ public class A1 {
     visual: "visual--tool",
     caseStudy: [
       { title: "Objetivo", description: "Construir uma plataforma profissional para transformar desenhos, modelos e conhecimento técnico em projetos de engenharia, arquitetura, construção e criação digital." },
+      { title: "Origem conceitual", description: "A visão do Engineering Platform foi inspirada pelo FieldCraft, projeto anterior que explorou a ideia e os problemas de fluxos de trabalho para engenharia, CAD e BIM. O Engineering Platform desenvolve essa inspiração como uma iniciativa independente, com código, arquitetura, escopo e validações próprios; não é apresentado como continuação do código-fonte do FieldCraft." },
       { title: "Estado verificável", description: "O relatório consolidado de 14/12/2026 registra M3 como aceito, M4 em desenvolvimento e M5–M12 como capacidades parciais, experimentais ou contratuais. O CAD 2D já reúne geometria, snapping, histórico transacional, ferramentas de edição e viewport Qt, mas a validação do HEAD ainda está incompleta." },
       { title: "Arquitetura e decisões", description: "O projeto mantém tecnologias, kernel CAD, solver, formatos internos e stack como decisões em avaliação até que pesquisas, protótipos, licenças e validações sustentem uma escolha." },
       { title: "Limites atuais", description: "Ainda faltam build/CTest do HEAD, CI multiplataforma com logs e integração real de renderer, shell, STEP e persistência. Não declarar M4–M12 concluídos nem a plataforma pronta para uso profissional sem essas validações." }
