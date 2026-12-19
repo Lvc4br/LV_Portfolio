@@ -15,7 +15,7 @@ Em 18/12/2026, o proprietário autorizou a API administrativa isolada a ser aces
 - Database: `portfolio`
 - Schema: `public`
 - Last read-only verification: `alembic_version.version_num = 0003_autoincrement_ids`
-- Expected repository head after PR #277 is merged: `0011_postgres_rate_limits`
+- Repository head after PR #277 was merged on 2026-12-19: `0011_postgres_rate_limits`
 
 Do not substitute a development branch or another Neon project. Reconfirm the target and current revision immediately before any write operation.
 
@@ -32,7 +32,7 @@ Do not substitute a development branch or another Neon project. Reconfirm the ta
 | `0010_project_catalog_content` | Adds catalogue presentation/content fields to `projects`, backfills existing rows with safe empty/default values and creates area/status indexes | Adds nullable fields, then makes most required catalogue fields non-null. `video` and `code_sample` remain nullable. Review the backfill semantics and preserve a restorable backup before applying. |
 | `0011_postgres_rate_limits` | Creates `rate_limit_buckets` with atomic fixed-window counters, expiry index and least-privilege grants for `portfolio_public` and `portfolio_admin` | Stores HMAC-derived client identifiers, not raw IP addresses. Both runtime roles need SELECT/INSERT/UPDATE/DELETE for atomic increments and opportunistic expiry cleanup. No external Redis service or account is required. |
 
-Revisions 0004–0010 previously passed the ephemeral PostgreSQL CI upgrade, downgrade and reapply path. Revision 0011 is under review in PR #277; the final CI run must pass before it is considered validated. This evidence is CI-only and does not authorize production execution or replace a production backup and target preflight.
+Revisions 0004–0011 passed the repository's PostgreSQL CI upgrade, downgrade and reapply path before PR #277 was merged on 2026-12-19. This evidence is CI-only and does not authorize production execution or replace a production backup and target preflight.
 
 ## Mandatory preflight
 
