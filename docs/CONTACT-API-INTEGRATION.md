@@ -18,7 +18,7 @@ O formulário fica desabilitado por padrão. A variável `VITE_API_BASE_URL` ape
 
 **Não existe fallback para Getform nem envio automático a um terceiro provedor.** Isso evita compartilhamento inesperado e envios duplicados.
 
-**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas `VITE_CONTACT_ENABLED` não está habilitada. O formulário permanece desativado enquanto o runtime FastAPI não for validado e a inicialização de produção estiver bloqueada pela ausência de Redis compartilhado em `RATE_LIMIT_STORAGE_URI`.
+**Estado em 18/12/2026:** `VITE_API_BASE_URL` está configurada no deployment temporário da Vercel, mas `VITE_CONTACT_ENABLED` não está habilitada. O formulário permanece desativado enquanto o runtime FastAPI não for validado, a migration `0011_postgres_rate_limits` não estiver aplicada com autorização e a persistência no Neon não tiver sido testada.
 
 ## Privacidade
 
@@ -26,4 +26,4 @@ O formulário solicita ciência do Aviso de Privacidade e envia a versão aprese
 
 ## Estado operacional
 
-O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI não está validado devido à ausência de Redis compartilhado (`RATE_LIMIT_STORAGE_URI`). `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
+O cliente está implementado e coberto por testes automatizados. O frontend e a função pública têm deployment temporário na Vercel. O runtime FastAPI ainda não está validado; a proposta de rate limiting PostgreSQL está na PR #277 e sua migration ainda não foi aplicada. `VITE_CONTACT_ENABLED` deve permanecer ausente ou `false` até a integração ponta a ponta e a persistência no PostgreSQL serem aprovadas.
