@@ -10,8 +10,18 @@ async function startFixture({ missingScript = false, networkFailure = false, red
   const server = createServer((request, response) => {
     const origin = `http://${request.headers.host}`;
     const html = '<!doctype html><html><head><title>Smoke fixture</title><script type="module" src="/assets/index.js"></script><link rel="stylesheet" href="/assets/index.css"></head><body></body></html>';
-    if (request.url === "/") {
+    if (request.method === "OPTIONS" && request.url === "/api/v1/contact") {
+      response.writeHead(200, {
+        "access-control-allow-origin": request.headers.origin || origin,
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "Content-Type",
+      }).end();
+    } else if (request.url === "/") {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
+    } else if (request.url === "/health") {
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ status: "ok" }));
+    } else if (request.url === "/ready") {
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ status: "ready" }));
     } else if (request.url === "/assets/index.js") {
       if (networkFailure) {
         request.socket.destroy();

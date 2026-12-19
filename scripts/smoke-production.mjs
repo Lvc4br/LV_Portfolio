@@ -84,6 +84,35 @@ for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
 
 await request("/work/3d/__dynamic-catalog-fallback__");
 
+// Public API smoke: read-only checks only. Never POST a synthetic contact to production.
+const apiHealth = await request("/health");
+const healthPayload = await apiHealth.json().catch(() => null);
+if (healthPayload?.status !== "ok") failures.push("/health: unexpected JSON health payload");
+
+const apiReady = await request("/ready");
+const readyPayload = await apiReady.json().catch(() => null);
+if (readyPayload?.status !== "ready") failures.push("/ready: database readiness check did not return ready");
+
+try {
+  const origin = new URL(baseUrl).origin;
+  const cors = await fetch(new URL("/api/v1/contact", baseUrl), {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type",
+    },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const allowedOrigin = cors.headers.get("access-control-allow-origin");
+  const allowedMethods = cors.headers.get("access-control-allow-methods") || "";
+  const ok = cors.status === 200 && allowedOrigin === origin && allowedMethods.includes("POST");
+  checks.push({ path: "OPTIONS /api/v1/contact", status: cors.status, expectedStatus: 200, ok });
+  if (!ok) failures.push("OPTIONS /api/v1/contact: CORS preflight did not authorize the configured production origin");
+} catch (error) {
+  checks.push({ path: "OPTIONS /api/v1/contact", status: null, expectedStatus: 200, ok: false, error: error?.name || "Error" });
+  failures.push("OPTIONS /api/v1/contact: CORS preflight request failed");
+}
 
 const unknown = await request("/__production-smoke-route-that-must-not-exist__", 404);
 if (unknown.status !== 404) failures.push("unknown route should return HTTP 404");
