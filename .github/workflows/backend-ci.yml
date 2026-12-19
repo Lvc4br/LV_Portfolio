@@ -189,6 +189,7 @@ jobs:
       - name: Build backend container image
         run: docker build --tag lv-portfolio-api:ci .
 
+  # PostgreSQL is also the shared store for atomic rate-limit counters.
   postgres-integration:
     runs-on: ubuntu-latest
     services:
