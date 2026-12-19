@@ -15,7 +15,8 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 from fastapi.testclient import TestClient
 from app.main import app as public_app
 from app.admin_main import app as admin_app
-from app.rate_limit import limiter
+from app.db import SessionLocal
+from app import models
 
 client = TestClient(public_app)
 admin_client = TestClient(admin_app)
@@ -23,9 +24,10 @@ admin_client = TestClient(admin_app)
 
 @pytest.fixture(autouse=True)
 def reset_rate_limits_between_tests():
-    # Each test is an isolated request scenario; preserve production limits while
-    # preventing unrelated test cases from exhausting the shared in-memory bucket.
-    limiter.reset()
+    # Keep rate-limit state isolated between API tests.
+    with SessionLocal() as db:
+        db.query(models.RateLimitBucket).delete()
+        db.commit()
 
 
 class FakeStorage:
