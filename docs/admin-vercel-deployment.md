@@ -27,7 +27,7 @@ No projeto administrativo, definir diretamente no painel Vercel, sem copiar valo
 - `APP_ENV=production`
 - `DATABASE_URL`: URL direta da role `portfolio_admin` (não a role owner nem public).
 - `CORS_ORIGINS=https://luca-toniolo.vercel.app`
-- `RATE_LIMIT_STORAGE_URI`: URL `rediss://` de Redis compartilhado.
+- `RATE_LIMIT_STORAGE_URI`: URL `rediss://` de Redis compartilhado. O backend também aceita `REDIS_URL`, variável injetada pela integração Upstash para Vercel, como alias automático.
 - `ADMIN_USERNAME`: identificador não padrão.
 - `ADMIN_PASSWORD_HASH`: hash Argon2id da senha escolhida pelo proprietário.
 - `JWT_SECRET`: segredo aleatório exclusivo com pelo menos 32 caracteres.
@@ -43,7 +43,7 @@ OCI variables não são necessárias para a leitura/edição básica de contatos
 O procedimento de backup, validação em clone, execução e recuperação do schema está detalhado em [`neon-production-migration-runbook.md`](./neon-production-migration-runbook.md). A autorização da API pública não substitui a aprovação separada exigida pelo runbook para alterar o Neon de produção.
 
 1. O Neon principal foi verificado na revisão `0003_autoincrement_ids`; as migrations `0004–0010` necessárias ao modelo atual do backend administrativo ainda não foram aplicadas. Não executar migrations automaticamente no startup. Exigir backup verificável e plano de restore isolado, seguido de aprovação explícita para a janela de mudança.
-2. Não há Redis compartilhado provisionado. O runtime de produção deve falhar fechado até receber uma URL Redis segura.
+2. Não há Redis compartilhado provisionado. O runtime de produção deve falhar fechado até receber uma URL Redis segura. A integração Upstash para Vercel injeta `REDIS_URL`; o backend já aceita essa variável sem duplicar o segredo em `RATE_LIMIT_STORAGE_URI`.
 3. Não há hash de senha, JWT secret, chave Fernet, pepper nem credencial TOTP operacional provisionados para este projeto. Criar/configurar esses valores diretamente no ambiente de destino.
 4. O endpoint Vercel deve ser testado com OPTIONS/CORS, health/readiness, login sem MFA (rejeitado), login com MFA, replay TOTP, recovery code de uso único, expiração/revogação e isolamento da API pública.
 5. O upload GLB é desativado no modo Vercel; o modo OCI privado preserva o envio multipart. Para reativar no Vercel, implementar upload direto e restrito para OCI com URL assinada de curta duração e validação server-side de hash/tamanho antes da publicação.

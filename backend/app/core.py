@@ -1,5 +1,5 @@
 from cryptography.fernet import Fernet
-from pydantic import model_validator
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,9 +9,12 @@ class Settings(BaseSettings):
     migration_database_url: str | None = None
     migration_mode: bool = False
     cors_origins: str = "http://localhost:4173,http://localhost:5173"
-    rate_limit_storage_uri: str = "memory://"
+    rate_limit_storage_uri: str = Field(
+        default="memory://",
+        validation_alias=AliasChoices("RATE_LIMIT_STORAGE_URI", "REDIS_URL"),
+    )
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     @model_validator(mode="after")
     def validate_runtime_security(self):
