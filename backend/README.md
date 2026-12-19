@@ -138,7 +138,7 @@ Pré-requisitos ainda a provisionar/verificar:
 2. Diretório `/opt/luca-portfolio-backend`, arquivo `.env` privado com as variáveis acima e permissão `0600`.
 3. DNS do hostname da API apontando para a VM.
 4. Nginx com TLS válido usando `deploy/oci/nginx-api.conf.example`, hostname e paths de certificado reais.
-5. Firewall: SSH 22 restrito a IP administrativo; 80/443 conforme DNS/TLS; nunca expor 8000, 8001 ou 6379.
+5. Firewall: SSH 22 restrito a IP administrativo; 80/443 conforme DNS/TLS; nunca expor 8000 ou 8001.
 6. GitHub Environment `production` com proteção e secrets `OCI_SSH_HOST`, `OCI_SSH_USER`, `OCI_SSH_PRIVATE_KEY`, `OCI_KNOWN_HOSTS`.
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
