@@ -18,6 +18,10 @@ async function startFixture({ missingScript = false, networkFailure = false, red
       }).end();
     } else if (request.url === "/") {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
+    } else if (request.url === "/health") {
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ status: "ok" }));
+    } else if (request.url === "/ready") {
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ status: "ready" }));
     } else if (request.url === "/assets/index.js") {
       if (networkFailure) {
         request.socket.destroy();
