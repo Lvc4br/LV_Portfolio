@@ -128,6 +128,21 @@ def test_health_and_readiness():
     assert admin_client.get("/ready").status_code == 200
 
 
+def test_readiness_reuses_the_checked_out_session_connection(monkeypatch):
+    real_inspect = public_main.inspect
+    inspected = []
+
+    def inspect_connection(bind):
+        inspected.append(bind)
+        assert bind.__class__.__name__ == "Connection"
+        return real_inspect(bind)
+
+    monkeypatch.setattr(public_main, "inspect", inspect_connection)
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert len(inspected) == 1
+
+
 def test_readiness_rejects_incomplete_database_schema(monkeypatch):
     real_inspect = public_main.inspect
 
