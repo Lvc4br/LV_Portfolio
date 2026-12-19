@@ -361,6 +361,15 @@ export default function ProjectDetail({ area }) {
                     <h3>{group.title}</h3>
                     <strong>{group.count}</strong>
                     <p>{group.description}</p>
+                    {group.observations?.length > 0 && (
+                      <ul>
+                        {group.observations.map((observation) => (
+                          <li key={observation.title}>
+                            <strong>{observation.title}:</strong> {observation.description}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </section>
                 ))}
               </div>

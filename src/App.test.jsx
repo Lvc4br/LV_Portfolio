@@ -96,7 +96,7 @@ describe("portfolio navigation", () => {
     ["/work/code/engineering-platform", "Engineering Platform", "Marcos de engenharia", "M3"],
     ["/work/code/collaboration-platform", "Collaboration Platform", "Fundação de colaboração", "Protocolo"],
     ["/work/code/ged-engineering-documents", "GED — Gerenciador de Engenharia e Documentos", "Arquitetura proposta", "Explorer"],
-    ["/work/code/diagnostics", "Diagnostics", "Arquitetura conceitual", "Runtime / SDK"],
+    ["/work/code/diagnostics", "Diagnostics — Observabilidade técnica passiva", "Arquitetura conceitual", "Runtime / SDK"],
     ["/work/code/universal-cicd", "Universal CI/CD", "Pipeline de automação", "Relatório JSON"],
   ])("shows an evidence-labeled architecture diagram for %s", async (path, project, heading, node) => {
     await renderAppAt(path);

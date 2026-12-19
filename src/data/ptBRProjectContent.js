@@ -287,15 +287,15 @@ export const ptBRProjectContent = {
       { title: "Próximo passo", description: "O próximo passo documentado é um MVP vertical com shell Tauri, interface Explorer, sidecar Python, SQLite, indexação de pastas, leitura CSV/PDF e relatório de divergências usando a amostra AB20A." }
     ]
   },
-  diagnostics: {
-    title: "Diagnostics",
-    description: "Conceito de observabilidade técnica passiva para registrar eventos, rastrear falhas e preservar evidências. Runtime, Supervisor e Manager ainda não foram implementados.",
-    visualLabel: "Observability · Arquitetura conceitual",
+  "diagnostics": {
+    title: "Diagnostics — Observabilidade técnica passiva",
+    description: "Conceito de um sistema independente para registrar eventos autorizados, preservar evidências e apoiar a investigação de falhas sem controlar ou modificar a aplicação monitorada.",
+    visualLabel: "Arquitetura conceitual · Em planejamento",
     caseStudy: [
-      { title: "Objetivo", description: "Criar uma camada independente de diagnóstico técnico que registre evidências autorizadas e ajude a reconstruir tarefas, operações, dependências, falhas e recuperação." },
-      { title: "Componentes propostos", description: "A arquitetura conceitual separa Runtime/SDK incorporável, Supervisor independente e Manager para consulta e gestão de evidências." },
-      { title: "Estado atual", description: "A fundação documental e a arquitetura conceitual estão em evolução. Runtime, Supervisor e Manager ainda não foram implementados." },
-      { title: "Direção técnica", description: "O Runtime está previsto em C e C++ com ABI C pública e meta de até 10 MB, ainda sujeita a builds, medições e avaliação da toolchain." }
+      { title: "Objetivo", description: "Investigar uma arquitetura de observabilidade técnica passiva que ajude a reconstruir operações, dependências, falhas e processos de recuperação, sem assumir o controle da aplicação hospedeira." },
+      { title: "Arquitetura proposta", description: "A documentação descreve três componentes planejados: Runtime, uma biblioteca incorporada à aplicação para coleta seletiva e persistência local; Supervisor, um processo independente para receber eventos e manter uma cópia íntegra; e Manager, uma central futura para administração e investigação técnica." },
+      { title: "Privacidade e limites", description: "O conceito prevê funcionamento local e offline-capable, sem telemetria para terceiros e com coleta seletiva, sanitização e limites explícitos. Não propõe captura indiscriminada de teclas, cliques, tela, credenciais ou conteúdo de engenharia." },
+      { title: "Estado verificável", description: "O repositório está na fase de documentação e definição arquitetural. Runtime, Supervisor e Manager ainda não foram implementados; linguagem, toolchain, compatibilidade, tamanho e desempenho permanecem sujeitos a protótipos e medições reproduzíveis." }
     ]
   },
   "estufa-inteligente": {
