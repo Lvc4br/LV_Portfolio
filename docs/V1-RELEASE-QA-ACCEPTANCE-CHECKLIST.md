@@ -264,3 +264,35 @@ This checklist does not authorize production migrations, cloud provisioning, pai
 - Neon main remains at `0003_autoincrement_ids`. The manual snapshot `snap-odd-king-b6zjnrbq` is dated 30/11/2026; snapshot creation failed because the service snapshot limit was reached. No restore rehearsal or production migration was performed.
 - The separate Vercel Admin API project has aliases, no SSO/password deployment protection, and lacks the required admin username/hash, JWT secret, Fernet key and recovery pepper. `APP_ENV=production` and `ADMIN_MFA_REQUIRED=true` should cause `AdminSettings` to reject startup. Do not provision credentials there; private-only deployment policy is documented in PR #285.
 - The exact production frontend deployment is READY, but no browser/device acceptance or current HTTP smoke evidence has been recorded for that SHA. CI success does not replace those checks.
+
+
+## 11. Follow-up verification — 19/12/2026
+
+- Main SHA: `ac92c6fbf0e5a6be9766b81193c7fd7b970f53c0`. GitHub Actions CI run `50509047334` and GitHub Pages run `50509047271` completed successfully on this exact SHA. Vercel Production frontend deployment `dpl_7fD9iH7yEt9j9hzq1fwmjhvoC1Fb` is READY for this SHA; the Admin API deployment `dpl_49aXPtbwt9kR78X44THHcKMFFP6r` is also READY at build/deploy level only.
+- Neon main branch `br-still-queen-b6c41rus` is currently `ready`; read-only SQL on 19/12/2026 confirms Alembic `0003_autoincrement_ids`, four public tables, and absence of `rate_limit_buckets`, `admin_sessions`, and `admin_mfa_credentials`.
+- A branch named `pre-admin-migrations-backup` (`br-old-tree-b6nf98zp`) and a child branch named `restore-validation-2026-12-19` (`br-orange-thunder-b6qu4uvd`) exist. Read-only inspection of the child branch returns the same revision and four-table schema as main. This proves the branch is queryable and schema-consistent; it does **not** prove a snapshot restore, point-in-time recovery, or tested restore procedure. The only listed manual snapshot remains dated 30/11/2026.
+- A 30-minute Vercel runtime-log query for the latest Admin API deployment returned no logs. This is absence of observed requests/log entries, not proof of a healthy runtime. Direct HTTP checks of the public frontend and Admin API health/readiness endpoints remain inaccessible to the available inspection channel.
+- The Admin API deployment still has public Vercel aliases and lacks required admin secrets; do not use it or provision credentials there. The private-only deployment policy remains in force. No protection settings or aliases were changed.
+- Migrations `0004–0011` remain unapplied. The migration helper splits SQL on semicolons and therefore is not safe for directly replaying migration scripts containing PostgreSQL `DO $$` blocks; no ad-hoc SQL translation or production DDL was attempted. No production migration, snapshot deletion, restore finalization, or paid infrastructure change was performed.
+- The frontend form remains disabled (`VITE_CONTACT_ENABLED=false`). Do not enable it until public API health/readiness, CORS, PostgreSQL persistence, and rate limiting are verified end-to-end.
+- Release status remains **NOT ACCEPTED**: deployment and CI are current, but production HTTP/browser acceptance, public API runtime, safe recovery rehearsal, private Admin hosting/MFA, and required operational checks are still open. The GLB/OCI/animation extras are not blockers for the essential public portfolio release; remove or clearly defer claims/features that imply unavailable operational capabilities.
+
+
+## 12. Isolated restore rehearsal and PR deployment — 19/12/2026
+
+- The Vercel preview deployment for PR #287, `dpl_B5KTkiauERod9HULqKr2NuEtJM4N`, completed successfully with state `READY`; GitHub CI run `50509441287` also completed with `success`. This is a documentation preview, not a production application release.
+- Neon snapshot `snap-odd-king-b6zjnrbq` (`pre-cutover-0004-0009-2026-11-30`, created 30/11/2026) was restored into a new isolated branch `restore-rehearsal-2026-12-19` (`br-royal-bird-b6sxreen`) with `finalize=false`. The restore operation returned `restore_status=restored`; the restored branch is separate from main and was not finalized over production.
+- Read-only SQL against the restored branch successfully connected to database `portfolio`, PostgreSQL 16.16, and confirmed Alembic revision `0003_autoincrement_ids` plus the four expected public tables: `alembic_version`, `contact_messages`, `model_assets`, and `projects`.
+- This proves the 30/11 snapshot can be restored and queried in isolation. It does **not** prove freshness relative to 19/12 production data, recovery of writes after 30/11, or an acceptable RPO/RTO. The snapshot is stale for a current production cutover; do not use it as the sole production rollback point.
+- Production main remains untouched: no DDL, migration, branch finalization, secret change, or snapshot deletion was performed. Migrations `0004–0011` remain pending.
+- The public API HTTP health/readiness and contact-persistence tests remain BLOCKED because the available HTTP inspection channel cannot reach the Vercel routes. No form submission was made; `VITE_CONTACT_ENABLED=false` remains required until API runtime, CORS, PostgreSQL and rate limiting pass.
+- Admin API remains BLOCKED: its Vercel aliases are public, private hosting is not established, and required credentials/MFA provisioning are absent. No admin secrets were added and no public exposure was enabled.
+- Release status remains **NOT ACCEPTED**. The isolated restore rehearsal closes only the narrow question of whether the existing snapshot is restorable; it does not satisfy current backup freshness or the remaining backend/admin gates.
+
+
+## 13. Schema rehearsal on the restored branch — 19/12/2026
+
+- On the isolated restored branch `br-royal-bird-b6sxreen` only, the SQL DDL represented by migrations 0004 through 0011 was replayed in ordered, per-migration transactions. All statements completed without SQL errors.
+- Post-rehearsal inspection confirmed 10 public tables and the expected additions: model metadata columns, model asset versions, admin sessions/audit, audit entity references, MFA credential/recovery tables, project catalogue fields, and PostgreSQL rate-limit buckets.
+- This was a schema-equivalence rehearsal, not an Alembic-managed upgrade: the restored branch's `alembic_version` remains `0003_autoincrement_ids`. The official migration chain and Alembic revision bookkeeping still require execution and validation through the backend's Alembic runner. Do not mistake this isolated rehearsal for a production migration or mark main as upgraded.
+- The restored branch remains isolated. No SQL was executed against main, no production data was changed, and no restore finalization occurred.
