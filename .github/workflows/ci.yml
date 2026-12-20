@@ -81,13 +81,13 @@ jobs:
         env:
           VERCEL: "1"
 
-      - name: Verify Vercel admin dashboard output
+      - name: Verify private admin dashboard is excluded from Vercel
         run: |
-          test -f dist/admin/index.html
-          test -f dist/admin/app.js
-          test -f dist/admin/styles.css
-          grep -Fq 'window.LV_ADMIN_API_BASE_URL = "";' dist/admin/config.js
-          grep -Fq 'window.LV_ADMIN_UPLOAD_ENABLED = false;' dist/admin/config.js
+          test ! -e dist/admin
+          if grep -R -E 'LV_ADMIN_API_BASE_URL|LV_ADMIN_UPLOAD_ENABLED' dist; then
+            echo "Private admin configuration leaked into the public Vercel output."
+            exit 1
+          fi
 
       - name: Verify GitHub Pages subpath build
         run: |
