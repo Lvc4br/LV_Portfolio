@@ -9,6 +9,8 @@ import uuid
 from typing import Any
 from urllib.parse import quote
 from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, text, update
@@ -999,3 +1001,11 @@ def activate_model_version(
             except Exception:
                 logger.exception("Failed to remove uncommitted public model object (asset_id=%s, version_id=%s)", asset_id, version_id)
         raise HTTPException(502, "Não foi possível publicar a versão do modelo")
+
+
+# The Vercel admin project is SSO-protected as a whole. Serving the dashboard
+# from this same FastAPI origin keeps UI and authenticated API requests same-origin.
+# Public portfolio deployments use a different project/root and never import this app.
+_admin_ui_dir = Path(__file__).resolve().parent.parent / "admin-ui"
+if _admin_ui_dir.is_dir():
+    app.mount("/admin", StaticFiles(directory=str(_admin_ui_dir), html=True), name="private-admin-ui")
