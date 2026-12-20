@@ -78,10 +78,6 @@
   ],
   "rewrites": [
     {
-      "source": "/admin",
-      "destination": "/admin/index.html"
-    },
-    {
       "source": "/health",
       "destination": "/api/index.py"
     },
