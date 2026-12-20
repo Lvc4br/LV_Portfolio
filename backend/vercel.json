@@ -2,7 +2,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "admin-ui/**"
+      "includeFiles": "app/admin_ui/**"
     }
   }
 }
