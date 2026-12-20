@@ -12,16 +12,17 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 
 Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
-## Neon — estado live verificado em 18/12/2026
+## Neon — estado live verificado em 20/12/2026
 
 - Projeto: `restless-pond-53230465`
 - Database: `portfolio`
 - Branch principal: `main` (`br-still-queen-b6c41rus`), estado `ready`; PostgreSQL 16.16, região São Paulo.
-- Conexão SQL somente leitura confirmou `alembic_version = 0003_autoincrement_ids` em 18/12/2026.
-- A branch auxiliar `portfolio-recovery-inspection` (`br-fancy-cloud-b6vepc08`) também está `ready`; sua existência não significa que migrations tenham sido aplicadas nela.
-- Migrations `0004` a `0010` existem no repositório e passaram por validações isoladas de CI, mas **não estão aplicadas na branch principal**. Não executar `alembic upgrade head` no banco persistente sem backup restaurável, ensaio de recuperação, revisão de grants e aprovação explícita para o alvo e as versões.
+- Consulta SQL somente leitura em 20/12/2026 confirmou `alembic_version = 0011_postgres_rate_limits` na branch principal `main`.
+- A inspeção de catálogo confirmou as colunas expandidas de `projects`, incluindo `number`, `area`, `case_study` e os demais campos do contrato público.
+- As migrations encadeadas `0004` a `0011` estão aplicadas na branch principal. A consulta foi feita em modo somente leitura; não executar novas migrations sem backup restaurável, ensaio de recuperação, revisão de grants e autorização explícita para alvo e versões.
+- A role `portfolio_public` conseguiu executar consultas de leitura no catálogo de projetos/modelos; os grants de contato permitem INSERT e leitura apenas da coluna `id`, sem acesso às tabelas de sessão administrativa.
 
-A inspeção de metadados de 13/12 registrou estado arquivado/suspenso, mas essa informação foi superada pela verificação live de 18/12: a branch principal está pronta e a consulta SQL foi bem-sucedida. A revisão confirmada continua sendo `0003_autoincrement_ids`; as migrations `0004_model_asset_metadata` a `0010_project_catalog_content` permanecem pendentes no Neon principal.
+O estado anterior `0003_autoincrement_ids`, registrado em 18/12, foi superado pela verificação live de 20/12. O erro de runtime anterior (`projects.number` ausente) pertence a um deployment anterior à aplicação da revisão `0011`; a consulta de erros da Vercel na última hora não encontrou novos grupos. O teste HTTP externo ponta a ponta ainda precisa ser concluído.
 
 Roles:
 - `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
@@ -106,7 +107,7 @@ API privada (somente via painel/túnel SSH; Bearer obrigatório nas operações 
 
 ## Armazenamento de modelos 3D
 
-Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004`–`0010` estão no repositório e passaram pelas validações isoladas de CI SQLite/PostgreSQL, mas ainda não foram aplicadas ao Neon principal. A validação automatizada não substitui backup recuperável, ensaio de restauração, revisão de privilégios e autorização explícita antes de qualquer execução no banco persistente.
+Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004`–`0011` estão aplicadas na branch principal, conforme consulta live de 20/12/2026. O provisionamento de OCI Object Storage (buckets, Dynamic Group, IAM policy, CORS e CDN) continua pendente.
 
 O adapter OCI usa Instance Principals e UploadManager. O fluxo de upload administrativo está implementado:
 1. Criar metadados em `POST /api/v1/admin/models` (estado inicial `pending`).
@@ -119,7 +120,7 @@ O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de
 
 Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
-Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. Nenhuma migration 0004–0010 foi aplicada ao Neon principal. A migration 0009 concede à role portfolio_admin somente SELECT/INSERT/UPDATE nas tabelas MFA e sequences necessárias, e revoga acesso de PUBLIC/portfolio_public.
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. As migrations 0004–0011 estão aplicadas no Neon principal; a migration 0009 concede à role `portfolio_admin` somente os privilégios necessários nas tabelas MFA e sequences, revogando acesso de `PUBLIC`/`portfolio_public`.
 
 ## Testes
 
@@ -143,7 +144,7 @@ Pré-requisitos ainda a provisionar/verificar:
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Depois do deploy, testar HTTPS externamente, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` já está configurada no deployment temporário da Vercel, mas a API ainda não foi validada como saudável porque a migration `0011_postgres_rate_limits` ainda não foi aplicada no Neon principal. O formulário pode aparecer habilitado; não usar para contatos reais até validar `/health`, `/ready` e a persistência no PostgreSQL. Não há fallback ativo para Getform.
+Depois do deploy privado, testar HTTPS da API pública, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` e `VITE_CONTACT_ENABLED=true` estão configuradas na vitrine. A branch principal do Neon está na revisão `0011_postgres_rate_limits`; consultas somente leitura com `portfolio_public` confirmaram o contrato de catálogo e os grants mínimos. O erro `projects.number` visto em deployments anteriores não voltou a aparecer na consulta de erros da última hora. Ainda falta smoke test HTTP externo e teste controlado do formulário com confirmação de persistência antes de declarar o fluxo ponta a ponta concluído. Não há fallback ativo para Getform.
 
 ## Segurança e limitações conhecidas
 
