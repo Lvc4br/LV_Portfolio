@@ -32,7 +32,7 @@ def main() -> int:
         "ADMIN_MFA_REQUIRED": "true",
         "ADMIN_MFA_ENCRYPTION_KEY": Fernet.generate_key().decode("ascii"),
         "ADMIN_MFA_RECOVERY_PEPPER": secrets.token_urlsafe(48),
-        "CORS_ORIGINS": "https://luca-toniolo.vercel.app",
+        "CORS_ORIGINS": "https://luca-toniolo-admin-api.vercel.app",
     }
 
     output = Path(".env.admin.generated")
