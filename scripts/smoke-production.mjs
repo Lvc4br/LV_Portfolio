@@ -84,6 +84,11 @@ for (const alias of ["/3d", "/programacao", "/work/ux-ui"]) {
 
 await request("/work/3d/__dynamic-catalog-fallback__");
 
+// The public Vercel deployment must never publish the private dashboard or its assets.
+for (const privatePath of ["/admin", "/admin/", "/admin/index.html", "/admin/app.js", "/admin/styles.css", "/admin/config.js"]) {
+  await request(privatePath, 404);
+}
+
 // Public API smoke: read-only checks only. Never POST a synthetic contact to production.
 const apiHealth = await request("/health");
 const healthPayload = await apiHealth.json().catch(() => null);
