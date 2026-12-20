@@ -38,7 +38,7 @@ async function startFixture({ missingScript = false, networkFailure = false, red
       response.writeHead(200, { "content-type": "text/plain" }).end(`User-agent: *\\nAllow: /\\nSitemap: ${origin}/sitemap.xml\\n`);
     } else if (request.url === "/sitemap.xml") {
       response.writeHead(200, { "content-type": "application/xml" }).end(`<?xml version="1.0"?><urlset><url><loc>${origin}/</loc></url><url><loc>${origin}/work</loc></url></urlset>`);
-    } else if (request.url === "/__production-smoke-route-that-must-not-exist__") {
+    } else if (["/admin", "/admin/", "/admin/index.html", "/admin/app.js", "/admin/styles.css", "/admin/config.js", "/__production-smoke-route-that-must-not-exist__"].includes(request.url)) {
       response.writeHead(404).end("Not found");
     } else if (request.url?.startsWith("/")) {
       response.writeHead(200, { "content-type": "text/html" }).end(html);
@@ -71,14 +71,15 @@ async function runSmoke(baseUrl) {
 }
 
 describe("production HTTP smoke regression", () => {
-  it("accepts a healthy site, assets, sitemap, aliases and intentional 404", async () => {
+  it("accepts a healthy site, assets, sitemap, aliases, private admin exclusion and intentional 404", async () => {
     const { server, baseUrl } = await startFixture();
     try {
       const result = await runSmoke(baseUrl);
       expect(result.code, result.stderr).toBe(0);
       const report = JSON.parse(result.stdout);
       expect(report.failed).toBe(0);
-      expect(report.totalChecks).toBeGreaterThanOrEqual(10);
+      expect(report.totalChecks).toBeGreaterThanOrEqual(16);
+      expect(report.checks.filter((check) => check.path.startsWith("/admin")).every((check) => check.expectedStatus === 404 && check.ok)).toBe(true);
       expect(report.checks.some((check) => check.path.startsWith("/models/inbox/"))).toBe(false);
       expect(report.checks.some((check) => check.expectedStatus === 404 && check.ok)).toBe(true);
     } finally {
