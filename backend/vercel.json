@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/index.py": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "admin-ui/**"
     }
   },
   "rewrites": [
@@ -11,6 +12,14 @@
     },
     {
       "source": "/ready",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/admin/:path*",
       "destination": "/api/index.py"
     },
     {
