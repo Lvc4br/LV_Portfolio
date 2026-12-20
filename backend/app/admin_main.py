@@ -1014,6 +1014,14 @@ def admin_home():
 # The Vercel admin project is SSO-protected as a whole. Serving the dashboard
 # from this same FastAPI origin keeps UI and authenticated API requests same-origin.
 # Public portfolio deployments use a different project/root and never import this app.
-_admin_ui_dir = Path(__file__).resolve().parent.parent / "admin-ui"
-if _admin_ui_dir.is_dir():
+# Keep the private UI inside the Python package so Vercel's function bundler
+# always includes it. Retain the legacy path as a local-development fallback.
+_admin_ui_candidates = (
+    Path(__file__).resolve().parent / "admin_ui",
+    Path(__file__).resolve().parent.parent / "admin-ui",
+)
+_admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candidate.is_dir()), None)
+if _admin_ui_dir is None:
+    logger.error("Private admin UI assets are missing from the deployment bundle")
+else:
     app.mount("/admin", StaticFiles(directory=str(_admin_ui_dir), html=True), name="private-admin-ui")
