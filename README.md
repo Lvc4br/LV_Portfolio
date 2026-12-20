@@ -25,7 +25,7 @@ GitHub Pages permanece como fluxo alternativo legado, não como endereço oficia
 
 ## Arquitetura
 
-A aplicação pública segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI está versionada e possui um deployment temporário na Vercel em estado `Ready`; isso comprova o build/deploy, não a saúde do runtime nem a integração ponta a ponta com o frontend.
+A aplicação pública segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI está versionada. O deployment do frontend Vercel associado ao commit `ee39d25` está `READY`; a API administrativa residual da Vercel permanece protegida por SSO e não hospeda a interface do dashboard. O estado `READY` comprova build/deploy, não a saúde do runtime nem a integração ponta a ponta com o frontend.
 
 ```mermaid
 flowchart TD
@@ -155,7 +155,7 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
-Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 19/12/2026, `VITE_API_BASE_URL` está configurada no projeto frontend da Vercel, mas o runtime da API ainda não foi validado como saudável. `VITE_CONTACT_ENABLED=false` mantém o formulário desativado; o rate limiting compartilhado via PostgreSQL depende de migrations ainda não aplicadas no banco principal. O envio real não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
+Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao bundle do navegador. O formulário não usa Getform: ele foi preparado para a API própria. Em 20/12/2026, o schema Neon da branch principal foi verificado em modo somente leitura na revisão Alembic `0011_postgres_rate_limits`. O deployment público da API e o fluxo de contato ainda não passaram por smoke HTTP ponta a ponta; `VITE_CONTACT_ENABLED=false` mantém o formulário desativado. O envio real não deve ser considerado operacional. Consulte [integração frontend/API](docs/frontend-public-api-integration.md). Para detalhes do tracker, veja [Nexo Analytics](https://github.com/Lvc4br/nexo-analytics).
 
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
