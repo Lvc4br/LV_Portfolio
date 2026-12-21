@@ -23,7 +23,7 @@ from . import models, schemas
 from .auth import current_admin, create_token, verify_admin, token_payload, oauth2
 from .rate_limit import rate_limit
 from .admin_core import admin_settings
-from .mfa import decrypt_totp_secret, verify_totp, recovery_code_digest
+from .mfa import (decrypt_totp_secret, verify_totp, recovery_code_digest, encrypt_totp_secret, generate_totp_secret, generate_recovery_codes, provisioning_uri)
 
 
 def make_slug(value: str) -> str:
@@ -82,6 +82,101 @@ def readiness(db: Session = Depends(get_db)):
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable")
     return {"status": "ready"}
+
+
+@app.post("/api/v1/admin/mfa/enroll")
+def enroll_admin_mfa(
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-mfa-enroll", 3, 3600)),
+):
+    """Create one pending TOTP enrollment, only after password proof and only once."""
+    if not verify_admin(username, password):
+        raise HTTPException(401, "Credenciais inválidas")
+    if username != admin_settings.admin_username:
+        raise HTTPException(403, "Administrador não autorizado")
+    existing = db.query(models.AdminMfaCredential).filter_by(admin_subject=username).first()
+    if existing:
+        raise HTTPException(409, "Já existe um cadastro MFA. Use o procedimento de recuperação.")
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+    secret = generate_totp_secret()
+    recovery_codes = generate_recovery_codes()
+    credential = models.AdminMfaCredential(
+        admin_subject=username,
+        encrypted_secret=encrypt_totp_secret(secret, admin_settings.admin_mfa_encryption_key),
+        enabled=False,
+        last_totp_step=None,
+        created_at=now,
+        enabled_at=None,
+        updated_at=now,
+    )
+    db.add(credential)
+    try:
+        db.flush()
+        for code in recovery_codes:
+            db.add(models.AdminMfaRecoveryCode(
+                credential_id=credential.id,
+                code_digest=recovery_code_digest(code, admin_settings.admin_mfa_recovery_pepper),
+                created_at=now,
+                consumed_at=None,
+            ))
+        db.add(models.AdminAuditEvent(
+            event_type="admin.mfa.enroll.start",
+            admin_subject=username,
+            session_id=None,
+            outcome="success",
+            created_at=now,
+        ))
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "O cadastro MFA já foi iniciado. Não é possível gerar outro automaticamente.")
+    return {
+        "administrator": username,
+        "secret": secret,
+        "provisioning_uri": provisioning_uri(secret, username),
+        "recovery_codes": recovery_codes,
+        "message": "Adicione a chave no Google Authenticator e confirme com o código atual. Guarde os códigos de recuperação offline.",
+    }
+
+
+@app.post("/api/v1/admin/mfa/activate")
+def activate_admin_mfa(
+    username: str = Form(...),
+    password: str = Form(...),
+    totp_code: str = Form(...),
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-mfa-activate", 5, 300)),
+):
+    """Activate pending MFA only after fresh proof from the authenticator app."""
+    if not verify_admin(username, password) or username != admin_settings.admin_username:
+        raise HTTPException(401, "Credenciais inválidas")
+    credential = db.query(models.AdminMfaCredential).filter_by(admin_subject=username).first()
+    if credential is None or credential.enabled:
+        raise HTTPException(409, "Não existe cadastro MFA pendente para ativar.")
+    secret = decrypt_totp_secret(credential.encrypted_secret, admin_settings.admin_mfa_encryption_key)
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+    accepted_step = verify_totp(secret, totp_code, now=int(now.timestamp()))
+    if accepted_step is None:
+        raise HTTPException(401, "Código autenticador inválido.")
+    result = db.execute(
+        update(models.AdminMfaCredential)
+        .where(models.AdminMfaCredential.id == credential.id, models.AdminMfaCredential.enabled.is_(False))
+        .values(enabled=True, enabled_at=now, last_totp_step=accepted_step, updated_at=now)
+    )
+    if result.rowcount != 1:
+        db.rollback()
+        raise HTTPException(409, "O cadastro MFA já foi ativado.")
+    db.add(models.AdminAuditEvent(
+        event_type="admin.mfa.activate",
+        admin_subject=username,
+        session_id=None,
+        outcome="success",
+        created_at=now,
+    ))
+    db.commit()
+    return {"status": "enabled", "message": "Google Authenticator ativado. O login agora exige senha e código MFA."}
 
 
 @app.post("/api/v1/admin/token")
