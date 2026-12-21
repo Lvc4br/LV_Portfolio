@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "app/admin_main.py": {
+    "api/index.py": {
       "maxDuration": 60,
       "includeFiles": "admin-ui/**"
     }
