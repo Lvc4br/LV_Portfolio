@@ -29,6 +29,23 @@ function showToast(message, isError = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 4200);
 }
+function formatApiError(detail, fallback) {
+  if (Array.isArray(detail)) {
+    const fields = { username: "usuário administrativo", password: "senha", totp_code: "código autenticador" };
+    const messages = detail.map((item) => {
+      if (!item || typeof item !== "object") return String(item);
+      const location = Array.isArray(item.loc) ? item.loc.at(-1) : "";
+      const field = fields[location] || location;
+      const message = String(item.msg || "valor inválido").replace(/^Field required$/i, "campo obrigatório");
+      return field ? `${field}: ${message}` : message;
+    });
+    return [...new Set(messages)].join("; ") || fallback;
+  }
+  if (detail && typeof detail === "object") {
+    return String(detail.message || detail.msg || fallback);
+  }
+  return typeof detail === "string" && detail.trim() ? detail : fallback;
+}
 function setStatus(message, isError = false) {
   const node = $("#app-status");
   node.textContent = message;
@@ -74,7 +91,7 @@ async function api(path, options = {}) {
   }
   if (!response.ok) {
     const detail = data && typeof data === "object" ? data.detail : null;
-    throw new Error(detail || `Falha HTTP ${response.status}`);
+    throw new Error(formatApiError(detail, `Falha HTTP ${response.status}`));
   }
   return data;
 }
@@ -380,7 +397,7 @@ $("#start-mfa-enrollment").addEventListener("click", async () => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Não foi possível iniciar o cadastro MFA.");
+    if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível iniciar o cadastro MFA."));
     $("#mfa-secret").textContent = data.secret;
     $("#mfa-recovery-codes").textContent = (data.recovery_codes || []).join("\\n");
     $("#mfa-enroll-result").hidden = false;
@@ -418,7 +435,7 @@ $("#activate-mfa-form").addEventListener("submit", async (event) => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Não foi possível ativar o MFA.");
+    if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível ativar o MFA."));
     $("#mfa-enrollment").open = false;
     $("#mfa-enroll-result").hidden = true;
     $("#mfa-enrollment").querySelector("summary").textContent = "Google Authenticator configurado";
@@ -454,7 +471,7 @@ $("#login-form").addEventListener("submit", async (event) => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.access_token) throw new Error(data.detail || "Não foi possível autenticar. Confira usuário, senha e segundo fator.");
+    if (!response.ok || !data.access_token) throw new Error(formatApiError(data.detail, "Não foi possível autenticar. Confira usuário, senha e segundo fator."));
     accessToken = data.access_token;
     showDashboard();
   } catch (error) {
