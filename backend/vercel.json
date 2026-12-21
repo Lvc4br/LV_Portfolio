@@ -1,17 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
+    "app/admin_main.py": {
       "maxDuration": 60,
       "includeFiles": "admin-ui/**"
     }
-  },
-  "rewrites": [
-    { "source": "/health", "destination": "/api/index.py" },
-    { "source": "/ready", "destination": "/api/index.py" },
-    { "source": "/api", "destination": "/api/index.py" },
-    { "source": "/api/:path*", "destination": "/api/index.py" },
-    { "source": "/admin", "destination": "/api/index.py" },
-    { "source": "/admin/:path*", "destination": "/api/index.py" }
-  ]
+  }
 }
