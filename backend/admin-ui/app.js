@@ -332,6 +332,77 @@ $("#factor-type").addEventListener("change", () => {
   $("#factor-code").inputMode = isTotp ? "numeric" : "text";
   $("#factor-code").autocomplete = isTotp ? "one-time-code" : "off";
 });
+$("#start-mfa-enrollment").addEventListener("click", async () => {
+  const errorNode = $("#mfa-enroll-error");
+  const button = $("#start-mfa-enrollment");
+  errorNode.hidden = true;
+  button.disabled = true;
+  try {
+    if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
+    const form = new URLSearchParams({
+      username: $("#username").value.trim(),
+      password: $("#password").value
+    });
+    const response = await fetch(`${adminApiBaseUrl}/api/v1/admin/mfa/enroll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      cache: "no-store",
+      credentials: "omit"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Não foi possível iniciar o cadastro MFA.");
+    $("#mfa-secret").textContent = data.secret;
+    $("#mfa-recovery-codes").textContent = (data.recovery_codes || []).join("\\n");
+    $("#mfa-enroll-result").hidden = false;
+    button.hidden = true;
+  } catch (error) {
+    errorNode.textContent = error.message;
+    errorNode.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+});
+$("#copy-mfa-secret").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#mfa-secret").textContent); showToast("Chave copiada."); }
+  catch { showToast("Não foi possível copiar automaticamente. Selecione e copie a chave.", true); }
+});
+$("#copy-mfa-recovery").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#mfa-recovery-codes").textContent); showToast("Códigos copiados."); }
+  catch { showToast("Não foi possível copiar automaticamente. Selecione e copie os códigos.", true); }
+});
+$("#activate-mfa-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  button.disabled = true;
+  try {
+    const form = new URLSearchParams({
+      username: $("#username").value.trim(),
+      password: $("#password").value,
+      totp_code: $("#mfa-activation-code").value.trim()
+    });
+    const response = await fetch(`${adminApiBaseUrl}/api/v1/admin/mfa/activate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      cache: "no-store",
+      credentials: "omit"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Não foi possível ativar o MFA.");
+    $("#mfa-enrollment").open = false;
+    $("#mfa-enroll-result").hidden = true;
+    $("#mfa-enrollment").querySelector("summary").textContent = "Google Authenticator configurado";
+    $("#login-error").textContent = "MFA ativado. Agora entre usando sua senha e o código do autenticador.";
+    $("#login-error").hidden = false;
+    $("#factor-code").focus();
+  } catch (error) {
+    $("#mfa-enroll-error").textContent = error.message;
+    $("#mfa-enroll-error").hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+});
 $("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new URLSearchParams();
