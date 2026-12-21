@@ -35,6 +35,26 @@
           <button class="button button-primary" type="submit">Autenticar <span aria-hidden="true">↗</span></button>
           <p id="login-error" class="error" role="alert" hidden></p>
         </form>
+        <details id="mfa-enrollment" class="security-note">
+          <summary>Primeiro acesso? Configurar Google Authenticator</summary>
+          <p class="muted">Use seu usuário e senha acima. O cadastro só pode ser iniciado uma vez. A ativação exige confirmar um código de seis dígitos.</p>
+          <button id="start-mfa-enrollment" class="button button-secondary" type="button">Iniciar configuração</button>
+          <p id="mfa-enroll-error" class="error" role="alert" hidden></p>
+          <section id="mfa-enroll-result" hidden>
+            <p><strong>1. Chave para cadastrar manualmente no Google Authenticator</strong></p>
+            <code id="mfa-secret" class="mfa-secret"></code>
+            <button id="copy-mfa-secret" class="button button-quiet" type="button">Copiar chave</button>
+            <p class="muted">No Google Authenticator, toque em +, escolha inserir uma chave de configuração e informe a chave acima. Nome da conta: LV Digital Works.</p>
+            <p><strong>2. Guarde estes códigos de recuperação offline. Eles serão exibidos apenas agora.</strong></p>
+            <pre id="mfa-recovery-codes"></pre>
+            <button id="copy-mfa-recovery" class="button button-quiet" type="button">Copiar códigos</button>
+            <form id="activate-mfa-form">
+              <label for="mfa-activation-code">3. Digite o código atual do Google Authenticator</label>
+              <input id="mfa-activation-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+              <button class="button button-primary" type="submit">Confirmar e ativar MFA</button>
+            </form>
+          </section>
+        </details>
         <p class="security-note"><span aria-hidden="true">◈</span> Sessão mantida apenas em memória nesta aba. Atualizar a página encerra o acesso local e exige novo login.</p>
       </div>
       <p class="footnote">LV DIGITAL WORKS · ADMINISTRAÇÃO PRIVADA · SEM INDEXAÇÃO PÚBLICA</p>
