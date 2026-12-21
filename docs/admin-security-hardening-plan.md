@@ -1,4 +1,4 @@
-# Private administration security hardening
+> **Política substituída:** a diretriz private-only deste plano foi substituída pela [ADR 001 — Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). O alvo é Vercel + Neon com SSO e autenticação própria obrigatórios. Os controles técnicos abaixo continuam válidos quando compatíveis; referências a host privado/SSH e proibição de secrets na Vercel são históricas e não são a arquitetura-alvo. Produção permanece bloqueada até cumprir os gates do ADR.\n\n# Private administration security hardening
 
 ## Current controls and production state — verified 20/12/2026
 - Admin credentials use constant-time username comparison and a password-hash verifier; JWT sessions expire and are revocable.
