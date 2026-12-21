@@ -3,7 +3,7 @@
   "functions": {
     "app/admin_main.py": {
       "maxDuration": 60,
-      "includeFiles": "app/admin_ui/**"
+      "includeFiles": "admin-ui/**"
     }
   }
 }
