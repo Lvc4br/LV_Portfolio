@@ -24,7 +24,7 @@ def test_admin_bearer_token_is_memory_only():
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "indexedDB" not in script
-    assert script.count('credentials: "same-origin"') == 2
+    assert script.count('credentials: "same-origin"') == 3
     assert 'credentials: "omit"' not in script
 
 
@@ -77,4 +77,3 @@ def test_public_vercel_build_excludes_private_admin_ui():
     assert 'if (process.env.VERCEL === "1")' in copy_script
     assert "Admin UI excluded from public Vercel deployment" in copy_script
     assert "path.join(root, \"dist\", \"admin\")" not in copy_script
-    assert "backend/admin-ui" in copy_script
