@@ -61,7 +61,7 @@ async function api(path, options = {}) {
     ...options,
     headers,
     cache: "no-store",
-    credentials: "omit"
+    credentials: "same-origin"
   });
   if (response.status === 401) {
     showLogin("A sessão expirou ou foi revogada. Autentique-se novamente.");
@@ -377,7 +377,7 @@ $("#start-mfa-enrollment").addEventListener("click", async () => {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
       cache: "no-store",
-      credentials: "omit"
+      credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Não foi possível iniciar o cadastro MFA.");
@@ -415,7 +415,7 @@ $("#activate-mfa-form").addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
       cache: "no-store",
-      credentials: "omit"
+      credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Não foi possível ativar o MFA.");
@@ -451,7 +451,7 @@ $("#login-form").addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: form,
       cache: "no-store",
-      credentials: "omit"
+      credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.access_token) throw new Error(data.detail || "Não foi possível autenticar. Confira usuário, senha e segundo fator.");
