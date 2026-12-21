@@ -327,6 +327,35 @@ async function reconcileStorage() {
   }
 }
 
+// Fallback: garante o fluxo de primeiro acesso mesmo se o HTML estático vier de cache antigo.
+if (!$("#start-mfa-enrollment")) {
+  const loginCard = $(".login-card");
+  if (loginCard) {
+    const enrollment = document.createElement("details");
+    enrollment.id = "mfa-enrollment";
+    enrollment.className = "security-note";
+    enrollment.innerHTML = `
+      <summary>Primeiro acesso? Configurar Google Authenticator</summary>
+      <p class="muted">Use seu usuário e senha acima. O cadastro só pode ser iniciado uma vez.</p>
+      <button id="start-mfa-enrollment" class="button button-secondary" type="button">Iniciar configuração</button>
+      <p id="mfa-enroll-error" class="error" role="alert" hidden></p>
+      <section id="mfa-enroll-result" hidden>
+        <p><strong>1. Cadastre esta chave manualmente no Google Authenticator</strong></p>
+        <code id="mfa-secret" class="mfa-secret"></code>
+        <button id="copy-mfa-secret" class="button button-quiet" type="button">Copiar chave</button>
+        <p class="muted">No Google Authenticator: + → inserir chave de configuração. Nome: LV Digital Works.</p>
+        <p><strong>2. Guarde os códigos de recuperação offline. Eles aparecem apenas uma vez.</strong></p>
+        <pre id="mfa-recovery-codes"></pre>
+        <button id="copy-mfa-recovery" class="button button-quiet" type="button">Copiar códigos</button>
+        <form id="activate-mfa-form">
+          <label for="mfa-activation-code">3. Código atual do autenticador</label>
+          <input id="mfa-activation-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          <button class="button button-primary" type="submit">Confirmar e ativar MFA</button>
+        </form>
+      </section>`;
+    loginCard.insertBefore(enrollment, $(".security-note"));
+  }
+}
 $("#factor-type").addEventListener("change", () => {
   const isTotp = $("#factor-type").value === "totp";
   $("#factor-code").inputMode = isTotp ? "numeric" : "text";
