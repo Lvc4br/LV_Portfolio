@@ -24,8 +24,8 @@ def test_admin_bearer_token_is_memory_only():
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "indexedDB" not in script
-    assert script.count('credentials: "omit"') == 2
-    assert 'credentials: "same-origin"' not in script
+    assert script.count('credentials: "same-origin"') == 2
+    assert 'credentials: "omit"' not in script
 
 
 def test_login_requires_password_and_second_factor_fields():
@@ -66,7 +66,7 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert "default-src 'self'" in nginx
 
 
-def test_build_copies_admin_ui_into_vite_output():
+def test_public_vercel_build_excludes_private_admin_ui():
     import json
 
     package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
@@ -74,12 +74,7 @@ def test_build_copies_admin_ui_into_vite_output():
     copy_script = (REPOSITORY_ROOT / "scripts" / "copy-admin-ui.mjs").read_text(encoding="utf-8")
 
     assert "node scripts/copy-admin-ui.mjs" in build
-    assert 'process.env.VERCEL !== "1"' in copy_script
-    assert build.index("vite build") < build.index("copy-admin-ui.mjs") < build.index("prerender-routes.js")
-    for filename in ("index.html", "app.js", "styles.css"):
-        assert filename in copy_script
-    assert "ADMIN_API_BASE_URL" in copy_script
-    assert "window.LV_ADMIN_UPLOAD_ENABLED = false;" in copy_script
-    assert "JSON.stringify(apiBaseUrl)" in copy_script
-    assert "if (!adminUploadEnabled)" in (ADMIN_UI / "app.js").read_text(encoding="utf-8")
-    assert 'path.join(root, "dist", "admin")' in copy_script
+    assert 'if (process.env.VERCEL === "1")' in copy_script
+    assert "Admin UI excluded from public Vercel deployment" in copy_script
+    assert "path.join(root, \"dist\", \"admin\")" not in copy_script
+    assert "backend/admin-ui" in copy_script
