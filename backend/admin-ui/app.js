@@ -21,6 +21,25 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
+function formatApiError(detail, fallback = "Não foi possível concluir a operação.") {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item) => {
+      if (typeof item === "string") return item;
+      if (!item || typeof item !== "object") return "";
+      const location = Array.isArray(item.loc)
+        ? item.loc.filter((part) => part !== "body").join(".")
+        : "";
+      const message = typeof item.msg === "string" ? item.msg : "Dados inválidos";
+      return location ? `${location}: ${message}` : message;
+    }).filter(Boolean);
+    if (messages.length) return messages.join("; ");
+  }
+  if (detail && typeof detail === "object" && typeof detail.message === "string") {
+    return detail.message;
+  }
+  return fallback;
+}
 function showToast(message, isError = false) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -74,7 +93,7 @@ async function api(path, options = {}) {
   }
   if (!response.ok) {
     const detail = data && typeof data === "object" ? data.detail : null;
-    throw new Error(detail || `Falha HTTP ${response.status}`);
+    throw new Error(formatApiError(detail, `Falha HTTP ${response.status}`));
   }
   return data;
 }
@@ -368,10 +387,12 @@ $("#start-mfa-enrollment").addEventListener("click", async () => {
   button.disabled = true;
   try {
     if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
-    const form = new URLSearchParams({
-      username: $("#username").value.trim(),
-      password: $("#password").value
-    });
+    const username = $("#username").value.trim();
+    const password = $("#password").value;
+    if (!username || !password) {
+      throw new Error("Preencha o usuário administrativo e a senha antes de iniciar o cadastro.");
+    }
+    const form = new URLSearchParams({ username, password });
     const response = await fetch(`${adminApiBaseUrl}/api/v1/admin/mfa/enroll`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -380,7 +401,7 @@ $("#start-mfa-enrollment").addEventListener("click", async () => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Não foi possível iniciar o cadastro MFA.");
+    if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível iniciar o cadastro MFA."));
     $("#mfa-secret").textContent = data.secret;
     $("#mfa-recovery-codes").textContent = (data.recovery_codes || []).join("\\n");
     $("#mfa-enroll-result").hidden = false;
@@ -418,7 +439,7 @@ $("#activate-mfa-form").addEventListener("submit", async (event) => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || "Não foi possível ativar o MFA.");
+    if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível ativar o MFA."));
     $("#mfa-enrollment").open = false;
     $("#mfa-enroll-result").hidden = true;
     $("#mfa-enrollment").querySelector("summary").textContent = "Google Authenticator configurado";
@@ -454,7 +475,7 @@ $("#login-form").addEventListener("submit", async (event) => {
       credentials: "same-origin"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.access_token) throw new Error(data.detail || "Não foi possível autenticar. Confira usuário, senha e segundo fator.");
+    if (!response.ok || !data.access_token) throw new Error(formatApiError(data.detail, "Não foi possível autenticar. Confira usuário, senha e segundo fator."));
     accessToken = data.access_token;
     showDashboard();
   } catch (error) {
