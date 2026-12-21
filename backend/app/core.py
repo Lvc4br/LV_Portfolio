@@ -1,3 +1,5 @@
+import os
+
 from cryptography.fernet import Fernet
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
 
 class AdminSettings(BaseSettings):
     app_env: str = "development"
+    database_url: str = "sqlite:///./portfolio.db"
     admin_username: str = "admin"
     admin_password_hash: str = ""
     jwt_secret: str = "development-only-secret-change-before-deploy-000000"
@@ -48,6 +51,14 @@ class AdminSettings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_admin_security(self):
+        # Vercel must never boot the private admin API with development defaults.
+        # This is intentionally limited to AdminSettings so the public API and
+        # local development workflows retain their existing configuration.
+        if os.getenv("VERCEL") == "1":
+            if self.app_env.lower() not in {"production", "prod"}:
+                raise ValueError("APP_ENV must be production on Vercel for the private admin API")
+            if not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+                raise ValueError("DATABASE_URL must use PostgreSQL on Vercel for the private admin API")
         if self.app_env.lower() in {"production", "prod"}:
             if self.admin_username == "admin" or len(self.admin_username.strip()) < 3:
                 raise ValueError("ADMIN_USERNAME must be changed before production")
