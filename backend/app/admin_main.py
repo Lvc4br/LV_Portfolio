@@ -1121,4 +1121,19 @@ _admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candida
 if _admin_ui_dir is None:
     logger.error("Private admin UI assets are missing from the deployment bundle")
 else:
+    # Vercel's ephemeral filesystem is not a durable object store. Keep the
+    # upload control disabled there even if the private OCI config enables it.
+    @app.get("/admin/config.js", include_in_schema=False)
+    def admin_ui_config():
+        upload_enabled = os.getenv("VERCEL") != "1"
+        config = (
+            "window.LV_ADMIN_API_BASE_URL = window.location.origin;\\n"
+            f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\\n"
+        )
+        return Response(
+            content=config,
+            media_type="application/javascript",
+            headers={"Cache-Control": "no-store"},
+        )
+
     app.mount("/admin", StaticFiles(directory=str(_admin_ui_dir), html=True), name="private-admin-ui")
