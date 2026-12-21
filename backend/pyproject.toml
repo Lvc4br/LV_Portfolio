@@ -1,0 +1,3 @@
+[tool.vercel]
+# This project must load the private admin app, not app/main.py (public API).
+entrypoint = "app.admin_main:app"
