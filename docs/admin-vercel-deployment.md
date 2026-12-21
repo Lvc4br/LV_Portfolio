@@ -1,4 +1,6 @@
-> **Política substituída:** a hospedagem privada exclusiva por SSH descrita abaixo foi substituída pela decisão arquitetural registrada em [ADR 001 — Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). O alvo aprovado é UI + API na Vercel, com Neon e SSO obrigatório; a ativação em produção continua bloqueada pelos gates do ADR. Este documento permanece como histórico dos riscos e do plano anterior, não como instrução operacional vigente.\n\n# Política de implantação do painel administrativo
+> **Política substituída:** a hospedagem privada exclusiva por SSH descrita abaixo foi substituída pela decisão arquitetural registrada em [ADR 001 — Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). O alvo aprovado é UI + API na Vercel, com Neon e SSO obrigatório; a ativação em produção continua bloqueada pelos gates do ADR. Este documento permanece como histórico dos riscos e do plano anterior, não como instrução operacional vigente.
+
+# Política de implantação do painel administrativo
 
 > **Status: implantação pública na Vercel não aprovada.** Este documento substitui o procedimento antigo que descrevia a publicação da API administrativa na Vercel.
 
