@@ -65,6 +65,15 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert "scgi_temp_path /tmp/" in nginx
     assert "default-src 'self'" in nginx
 
+def test_admin_ui_config_disables_uploads_on_vercel():
+    source = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
+    assert 'upload_enabled = os.getenv("VERCEL") != "1"' in source
+    assert 'f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\\n"' in source
+    assert '"Cache-Control": "no-store"' in source
+    # OCI/private deployments retain the existing static config with uploads enabled.
+    config = (ADMIN_UI / "config.js").read_text(encoding="utf-8")
+    assert "window.LV_ADMIN_UPLOAD_ENABLED = true;" in config
+
 
 def test_public_vercel_build_excludes_private_admin_ui():
     import json
