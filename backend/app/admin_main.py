@@ -1127,8 +1127,8 @@ else:
     def admin_ui_config():
         upload_enabled = os.getenv("VERCEL") != "1"
         config = (
-            "window.LV_ADMIN_API_BASE_URL = window.location.origin;\\n"
-            f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\\n"
+            "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
+            f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"
         )
         return Response(
             content=config,
