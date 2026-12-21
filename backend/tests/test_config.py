@@ -228,3 +228,46 @@ def test_legacy_redis_environment_variables_are_ignored(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_STORAGE_URI", "rediss://legacy.example:6379")
     settings = Settings(_env_file=None)
     assert not hasattr(settings, "rate_limit_storage_uri")
+
+
+def test_private_admin_api_rejects_vercel_development_defaults():
+    env = os.environ.copy()
+    env.update({
+        "VERCEL": "1",
+        "APP_ENV": "development",
+        "DATABASE_URL": "sqlite:///./portfolio.db",
+    })
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.admin_main import app; assert app.title"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "APP_ENV must be production on Vercel" in result.stderr
+
+
+def test_private_admin_api_rejects_sqlite_on_vercel_even_with_production_env():
+    env = os.environ.copy()
+    env.update({
+        "VERCEL": "1",
+        "APP_ENV": "production",
+        "DATABASE_URL": "sqlite:///./portfolio.db",
+        "CORS_ORIGINS": "https://portfolio.example.test",
+        "ADMIN_USERNAME": "portfolio-admin",
+        "ADMIN_PASSWORD_HASH": "non-empty-test-hash",
+        "JWT_SECRET": "test-only-production-jwt-secret-123456",
+        "ADMIN_MFA_REQUIRED": "true",
+        "ADMIN_MFA_ENCRYPTION_KEY": Fernet.generate_key().decode("ascii"),
+        "ADMIN_MFA_RECOVERY_PEPPER": "test-production-recovery-pepper-32chars",
+    })
+    result = subprocess.run(
+        [sys.executable, "-c", "from app.admin_main import app; assert app.title"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "DATABASE_URL must use PostgreSQL on Vercel" in result.stderr
