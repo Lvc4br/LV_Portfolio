@@ -284,3 +284,13 @@ def test_sha256_object_can_hash_public_copy():
     assert digest == hashlib.sha256(b"public-glb").hexdigest()
     assert size == len(b"public-glb")
     assert client.get_calls[-1]["bucket_name"] == "portfolio-public"
+
+
+def test_publish_preserves_media_content_type():
+    storage, client, uploader = provider()
+    source_key = "projects/demo/media/photo.webp"
+    client.objects[("portfolio-ingest", source_key)] = b"RIFF1234WEBP"
+    metadata = storage.publish_object(source_key, source_key, "image/webp")
+    assert uploader.calls[0]["content_type"] == "image/webp"
+    assert metadata["content_length"] == len(b"RIFF1234WEBP")
+    assert metadata["sha256"] == hashlib.sha256(b"RIFF1234WEBP").hexdigest()
