@@ -190,3 +190,19 @@ td .button + .button { margin-left: 5px; }
 .catalog-import-metrics .metric-card strong { font-size: 25px; }
 .import-errors { margin: 12px 0; padding-left: 20px; color: var(--danger); font-size: 11px; line-height: 1.7; }
 #catalog-import-file { display: none; }
+
+.project-dialog { width: min(980px, calc(100% - 28px)); }
+.project-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.project-form-grid label { min-width: 0; }
+.project-form-grid input, .project-form-grid select, .project-form-grid textarea { margin-top: 7px; }
+.project-form-grid textarea { min-height: 82px; font: 12px/1.55 var(--mono); }
+.project-form-grid .project-form-wide { grid-column: 1 / -1; }
+.project-form-grid details { margin: 10px 0; padding: 14px; border: 1px solid var(--line); }
+.project-form-grid details summary { color: var(--accent); cursor: pointer; font-size: 12px; }
+.project-publish-toggle { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(199,226,160,.35); }
+.project-publish-toggle input { width: 18px; min-height: 18px; margin: 0; accent-color: var(--accent); }
+@media (max-width: 680px) {
+  .project-form-grid { grid-template-columns: 1fr; }
+  .project-form-grid .project-form-wide, .project-publish-toggle { grid-column: auto; }
+  .project-dialog { padding: 16px; }
+}
