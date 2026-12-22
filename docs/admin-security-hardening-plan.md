@@ -51,7 +51,7 @@ TOTP enrollment must be a two-step process: generate a secret, require a valid f
 2. Grant only the private runtime role the required table privileges; public role receives none. Migration owner remains separate.
 3. Deploy schema in a reviewed maintenance step, then deploy code. Do not run migrations automatically on application startup.
 4. Keep existing JWTs invalidated at cutover (short expiry alone is not a sufficient revocation guarantee).
-5. Verify logout, revocation, expiry, audit atomicity, MFA recovery, and public-route isolation before enabling the private admin UI.
+5. Verify logout, revocation, expiry, audit atomicity, MFA recovery, and public-route isolation before enabling the protected admin UI.
 
 ## Implementation sequence and status
 1. **Implemented in branch:** persistent admin sessions, expiry, revocation and digest-only session identifiers (migration 0007).
@@ -59,12 +59,12 @@ TOTP enrollment must be a two-step process: generate a secret, require a valid f
 3. **Implemented in branch:** login/logout and transactional audit for project/model/version/message-status mutations (migrations 0007–0008).
 4. **Implemented in branch:** mandatory TOTP MFA, one-time recovery codes and private two-phase enrollment CLI (migration 0009).
 5. **Covered by automated tests and CI:** session revocation, audit events, MFA enrollment/recovery/replay and PostgreSQL role grants. Production schema rollout remains unauthorized.
-6. **Implemented in repository, not approved for public hosting:** the noindex dashboard route at `/admin`, separate FastAPI admin application and private Compose topology. The current deployment policy is private-only: the panel is loopback-bound and reached by SSH tunnel; the public portfolio/API must not import, proxy or expose admin routes. Rate limiting uses PostgreSQL `rate_limit_buckets`, not Redis. The Vercel admin-api project is residual and SSO-protected, not an approved production dashboard. Private-host provisioning and MFA enrollment remain pending.
+6. **Implemented in repository, pending protected production validation:** the noindex dashboard route at `/admin`, separate FastAPI admin application, and same-origin runtime config for the dedicated Vercel project. The public portfolio/API must not import, proxy or expose admin routes. Rate limiting uses PostgreSQL `rate_limit_buckets`, not Redis. Vercel SSO remains mandatory.
 
 ## Design constraints
-- Never expose admin routes through the public portfolio API, public DNS, reverse proxy or firewall. Only the private panel may reach the admin API over the internal Docker network; operator access is through SSH tunnel.
+- Never expose admin routes through the public portfolio frontend or public API. The dedicated admin project must serve UI and API same-origin and remain protected by Vercel SSO plus application authentication.
 - No credential or token in frontend code, logs or Git.
-- Do not provision admin secrets in Vercel. Generate and store them only on the approved private host with file permissions 0600.
+- Provision admin secrets only in the dedicated Vercel project's secure environment configuration or an approved secret manager; never transmit secret values through chat or source control.
 - The Neon main branch was verified at migration `0011_postgres_rate_limits` on 20/12/2026. Any future migration still requires a reviewed backup/recovery plan and explicit target authorization.
 - Use short session lifetime, secure storage, TOTP and one-time recovery codes.
 
@@ -104,7 +104,7 @@ A migration 0008 ainda não foi aplicada no Neon principal. O CI precisa validar
 Implementação adicionada à branch `feat/backend-foundation`:
 
 - Migration `0009_admin_mfa_credentials` cria credencial TOTP criptografada e códigos de recuperação; permanece branch-only e não foi aplicada ao Neon principal.
-- O segredo TOTP é criptografado com Fernet usando `ADMIN_MFA_ENCRYPTION_KEY`; a chave fica somente no ambiente do serviço privado `admin-api`.
+- O segredo TOTP é criptografado com Fernet usando `ADMIN_MFA_ENCRYPTION_KEY`; a chave deve permanecer somente no ambiente seguro do runtime administrativo, nunca no frontend.
 - Códigos de recuperação são gerados uma única vez, persistidos como HMAC-SHA256 com pepper separado e consumidos atomicamente.
 - Provisionamento em duas fases por CLI local: criar material de enrollment em arquivo exclusivo com permissões restritivas; comprovar posse com TOTP antes de ativar.
 - Ativação registra auditoria e revoga todas as sessões administrativas existentes.
