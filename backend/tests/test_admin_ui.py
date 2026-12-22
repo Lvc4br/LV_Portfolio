@@ -86,3 +86,43 @@ def test_public_vercel_build_excludes_private_admin_ui():
     assert 'if (process.env.VERCEL === "1")' in copy_script
     assert "Admin UI excluded from public Vercel deployment" in copy_script
     assert "path.join(root, \"dist\", \"admin\")" not in copy_script
+
+
+def test_admin_ui_config_route_returns_runtime_vercel_guard():
+    import os
+    import subprocess
+    import sys
+    from cryptography.fernet import Fernet
+
+    env = os.environ.copy()
+    env.update({
+        "VERCEL": "1",
+        "APP_ENV": "production",
+        "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
+        "CORS_ORIGINS": "https://luca-toniolo-admin-ui.vercel.app",
+        "ADMIN_USERNAME": "portfolio-admin",
+        "ADMIN_PASSWORD_HASH": "$argon2id$integration-test-hash",
+        "JWT_SECRET": "integration-test-jwt-secret-value-1234567890",
+        "JWT_EXPIRE_MINUTES": "20",
+        "ADMIN_MFA_REQUIRED": "true",
+        "ADMIN_MFA_ENCRYPTION_KEY": Fernet.generate_key().decode("ascii"),
+        "ADMIN_MFA_RECOVERY_PEPPER": "integration-test-recovery-pepper-value-123456",
+    })
+    script = (
+        "from fastapi.testclient import TestClient; "
+        "from app.admin_main import app; "
+        "response = TestClient(app).get('/admin/config.js'); "
+        "assert response.status_code == 200, response.text; "
+        "assert response.headers.get('cache-control') == 'no-store'; "
+        "assert 'window.LV_ADMIN_API_BASE_URL = window.location.origin;' in response.text; "
+        "assert 'window.LV_ADMIN_UPLOAD_ENABLED = false;' in response.text"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=REPOSITORY_ROOT / "backend",
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
