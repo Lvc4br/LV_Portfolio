@@ -78,6 +78,21 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _cleanup_expired_challenges(db: Session, now: datetime) -> None:
+    cutoff = now - timedelta(days=1)
+    expired_ids = [
+        row[0]
+        for row in db.query(models.AdminWebAuthnChallenge.id)
+        .filter(models.AdminWebAuthnChallenge.expires_at < cutoff)
+        .limit(100)
+        .all()
+    ]
+    if expired_ids:
+        db.query(models.AdminWebAuthnChallenge).filter(
+            models.AdminWebAuthnChallenge.id.in_(expired_ids)
+        ).delete(synchronize_session=False)
+
+
 def _consume_challenge(db: Session, challenge: bytes, purpose: str, subject: str | None, now: datetime):
     digest = hashlib.sha256(challenge).hexdigest()
     row = db.query(models.AdminWebAuthnChallenge).filter_by(
@@ -167,6 +182,7 @@ def passkey_registration_options(
     db: Session = Depends(get_db),
 ):
     now = _now()
+    _cleanup_expired_challenges(db, now)
     _reauthenticate(subject, payload, db, now)
     rp_id, _ = _webauthn_relying_party()
     existing = db.query(models.AdminWebAuthnCredential).filter_by(
@@ -280,6 +296,7 @@ def passkey_authentication_options(db: Session = Depends(get_db)):
     )
     challenge = bytes(options.challenge)
     now = _now()
+    _cleanup_expired_challenges(db, now)
     db.add(models.AdminWebAuthnChallenge(
         challenge_digest=hashlib.sha256(challenge).hexdigest(),
         purpose="authentication",
