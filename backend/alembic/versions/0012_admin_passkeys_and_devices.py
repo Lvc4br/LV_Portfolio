@@ -14,6 +14,7 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.add_column("admin_mfa_credentials", sa.Column("webauthn_user_handle", sa.String(length=64), nullable=True))
     op.add_column("admin_sessions", sa.Column("auth_method", sa.String(length=30), nullable=False, server_default="password_totp"))
     op.add_column("admin_sessions", sa.Column("user_agent", sa.String(length=500), nullable=False, server_default=""))
     with op.batch_alter_table("admin_sessions") as batch_op:
@@ -91,3 +92,4 @@ def downgrade() -> None:
         batch_op.drop_constraint("ck_admin_sessions_auth_method", type_="check")
         batch_op.drop_column("user_agent")
         batch_op.drop_column("auth_method")
+    op.drop_column("admin_mfa_credentials", "webauthn_user_handle")
