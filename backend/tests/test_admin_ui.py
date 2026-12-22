@@ -245,7 +245,8 @@ def test_project_editor_supports_direct_image_upload_without_manual_image_urls()
 
 def test_admin_ui_upload_flag_requires_durable_oci_configuration():
     api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
-    assert 'os.getenv("VERCEL") != "1"' in api
+    assert 'if os.getenv("VERCEL") == "1":' in api
+    assert "return False" in api[api.index("def _admin_ui_upload_enabled"):api.index('@app.get("/admin/config.js"')]
     for variable in (
         "OCI_STORAGE_NAMESPACE",
         "OCI_INGEST_BUCKET",
