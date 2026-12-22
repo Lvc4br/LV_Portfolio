@@ -1325,7 +1325,16 @@ else:
     # upload control disabled there even if the private OCI config enables it.
     @app.get("/admin/config.js", include_in_schema=False)
     def admin_ui_config():
-        upload_enabled = os.getenv("VERCEL") != "1"
+        upload_enabled = (
+            os.getenv("VERCEL") != "1"
+            and all(os.getenv(name, "").strip() for name in (
+                "OCI_STORAGE_NAMESPACE",
+                "OCI_INGEST_BUCKET",
+                "OCI_PUBLIC_BUCKET",
+                "OCI_REGION",
+                "OCI_PUBLIC_BASE_URL",
+            ))
+        )
         config = (
             "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
             f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"
