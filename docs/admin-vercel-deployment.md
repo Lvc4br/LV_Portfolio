@@ -13,12 +13,12 @@
 ## Estado conhecido na revisão de 22/12/2026
 
 - A PR [#317](https://github.com/Lvc4br/LV_Portfolio/pull/317) permanece aberta em draft; não foi feito merge.
-- Commit mais recente da branch: `0ae484aeaaceda33c1b4995e02306bec9d75c4c1`.
+- Commit mais recente verificado antes desta atualização documental: `962ef1fb26c9fa41576308b0a99e6e683b76493c`.
 - CI passou no commit mais recente: [run 51115526519](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526519). O build, lint, testes, auditoria, isolamento do painel no build público e testes de migração PostgreSQL concluíram com sucesso.
 - Backend CI passou no commit mais recente: [run 51115526448](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526448). Os testes de API com PostgreSQL, grants de runtime, migrações, auditoria de dependências, container administrativo e Docker Compose concluíram com sucesso.
 - O projeto Vercel está com `live: false`, SSO habilitado para todos os deployments (`deploymentType: all`) e sem variáveis de ambiente configuradas (`envs: []`, `hiddenProductionEnvCount: 0`).
 - A listagem de domínios confirmou apenas `luca-toniolo-admin-ui.vercel.app` como domínio anexado/verificado. Outros nomes que aparecem no resumo do projeto não foram confirmados na listagem de domínios; não os tratar como aliases ativos.
-- O deployment mais recente inspecionado (`dpl_BjqJbyF7Xz5CdeATD3rksT2mr6u7`, commit `0ae484a`) está `READY`, mas é preview (`target: null`) e o log registra `entrypoint: .`, `npm run build` e `vite build` do portfólio público. **Não é um preview válido da aplicação administrativa.**
+- O deployment mais recente inspecionado (`dpl_5cbSMNQHjGoQzdkKXFMdfjCBXzE4`, commit `962ef1f`) está `READY`, mas é preview (`target: null`) e o log registra `entrypoint: .`, `npm run build` e `vite build` do portfólio público. **Não é um preview válido da aplicação administrativa.**
 - `backend/pyproject.toml` define `app.admin_main:app` e `backend/vercel.json` configura `app/admin_main.py`; essa configuração de função é coerente. O bloqueio identificado é o Root Directory do projeto Vercel ainda apontar para a raiz do repositório, não uma incompatibilidade entre esses dois arquivos.
 - A configuração de runtime falha fechada quando ambiente, banco ou segredos obrigatórios não atendem aos requisitos de produção. `GET /admin/config.js` fornece API same-origin, `Cache-Control: no-store` e uploads desabilitados quando executado na Vercel.
 - Nenhuma variável secreta foi provisionada, nenhuma migration foi aplicada no Neon principal, nenhuma configuração do projeto Vercel foi alterada e nenhuma produção foi ativada nesta etapa.
@@ -39,6 +39,39 @@ Configurar diretamente no painel da Vercel ou em um secret manager aprovado. Nun
 - `CORS_ORIGINS`: somente origens HTTPS estritamente necessárias.
 
 Não definir segredos administrativos em variáveis `VITE_*`, código do navegador ou build público.
+
+### Matriz operacional das variáveis
+
+A lista abaixo foi conferida diretamente em `backend/app/core.py`, `backend/app/admin_main.py`, `backend/app/db.py` e `backend/app/storage.py`. “Obrigatória” significa necessária para inicializar o painel em produção; não significa que deva ser configurada agora, enquanto o Root Directory ainda está incorreto.
+
+| Variável | Classificação | Uso / regra |
+|---|---|---|
+| `APP_ENV` | Obrigatória, não secreta | Definir `production`. O Admin API recusa iniciar na Vercel fora de produção. |
+| `DATABASE_URL` | Obrigatória, **secreta** | PostgreSQL/Neon com role de runtime de privilégio mínimo. Não usar role owner/migration. |
+| `CORS_ORIGINS` | Obrigatória, não secreta | Lista explícita de origens HTTPS autorizadas. Para UI/API same-origin, usar a origem exata do domínio administrativo confirmado; não usar `*`. |
+| `ADMIN_USERNAME` | Obrigatória, confidencial | Identificador administrativo não padrão; mínimo de 3 caracteres. |
+| `ADMIN_PASSWORD_HASH` | Obrigatória, **secreta** | Hash Argon2id, nunca a senha em texto puro. |
+| `JWT_SECRET` | Obrigatória, **secreta** | Segredo aleatório e exclusivo, mínimo de 32 caracteres; não reutilizar chave MFA. |
+| `JWT_EXPIRE_MINUTES` | Opcional, não secreta | Padrão 20; produção aceita de 5 a 60 minutos. |
+| `ADMIN_MFA_REQUIRED` | Obrigatória, não secreta | Deve ser `true` em produção. |
+| `ADMIN_MFA_ENCRYPTION_KEY` | Obrigatória, **secreta** | Chave Fernet válida, independente do JWT; protege o segredo TOTP armazenado. |
+| `ADMIN_MFA_RECOVERY_PEPPER` | Obrigatória, **secreta** | Segredo independente das outras chaves, mínimo de 32 caracteres; usado para derivar os hashes dos códigos de recuperação. |
+| `MIGRATION_DATABASE_URL` | Condicional, **secreta** | Conexão direta PostgreSQL com role de migration/owner; não usar endpoint Neon pooler. Não deve ser disponibilizada ao runtime normal. |
+| `MIGRATION_MODE` | Condicional, não secreta | Ativar somente no processo isolado de migration; exige `MIGRATION_DATABASE_URL`. Não manter habilitado no serviço web. |
+| `OCI_STORAGE_NAMESPACE` | Opcional, não secreta | Namespace OCI para armazenamento de modelos. |
+| `OCI_INGEST_BUCKET` | Opcional, não secreta | Bucket privado de ingestão; deve ser diferente do bucket público. |
+| `OCI_PUBLIC_BUCKET` | Opcional, não secreta | Bucket de publicação. |
+| `OCI_REGION` | Opcional, não secreta | Região OCI usada pelo SDK. |
+| `OCI_PUBLIC_BASE_URL` | Opcional, não secreta | Base HTTPS usada para montar URLs públicas de objetos. |
+| `MAX_MODEL_UPLOAD_BYTES` | Opcional, não secreta | Limite de upload; padrão 100 MiB. Só se aplica quando o fluxo de upload estiver habilitado. |
+| `MAX_MODEL_NODES`, `MAX_MODEL_MESHES`, `MAX_MODEL_PRIMITIVES`, `MAX_MODEL_ACCESSORS`, `MAX_MODEL_ACCESSOR_ELEMENTS`, `MAX_MODEL_MATERIALS`, `MAX_MODEL_TEXTURES`, `MAX_MODEL_IMAGES`, `MAX_MODEL_BUFFER_VIEWS`, `MAX_MODEL_ANIMATIONS` | Opcionais, não secretas | Limites estruturais do GLB; os padrões estão definidos no código. Não precisam ser provisionados para o painel sem upload. |
+| `VERCEL` | Automática da plataforma | Indicador gerenciado pela Vercel; não cadastrar manualmente. Ativa validações específicas e pool pequeno de conexões. |
+
+**Não configurar Redis:** o rate limit atual é persistido no PostgreSQL, sem dependência de `REDIS_URL` ou `RATE_LIMIT_STORAGE_URI`. **Não configurar OCI ainda:** uploads permanecem desabilitados na Vercel e a autenticação OCI usa Instance Principals; as variáveis de storage só entram quando a infraestrutura durável for aprovada e testada.
+
+**Origem CORS:** a UI obtém a URL da API a partir de `window.location.origin`; portanto, a operação normal é same-origin. Ainda assim, a validação de produção exige pelo menos uma origem HTTPS explícita. Não adicionar domínio de preview ou domínio público do portfólio por conveniência. Confirmar a origem final após corrigir a configuração do projeto e validar SSO.
+
+**Separação de ambientes:** `DATABASE_URL` e os segredos administrativos pertencem ao runtime privado. `MIGRATION_DATABASE_URL` é restrita a uma execução administrativa isolada, com backup/restauração verificados e aprovação explícita. Nenhuma dessas variáveis deve usar prefixo `VITE_` nem ser exposta ao navegador.
 
 ## Gates obrigatórios antes da ativação
 
