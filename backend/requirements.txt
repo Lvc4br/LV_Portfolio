@@ -11,3 +11,4 @@ python-multipart>=0.0.20
 oci>=2.150,<3
 pyotp>=2.12.5,<3
 cryptography>=50.0.2,<51
+webauthn>=2.2.0,<3
