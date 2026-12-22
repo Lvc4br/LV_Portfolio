@@ -127,6 +127,8 @@ class AdminSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    auth_method: Mapped[str] = mapped_column(String(30), nullable=False, default="password_totp")
+    user_agent: Mapped[str] = mapped_column(String(500), nullable=False, default="")
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
