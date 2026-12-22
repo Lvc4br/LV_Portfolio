@@ -6,6 +6,7 @@ let adminUsername = "";
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
+let pendingCatalogImport = [];
 
 const projectFields = [
   "slug", "title", "description", "category", "image_url", "published", "number", "area", "status",
@@ -378,6 +379,94 @@ async function deleteMessage(id) {
     await loadMessages();
   } catch (error) { showToast(error.message, true); }
 }
+function renderCatalogImportPreview(summary) {
+  const panel = $("#catalog-import-preview");
+  panel.hidden = false;
+  panel.innerHTML = `
+    <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / PRÉVIA</p><h3>Reconciliação do catálogo</h3></div><button class="button button-quiet button-small" type="button" data-catalog-import-cancel>Fechar</button></div>
+    <div class="metric-grid catalog-import-metrics">
+      <article class="metric-card"><span>Novos</span><strong>${summary.created}</strong><small>Serão cadastrados como rascunho</small></article>
+      <article class="metric-card"><span>Já existentes</span><strong>${summary.existing}</strong><small>Serão preservados sem sobrescrita</small></article>
+      <article class="metric-card"><span>Inválidos</span><strong>${summary.invalid}</strong><small>Não serão importados</small></article>
+    </div>
+    <p class="muted">Nenhum registro será publicado automaticamente. Imagens e galerias continuam no catálogo editorial do site; esta importação não grava URLs temporárias do Vite nem altera mídias existentes.</p>
+    ${summary.errors.length ? `<ul class="import-errors">${summary.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+    ${pendingCatalogImport.length ? '<button class="button button-primary" type="button" data-catalog-import-confirm>Importar novos projetos como rascunhos</button>' : '<p class="muted">Não há novos registros válidos para importar.</p>'}
+  `;
+}
+
+async function previewCatalogImport(file) {
+  const panel = $("#catalog-import-preview");
+  pendingCatalogImport = [];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo de catálogo excede o limite de 2 MB.");
+  const document = JSON.parse(await file.text());
+  if (document?.schema_version !== 1 || !Array.isArray(document.projects) || document.projects.length > 200) {
+    throw new Error("Formato de catálogo inválido ou quantidade de projetos acima do limite.");
+  }
+  const existing = await api("/projects");
+  const existingSlugs = new Set(existing.map((item) => item.slug));
+  const incomingSlugs = new Set();
+  const errors = [];
+  let alreadyExists = 0;
+  let invalid = 0;
+  for (const [index, source] of document.projects.entries()) {
+    const label = String(source?.slug || `registro ${index + 1}`);
+    if (!source || typeof source !== "object" || Array.isArray(source) ||
+        typeof source.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.slug) ||
+        typeof source.title !== "string" || !source.title.trim() ||
+        typeof source.description !== "string" || !source.description.trim()) {
+      invalid += 1;
+      errors.push(`${label}: campos obrigatórios ou slug inválidos.`);
+      continue;
+    }
+    if (incomingSlugs.has(source.slug)) {
+      invalid += 1;
+      errors.push(`${label}: slug duplicado no arquivo.`);
+      continue;
+    }
+    incomingSlugs.add(source.slug);
+    if (existingSlugs.has(source.slug)) {
+      alreadyExists += 1;
+      continue;
+    }
+    const payload = projectPayload({ ...source, published: false });
+    pendingCatalogImport.push(payload);
+  }
+  renderCatalogImportPreview({
+    created: pendingCatalogImport.length,
+    existing: alreadyExists,
+    invalid,
+    errors,
+  });
+}
+
+async function executeCatalogImport() {
+  const button = $("[data-catalog-import-confirm]");
+  if (!pendingCatalogImport.length || !button) return;
+  button.disabled = true;
+  const batch = [...pendingCatalogImport];
+  let created = 0;
+  const failures = [];
+  for (const project of batch) {
+    try {
+      await api("/projects", { method: "POST", body: JSON.stringify({ ...project, published: false }) });
+      created += 1;
+    } catch (error) {
+      failures.push(`${project.slug}: ${error.message}`);
+    }
+  }
+  pendingCatalogImport = [];
+  const panel = $("#catalog-import-preview");
+  panel.innerHTML = `
+    <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / RESULTADO</p><h3>Processamento concluído</h3></div></div>
+    <p><strong>${created} de ${batch.length}</strong> projeto(s) cadastrado(s) como rascunho.</p>
+    ${failures.length ? `<ul class="import-errors">${failures.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="muted">Todos os novos registros foram cadastrados.</p>'}
+  `;
+  showToast(failures.length ? `Importação parcial: ${created} projeto(s) criado(s).` : `${created} projeto(s) importado(s) como rascunho.`, failures.length > 0);
+  await loadProjects();
+}
+
 async function loadProjects() {
   const root = $("#projects-list");
   root.innerHTML = '<p class="muted">Carregando projetos…</p>';
@@ -691,6 +780,20 @@ $("#messages-list").addEventListener("change", (event) => {
 $("#messages-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-delete-message]");
   if (button) deleteMessage(button.dataset.deleteMessage);
+});
+$("#import-catalog").addEventListener("click", () => $("#catalog-import-file").click());
+$("#catalog-import-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  try { await previewCatalogImport(file); }
+  catch (error) { showToast(error.message || "Não foi possível ler o catálogo.", true); }
+});
+$("#catalog-import-preview").addEventListener("click", (event) => {
+  if (event.target.closest("[data-catalog-import-cancel]")) {
+    pendingCatalogImport = [];
+    $("#catalog-import-preview").hidden = true;
+  }
+  if (event.target.closest("[data-catalog-import-confirm]")) executeCatalogImport();
 });
 $("#new-project").addEventListener("click", () => openEditor("project"));
 $("#new-model").addEventListener("click", () => openEditor("model"));
