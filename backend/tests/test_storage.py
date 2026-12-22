@@ -124,6 +124,7 @@ def test_publish_streams_from_private_to_public_bucket_and_verifies_readback():
     assert client.get_calls[0]["bucket_name"] == "portfolio-ingest"
     assert uploader.calls[0]["bucket_name"] == "portfolio-public"
     assert uploader.calls[0]["object_name"] == "models/playdate/9f1d/model.glb"
+    assert uploader.calls[0]["content_type"] == "model/gltf-binary"
     assert metadata["content_length"] == 11
     assert metadata["sha256"] == hashlib.sha256(b"private-glb").hexdigest()
     assert client.head_calls[0]["bucket_name"] == "portfolio-public"
@@ -294,3 +295,25 @@ def test_publish_preserves_media_content_type():
     assert uploader.calls[0]["content_type"] == "image/webp"
     assert metadata["content_length"] == len(b"RIFF1234WEBP")
     assert metadata["sha256"] == hashlib.sha256(b"RIFF1234WEBP").hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("content_type", "object_key"),
+    [
+        ("image/jpeg", "projects/sample/media/cover.jpg"),
+        ("image/png", "projects/sample/media/gallery.png"),
+        ("image/webp", "projects/sample/media/render.webp"),
+        ("image/avif", "projects/sample/media/concept.avif"),
+    ],
+)
+def test_publish_preserves_raster_image_content_type(content_type, object_key):
+    storage, client, uploader = provider()
+    storage.publish_object(
+        "models/playdate/9f1d/model.glb",
+        object_key,
+        content_type,
+    )
+    assert uploader.calls[0]["bucket_name"] == "portfolio-public"
+    assert uploader.calls[0]["object_name"] == object_key
+    assert uploader.calls[0]["content_type"] == content_type
+    assert client.head_calls[0]["bucket_name"] == "portfolio-public"
