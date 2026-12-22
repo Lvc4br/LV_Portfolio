@@ -49,5 +49,5 @@ The target architecture is accepted, but this ADR does **not** authorize product
 - The Vercel admin project exists and SSO protection is enabled for all deployments.
 - The project has no production environment variables configured; it is not operational.
 - The latest PR adds fail-closed production configuration checks and disables uploads on Vercel.
-- Backend CI and main CI passed on commit `0b6225992bb5ed3d2d2518a0801d4fbd89196a9f`.
+- Main CI and Backend CI passed on commit `ca92656f8338c4b5747d4d148e1795b85141e6ed` (security-header coverage includes successful, unauthorized and not-found responses). Production smoke remains skipped because the environment is not operational.
 - The PR is still draft. Production smoke was skipped; no production readiness claim is made.
