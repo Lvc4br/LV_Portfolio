@@ -48,7 +48,8 @@ A implementação deve usar uma biblioteca WebAuthn mantida e validada no backen
 - POST /api/v1/admin/passkeys/registration/options
 - POST /api/v1/admin/passkeys/registration/verify
 - GET /api/v1/admin/passkeys
-- DELETE /api/v1/admin/passkeys/{credential_id}
+- PATCH /api/v1/admin/passkeys/{passkey_id} (renomear)
+- DELETE /api/v1/admin/passkeys/{passkey_id} (revogar)
 - POST /api/v1/admin/passkeys/authentication/options
 - POST /api/v1/admin/passkeys/authentication/verify
 - GET /api/v1/admin/sessions
