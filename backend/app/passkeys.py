@@ -172,6 +172,8 @@ def passkey_registration_options(
     existing = db.query(models.AdminWebAuthnCredential).filter_by(
         admin_subject=subject, revoked_at=None
     ).all()
+    if len(existing) >= 10:
+        raise HTTPException(409, "Limite de 10 Passkeys registradas atingido.")
     options = generate_registration_options(
         rp_id=rp_id,
         rp_name="LV Digital Works",
@@ -340,6 +342,8 @@ def passkey_authentication_verify(
         raise HTTPException(401, "Não foi possível autenticar com Passkey.")
     now = _now()
     item.sign_count = verified.new_sign_count
+    item.device_type = str(verified.credential_device_type)
+    item.backed_up = bool(verified.credential_backed_up)
     item.last_used_at = now
     subject = item.admin_subject
     db.add(models.AdminAuditEvent(
@@ -378,6 +382,7 @@ def list_passkeys(subject: str = Depends(current_admin), db: Session = Depends(g
 def rename_passkey(
     passkey_id: int,
     payload: PasskeyRename,
+    request: Request,
     subject: str = Depends(current_admin),
     db: Session = Depends(get_db),
 ):
@@ -387,6 +392,7 @@ def rename_passkey(
     if item is None:
         raise HTTPException(404, "Passkey não encontrada.")
     item.label = payload.label.strip()
+    _audit(db, request, "admin.passkey.rename", item.id)
     db.commit()
     return {"status": "renamed"}
 
