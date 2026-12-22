@@ -13,11 +13,16 @@
 ## Estado conhecido na revisão de 22/12/2026
 
 - A PR [#317](https://github.com/Lvc4br/LV_Portfolio/pull/317) permanece aberta em draft; não foi feito merge.
-- A configuração de runtime falha fechada quando ambiente, banco ou segredos obrigatórios não atendem aos requisitos de produção.
-- `GET /admin/config.js` fornece API same-origin, `Cache-Control: no-store` e uploads desabilitados quando executado na Vercel.
-- CI e Backend CI passaram no commit mais recente `a5caa1993b059320d59c0217e9e80adb4a485ed3`: [CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102580513) e [Backend CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102578948). A cobertura de regressão dos cabeçalhos em respostas normais, 401 e 404 foi introduzida e validada em `ca92656f8338c4b5747d4d148e1795b85141e6ed`. O smoke test de produção continua ignorado porque o ambiente não está operacional.
-- Nenhuma variável secreta foi provisionada, nenhuma migration foi aplicada no Neon principal e nenhuma produção foi ativada nesta etapa.
-
+- Commit mais recente da branch: `0ae484aeaaceda33c1b4995e02306bec9d75c4c1`.
+- CI passou no commit mais recente: [run 51115526519](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526519). O build, lint, testes, auditoria, isolamento do painel no build público e testes de migração PostgreSQL concluíram com sucesso.
+- Backend CI passou no commit mais recente: [run 51115526448](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526448). Os testes de API com PostgreSQL, grants de runtime, migrações, auditoria de dependências, container administrativo e Docker Compose concluíram com sucesso.
+- O projeto Vercel está com `live: false`, SSO habilitado para todos os deployments (`deploymentType: all`) e sem variáveis de ambiente configuradas (`envs: []`, `hiddenProductionEnvCount: 0`).
+- A listagem de domínios confirmou apenas `luca-toniolo-admin-ui.vercel.app` como domínio anexado/verificado. Outros nomes que aparecem no resumo do projeto não foram confirmados na listagem de domínios; não os tratar como aliases ativos.
+- O deployment mais recente inspecionado (`dpl_BjqJbyF7Xz5CdeATD3rksT2mr6u7`, commit `0ae484a`) está `READY`, mas é preview (`target: null`) e o log registra `entrypoint: .`, `npm run build` e `vite build` do portfólio público. **Não é um preview válido da aplicação administrativa.**
+- `backend/pyproject.toml` define `app.admin_main:app` e `backend/vercel.json` configura `app/admin_main.py`; essa configuração de função é coerente. O bloqueio identificado é o Root Directory do projeto Vercel ainda apontar para a raiz do repositório, não uma incompatibilidade entre esses dois arquivos.
+- A configuração de runtime falha fechada quando ambiente, banco ou segredos obrigatórios não atendem aos requisitos de produção. `GET /admin/config.js` fornece API same-origin, `Cache-Control: no-store` e uploads desabilitados quando executado na Vercel.
+- Nenhuma variável secreta foi provisionada, nenhuma migration foi aplicada no Neon principal, nenhuma configuração do projeto Vercel foi alterada e nenhuma produção foi ativada nesta etapa.
+- O smoke test de produção permanece ignorado porque o ambiente não está operacional.
 ## Variáveis de ambiente
 
 Configurar diretamente no painel da Vercel ou em um secret manager aprovado. Nunca enviar valores pelo chat, commits, issues, logs ou variáveis frontend.
