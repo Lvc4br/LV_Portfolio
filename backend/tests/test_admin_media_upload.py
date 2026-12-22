@@ -1,7 +1,6 @@
 import pytest
 from fastapi import HTTPException
 
-from app.admin_main import _admin_ui_upload_enabled, _detect_project_image
 
 
 @pytest.mark.parametrize(
@@ -15,6 +14,7 @@ from app.admin_main import _admin_ui_upload_enabled, _detect_project_image
     ],
 )
 def test_detects_supported_image_formats_from_file_signatures(header, expected):
+    from app.admin_main import _detect_project_image
     assert _detect_project_image(header) == expected
 
 
@@ -31,6 +31,7 @@ def test_detects_supported_image_formats_from_file_signatures(header, expected):
 )
 def test_rejects_unsupported_or_spoofed_image_signatures(header):
     with pytest.raises(HTTPException) as error:
+        from app.admin_main import _detect_project_image
         _detect_project_image(header)
     assert error.value.status_code == 415
 
@@ -42,6 +43,7 @@ def test_upload_controls_stay_disabled_on_vercel(monkeypatch):
     monkeypatch.setenv("OCI_PUBLIC_BUCKET", "public")
     monkeypatch.setenv("OCI_REGION", "sa-saopaulo-1")
     monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    from app.admin_main import _admin_ui_upload_enabled
     assert _admin_ui_upload_enabled() is False
 
 
@@ -69,4 +71,5 @@ def test_upload_controls_require_complete_durable_oci_configuration(monkeypatch)
     assert _admin_ui_upload_enabled() is False
 
     monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    from app.admin_main import _admin_ui_upload_enabled
     assert _admin_ui_upload_enabled() is True
