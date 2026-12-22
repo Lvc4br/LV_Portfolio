@@ -857,6 +857,9 @@ $("#catalog-import-preview").addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-catalog-import-confirm]")) executeCatalogImport();
 });
+$("#project-search").addEventListener("input", () => renderProjects(JSON.parse($("#projects-list").dataset.items || "[]")));
+$("#project-publication").addEventListener("change", () => renderProjects(JSON.parse($("#projects-list").dataset.items || "[]")));
+$("#refresh-projects").addEventListener("click", loadProjects);
 $("#new-project").addEventListener("click", () => openEditor("project"));
 $("#new-model").addEventListener("click", () => openEditor("model"));
 $("#projects-list").addEventListener("click", (event) => {
