@@ -936,6 +936,8 @@ $("#create-version").addEventListener("click", createAndUploadVersion);
 $("#reconcile-storage").addEventListener("click", reconcileStorage);
 $("#refresh-audit").addEventListener("click", loadAudit);
 if (!adminUploadEnabled) {
+  $("#upload-project-media").disabled = true;
+  $("#project-media-status").textContent = "Upload será ativado quando o backend estiver conectado ao armazenamento persistente OCI.";
   $("#model-file").disabled = true;
   $("#create-version").disabled = true;
   $("#create-version").title = "Upload GLB indisponível nesta hospedagem.";
