@@ -190,10 +190,18 @@ def passkey_registration_options(
     ).all()
     if len(existing) >= 10:
         raise HTTPException(409, "Limite de 10 Passkeys registradas atingido.")
+    mfa_credential = db.query(models.AdminMfaCredential).filter_by(
+        admin_subject=subject, enabled=True
+    ).first()
+    if mfa_credential is None:
+        raise HTTPException(403, "Configure o segundo fator antes de registrar Passkeys.")
+    if not mfa_credential.webauthn_user_handle:
+        mfa_credential.webauthn_user_handle = _b64encode(secrets.token_bytes(32))
+        db.flush()
     options = generate_registration_options(
         rp_id=rp_id,
         rp_name="LV Digital Works",
-        user_id=hashlib.sha256(subject.encode("utf-8")).digest()[:32],
+        user_id=_b64decode(mfa_credential.webauthn_user_handle),
         user_name=subject,
         user_display_name="LV Digital Works Administrator",
         exclude_credentials=[
@@ -339,7 +347,12 @@ def passkey_authentication_verify(
         if item is None:
             raise ValueError("Unknown credential")
         user_handle = credential.get("response", {}).get("userHandle")
-        expected_user_handle = hashlib.sha256(item.admin_subject.encode("utf-8")).digest()[:32]
+        mfa_credential = db.query(models.AdminMfaCredential).filter_by(
+            admin_subject=item.admin_subject, enabled=True
+        ).first()
+        if mfa_credential is None or not mfa_credential.webauthn_user_handle:
+            raise ValueError("Missing administrator WebAuthn handle")
+        expected_user_handle = _b64decode(mfa_credential.webauthn_user_handle)
         if not user_handle or not secrets.compare_digest(_b64decode(user_handle), expected_user_handle):
             raise ValueError("Discoverable credential user handle mismatch")
         rp_id, origin = _webauthn_relying_party()
