@@ -182,3 +182,11 @@ td .button + .button { margin-left: 5px; }
   .security-form .button { width: 100%; }
   .security-device { align-items: flex-start; flex-direction: column; }
 }
+
+.catalog-import-panel { margin: 0 0 18px; }
+.catalog-import-panel .panel-heading { align-items: center; }
+.catalog-import-metrics { margin: 14px 0; }
+.catalog-import-metrics .metric-card { min-height: 94px; }
+.catalog-import-metrics .metric-card strong { font-size: 25px; }
+.import-errors { margin: 12px 0; padding-left: 20px; color: var(--danger); font-size: 11px; line-height: 1.7; }
+#catalog-import-file { display: none; }
