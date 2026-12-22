@@ -472,7 +472,7 @@ async function loadProjects() {
   try {
     const items = await api("/projects");
     root.innerHTML = `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${items.map((item) => `
-      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar JSON</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`;
+      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`;
     root.dataset.items = JSON.stringify(items);
     setStatus(`${items.length} projeto(s) carregado(s).`);
   } catch (error) {
@@ -488,10 +488,59 @@ function openEditor(kind, item = null) {
       : { slug: "", name: "", description: "", category: "", thumbnail_url: "", format: "glb", tags: [], viewer_config: {}, published: false }
   );
   editorState = { kind, id: item?.id ?? null };
-  $("#editor-eyebrow").textContent = isProject ? "CATÁLOGO / PROJETOS" : "ASSETS / MODELOS 3D";
-  $("#editor-title").textContent = item ? `Editar ${isProject ? "projeto" : "modelo"} #${item.id}` : `Novo ${isProject ? "projeto" : "modelo"}`;
+  if (isProject) {
+    $("#project-editor-title").textContent = item ? `Editar projeto #${item.id}` : "Novo projeto";
+    document.querySelectorAll("[data-project-field]").forEach((field) => {
+      const key = field.dataset.projectField;
+      const value = source[key];
+      if (field.type === "checkbox") field.checked = value === true;
+      else if (["disciplines", "specialties", "tools"].includes(key)) field.value = Array.isArray(value) ? value.join("\\n") : "";
+      else if (["gallery", "case_study", "video", "code_sample"].includes(key)) field.value = JSON.stringify(value ?? (["gallery", "case_study"].includes(key) ? [] : null), null, 2);
+      else field.value = value ?? "";
+    });
+    $("#project-dialog").showModal();
+    return;
+  }
+  $("#editor-eyebrow").textContent = "ASSETS / MODELOS 3D";
+  $("#editor-title").textContent = item ? `Editar modelo #${item.id}` : "Novo modelo";
   $("#json-editor").value = JSON.stringify(source, null, 2);
   $("#json-dialog").showModal();
+}
+async function saveProjectEditor() {
+  if (editorState?.kind !== "project") return;
+  let payload;
+  try {
+    const source = {};
+    document.querySelectorAll("[data-project-field]").forEach((field) => {
+      const key = field.dataset.projectField;
+      if (field.type === "checkbox") source[key] = field.checked;
+      else if (["disciplines", "specialties", "tools"].includes(key)) {
+        source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
+      } else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
+        const raw = field.value.trim();
+        source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
+      } else source[key] = field.value.trim();
+    });
+    payload = projectPayload(source);
+    if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
+  } catch (error) {
+    showToast(`Revise os campos do projeto: ${error.message}`, true);
+    return;
+  }
+  const method = editorState.id ? "PUT" : "POST";
+  const path = editorState.id ? `/projects/${editorState.id}` : "/projects";
+  const button = $("#save-project");
+  button.disabled = true;
+  try {
+    await api(path, { method, body: JSON.stringify(payload) });
+    $("#project-dialog").close();
+    showToast("Projeto salvo e registrado na auditoria.");
+    await loadProjects();
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
 }
 async function saveEditor() {
   if (!editorState) return;
@@ -813,6 +862,7 @@ $("#models-list").addEventListener("click", (event) => {
   if (versions) openVersions(Number(versions.dataset.versionsModel));
 });
 $("#save-json").addEventListener("click", saveEditor);
+$("#save-project").addEventListener("click", saveProjectEditor);
 $("#versions-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-activate-version]");
   if (button) activateVersion(Number(button.dataset.activateVersion));
