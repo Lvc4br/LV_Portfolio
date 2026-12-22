@@ -24,6 +24,7 @@ from .auth import current_admin, create_token, verify_admin, token_payload, oaut
 from .rate_limit import rate_limit
 from .admin_core import admin_settings
 from .mfa import (decrypt_totp_secret, verify_totp, recovery_code_digest, encrypt_totp_secret, generate_totp_secret, generate_recovery_codes, provisioning_uri)
+from .passkeys import router as passkeys_router
 
 
 def make_slug(value: str) -> str:
@@ -60,6 +61,8 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
+app.include_router(passkeys_router)
+
 @app.middleware("http")
 async def add_admin_security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -201,6 +204,7 @@ def activate_admin_mfa(
 
 @app.post("/api/v1/admin/token")
 def login(
+    request: Request,
     form: OAuth2PasswordRequestForm = Depends(),
     totp_code: str | None = Form(default=None),
     recovery_code: str | None = Form(default=None),
@@ -278,7 +282,7 @@ def login(
         reject_login()
 
     # create_token persists the session and successful audit in this transaction.
-    return {"access_token": create_token(form.username, db), "token_type": "bearer"}
+    return {"access_token": create_token(form.username, db, auth_method="password_totp", user_agent=request.headers.get("user-agent", "")), "token_type": "bearer"}
 
 
 @app.post("/api/v1/admin/logout")
