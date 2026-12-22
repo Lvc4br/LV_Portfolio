@@ -59,7 +59,7 @@ def _b64encode(value: bytes) -> str:
 def _b64decode(value: str) -> bytes:
     if not isinstance(value, str) or not value or len(value) > 8192:
         raise ValueError("Invalid base64url value")
-    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+    return base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
 
 
 def _webauthn_relying_party() -> tuple[str, str]:
@@ -256,7 +256,7 @@ def passkey_registration_verify(
             event_type="admin.passkey.register",
             entity_type="admin_passkey",
             admin_subject=subject,
-            session_id=None,
+            session_id=getattr(request.state, "admin_session_id", None),
             outcome="failure",
             created_at=_now(),
         ))
@@ -289,7 +289,7 @@ def passkey_registration_verify(
             entity_type="admin_passkey",
             entity_id=item.id,
             admin_subject=subject,
-            session_id=None,
+            session_id=getattr(request.state, "admin_session_id", None),
             outcome="success",
             created_at=now,
         ))
