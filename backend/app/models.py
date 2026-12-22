@@ -120,7 +120,7 @@ class ModelAssetVersion(Base):
 
 class AdminSession(Base):
     __tablename__ = "admin_sessions"
-    __table_args__ = (Index("ix_admin_sessions_subject", "admin_subject"), Index("ix_admin_sessions_expires_at", "expires_at"))
+    __table_args__ = (Index("ix_admin_sessions_subject", "admin_subject"), Index("ix_admin_sessions_expires_at", "expires_at"), CheckConstraint("auth_method IN ('password_totp', 'passkey')", name="ck_admin_sessions_auth_method"))
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     jti_digest: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     admin_subject: Mapped[str] = mapped_column(String(160), nullable=False)
