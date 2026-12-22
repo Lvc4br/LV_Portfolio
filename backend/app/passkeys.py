@@ -244,6 +244,15 @@ def passkey_registration_verify(
         )
     except Exception:
         logger.info("WebAuthn registration verification failed", exc_info=True)
+        db.add(models.AdminAuditEvent(
+            event_type="admin.passkey.register",
+            entity_type="admin_passkey",
+            admin_subject=subject,
+            session_id=None,
+            outcome="failure",
+            created_at=_now(),
+        ))
+        db.commit()
         raise HTTPException(401, "Não foi possível validar esta Passkey.")
     credential_id = _b64encode(verified.credential_id)
     transports = credential.get("response", {}).get("transports", [])
@@ -406,6 +415,8 @@ def rename_passkey(
     ).first()
     if item is None:
         raise HTTPException(404, "Passkey não encontrada.")
+    if not payload.label.strip():
+        raise HTTPException(422, "O nome do dispositivo não pode ficar vazio.")
     item.label = payload.label.strip()
     _audit(db, request, "admin.passkey.rename", item.id)
     db.commit()
