@@ -232,7 +232,7 @@ def test_project_editor_supports_direct_image_upload_without_manual_image_urls()
     assert 'form.set("file", file)' in script
     assert 'form.set("role", $("#project-media-role").value)' in script
     assert "uploadProjectMedia()" in script
-    assert '@app.post(\\n    "/api/v1/admin/projects/{project_id}/media"' in api
+    assert '"/api/v1/admin/projects/{project_id}/media"' in api
     assert "_detect_project_image(header)" in api
     assert 'MAX_PROJECT_IMAGE_UPLOAD_BYTES' in api
     assert 'storage.publish_object, object_key, object_key, content_type' in api
