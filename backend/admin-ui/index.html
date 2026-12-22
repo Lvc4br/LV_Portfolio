@@ -142,6 +142,44 @@
     </section>
   </main>
 
+  <dialog id="project-dialog" class="editor-dialog project-dialog">
+    <form method="dialog" id="project-form">
+      <div class="dialog-heading"><div><p class="eyebrow">CATÁLOGO / CONTEÚDO</p><h2 id="project-editor-title">Editar projeto</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
+      <div class="project-form-grid">
+        <label>Slug <input data-project-field="slug" required maxlength="160" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></label>
+        <label>Título <input data-project-field="title" required maxlength="240"></label>
+        <label>Categoria <input data-project-field="category" maxlength="100"></label>
+        <label>Número <input data-project-field="number" maxlength="10"></label>
+        <label>Área <select data-project-field="area"><option value="3d">Computação gráfica / 3D</option><option value="code">Código / Tecnologia</option></select></label>
+        <label>Status <select data-project-field="status"><option>Complete</option><option>In progress</option><option>Planned</option><option>Archive</option><option>Unspecified</option></select></label>
+        <label class="project-form-wide">Descrição <textarea data-project-field="description" required rows="4"></textarea></label>
+        <label>URL da imagem principal <input data-project-field="image_url" type="url" placeholder="https://…"></label>
+        <label>Texto alternativo da imagem <input data-project-field="image_alt" maxlength="500"></label>
+        <label>URL do repositório <input data-project-field="repository_url" type="url" placeholder="https://…"></label>
+        <label>Texto do link do repositório <input data-project-field="repository_label" maxlength="200"></label>
+        <label>Disciplinas <textarea data-project-field="disciplines" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label>Especialidades <textarea data-project-field="specialties" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label class="project-form-wide">Ferramentas e tecnologias <textarea data-project-field="tools" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label>Rótulo visual <input data-project-field="visual_label" maxlength="100"></label>
+        <label>Identificador visual <input data-project-field="visual" maxlength="100"></label>
+        <label>Rótulo da galeria <input data-project-field="gallery_label" maxlength="100"></label>
+        <label>Arquivo de protótipo <input data-project-field="prototype_file" maxlength="1000"></label>
+        <label>Modelo 3D (referência/URL) <input data-project-field="model_url" maxlength="1000"></label>
+        <label class="project-form-wide">Aviso da galeria <textarea data-project-field="gallery_notice" rows="2"></textarea></label>
+        <label class="project-form-wide">Aviso de origem / créditos <textarea data-project-field="source_notice" rows="2"></textarea></label>
+        <details class="project-form-wide"><summary>Conteúdo avançado (JSON validado)</summary>
+          <label>Galeria <textarea data-project-field="gallery" rows="5" spellcheck="false" placeholder="[]"></textarea></label>
+          <label>Estudo de caso <textarea data-project-field="case_study" rows="5" spellcheck="false" placeholder="[]"></textarea></label>
+          <label>Vídeo <textarea data-project-field="video" rows="4" spellcheck="false" placeholder="null"></textarea></label>
+          <label>Exemplo de código <textarea data-project-field="code_sample" rows="7" spellcheck="false" placeholder="null"></textarea></label>
+        </details>
+        <label class="project-publish-toggle"><input data-project-field="published" type="checkbox"> Publicado no portfólio público</label>
+      </div>
+      <p class="muted">Alterações são validadas pela API e registradas na auditoria. Publicar torna o conteúdo elegível para o site; revise imagens, links e textos antes de ativar.</p>
+      <div class="dialog-actions"><button class="button button-quiet" value="cancel">Cancelar</button><button id="save-project" class="button button-primary" type="button">Validar e salvar projeto</button></div>
+    </form>
+  </dialog>
+
   <dialog id="json-dialog" class="editor-dialog">
     <form method="dialog" id="json-form">
       <div class="dialog-heading"><div><p class="eyebrow" id="editor-eyebrow">EDITOR</p><h2 id="editor-title">Editar registro</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
