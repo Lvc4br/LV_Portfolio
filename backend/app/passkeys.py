@@ -273,9 +273,7 @@ def passkey_registration_verify(
 )
 def passkey_authentication_options(db: Session = Depends(get_db)):
     rp_id, _ = _webauthn_relying_party()
-    active = db.query(models.AdminWebAuthnCredential).filter_by(revoked_at=None).all()
-    if not active:
-        raise HTTPException(401, "Não foi possível autenticar com Passkey.")
+    # Usernameless/discoverable credentials avoid revealing whether any passkeys exist.
     options = generate_authentication_options(
         rp_id=rp_id,
         user_verification=UserVerificationRequirement.REQUIRED,
