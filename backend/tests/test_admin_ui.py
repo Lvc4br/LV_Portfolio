@@ -67,7 +67,8 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
 
 def test_admin_ui_config_disables_uploads_on_vercel():
     source = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
-    assert 'upload_enabled = os.getenv("VERCEL") != "1"' in source
+    assert "def _admin_ui_upload_enabled() -> bool:" in source
+    assert 'if os.getenv("VERCEL") == "1":' in source
     assert 'f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\\n"' in source
     assert '"Cache-Control": "no-store"' in source
     # OCI/private deployments retain the existing static config with uploads enabled.
@@ -229,3 +230,40 @@ def test_project_catalogue_has_client_side_search_and_publication_filters():
     assert 'searchable.includes(query)' in script
     assert 'item.published === true' in script
     assert 'renderProjects(JSON.parse($("#projects-list").dataset.items || "[]"))' in script
+
+
+def test_project_editor_supports_direct_image_upload_without_manual_image_urls():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
+    assert 'id="project-media-file" type="file"' in html
+    assert 'data-project-field="image_url" type="text"' in html
+    assert 'readonly aria-readonly="true"' in html
+    assert "Não é necessário copiar ou colar URLs." in html
+    assert 'id="project-media-role"' in html
+    assert 'id="project-media-alt"' in html
+    assert 'id="upload-project-media"' in html
+    assert "async function uploadProjectMedia()" in script
+    assert 'form.set("file", file)' in script
+    assert 'form.set("role", $("#project-media-role").value)' in script
+    assert "uploadProjectMedia()" in script
+    assert '"/api/v1/admin/projects/{project_id}/media"' in api
+    assert "_detect_project_image(header)" in api
+    assert 'MAX_PROJECT_IMAGE_UPLOAD_BYTES' in api
+    assert 'storage.publish_object, object_key, object_key, content_type' in api
+    assert 'Depends(current_admin)' in api
+
+
+def test_admin_ui_upload_flag_requires_durable_oci_configuration():
+    api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
+    assert 'if os.getenv("VERCEL") == "1":' in api
+    assert "return False" in api[api.index("def _admin_ui_upload_enabled"):api.index('@app.get("/admin/config.js"')]
+    for variable in (
+        "OCI_STORAGE_NAMESPACE",
+        "OCI_INGEST_BUCKET",
+        "OCI_PUBLIC_BUCKET",
+        "OCI_REGION",
+        "OCI_PUBLIC_BASE_URL",
+    ):
+        assert variable in api
+    assert "window.LV_ADMIN_UPLOAD_ENABLED" in api

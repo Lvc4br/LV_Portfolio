@@ -43,12 +43,12 @@ class FakeStorage:
     def head_object(self, object_key):
         return {"content_length": len(self.objects[object_key]), "content_type": "model/gltf-binary"}
 
-    def publish_object(self, source_key, destination_key):
+    def publish_object(self, source_key, destination_key, content_type="model/gltf-binary"):
         payload = self.objects[source_key]
         self.public_objects[destination_key] = payload
         return {
             "content_length": len(payload),
-            "content_type": "model/gltf-binary",
+            "content_type": content_type,
             "sha256": hashlib.sha256(payload).hexdigest(),
         }
 
@@ -1696,3 +1696,53 @@ def test_webauthn_relying_party_rejects_ambiguous_origin_configuration():
         assert error.value.status_code == 503
     finally:
         admin_settings.cors_origins = original
+
+
+@pytest.mark.parametrize("role", ["cover", "gallery"])
+def test_admin_project_media_upload_persists_and_links_image(role, monkeypatch):
+    import app.admin_main as admin_main
+
+    slug = f"media-upload-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Media upload integration", "description": "Upload integration test."},
+    )
+    assert created.status_code == 200, created.text
+
+    storage = FakeStorage()
+    previous_storage = getattr(admin_app.state, "object_storage", None)
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    payload = b"\x89PNG\r\n\x1a\n" + b"test-image-payload"
+    try:
+        response = admin_client.post(
+            f"/api/v1/admin/projects/{created.json()['id']}/media",
+            headers=admin_headers(),
+            data={"role": role, "alt": "Imagem de teste", "kind": "render"},
+            files={"file": ("photo.png", payload, "image/png")},
+        )
+    finally:
+        if previous_storage is None:
+            delattr(admin_app.state, "object_storage")
+        else:
+            admin_app.state.object_storage = previous_storage
+
+    assert response.status_code == 200, response.text
+    result = response.json()
+    project = result["project"]
+    assert result["role"] == role
+    assert result["size_bytes"] == len(payload)
+    assert result["sha256"] == hashlib.sha256(payload).hexdigest()
+    assert project["image_url"].startswith("https://cdn.example.test/projects/") if role == "cover" else True
+    if role == "cover":
+        assert project["image_alt"] == "Imagem de teste"
+    else:
+        assert project["gallery"][-1] == {
+            "src": result["url"],
+            "alt": "Imagem de teste",
+            "kind": "render",
+        }
+    assert result["url"].endswith(".png")
+    assert len(storage.public_objects) == 1
+    assert storage.objects == {}

@@ -153,7 +153,18 @@
         <label>Área <select data-project-field="area"><option value="3d">Computação gráfica / 3D</option><option value="code">Código / Tecnologia</option></select></label>
         <label>Status <select data-project-field="status"><option>Complete</option><option>In progress</option><option>Planned</option><option>Archive</option><option>Unspecified</option></select></label>
         <label class="project-form-wide">Descrição <textarea data-project-field="description" required rows="4"></textarea></label>
-        <label>URL da imagem principal <input data-project-field="image_url" type="url" placeholder="https://…"></label>
+        <label>Imagem de capa <input data-project-field="image_url" type="text" placeholder="Preenchida automaticamente após o upload" readonly aria-readonly="true"><small class="muted">O endereço é gerado pelo armazenamento. Não é necessário copiar ou colar URLs.</small></label>
+        <div class="project-media-upload project-form-wide">
+          <div class="project-media-upload-heading"><strong>Enviar imagens do dispositivo</strong><span>JPG, PNG, WebP ou AVIF · até 15 MB</span></div>
+          <div class="project-media-upload-controls">
+            <label>Destino <select id="project-media-role"><option value="cover">Imagem de capa</option><option value="gallery">Adicionar à galeria</option></select></label>
+            <label>Categoria da galeria <select id="project-media-kind"><option value="render">Render</option><option value="reference">Referência</option><option value="concept">Conceito</option><option value="material">Material</option><option value="wireframe">Wireframe</option><option value="screenshot">Captura de tela</option><option value="interface">Interface</option></select></label>
+            <label>Texto alternativo <input id="project-media-alt" maxlength="500" placeholder="Descreva a imagem"></label>
+            <label class="project-media-file">Arquivo <input id="project-media-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+          </div>
+          <div class="project-media-actions"><button id="upload-project-media" class="button button-secondary" type="button">Enviar imagem selecionada</button><span id="project-media-status" class="muted" role="status">Salve o projeto antes de enviar imagens.</span></div>
+          <div id="project-media-preview" class="project-media-preview" aria-live="polite"></div>
+        </div>
         <label>Texto alternativo da imagem <input data-project-field="image_alt" maxlength="500"></label>
         <label>URL do repositório <input data-project-field="repository_url" type="url" placeholder="https://…"></label>
         <label>Texto do link do repositório <input data-project-field="repository_label" maxlength="200"></label>

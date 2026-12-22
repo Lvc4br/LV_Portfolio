@@ -7,7 +7,7 @@ import tempfile
 import unicodedata
 import uuid
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -340,6 +340,170 @@ def delete_project(project_id: int, request: Request, db: Session = Depends(get_
     return {"status": "deleted"}
 
 
+
+_IMAGE_TYPES = {
+    "jpeg": ("image/jpeg", ".jpg"),
+    "png": ("image/png", ".png"),
+    "webp": ("image/webp", ".webp"),
+    "avif": ("image/avif", ".avif"),
+}
+
+
+def _detect_project_image(header: bytes) -> tuple[str, str]:
+    """Identify supported raster image formats from their signatures, never filenames."""
+    if header.startswith(b"\xff\xd8\xff"):
+        return _IMAGE_TYPES["jpeg"]
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
+        return _IMAGE_TYPES["png"]
+    if len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        return _IMAGE_TYPES["webp"]
+    if len(header) >= 12 and header[4:8] == b"ftyp" and header[8:12] in {b"avif", b"avis"}:
+        return _IMAGE_TYPES["avif"]
+    raise HTTPException(415, "Formato não aceito. Envie JPG, PNG, WebP ou AVIF.")
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/media",
+    dependencies=[Depends(current_admin)],
+)
+async def upload_project_media(
+    project_id: int,
+    request: Request,
+    file: UploadFile = File(...),
+    role: str = Form("cover"),
+    alt: str = Form(...),
+    kind: str = Form("render"),
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-media-upload", 20, 3600)),
+):
+    """Upload a project image directly from the admin device into OCI object storage."""
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    if not project:
+        raise HTTPException(404, "Projeto não encontrado")
+    if role not in {"cover", "gallery"}:
+        raise HTTPException(422, "Destino de imagem inválido")
+    if not alt.strip() or len(alt.strip()) > 500:
+        raise HTTPException(422, "Informe um texto alternativo de até 500 caracteres.")
+    if kind not in {"render", "reference", "concept", "material", "wireframe", "screenshot", "interface"}:
+        raise HTTPException(422, "Categoria de imagem inválida.")
+
+    try:
+        max_bytes = int(os.getenv("MAX_PROJECT_IMAGE_UPLOAD_BYTES", str(15 * 1024 * 1024)))
+    except ValueError:
+        raise HTTPException(500, "Limite de imagem inválido")
+    if max_bytes < 1:
+        raise HTTPException(500, "Limite de imagem inválido")
+
+    total = 0
+    digest = hashlib.sha256()
+    header = b""
+    temp_path = None
+    storage = None
+    private_uploaded = False
+    public_uploaded = False
+    commit_started = False
+    object_key = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="portfolio-image-", delete=False) as temp:
+            temp_path = temp.name
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise HTTPException(413, "Imagem excede o limite de 15 MB.")
+                if len(header) < 32:
+                    header += chunk[: 32 - len(header)]
+                digest.update(chunk)
+                temp.write(chunk)
+        content_type, extension = _detect_project_image(header)
+        if total == 0:
+            raise HTTPException(422, "Arquivo vazio.")
+
+        object_key = f"projects/{project.slug}/media/{uuid.uuid4().hex}{extension}"
+        storage = _storage_for_request(request)
+        from .storage import ObjectStorageError
+        try:
+            await run_in_threadpool(storage.upload_file, object_key, temp_path, content_type)
+            private_uploaded = True
+            metadata = await run_in_threadpool(storage.head_object, object_key)
+            if metadata.get("content_length") != total:
+                raise HTTPException(502, "Tamanho da imagem armazenada não confere.")
+            published = await run_in_threadpool(storage.publish_object, object_key, object_key, content_type)
+            public_uploaded = True
+        except ObjectStorageError:
+            raise HTTPException(502, "Falha ao armazenar a imagem no OCI.")
+
+        expected_hash = digest.hexdigest()
+        if published.get("content_length") != total or published.get("sha256") != expected_hash:
+            raise HTTPException(502, "A verificação de integridade da imagem falhou.")
+
+        public_url = _public_object_url(object_key)
+        if role == "cover":
+            project.image_url = public_url
+            project.image_alt = alt.strip()
+        else:
+            gallery = list(project.gallery or [])
+            if len(gallery) >= 40:
+                raise HTTPException(409, "A galeria já atingiu o limite de 40 imagens.")
+            gallery.append({"src": public_url, "alt": alt.strip(), "kind": kind})
+            project.gallery = gallery
+
+        _audit_mutation(db, request, "project.media.upload", "project", project.id)
+        commit_started = True
+        db.commit()
+        db.refresh(project)
+        # Published media is durable in the public bucket; remove the private staging
+        # copy after the database references are committed.
+        if private_uploaded:
+            try:
+                await run_in_threadpool(storage.delete_object, object_key)
+                private_uploaded = False
+            except Exception:
+                logger.exception("Private staging copy cleanup failed for project media")
+        return {
+            "url": public_url,
+            "role": role,
+            "sha256": expected_hash,
+            "size_bytes": total,
+            "project": schemas.ProjectOut.model_validate(project).model_dump(mode="json"),
+        }
+    except HTTPException:
+        db.rollback()
+        if not commit_started and storage is not None and object_key:
+            if public_uploaded:
+                try:
+                    await run_in_threadpool(storage.delete_published_object, object_key)
+                except Exception:
+                    logger.exception("Failed to clean up public project media object")
+            if private_uploaded:
+                try:
+                    await run_in_threadpool(storage.delete_object, object_key)
+                except Exception:
+                    logger.exception("Failed to clean up private project media object")
+        raise
+    except Exception:
+        logger.exception("Project media upload failed (project_id=%s)", project_id)
+        db.rollback()
+        if not commit_started and storage is not None and object_key:
+            if public_uploaded:
+                try:
+                    await run_in_threadpool(storage.delete_published_object, object_key)
+                except Exception:
+                    logger.exception("Failed to clean up public project media object")
+            if private_uploaded:
+                try:
+                    await run_in_threadpool(storage.delete_object, object_key)
+                except Exception:
+                    logger.exception("Failed to clean up private project media object")
+        raise HTTPException(502, "Não foi possível concluir o upload da imagem.")
+    finally:
+        await file.close()
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
 @app.get("/api/v1/admin/models", response_model=list[schemas.ModelAssetOut], dependencies=[Depends(current_admin)])
 def admin_models(db: Session = Depends(get_db)):
     return db.query(models.ModelAsset).order_by(models.ModelAsset.id.desc()).all()
@@ -364,6 +528,18 @@ def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)
             for version in versions
             if bool(version.file_url)
         }
+        public_base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/") + "/"
+        if public_base != "/":
+            for project in db.query(models.Project).all():
+                media_urls = [project.image_url or ""]
+                media_urls.extend(
+                    item.get("src", "")
+                    for item in (project.gallery or [])
+                    if isinstance(item, dict)
+                )
+                for media_url in media_urls:
+                    if media_url.startswith(public_base):
+                        referenced_public.add(unquote(media_url[len(public_base):]))
         from .storage import reconcile_object_inventory
         private_by_name = {item["name"]: item for item in private_inventory}
         public_by_name = {item["name"]: item for item in public_inventory}
@@ -1145,11 +1321,28 @@ _admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candida
 if _admin_ui_dir is None:
     logger.error("Private admin UI assets are missing from the deployment bundle")
 else:
-    # Vercel's ephemeral filesystem is not a durable object store. Keep the
-    # upload control disabled there even if the private OCI config enables it.
+    # Vercel's ephemeral filesystem is not a durable object store. Enable
+    # uploads only on a durable runtime with distinct buckets and an HTTPS URL.
+    def _admin_ui_upload_enabled() -> bool:
+        if os.getenv("VERCEL") == "1":
+            return False
+        namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
+        ingest_bucket = os.getenv("OCI_INGEST_BUCKET", "").strip()
+        public_bucket = os.getenv("OCI_PUBLIC_BUCKET", "").strip()
+        region = os.getenv("OCI_REGION", "").strip()
+        public_base_url = os.getenv("OCI_PUBLIC_BASE_URL", "").strip()
+        return bool(
+            namespace
+            and ingest_bucket
+            and public_bucket
+            and ingest_bucket != public_bucket
+            and region
+            and public_base_url.startswith("https://")
+        )
+
     @app.get("/admin/config.js", include_in_schema=False)
     def admin_ui_config():
-        upload_enabled = os.getenv("VERCEL") != "1"
+        upload_enabled = _admin_ui_upload_enabled()
         config = (
             "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
             f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"

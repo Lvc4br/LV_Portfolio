@@ -41,7 +41,7 @@ class ObjectStorageProvider(Protocol):
     def head_object(self, object_key: str) -> dict[str, Any]: ...
     def list_bucket_objects(self, *, public: bool = False, page_size: int = 1000) -> list[dict[str, Any]]: ...
     def sha256_object(self, object_key: str, *, public: bool = False) -> tuple[str, int]: ...
-    def publish_object(self, source_key: str, destination_key: str) -> dict[str, Any]: ...
+    def publish_object(self, source_key: str, destination_key: str, content_type: str = "model/gltf-binary") -> dict[str, Any]: ...
     def delete_object(self, object_key: str) -> None: ...
     def delete_published_object(self, object_key: str) -> None: ...
 
@@ -196,7 +196,7 @@ class OciObjectStorage:
         except Exception as exc:
             raise ObjectStorageError("Falha ao consultar objeto de ingestão na OCI") from exc
 
-    def publish_object(self, source_key: str, destination_key: str) -> dict[str, Any]:
+    def publish_object(self, source_key: str, destination_key: str, content_type: str = "model/gltf-binary") -> dict[str, Any]:
         """Promote a reviewed object and verify the bytes stored in the public bucket."""
         self._validate_key(source_key)
         self._validate_key(destination_key)
@@ -231,7 +231,7 @@ class OciObjectStorage:
                 bucket_name=self.public_bucket,
                 object_name=destination_key,
                 file_path=temp_path,
-                content_type="model/gltf-binary",
+                content_type=content_type,
                 parallel_process_count=2,
                 allow_multipart_uploads=True,
             )
