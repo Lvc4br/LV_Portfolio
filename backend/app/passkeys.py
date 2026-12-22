@@ -113,6 +113,7 @@ def _consume_challenge(db: Session, challenge: bytes, purpose: str, subject: str
             models.AdminWebAuthnChallenge.expires_at > now,
         )
         .values(consumed_at=now)
+        .execution_options(synchronize_session=False)
     )
     if consumed.rowcount != 1:
         db.rollback()
