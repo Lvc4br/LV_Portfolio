@@ -378,11 +378,25 @@ def passkey_authentication_verify(
         db.commit()
         raise HTTPException(401, "Não foi possível autenticar com Passkey.")
     now = _now()
-    item.sign_count = verified.new_sign_count
-    item.device_type = str(verified.credential_device_type)
-    item.backed_up = bool(verified.credential_backed_up)
-    item.last_used_at = now
     subject = item.admin_subject
+    expected_sign_count = item.sign_count
+    updated = db.execute(
+        update(models.AdminWebAuthnCredential)
+        .where(
+            models.AdminWebAuthnCredential.id == item.id,
+            models.AdminWebAuthnCredential.revoked_at.is_(None),
+            models.AdminWebAuthnCredential.sign_count == expected_sign_count,
+        )
+        .values(
+            sign_count=verified.new_sign_count,
+            device_type=str(verified.credential_device_type),
+            backed_up=bool(verified.credential_backed_up),
+            last_used_at=now,
+        )
+    )
+    if updated.rowcount != 1:
+        db.rollback()
+        raise HTTPException(401, "Não foi possível autenticar com Passkey.")
     db.add(models.AdminAuditEvent(
         event_type="admin.passkey.login",
         admin_subject=subject,
