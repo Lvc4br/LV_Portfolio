@@ -165,6 +165,17 @@ def test_admin_ui_exposes_passkey_login_and_device_management_without_biometrics
     assert "fingerprint" not in script.lower()
 
 
+def test_passkey_ui_explains_web_authn_platform_and_fresh_totp_errors():
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert "function explainPasskeyError(error, operation = \"login\")" in script
+    assert "window.isSecureContext" in script
+    assert "NotAllowedError" in script
+    assert "NotSupportedError" in script
+    assert "SecurityError" in script
+    assert "NOVO código do Google Authenticator" in script
+    assert "publicKey.timeout = Math.min(Number(publicKey.timeout) || 120000, 120000)" in script
+
+
 def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
     import json
 
