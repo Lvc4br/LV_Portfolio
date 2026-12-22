@@ -24,7 +24,7 @@ def test_admin_bearer_token_is_memory_only():
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "indexedDB" not in script
-    assert script.count('credentials: "same-origin"') == 4
+    assert script.count('credentials: "same-origin"') == 5
     assert 'credentials: "omit"' not in script
 
 
