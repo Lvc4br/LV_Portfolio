@@ -225,6 +225,9 @@ def test_project_editor_supports_direct_image_upload_without_manual_image_urls()
     script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
     api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
     assert 'id="project-media-file" type="file"' in html
+    assert 'data-project-field="image_url" type="text"' in html
+    assert 'readonly aria-readonly="true"' in html
+    assert "Não é necessário copiar ou colar URLs." in html
     assert 'id="project-media-role"' in html
     assert 'id="project-media-alt"' in html
     assert 'id="upload-project-media"' in html
