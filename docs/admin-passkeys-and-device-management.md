@@ -68,9 +68,21 @@ Todas as rotas administrativas exigem autenticação adequada, rate limit, audit
 - Cobrir replay, challenge expirado, origin/RP incorretos, assinatura inválida, user verification ausente, credencial revogada, concorrência de consumo, rate limit, logout e revogação de sessão.
 - UI deve explicar que biometria/PIN são tratados pelo sistema operacional/navegador e podem variar por dispositivo.
 
-## Estado em 22/12/2026
+## Estado da implementação na branch de trabalho
 
-- Já existe MFA TOTP obrigatório em produção-alvo, com códigos de recuperação de uso único, sessões persistidas/revogáveis e auditoria.
-- AdminSession atualmente guarda timestamps e digest do JTI, mas ainda não registra dispositivo, navegador ou método de autenticação.
-- Não há implementação WebAuthn/Passkey nem gerenciamento de dispositivos na API/UI.
-- Este documento especifica o escopo; não executa migrations, não provisiona segredos e não ativa produção.
+Implementado na PR #317, ainda em draft e sem ativação produtiva:
+
+- Backend WebAuthn com geração e verificação de desafios de registro e autenticação.
+- Registro exige sessão administrativa, senha e novo TOTP; autenticação exige user verification, desafio de uso único, assinatura, RP ID/origin e user handle correspondentes.
+- Passkeys armazenam apenas chave pública, ID da credencial, contador, metadados limitados e estado de revogação. Nenhuma biometria é recebida ou persistida.
+- Login por Passkey cria uma sessão administrativa normal, com método de autenticação identificado.
+- API de listagem/renomeação/revogação de Passkeys e listagem/revogação de sessões, incluindo encerramento de todas as outras sessões.
+- Interface administrativa com botão de login Passkey e seção “Segurança e dispositivos”.
+- Migration `0012_admin_passkeys_and_devices`, dependência `webauthn>=2.2.0,<3` e testes de fronteira/controle de acesso adicionados.
+
+Pendências de validação e rollout:
+- Aguardar CI e corrigir qualquer falha reportada.
+- Fazer revisão de segurança do fluxo WebAuthn e testes reais em navegadores/dispositivos diferentes.
+- Aplicar migration somente após backup/restauração verificados e autorização explícita; a migration ainda não foi aplicada no Neon principal.
+- Configurar a origem administrativa exata. O módulo WebAuthn exige uma única origem configurada em `CORS_ORIGINS` para derivar RP ID/origin; múltiplas origens desabilitam o fluxo de Passkey até configuração explícita.
+- Nenhuma credencial, segredo, configuração Vercel ou produção foi alterada.
