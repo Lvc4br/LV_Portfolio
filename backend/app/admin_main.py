@@ -7,7 +7,7 @@ import tempfile
 import unicodedata
 import uuid
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from fastapi import FastAPI, Depends, HTTPException, Request, Response, UploadFile, File, Form
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -454,6 +454,14 @@ async def upload_project_media(
         commit_started = True
         db.commit()
         db.refresh(project)
+        # Published media is durable in the public bucket; remove the private staging
+        # copy after the database references are committed.
+        if private_uploaded:
+            try:
+                await run_in_threadpool(storage.delete_object, object_key)
+                private_uploaded = False
+            except Exception:
+                logger.exception("Private staging copy cleanup failed for project media")
         return {
             "url": public_url,
             "role": role,
@@ -520,6 +528,18 @@ def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)
             for version in versions
             if bool(version.file_url)
         }
+        public_base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/") + "/"
+        if public_base != "/":
+            for project in db.query(models.Project).all():
+                media_urls = [project.image_url or ""]
+                media_urls.extend(
+                    item.get("src", "")
+                    for item in (project.gallery or [])
+                    if isinstance(item, dict)
+                )
+                for media_url in media_urls:
+                    if media_url.startswith(public_base):
+                        referenced_public.add(unquote(media_url[len(public_base):]))
         from .storage import reconcile_object_inventory
         private_by_name = {item["name"]: item for item in private_inventory}
         public_by_name = {item["name"]: item for item in public_inventory}
