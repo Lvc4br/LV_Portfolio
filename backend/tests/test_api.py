@@ -1635,15 +1635,23 @@ def test_admin_security_routes_are_private_and_public_api_does_not_expose_them()
     assert client.get("/api/v1/admin/sessions").status_code == 404
 
 
-def test_passkey_authentication_options_reject_when_no_credential_exists():
-    from app.passkeys import _webauthn_relying_party
+def test_passkey_authentication_options_do_not_enumerate_registered_credentials():
     from app.admin_core import admin_settings
+    from app.models import AdminWebAuthnChallenge
 
     original = admin_settings.cors_origins
     try:
         admin_settings.cors_origins = "https://admin.example.test"
         response = admin_client.post("/api/v1/admin/passkeys/authentication/options")
-        assert response.status_code == 401
-        assert response.json()["detail"] == "Não foi possível autenticar com Passkey."
+        assert response.status_code == 200, response.text
+        options = response.json()["options"]
+        assert options["rpId"] == "admin.example.test"
+        assert options["userVerification"] == "required"
+        assert "allowCredentials" not in options or options["allowCredentials"] == []
+        with SessionLocal() as db:
+            challenge = db.query(AdminWebAuthnChallenge).filter_by(
+                purpose="authentication", consumed_at=None
+            ).one()
+            assert challenge.expires_at > challenge.created_at
     finally:
         admin_settings.cors_origins = original
