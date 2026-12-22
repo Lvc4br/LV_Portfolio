@@ -312,6 +312,10 @@ def passkey_authentication_verify(
         ).first()
         if item is None:
             raise ValueError("Unknown credential")
+        user_handle = credential.get("response", {}).get("userHandle")
+        expected_user_handle = hashlib.sha256(item.admin_subject.encode("utf-8")).digest()[:32]
+        if not user_handle or not secrets.compare_digest(_b64decode(user_handle), expected_user_handle):
+            raise ValueError("Discoverable credential user handle mismatch")
         rp_id, origin = _webauthn_relying_party()
         verified = verify_authentication_response(
             credential=credential,
