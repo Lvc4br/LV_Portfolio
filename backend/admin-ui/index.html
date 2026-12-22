@@ -103,7 +103,8 @@
       </section>
 
       <section id="view-projects" class="view" hidden>
-        <div class="section-toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Projetos publicados</h2></div><button id="new-project" class="button button-primary" type="button">Novo projeto +</button></div>
+        <div class="section-toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Projetos e estudos</h2><p class="muted">Gerencie o catálogo completo; projetos importados entram como rascunho.</p></div><div class="toolbar-controls"><button id="import-catalog" class="button button-secondary" type="button">Importar catálogo local</button><input id="catalog-import-file" type="file" accept="application/json,.json" hidden><button id="new-project" class="button button-primary" type="button">Novo projeto +</button></div></div>
+        <article id="catalog-import-preview" class="panel catalog-import-panel" hidden aria-live="polite"></article>
         <div id="projects-list" class="table-wrap"><p class="muted">Carregando projetos…</p></div>
       </section>
 
