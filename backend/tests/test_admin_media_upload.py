@@ -1,7 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
-from app.admin_main import _detect_project_image
+from app.admin_main import _admin_ui_upload_enabled, _detect_project_image
 
 
 @pytest.mark.parametrize(
@@ -33,3 +33,40 @@ def test_rejects_unsupported_or_spoofed_image_signatures(header):
     with pytest.raises(HTTPException) as error:
         _detect_project_image(header)
     assert error.value.status_code == 415
+
+
+def test_upload_controls_stay_disabled_on_vercel(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("OCI_STORAGE_NAMESPACE", "namespace")
+    monkeypatch.setenv("OCI_INGEST_BUCKET", "private")
+    monkeypatch.setenv("OCI_PUBLIC_BUCKET", "public")
+    monkeypatch.setenv("OCI_REGION", "sa-saopaulo-1")
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    assert _admin_ui_upload_enabled() is False
+
+
+def test_upload_controls_require_complete_durable_oci_configuration(monkeypatch):
+    monkeypatch.delenv("VERCEL", raising=False)
+    for name in (
+        "OCI_STORAGE_NAMESPACE",
+        "OCI_INGEST_BUCKET",
+        "OCI_PUBLIC_BUCKET",
+        "OCI_REGION",
+        "OCI_PUBLIC_BASE_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    assert _admin_ui_upload_enabled() is False
+
+    monkeypatch.setenv("OCI_STORAGE_NAMESPACE", "namespace")
+    monkeypatch.setenv("OCI_INGEST_BUCKET", "private")
+    monkeypatch.setenv("OCI_PUBLIC_BUCKET", "private")
+    monkeypatch.setenv("OCI_REGION", "sa-saopaulo-1")
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    assert _admin_ui_upload_enabled() is False
+
+    monkeypatch.setenv("OCI_PUBLIC_BUCKET", "public")
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "http://cdn.example.test")
+    assert _admin_ui_upload_enabled() is False
+
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    assert _admin_ui_upload_enabled() is True
