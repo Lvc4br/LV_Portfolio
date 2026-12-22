@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
 const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED === true;
 let accessToken = null;
+let adminUsername = "";
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
@@ -95,6 +96,177 @@ async function api(path, options = {}) {
   }
   return data;
 }
+
+function base64urlToBuffer(value) {
+  const normalized = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes.buffer;
+}
+function bufferToBase64url(value) {
+  const bytes = new Uint8Array(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function preparePublicKeyOptions(options) {
+  const prepared = { ...options, challenge: base64urlToBuffer(options.challenge) };
+  if (options.user?.id) prepared.user = { ...options.user, id: base64urlToBuffer(options.user.id) };
+  for (const key of ["allowCredentials", "excludeCredentials"]) {
+    if (Array.isArray(options[key])) prepared[key] = options[key].map((item) => ({ ...item, id: base64urlToBuffer(item.id) }));
+  }
+  return prepared;
+}
+function credentialToJSON(credential) {
+  const response = credential.response;
+  const result = {
+    id: credential.id,
+    rawId: bufferToBase64url(credential.rawId),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment || null,
+    clientExtensionResults: credential.getClientExtensionResults?.() || {},
+    response: { clientDataJSON: bufferToBase64url(response.clientDataJSON) }
+  };
+  if (response.attestationObject) {
+    result.response.attestationObject = bufferToBase64url(response.attestationObject);
+    result.response.transports = response.getTransports?.() || [];
+  } else {
+    result.response.authenticatorData = bufferToBase64url(response.authenticatorData);
+    result.response.signature = bufferToBase64url(response.signature);
+    result.response.userHandle = response.userHandle ? bufferToBase64url(response.userHandle) : null;
+  }
+  return result;
+}
+async function publicApi(path, body) {
+  if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
+  const response = await fetch(`${adminApiBaseUrl}/api/v1/admin${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {}),
+    cache: "no-store",
+    credentials: "same-origin"
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível autenticar com Passkey."));
+  return data;
+}
+async function loginWithPasskey() {
+  const button = $("#passkey-login");
+  button.disabled = true;
+  $("#login-error").hidden = true;
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials?.get) {
+      throw new Error("Este navegador não oferece suporte a Passkeys.");
+    }
+    const start = await publicApi("/passkeys/authentication/options");
+    const credential = await navigator.credentials.get({ publicKey: preparePublicKeyOptions(start.options) });
+    if (!credential) throw new Error("Autenticação cancelada.");
+    const result = await publicApi("/passkeys/authentication/verify", credentialToJSON(credential));
+    if (!result.access_token) throw new Error("Resposta de autenticação inválida.");
+    accessToken = result.access_token;
+    adminUsername = result.administrator || "";
+    showDashboard();
+  } catch (error) {
+    $("#login-error").textContent = error.message || "Não foi possível autenticar com Passkey.";
+    $("#login-error").hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+async function loadSecurity() {
+  const passkeyRoot = $("#passkeys-list");
+  const sessionRoot = $("#sessions-list");
+  passkeyRoot.innerHTML = '<p class="muted">Carregando Passkeys…</p>';
+  sessionRoot.innerHTML = '<p class="muted">Carregando sessões…</p>';
+  const results = await Promise.allSettled([api("/passkeys"), api("/sessions")]);
+  if (results[0].status === "fulfilled") {
+    const items = results[0].value;
+    passkeyRoot.innerHTML = items.length ? items.map((item) => `
+      <article class="security-device">
+        <div><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.device_type)} · ${item.backed_up ? "sincronizável/backup" : "dispositivo individual"}</small><small>Registrada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Último uso: ${item.last_used_at ? escapeHtml(new Date(item.last_used_at).toLocaleString("pt-BR")) : "Ainda não utilizada"}</small></div>
+        <div class="security-actions"><button class="button button-quiet button-small" data-rename-passkey="${item.id}" type="button">Renomear</button><button class="button button-quiet button-small" data-revoke-passkey="${item.id}" type="button">Remover</button></div>
+      </article>`).join("") : '<div class="empty-state">Nenhuma Passkey registrada. Cadastre um dispositivo após confirmar sua senha e o Authenticator.</div>';
+  } else passkeyRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[0].reason?.message || "Falha ao carregar Passkeys.")}</div>`;
+  if (results[1].status === "fulfilled") {
+    const items = results[1].value;
+    sessionRoot.innerHTML = items.length ? items.map((item) => `
+      <article class="security-device">
+        <div><strong>${item.is_current ? "Esta sessão" : "Sessão"} · ${escapeHtml(item.auth_method === "passkey" ? "Passkey" : "Senha + MFA")}</strong><small>${escapeHtml(item.user_agent || "Navegador não identificado")}</small><small>Criada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Última atividade: ${escapeHtml(new Date(item.last_seen_at).toLocaleString("pt-BR"))} · Expira: ${escapeHtml(new Date(item.expires_at).toLocaleString("pt-BR"))}</small><small>Estado: ${item.revoked_at ? "Encerrada" : "Ativa"}</small></div>
+        ${!item.revoked_at ? `<button class="button button-quiet button-small" data-revoke-session="${item.id}" data-current="${item.is_current}" type="button">Encerrar</button>` : ""}
+      </article>`).join("") : '<div class="empty-state">Nenhuma sessão registrada.</div>';
+  } else sessionRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[1].reason?.message || "Falha ao carregar sessões.")}</div>`;
+}
+async function registerPasskey(event) {
+  event.preventDefault();
+  const button = $("#register-passkey");
+  button.disabled = true;
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials?.create) throw new Error("Este navegador não oferece suporte a Passkeys.");
+    const form = {
+      username: adminUsername,
+      password: $("#passkey-password").value,
+      totp_code: $("#passkey-totp").value.trim(),
+      label: $("#passkey-label").value.trim()
+    };
+    const start = await api("/passkeys/registration/options", { method: "POST", body: JSON.stringify(form) });
+    const credential = await navigator.credentials.create({ publicKey: preparePublicKeyOptions(start.options) });
+    if (!credential) throw new Error("Registro cancelado.");
+    await api("/passkeys/registration/verify", {
+      method: "POST",
+      body: JSON.stringify({ credential: credentialToJSON(credential), label: form.label })
+    });
+    $("#passkey-password").value = "";
+    $("#passkey-totp").value = "";
+    $("#passkey-label").value = "";
+    showToast("Passkey registrada neste dispositivo.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+  finally { button.disabled = false; }
+}
+async function removePasskey(id) {
+  if (!window.confirm("Remover esta Passkey? O dispositivo deixará de poder entrar com ela.")) return;
+  const password = $("#passkey-password").value;
+  const totp_code = $("#passkey-totp").value.trim();
+  if (!password || !/^\d{6}$/.test(totp_code)) {
+    showToast("Informe novamente sua senha e o código atual do Authenticator no formulário de segurança.", true);
+    return;
+  }
+  try {
+    await api(`/passkeys/${id}`, { method: "DELETE", body: JSON.stringify({ username: adminUsername, password, totp_code }) });
+    $("#passkey-password").value = "";
+    $("#passkey-totp").value = "";
+    showToast("Passkey removida.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function renamePasskey(id) {
+  const label = window.prompt("Novo nome para este dispositivo:");
+  if (!label?.trim()) return;
+  try {
+    await api(`/passkeys/${id}`, { method: "PATCH", body: JSON.stringify({ label: label.trim() }) });
+    showToast("Dispositivo renomeado.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function revokeSession(id, isCurrent) {
+  if (!window.confirm(isCurrent ? "Encerrar esta sessão? Você precisará entrar novamente." : "Encerrar esta sessão neste dispositivo?")) return;
+  try {
+    await api(`/sessions/${id}`, { method: "DELETE" });
+    if (isCurrent) { showLogin("Esta sessão foi revogada."); return; }
+    showToast("Sessão revogada no servidor.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function revokeOtherSessions() {
+  if (!window.confirm("Encerrar todas as outras sessões e manter somente esta?")) return;
+  try {
+    const result = await api("/sessions/revoke-others", { method: "POST" });
+    showToast(`${result.count} sessão(ões) encerrada(s).`);
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+
 function projectPayload(source) {
   return Object.fromEntries(projectFields.map((key) => [key, source[key] ?? (
     ["disciplines", "specialties", "tools", "gallery", "case_study"].includes(key) ? [] :
@@ -121,7 +293,8 @@ function switchView(view) {
     messages: loadMessages,
     projects: loadProjects,
     models: loadModels,
-    audit: loadAudit
+    audit: loadAudit,
+    security: loadSecurity
   };
   loaders[view]?.();
 }
@@ -449,6 +622,19 @@ $("#activate-mfa-form").addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+$("#passkey-login").addEventListener("click", loginWithPasskey);
+$("#passkey-registration-form").addEventListener("submit", registerPasskey);
+$("#revoke-other-sessions").addEventListener("click", revokeOtherSessions);
+$("#passkeys-list").addEventListener("click", (event) => {
+  const revoke = event.target.closest("[data-revoke-passkey]");
+  const rename = event.target.closest("[data-rename-passkey]");
+  if (revoke) removePasskey(Number(revoke.dataset.revokePasskey));
+  if (rename) renamePasskey(Number(rename.dataset.renamePasskey));
+});
+$("#sessions-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-revoke-session]");
+  if (button) revokeSession(Number(button.dataset.revokeSession), button.dataset.current === "true");
+});
 $("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new URLSearchParams();
@@ -473,6 +659,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.access_token) throw new Error(formatApiError(data.detail, "Não foi possível autenticar. Confira usuário, senha e segundo fator."));
     accessToken = data.access_token;
+    adminUsername = form.get("username");
     showDashboard();
   } catch (error) {
     $("#login-error").textContent = error.message;
