@@ -163,3 +163,29 @@ def test_admin_ui_exposes_passkey_login_and_device_management_without_biometrics
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "fingerprint" not in script.lower()
+
+
+def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
+    import json
+
+    package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
+    assert package["scripts"]["catalog:export"] == "node scripts/export-admin-catalog.mjs"
+
+    exporter = (REPOSITORY_ROOT / "scripts" / "export-admin-catalog.mjs").read_text(encoding="utf-8")
+    assert 'ssrLoadModule("/src/data/projects.js")' in exporter
+    assert "published: false" in exporter
+    assert "gallery: []" in exporter
+    assert "backend/catalog/source-catalog.json" in exporter
+
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="import-catalog"' in html
+    assert 'id="catalog-import-file"' in html
+    assert 'id="catalog-import-preview"' in html
+    assert "async function previewCatalogImport(file)" in script
+    assert "async function executeCatalogImport()" in script
+    assert "existingSlugs.has(source.slug)" in script
+    assert "pendingCatalogImport.push(payload)" in script
+    assert "published: false" in script
+    assert 'api("/projects", { method: "POST"' in script
+    assert "2 * 1024 * 1024" in script
