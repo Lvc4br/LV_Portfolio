@@ -351,9 +351,9 @@ _IMAGE_TYPES = {
 
 def _detect_project_image(header: bytes) -> tuple[str, str]:
     """Identify supported raster image formats from their signatures, never filenames."""
-    if header.startswith(b"\\xff\\xd8\\xff"):
+    if header.startswith(b"\xff\xd8\xff"):
         return _IMAGE_TYPES["jpeg"]
-    if header.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
         return _IMAGE_TYPES["png"]
     if len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
         return _IMAGE_TYPES["webp"]
