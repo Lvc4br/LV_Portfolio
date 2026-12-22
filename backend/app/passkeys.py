@@ -351,7 +351,7 @@ def passkey_authentication_verify(
         auth_method="passkey",
         user_agent=request.headers.get("user-agent", ""),
     )
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": token, "token_type": "bearer", "administrator": subject}
 
 
 @router.get("/passkeys", dependencies=[Depends(current_admin)])
