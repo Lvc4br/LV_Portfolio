@@ -28,8 +28,9 @@ Pendentes no Neon principal:
 - `0009_admin_mfa_credentials`
 - `0010_project_catalog_content`
 - `0011_postgres_rate_limits` (proposta na PR #277; pendente de merge, validação e aprovação para produção)
+- `0012_admin_passkeys_and_devices` (adiciona credenciais/challenges WebAuthn e metadados de dispositivo/sessão; pendente de CI, revisão, merge e autorização de produção)
 
-As migrations pendentes estão versionadas e a cadeia completa passou pelas verificações de upgrade, consistência e downgrade/reapply em bancos PostgreSQL efêmeros no Backend CI. Isso não equivale a um ensaio de restauração do Neon nem autoriza sua aplicação no banco principal.
+As migrations pendentes estão versionadas. A migration 0012 ainda aguarda CI e revisão; nenhuma migration posterior a 0003 foi aplicada no Neon principal. A cadeia já existente passou por verificações anteriores de upgrade, consistência e downgrade/reapply em bancos PostgreSQL efêmeros no Backend CI. Isso não equivale a um ensaio de restauração do Neon nem autoriza sua aplicação no banco principal.
 
 ## Roles e privilégios observados
 

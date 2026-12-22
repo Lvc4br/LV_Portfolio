@@ -24,8 +24,8 @@ def test_admin_bearer_token_is_memory_only():
     assert "localStorage" not in script
     assert "sessionStorage" not in script
     assert "indexedDB" not in script
-    assert script.count('credentials: "omit"') == 2
-    assert 'credentials: "same-origin"' not in script
+    assert script.count('credentials: "same-origin"') == 5
+    assert 'credentials: "omit"' not in script
 
 
 def test_login_requires_password_and_second_factor_fields():
@@ -65,8 +65,17 @@ def test_admin_ui_uses_separate_admin_api_origin_and_fails_closed():
     assert "scgi_temp_path /tmp/" in nginx
     assert "default-src 'self'" in nginx
 
+def test_admin_ui_config_disables_uploads_on_vercel():
+    source = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
+    assert 'upload_enabled = os.getenv("VERCEL") != "1"' in source
+    assert 'f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\\n"' in source
+    assert '"Cache-Control": "no-store"' in source
+    # OCI/private deployments retain the existing static config with uploads enabled.
+    config = (ADMIN_UI / "config.js").read_text(encoding="utf-8")
+    assert "window.LV_ADMIN_UPLOAD_ENABLED = true;" in config
 
-def test_build_copies_admin_ui_into_vite_output():
+
+def test_public_vercel_build_excludes_private_admin_ui():
     import json
 
     package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
@@ -74,12 +83,138 @@ def test_build_copies_admin_ui_into_vite_output():
     copy_script = (REPOSITORY_ROOT / "scripts" / "copy-admin-ui.mjs").read_text(encoding="utf-8")
 
     assert "node scripts/copy-admin-ui.mjs" in build
-    assert 'process.env.VERCEL !== "1"' in copy_script
-    assert build.index("vite build") < build.index("copy-admin-ui.mjs") < build.index("prerender-routes.js")
-    for filename in ("index.html", "app.js", "styles.css"):
-        assert filename in copy_script
-    assert "ADMIN_API_BASE_URL" in copy_script
-    assert "window.LV_ADMIN_UPLOAD_ENABLED = false;" in copy_script
-    assert "JSON.stringify(apiBaseUrl)" in copy_script
-    assert "if (!adminUploadEnabled)" in (ADMIN_UI / "app.js").read_text(encoding="utf-8")
-    assert 'path.join(root, "dist", "admin")' in copy_script
+    assert 'if (process.env.VERCEL === "1")' in copy_script
+    assert "Admin UI excluded from public Vercel deployment" in copy_script
+    assert "path.join(root, \"dist\", \"admin\")" not in copy_script
+
+
+def test_admin_ui_config_route_returns_runtime_vercel_guard():
+    import os
+    import subprocess
+    import sys
+    from cryptography.fernet import Fernet
+
+    env = os.environ.copy()
+    env.update({
+        "VERCEL": "1",
+        "APP_ENV": "production",
+        "DATABASE_URL": "postgresql+psycopg://admin:placeholder@localhost/portfolio",
+        "CORS_ORIGINS": "https://luca-toniolo-admin-ui.vercel.app",
+        "ADMIN_USERNAME": "portfolio-admin",
+        "ADMIN_PASSWORD_HASH": "$argon2id$integration-test-hash",
+        "JWT_SECRET": "integration-test-jwt-secret-value-1234567890",
+        "JWT_EXPIRE_MINUTES": "20",
+        "ADMIN_MFA_REQUIRED": "true",
+        "ADMIN_MFA_ENCRYPTION_KEY": Fernet.generate_key().decode("ascii"),
+        "ADMIN_MFA_RECOVERY_PEPPER": "integration-test-recovery-pepper-value-123456",
+    })
+    script = (
+        "from fastapi.testclient import TestClient; "
+        "from app.admin_main import app; "
+        "client = TestClient(app); "
+        "health = client.get('/health'); "
+        "assert health.status_code == 200; "
+        "assert health.headers.get('x-content-type-options') == 'nosniff'; "
+        "assert health.headers.get('x-robots-tag') == 'noindex, nofollow, noarchive'; "
+        "assert health.headers.get('x-frame-options') == 'DENY'; "
+        "assert health.headers.get('referrer-policy') == 'no-referrer'; "
+        "assert health.headers.get('permissions-policy') == 'camera=(), microphone=(), geolocation=()'; "
+        "assert health.headers.get('cross-origin-resource-policy') == 'same-origin'; "
+        "assert health.headers.get('content-security-policy') is not None; "
+        "assert health.headers.get('strict-transport-security') == 'max-age=31536000'; "
+        "unauthorized = client.get('/api/v1/admin/projects'); "
+        "assert unauthorized.status_code == 401; "
+        "assert unauthorized.headers.get('x-frame-options') == 'DENY'; "
+        "assert unauthorized.headers.get('x-content-type-options') == 'nosniff'; "
+        "missing = client.get('/route-that-does-not-exist'); "
+        "assert missing.status_code == 404; "
+        "assert missing.headers.get('x-robots-tag') == 'noindex, nofollow, noarchive'; "
+        "response = client.get('/admin/config.js'); "
+        "assert response.status_code == 200, response.text; "
+        "assert response.headers.get('cache-control') == 'no-store'; "
+        "assert 'window.LV_ADMIN_API_BASE_URL = window.location.origin;' in response.text; "
+        "assert 'window.LV_ADMIN_UPLOAD_ENABLED = false;' in response.text"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=REPOSITORY_ROOT / "backend",
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_admin_ui_exposes_passkey_login_and_device_management_without_biometrics_storage():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="passkey-login"' in html
+    assert 'data-view="security"' in html
+    assert 'id="passkey-registration-form"' in html
+    assert 'id="passkeys-list"' in html
+    assert 'id="sessions-list"' in html
+    assert "navigator.credentials.get" in script
+    assert "navigator.credentials.create" in script
+    assert "/passkeys/authentication/options" in script
+    assert "/passkeys/authentication/verify" in script
+    assert "/passkeys/registration/options" in script
+    assert "/sessions/revoke-others" in script
+    assert "localStorage" not in script
+    assert "sessionStorage" not in script
+    assert "fingerprint" not in script.lower()
+
+
+def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
+    import json
+
+    package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
+    assert package["scripts"]["catalog:export"] == "node scripts/export-admin-catalog.mjs"
+
+    exporter = (REPOSITORY_ROOT / "scripts" / "export-admin-catalog.mjs").read_text(encoding="utf-8")
+    assert 'ssrLoadModule("/src/data/projects.js")' in exporter
+    assert "published: false" in exporter
+    assert "gallery: []" in exporter
+    assert "backend/catalog/source-catalog.json" in exporter
+
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="import-catalog"' in html
+    assert 'id="catalog-import-file"' in html
+    assert 'id="catalog-import-preview"' in html
+    assert "async function previewCatalogImport(file)" in script
+    assert "async function executeCatalogImport()" in script
+    assert "existingSlugs.has(source.slug)" in script
+    assert "pendingCatalogImport.push(payload)" in script
+    assert "published: false" in script
+    assert 'api("/projects", { method: "POST"' in script
+    assert "2 * 1024 * 1024" in script
+
+
+def test_project_editor_uses_structured_fields_and_explicit_publish_control():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="project-dialog"' in html
+    assert 'data-project-field="slug"' in html
+    assert 'data-project-field="description"' in html
+    assert 'data-project-field="tools"' in html
+    assert 'data-project-field="gallery"' in html
+    assert 'data-project-field="case_study"' in html
+    assert 'data-project-field="published" type="checkbox"' in html
+    assert "async function saveProjectEditor()" in script
+    assert 'api(path, { method, body: JSON.stringify(payload) })' in script
+    assert 'id="save-project"' in html
+    assert 'Editar JSON</button>' not in script
+
+
+
+def test_project_catalogue_has_client_side_search_and_publication_filters():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="project-search"' in html
+    assert 'id="project-publication"' in html
+    assert 'id="refresh-projects"' in html
+    assert 'function renderProjects(items)' in script
+    assert 'searchable.includes(query)' in script
+    assert 'item.published === true' in script
+    assert 'renderProjects(JSON.parse($("#projects-list").dataset.items || "[]"))' in script

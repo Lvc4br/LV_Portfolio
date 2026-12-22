@@ -1,16 +1,19 @@
+> **Política substituída:** a diretriz private-only deste plano foi substituída pela [ADR 001 — Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). O alvo é Vercel + Neon com SSO e autenticação própria obrigatórios. Os controles técnicos abaixo continuam válidos quando compatíveis; referências a host privado/SSH e proibição de secrets na Vercel são históricas e não são a arquitetura-alvo. Produção permanece bloqueada até cumprir os gates do ADR.
+
 # Private administration security hardening
 
-## Current controls and production state — verified 20/12/2026
+## Current controls and production state — reviewed 22/12/2026
 - Admin credentials use constant-time username comparison and a password-hash verifier; JWT sessions expire and are revocable.
-- Admin login requires TOTP or a one-time recovery code in production; the endpoint is rate-limited to five attempts per minute.
-- The administrative API and UI are **private-only**: loopback-bound services, internal Docker network, no public DNS/proxy/firewall for ports 8001 or 8082, and access through an SSH tunnel. A Vercel admin-api project still exists as residual configuration and remains SSO-protected; it is not an approved or operational dashboard host.
-- The Neon main branch was read-only verified at `0011_postgres_rate_limits`; public-role catalog reads and least-privilege contact/admin table grants were checked on 20/12/2026.
-- The public Vercel project has a production deployment READY. Runtime errors from an older deployment showed a missing `projects.number` column; after the main schema reached revision 0011, the Vercel error query for the latest hour returned no runtime error groups. External HTTP smoke verification remains pending.
+- Production login requires TOTP or a one-time recovery code; the endpoint is rate-limited and PostgreSQL-backed.
+- The accepted target is a dedicated Vercel project `luca-toniolo-admin-ui`, same-origin UI + FastAPI, Neon PostgreSQL, and Vercel SSO on every deployment and alias. This is the target architecture, **not a statement that production is operational**.
+- CI and Backend CI passed for commit `b3722025544fdf6d52776d485cc9dcfe35aa529f`; production HTTP smoke was skipped. The runtime config route returns same-origin API configuration, disables uploads on Vercel, and sets `Cache-Control: no-store`.
+- No production secrets were provisioned and no production migration or activation was performed in this work.
 
 ## Remaining gaps
-- No private OCI VM, SSH host, Docker runtime, Nginx/TLS, private admin-ui/admin-api deployment or SSH tunnel has been provisioned and verified.
-- The Vercel admin-api project is residual, not the dashboard. Required private admin secrets are not provisioned on a private host; do not add them to the Vercel project.
-- MFA enrollment, recovery-code custody and periodic recovery drills must be completed on the private host after provisioning.
+- Production secrets are not provisioned; the dedicated Vercel admin project is not operational.
+- Neon runtime grants, migration-role separation, backup restoration and rollback must be re-verified before rollout.
+- Vercel SSO coverage for every production alias, preview, static asset, API route and redirect must be demonstrated.
+- MFA enrollment, recovery-code custody and periodic recovery drills must be completed through the protected production workflow.
 - Authentication remains single-administrator; there is no multi-user or role model.
 - There is no documented audit retention/partitioning policy or tamper-evident external audit sink.
 - OCI Object Storage buckets, Dynamic Group, IAM policy and end-to-end GLB upload/publish validation remain pending.
@@ -48,7 +51,7 @@ TOTP enrollment must be a two-step process: generate a secret, require a valid f
 2. Grant only the private runtime role the required table privileges; public role receives none. Migration owner remains separate.
 3. Deploy schema in a reviewed maintenance step, then deploy code. Do not run migrations automatically on application startup.
 4. Keep existing JWTs invalidated at cutover (short expiry alone is not a sufficient revocation guarantee).
-5. Verify logout, revocation, expiry, audit atomicity, MFA recovery, and public-route isolation before enabling the private admin UI.
+5. Verify logout, revocation, expiry, audit atomicity, MFA recovery, and public-route isolation before enabling the protected admin UI.
 
 ## Implementation sequence and status
 1. **Implemented in branch:** persistent admin sessions, expiry, revocation and digest-only session identifiers (migration 0007).
@@ -56,12 +59,12 @@ TOTP enrollment must be a two-step process: generate a secret, require a valid f
 3. **Implemented in branch:** login/logout and transactional audit for project/model/version/message-status mutations (migrations 0007–0008).
 4. **Implemented in branch:** mandatory TOTP MFA, one-time recovery codes and private two-phase enrollment CLI (migration 0009).
 5. **Covered by automated tests and CI:** session revocation, audit events, MFA enrollment/recovery/replay and PostgreSQL role grants. Production schema rollout remains unauthorized.
-6. **Implemented in repository, not approved for public hosting:** the noindex dashboard route at `/admin`, separate FastAPI admin application and private Compose topology. The current deployment policy is private-only: the panel is loopback-bound and reached by SSH tunnel; the public portfolio/API must not import, proxy or expose admin routes. Rate limiting uses PostgreSQL `rate_limit_buckets`, not Redis. The Vercel admin-api project is residual and SSO-protected, not an approved production dashboard. Private-host provisioning and MFA enrollment remain pending.
+6. **Implemented in repository, pending protected production validation:** the noindex dashboard route at `/admin`, separate FastAPI admin application, and same-origin runtime config for the dedicated Vercel project. The public portfolio/API must not import, proxy or expose admin routes. Rate limiting uses PostgreSQL `rate_limit_buckets`, not Redis. Vercel SSO remains mandatory.
 
 ## Design constraints
-- Never expose admin routes through the public portfolio API, public DNS, reverse proxy or firewall. Only the private panel may reach the admin API over the internal Docker network; operator access is through SSH tunnel.
+- Never expose admin routes through the public portfolio frontend or public API. The dedicated admin project must serve UI and API same-origin and remain protected by Vercel SSO plus application authentication.
 - No credential or token in frontend code, logs or Git.
-- Do not provision admin secrets in Vercel. Generate and store them only on the approved private host with file permissions 0600.
+- Provision admin secrets only in the dedicated Vercel project's secure environment configuration or an approved secret manager; never transmit secret values through chat or source control.
 - The Neon main branch was verified at migration `0011_postgres_rate_limits` on 20/12/2026. Any future migration still requires a reviewed backup/recovery plan and explicit target authorization.
 - Use short session lifetime, secure storage, TOTP and one-time recovery codes.
 
@@ -101,7 +104,7 @@ A migration 0008 ainda não foi aplicada no Neon principal. O CI precisa validar
 Implementação adicionada à branch `feat/backend-foundation`:
 
 - Migration `0009_admin_mfa_credentials` cria credencial TOTP criptografada e códigos de recuperação; permanece branch-only e não foi aplicada ao Neon principal.
-- O segredo TOTP é criptografado com Fernet usando `ADMIN_MFA_ENCRYPTION_KEY`; a chave fica somente no ambiente do serviço privado `admin-api`.
+- O segredo TOTP é criptografado com Fernet usando `ADMIN_MFA_ENCRYPTION_KEY`; a chave deve permanecer somente no ambiente seguro do runtime administrativo, nunca no frontend.
 - Códigos de recuperação são gerados uma única vez, persistidos como HMAC-SHA256 com pepper separado e consumidos atomicamente.
 - Provisionamento em duas fases por CLI local: criar material de enrollment em arquivo exclusivo com permissões restritivas; comprovar posse com TOTP antes de ativar.
 - Ativação registra auditoria e revoga todas as sessões administrativas existentes.

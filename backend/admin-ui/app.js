@@ -2,9 +2,11 @@ const $ = (selector) => document.querySelector(selector);
 const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
 const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED === true;
 let accessToken = null;
+let adminUsername = "";
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
+let pendingCatalogImport = [];
 
 const projectFields = [
   "slug", "title", "description", "category", "image_url", "published", "number", "area", "status",
@@ -95,6 +97,177 @@ async function api(path, options = {}) {
   }
   return data;
 }
+
+function base64urlToBuffer(value) {
+  const normalized = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes.buffer;
+}
+function bufferToBase64url(value) {
+  const bytes = new Uint8Array(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function preparePublicKeyOptions(options) {
+  const prepared = { ...options, challenge: base64urlToBuffer(options.challenge) };
+  if (options.user?.id) prepared.user = { ...options.user, id: base64urlToBuffer(options.user.id) };
+  for (const key of ["allowCredentials", "excludeCredentials"]) {
+    if (Array.isArray(options[key])) prepared[key] = options[key].map((item) => ({ ...item, id: base64urlToBuffer(item.id) }));
+  }
+  return prepared;
+}
+function credentialToJSON(credential) {
+  const response = credential.response;
+  const result = {
+    id: credential.id,
+    rawId: bufferToBase64url(credential.rawId),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment || null,
+    clientExtensionResults: credential.getClientExtensionResults?.() || {},
+    response: { clientDataJSON: bufferToBase64url(response.clientDataJSON) }
+  };
+  if (response.attestationObject) {
+    result.response.attestationObject = bufferToBase64url(response.attestationObject);
+    result.response.transports = response.getTransports?.() || [];
+  } else {
+    result.response.authenticatorData = bufferToBase64url(response.authenticatorData);
+    result.response.signature = bufferToBase64url(response.signature);
+    result.response.userHandle = response.userHandle ? bufferToBase64url(response.userHandle) : null;
+  }
+  return result;
+}
+async function publicApi(path, body) {
+  if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
+  const response = await fetch(`${adminApiBaseUrl}/api/v1/admin${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {}),
+    cache: "no-store",
+    credentials: "same-origin"
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(formatApiError(data.detail, "Não foi possível autenticar com Passkey."));
+  return data;
+}
+async function loginWithPasskey() {
+  const button = $("#passkey-login");
+  button.disabled = true;
+  $("#login-error").hidden = true;
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials?.get) {
+      throw new Error("Este navegador não oferece suporte a Passkeys.");
+    }
+    const start = await publicApi("/passkeys/authentication/options");
+    const credential = await navigator.credentials.get({ publicKey: preparePublicKeyOptions(start.options) });
+    if (!credential) throw new Error("Autenticação cancelada.");
+    const result = await publicApi("/passkeys/authentication/verify", credentialToJSON(credential));
+    if (!result.access_token) throw new Error("Resposta de autenticação inválida.");
+    accessToken = result.access_token;
+    adminUsername = result.administrator || "";
+    showDashboard();
+  } catch (error) {
+    $("#login-error").textContent = error.message || "Não foi possível autenticar com Passkey.";
+    $("#login-error").hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+async function loadSecurity() {
+  const passkeyRoot = $("#passkeys-list");
+  const sessionRoot = $("#sessions-list");
+  passkeyRoot.innerHTML = '<p class="muted">Carregando Passkeys…</p>';
+  sessionRoot.innerHTML = '<p class="muted">Carregando sessões…</p>';
+  const results = await Promise.allSettled([api("/passkeys"), api("/sessions")]);
+  if (results[0].status === "fulfilled") {
+    const items = results[0].value;
+    passkeyRoot.innerHTML = items.length ? items.map((item) => `
+      <article class="security-device">
+        <div><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.device_type)} · ${item.backed_up ? "sincronizável/backup" : "dispositivo individual"}</small><small>Registrada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Último uso: ${item.last_used_at ? escapeHtml(new Date(item.last_used_at).toLocaleString("pt-BR")) : "Ainda não utilizada"}</small></div>
+        <div class="security-actions"><button class="button button-quiet button-small" data-rename-passkey="${item.id}" type="button">Renomear</button><button class="button button-quiet button-small" data-revoke-passkey="${item.id}" type="button">Remover</button></div>
+      </article>`).join("") : '<div class="empty-state">Nenhuma Passkey registrada. Cadastre um dispositivo após confirmar sua senha e o Authenticator.</div>';
+  } else passkeyRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[0].reason?.message || "Falha ao carregar Passkeys.")}</div>`;
+  if (results[1].status === "fulfilled") {
+    const items = results[1].value;
+    sessionRoot.innerHTML = items.length ? items.map((item) => `
+      <article class="security-device">
+        <div><strong>${item.is_current ? "Esta sessão" : "Sessão"} · ${escapeHtml(item.auth_method === "passkey" ? "Passkey" : "Senha + MFA")}</strong><small>${escapeHtml(item.user_agent || "Navegador não identificado")}</small><small>Criada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Última atividade: ${escapeHtml(new Date(item.last_seen_at).toLocaleString("pt-BR"))} · Expira: ${escapeHtml(new Date(item.expires_at).toLocaleString("pt-BR"))}</small><small>Estado: ${item.revoked_at ? "Encerrada" : new Date(item.expires_at).getTime() <= Date.now() ? "Expirada" : "Ativa"}</small></div>
+        ${!item.revoked_at && new Date(item.expires_at).getTime() > Date.now() ? `<button class="button button-quiet button-small" data-revoke-session="${item.id}" data-current="${item.is_current}" type="button">Encerrar</button>` : ""}
+      </article>`).join("") : '<div class="empty-state">Nenhuma sessão registrada.</div>';
+  } else sessionRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[1].reason?.message || "Falha ao carregar sessões.")}</div>`;
+}
+async function registerPasskey(event) {
+  event.preventDefault();
+  const button = $("#register-passkey");
+  button.disabled = true;
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials?.create) throw new Error("Este navegador não oferece suporte a Passkeys.");
+    const form = {
+      username: adminUsername,
+      password: $("#passkey-password").value,
+      totp_code: $("#passkey-totp").value.trim(),
+      label: $("#passkey-label").value.trim()
+    };
+    const start = await api("/passkeys/registration/options", { method: "POST", body: JSON.stringify(form) });
+    const credential = await navigator.credentials.create({ publicKey: preparePublicKeyOptions(start.options) });
+    if (!credential) throw new Error("Registro cancelado.");
+    await api("/passkeys/registration/verify", {
+      method: "POST",
+      body: JSON.stringify({ credential: credentialToJSON(credential), label: form.label })
+    });
+    $("#passkey-password").value = "";
+    $("#passkey-totp").value = "";
+    $("#passkey-label").value = "";
+    showToast("Passkey registrada neste dispositivo.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+  finally { button.disabled = false; }
+}
+async function removePasskey(id) {
+  if (!window.confirm("Remover esta Passkey? O dispositivo deixará de poder entrar com ela.")) return;
+  const password = $("#passkey-password").value;
+  const totp_code = $("#passkey-totp").value.trim();
+  if (!password || !/^\d{6}$/.test(totp_code)) {
+    showToast("Informe novamente sua senha e o código atual do Authenticator no formulário de segurança.", true);
+    return;
+  }
+  try {
+    await api(`/passkeys/${id}`, { method: "DELETE", body: JSON.stringify({ username: adminUsername, password, totp_code }) });
+    $("#passkey-password").value = "";
+    $("#passkey-totp").value = "";
+    showToast("Passkey removida.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function renamePasskey(id) {
+  const label = window.prompt("Novo nome para este dispositivo:");
+  if (!label?.trim()) return;
+  try {
+    await api(`/passkeys/${id}`, { method: "PATCH", body: JSON.stringify({ label: label.trim() }) });
+    showToast("Dispositivo renomeado.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function revokeSession(id, isCurrent) {
+  if (!window.confirm(isCurrent ? "Encerrar esta sessão? Você precisará entrar novamente." : "Encerrar esta sessão neste dispositivo?")) return;
+  try {
+    await api(`/sessions/${id}`, { method: "DELETE" });
+    if (isCurrent) { showLogin("Esta sessão foi revogada."); return; }
+    showToast("Sessão revogada no servidor.");
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+async function revokeOtherSessions() {
+  if (!window.confirm("Encerrar todas as outras sessões e manter somente esta?")) return;
+  try {
+    const result = await api("/sessions/revoke-others", { method: "POST" });
+    showToast(`${result.count} sessão(ões) encerrada(s).`);
+    await loadSecurity();
+  } catch (error) { showToast(error.message, true); }
+}
+
 function projectPayload(source) {
   return Object.fromEntries(projectFields.map((key) => [key, source[key] ?? (
     ["disciplines", "specialties", "tools", "gallery", "case_study"].includes(key) ? [] :
@@ -121,7 +294,8 @@ function switchView(view) {
     messages: loadMessages,
     projects: loadProjects,
     models: loadModels,
-    audit: loadAudit
+    audit: loadAudit,
+    security: loadSecurity
   };
   loaders[view]?.();
 }
@@ -205,15 +379,116 @@ async function deleteMessage(id) {
     await loadMessages();
   } catch (error) { showToast(error.message, true); }
 }
+function renderCatalogImportPreview(summary) {
+  const panel = $("#catalog-import-preview");
+  panel.hidden = false;
+  panel.innerHTML = `
+    <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / PRÉVIA</p><h3>Reconciliação do catálogo</h3></div><button class="button button-quiet button-small" type="button" data-catalog-import-cancel>Fechar</button></div>
+    <div class="metric-grid catalog-import-metrics">
+      <article class="metric-card"><span>Novos</span><strong>${summary.created}</strong><small>Serão cadastrados como rascunho</small></article>
+      <article class="metric-card"><span>Já existentes</span><strong>${summary.existing}</strong><small>Serão preservados sem sobrescrita</small></article>
+      <article class="metric-card"><span>Inválidos</span><strong>${summary.invalid}</strong><small>Não serão importados</small></article>
+    </div>
+    <p class="muted">Nenhum registro será publicado automaticamente. Imagens e galerias continuam no catálogo editorial do site; esta importação não grava URLs temporárias do Vite nem altera mídias existentes.</p>
+    ${summary.errors.length ? `<ul class="import-errors">${summary.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+    ${pendingCatalogImport.length ? '<button class="button button-primary" type="button" data-catalog-import-confirm>Importar novos projetos como rascunhos</button>' : '<p class="muted">Não há novos registros válidos para importar.</p>'}
+  `;
+}
+
+async function previewCatalogImport(file) {
+  pendingCatalogImport = [];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo de catálogo excede o limite de 2 MB.");
+  const document = JSON.parse(await file.text());
+  if (document?.schema_version !== 1 || !Array.isArray(document.projects) || document.projects.length > 200) {
+    throw new Error("Formato de catálogo inválido ou quantidade de projetos acima do limite.");
+  }
+  const existing = await api("/projects");
+  const existingSlugs = new Set(existing.map((item) => item.slug));
+  const incomingSlugs = new Set();
+  const errors = [];
+  let alreadyExists = 0;
+  let invalid = 0;
+  for (const [index, source] of document.projects.entries()) {
+    const label = String(source?.slug || `registro ${index + 1}`);
+    if (!source || typeof source !== "object" || Array.isArray(source) ||
+        typeof source.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.slug) ||
+        typeof source.title !== "string" || !source.title.trim() ||
+        typeof source.description !== "string" || !source.description.trim()) {
+      invalid += 1;
+      errors.push(`${label}: campos obrigatórios ou slug inválidos.`);
+      continue;
+    }
+    if (incomingSlugs.has(source.slug)) {
+      invalid += 1;
+      errors.push(`${label}: slug duplicado no arquivo.`);
+      continue;
+    }
+    incomingSlugs.add(source.slug);
+    if (existingSlugs.has(source.slug)) {
+      alreadyExists += 1;
+      continue;
+    }
+    const payload = projectPayload({ ...source, published: false });
+    pendingCatalogImport.push(payload);
+  }
+  renderCatalogImportPreview({
+    created: pendingCatalogImport.length,
+    existing: alreadyExists,
+    invalid,
+    errors,
+  });
+}
+
+async function executeCatalogImport() {
+  const button = $("[data-catalog-import-confirm]");
+  if (!pendingCatalogImport.length || !button) return;
+  button.disabled = true;
+  const batch = [...pendingCatalogImport];
+  let created = 0;
+  const failures = [];
+  for (const project of batch) {
+    try {
+      await api("/projects", { method: "POST", body: JSON.stringify({ ...project, published: false }) });
+      created += 1;
+    } catch (error) {
+      failures.push(`${project.slug}: ${error.message}`);
+    }
+  }
+  pendingCatalogImport = [];
+  const panel = $("#catalog-import-preview");
+  panel.innerHTML = `
+    <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / RESULTADO</p><h3>Processamento concluído</h3></div></div>
+    <p><strong>${created} de ${batch.length}</strong> projeto(s) cadastrado(s) como rascunho.</p>
+    ${failures.length ? `<ul class="import-errors">${failures.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="muted">Todos os novos registros foram cadastrados.</p>'}
+  `;
+  showToast(failures.length ? `Importação parcial: ${created} projeto(s) criado(s).` : `${created} projeto(s) importado(s) como rascunho.`, failures.length > 0);
+  await loadProjects();
+}
+
+function renderProjects(items) {
+  const root = $("#projects-list");
+  const query = $("#project-search").value.trim().toLocaleLowerCase("pt-BR");
+  const publication = $("#project-publication").value;
+  const filtered = items.filter((item) => {
+    const searchable = [item.title, item.slug, item.area, item.status, item.category]
+      .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+    const matchesQuery = !query || searchable.includes(query);
+    const matchesPublication = !publication || (publication === "published" ? item.published === true : item.published !== true);
+    return matchesQuery && matchesPublication;
+  });
+  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
+    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
+    : '<div class="empty-state">Nenhum projeto corresponde aos filtros atuais.</div>';
+  setStatus(`${filtered.length} de ${items.length} projeto(s) exibido(s).`);
+}
 async function loadProjects() {
   const root = $("#projects-list");
   root.innerHTML = '<p class="muted">Carregando projetos…</p>';
   try {
     const items = await api("/projects");
-    root.innerHTML = `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${items.map((item) => `
-      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar JSON</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`;
     root.dataset.items = JSON.stringify(items);
-    setStatus(`${items.length} projeto(s) carregado(s).`);
+    renderProjects(items);
   } catch (error) {
     root.innerHTML = `<div class="empty-state is-error">${escapeHtml(error.message)}</div>`;
     setStatus(error.message, true);
@@ -227,10 +502,59 @@ function openEditor(kind, item = null) {
       : { slug: "", name: "", description: "", category: "", thumbnail_url: "", format: "glb", tags: [], viewer_config: {}, published: false }
   );
   editorState = { kind, id: item?.id ?? null };
-  $("#editor-eyebrow").textContent = isProject ? "CATÁLOGO / PROJETOS" : "ASSETS / MODELOS 3D";
-  $("#editor-title").textContent = item ? `Editar ${isProject ? "projeto" : "modelo"} #${item.id}` : `Novo ${isProject ? "projeto" : "modelo"}`;
+  if (isProject) {
+    $("#project-editor-title").textContent = item ? `Editar projeto #${item.id}` : "Novo projeto";
+    document.querySelectorAll("[data-project-field]").forEach((field) => {
+      const key = field.dataset.projectField;
+      const value = source[key];
+      if (field.type === "checkbox") field.checked = value === true;
+      else if (["disciplines", "specialties", "tools"].includes(key)) field.value = Array.isArray(value) ? value.join("\\n") : "";
+      else if (["gallery", "case_study", "video", "code_sample"].includes(key)) field.value = JSON.stringify(value ?? (["gallery", "case_study"].includes(key) ? [] : null), null, 2);
+      else field.value = value ?? "";
+    });
+    $("#project-dialog").showModal();
+    return;
+  }
+  $("#editor-eyebrow").textContent = "ASSETS / MODELOS 3D";
+  $("#editor-title").textContent = item ? `Editar modelo #${item.id}` : "Novo modelo";
   $("#json-editor").value = JSON.stringify(source, null, 2);
   $("#json-dialog").showModal();
+}
+async function saveProjectEditor() {
+  if (editorState?.kind !== "project") return;
+  let payload;
+  try {
+    const source = {};
+    document.querySelectorAll("[data-project-field]").forEach((field) => {
+      const key = field.dataset.projectField;
+      if (field.type === "checkbox") source[key] = field.checked;
+      else if (["disciplines", "specialties", "tools"].includes(key)) {
+        source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
+      } else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
+        const raw = field.value.trim();
+        source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
+      } else source[key] = field.value.trim();
+    });
+    payload = projectPayload(source);
+    if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
+  } catch (error) {
+    showToast(`Revise os campos do projeto: ${error.message}`, true);
+    return;
+  }
+  const method = editorState.id ? "PUT" : "POST";
+  const path = editorState.id ? `/projects/${editorState.id}` : "/projects";
+  const button = $("#save-project");
+  button.disabled = true;
+  try {
+    await api(path, { method, body: JSON.stringify(payload) });
+    $("#project-dialog").close();
+    showToast("Projeto salvo e registrado na auditoria.");
+    await loadProjects();
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
 }
 async function saveEditor() {
   if (!editorState) return;
@@ -449,6 +773,19 @@ $("#activate-mfa-form").addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+$("#passkey-login").addEventListener("click", loginWithPasskey);
+$("#passkey-registration-form").addEventListener("submit", registerPasskey);
+$("#revoke-other-sessions").addEventListener("click", revokeOtherSessions);
+$("#passkeys-list").addEventListener("click", (event) => {
+  const revoke = event.target.closest("[data-revoke-passkey]");
+  const rename = event.target.closest("[data-rename-passkey]");
+  if (revoke) removePasskey(Number(revoke.dataset.revokePasskey));
+  if (rename) renamePasskey(Number(rename.dataset.renamePasskey));
+});
+$("#sessions-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-revoke-session]");
+  if (button) revokeSession(Number(button.dataset.revokeSession), button.dataset.current === "true");
+});
 $("#login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new URLSearchParams();
@@ -473,6 +810,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.access_token) throw new Error(formatApiError(data.detail, "Não foi possível autenticar. Confira usuário, senha e segundo fator."));
     accessToken = data.access_token;
+    adminUsername = form.get("username");
     showDashboard();
   } catch (error) {
     $("#login-error").textContent = error.message;
@@ -505,6 +843,23 @@ $("#messages-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-delete-message]");
   if (button) deleteMessage(button.dataset.deleteMessage);
 });
+$("#import-catalog").addEventListener("click", () => $("#catalog-import-file").click());
+$("#catalog-import-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  try { await previewCatalogImport(file); }
+  catch (error) { showToast(error.message || "Não foi possível ler o catálogo.", true); }
+});
+$("#catalog-import-preview").addEventListener("click", (event) => {
+  if (event.target.closest("[data-catalog-import-cancel]")) {
+    pendingCatalogImport = [];
+    $("#catalog-import-preview").hidden = true;
+  }
+  if (event.target.closest("[data-catalog-import-confirm]")) executeCatalogImport();
+});
+$("#project-search").addEventListener("input", () => renderProjects(JSON.parse($("#projects-list").dataset.items || "[]")));
+$("#project-publication").addEventListener("change", () => renderProjects(JSON.parse($("#projects-list").dataset.items || "[]")));
+$("#refresh-projects").addEventListener("click", loadProjects);
 $("#new-project").addEventListener("click", () => openEditor("project"));
 $("#new-model").addEventListener("click", () => openEditor("model"));
 $("#projects-list").addEventListener("click", (event) => {
@@ -524,6 +879,7 @@ $("#models-list").addEventListener("click", (event) => {
   if (versions) openVersions(Number(versions.dataset.versionsModel));
 });
 $("#save-json").addEventListener("click", saveEditor);
+$("#save-project").addEventListener("click", saveProjectEditor);
 $("#versions-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-activate-version]");
   if (button) activateVersion(Number(button.dataset.activateVersion));

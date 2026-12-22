@@ -46,3 +46,25 @@ def test_vercel_real_ip_takes_precedence_over_forwarded_chain():
         with pytest.raises(HTTPException) as error:
             dependency(second, db)
     assert error.value.status_code == 429
+
+
+def test_rate_limit_uses_vercel_forwarded_for_when_real_ip_is_absent():
+    dependency = rate_limit("unit-test-forwarded-ip", 1, 60)
+    first = make_request({"x-forwarded-for": "198.51.100.30"})
+    second = make_request({"x-forwarded-for": "198.51.100.30"})
+    with SessionLocal() as db:
+        dependency(first, db)
+        with pytest.raises(HTTPException) as error:
+            dependency(second, db)
+    assert error.value.status_code == 429
+
+
+def test_rate_limit_falls_back_to_asgi_client_when_proxy_headers_are_absent():
+    dependency = rate_limit("unit-test-asgi-client-ip", 1, 60)
+    first = make_request({})
+    second = make_request({})
+    with SessionLocal() as db:
+        dependency(first, db)
+        with pytest.raises(HTTPException) as error:
+            dependency(second, db)
+    assert error.value.status_code == 429

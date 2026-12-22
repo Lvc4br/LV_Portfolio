@@ -35,6 +35,8 @@
           <button class="button button-primary" type="submit">Autenticar <span aria-hidden="true">↗</span></button>
           <p id="login-error" class="error" role="alert" hidden></p>
         </form>
+        <button id="passkey-login" class="button button-secondary passkey-login" type="button">Entrar com biometria / Passkey</button>
+        <p class="muted passkey-hint">Use a impressão digital, reconhecimento facial ou PIN configurado no dispositivo, se disponível.</p>
         <details id="mfa-enrollment" class="security-note">
           <summary>Primeiro acesso? Configurar Google Authenticator</summary>
           <p class="muted">Use seu usuário e senha acima. O cadastro só pode ser iniciado uma vez. A ativação exige confirmar um código de seis dígitos.</p>
@@ -78,6 +80,7 @@
         <button class="tab" data-view="projects" type="button">Projetos</button>
         <button class="tab" data-view="models" type="button">Biblioteca 3D</button>
         <button class="tab" data-view="audit" type="button">Auditoria</button>
+        <button class="tab" data-view="security" type="button">Segurança e dispositivos</button>
       </nav>
       <p id="app-status" class="status-line" role="status" aria-live="polite"></p>
 
@@ -100,7 +103,8 @@
       </section>
 
       <section id="view-projects" class="view" hidden>
-        <div class="section-toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Projetos publicados</h2></div><button id="new-project" class="button button-primary" type="button">Novo projeto +</button></div>
+        <div class="section-toolbar"><div><p class="eyebrow">CATÁLOGO</p><h2>Projetos e estudos</h2><p class="muted">Gerencie o catálogo completo; projetos importados entram como rascunho.</p></div><div class="toolbar-controls"><input id="project-search" type="search" placeholder="Buscar título, slug ou área" aria-label="Buscar projetos"><select id="project-publication" aria-label="Filtrar publicação"><option value="">Todos</option><option value="published">Publicados</option><option value="draft">Rascunhos</option></select><button id="refresh-projects" class="button button-secondary" type="button">Atualizar</button><button id="import-catalog" class="button button-secondary" type="button">Importar catálogo local</button><input id="catalog-import-file" type="file" accept="application/json,.json" hidden><button id="new-project" class="button button-primary" type="button">Novo projeto +</button></div></div>
+        <article id="catalog-import-preview" class="panel catalog-import-panel" hidden aria-live="polite"></article>
         <div id="projects-list" class="table-wrap"><p class="muted">Carregando projetos…</p></div>
       </section>
 
@@ -116,9 +120,65 @@
         <div id="audit-list" class="table-wrap"><p class="muted">Carregando eventos…</p></div>
       </section>
 
+      <section id="view-security" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">AUTENTICAÇÃO</p><h2>Dispositivos e sessões</h2></div><button id="revoke-other-sessions" class="button button-secondary" type="button">Encerrar outras sessões</button></div>
+        <article class="panel security-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PASSKEYS</p><h3>Registrar novo dispositivo</h3></div></div>
+          <p class="muted">O registro exige sua senha e um código atual do Google Authenticator. A biometria permanece no dispositivo e nunca é enviada ao servidor.</p>
+          <form id="passkey-registration-form" class="security-form">
+            <label for="passkey-label">Nome do dispositivo</label><input id="passkey-label" maxlength="100" placeholder="Ex.: Notebook pessoal" required>
+            <label for="passkey-password">Confirme sua senha</label><input id="passkey-password" type="password" autocomplete="current-password" required>
+            <label for="passkey-totp">Código do Authenticator</label><input id="passkey-totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+            <button id="register-passkey" class="button button-primary" type="submit">Registrar Passkey neste dispositivo</button>
+          </form>
+        </article>
+        <div class="security-columns">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CHAVES REGISTRADAS</p><h3>Passkeys</h3></div></div><div id="passkeys-list" class="security-listing"><p class="muted">Carregando…</p></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">ACESSOS</p><h3>Sessões conectadas</h3></div></div><div id="sessions-list" class="security-listing"><p class="muted">Carregando…</p></div></article>
+        </div>
+      </section>
+
       <footer class="dashboard-footer"><span>LV DIGITAL WORKS</span><span>PAINEL PRIVADO · SENHA + MFA</span></footer>
     </section>
   </main>
+
+  <dialog id="project-dialog" class="editor-dialog project-dialog">
+    <form method="dialog" id="project-form">
+      <div class="dialog-heading"><div><p class="eyebrow">CATÁLOGO / CONTEÚDO</p><h2 id="project-editor-title">Editar projeto</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div>
+      <div class="project-form-grid">
+        <label>Slug <input data-project-field="slug" required maxlength="160" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></label>
+        <label>Título <input data-project-field="title" required maxlength="240"></label>
+        <label>Categoria <input data-project-field="category" maxlength="100"></label>
+        <label>Número <input data-project-field="number" maxlength="10"></label>
+        <label>Área <select data-project-field="area"><option value="3d">Computação gráfica / 3D</option><option value="code">Código / Tecnologia</option></select></label>
+        <label>Status <select data-project-field="status"><option>Complete</option><option>In progress</option><option>Planned</option><option>Archive</option><option>Unspecified</option></select></label>
+        <label class="project-form-wide">Descrição <textarea data-project-field="description" required rows="4"></textarea></label>
+        <label>URL da imagem principal <input data-project-field="image_url" type="url" placeholder="https://…"></label>
+        <label>Texto alternativo da imagem <input data-project-field="image_alt" maxlength="500"></label>
+        <label>URL do repositório <input data-project-field="repository_url" type="url" placeholder="https://…"></label>
+        <label>Texto do link do repositório <input data-project-field="repository_label" maxlength="200"></label>
+        <label>Disciplinas <textarea data-project-field="disciplines" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label>Especialidades <textarea data-project-field="specialties" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label class="project-form-wide">Ferramentas e tecnologias <textarea data-project-field="tools" rows="3" placeholder="Uma por linha"></textarea></label>
+        <label>Rótulo visual <input data-project-field="visual_label" maxlength="100"></label>
+        <label>Identificador visual <input data-project-field="visual" maxlength="100"></label>
+        <label>Rótulo da galeria <input data-project-field="gallery_label" maxlength="100"></label>
+        <label>Arquivo de protótipo <input data-project-field="prototype_file" maxlength="1000"></label>
+        <label>Modelo 3D (referência/URL) <input data-project-field="model_url" maxlength="1000"></label>
+        <label class="project-form-wide">Aviso da galeria <textarea data-project-field="gallery_notice" rows="2"></textarea></label>
+        <label class="project-form-wide">Aviso de origem / créditos <textarea data-project-field="source_notice" rows="2"></textarea></label>
+        <details class="project-form-wide"><summary>Conteúdo avançado (JSON validado)</summary>
+          <label>Galeria <textarea data-project-field="gallery" rows="5" spellcheck="false" placeholder="[]"></textarea></label>
+          <label>Estudo de caso <textarea data-project-field="case_study" rows="5" spellcheck="false" placeholder="[]"></textarea></label>
+          <label>Vídeo <textarea data-project-field="video" rows="4" spellcheck="false" placeholder="null"></textarea></label>
+          <label>Exemplo de código <textarea data-project-field="code_sample" rows="7" spellcheck="false" placeholder="null"></textarea></label>
+        </details>
+        <label class="project-publish-toggle"><input data-project-field="published" type="checkbox"> Publicado no portfólio público</label>
+      </div>
+      <p class="muted">Alterações são validadas pela API e registradas na auditoria. Publicar torna o conteúdo elegível para o site; revise imagens, links e textos antes de ativar.</p>
+      <div class="dialog-actions"><button class="button button-quiet" value="cancel">Cancelar</button><button id="save-project" class="button button-primary" type="button">Validar e salvar projeto</button></div>
+    </form>
+  </dialog>
 
   <dialog id="json-dialog" class="editor-dialog">
     <form method="dialog" id="json-form">

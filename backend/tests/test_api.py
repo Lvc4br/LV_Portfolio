@@ -1612,3 +1612,87 @@ def test_upload_accepts_padded_small_component_matrix_accessor():
     assert response.status_code == 200, response.text
     assert fake.objects
 
+
+
+def test_admin_security_lists_passkeys_and_sessions():
+    headers = admin_headers()
+    passkeys = admin_client.get("/api/v1/admin/passkeys", headers=headers)
+    assert passkeys.status_code == 200, passkeys.text
+    assert isinstance(passkeys.json(), list)
+    sessions = admin_client.get("/api/v1/admin/sessions", headers=headers)
+    assert sessions.status_code == 200, sessions.text
+    assert isinstance(sessions.json(), list)
+    current = next((item for item in sessions.json() if item["is_current"]), None)
+    assert current is not None
+    assert current["auth_method"] == "password_totp"
+    assert "testclient" in current["user_agent"].lower()
+
+
+def test_admin_security_routes_are_private_and_public_api_does_not_expose_them():
+    assert admin_client.get("/api/v1/admin/passkeys").status_code == 401
+    assert admin_client.get("/api/v1/admin/sessions").status_code == 401
+    assert client.get("/api/v1/admin/passkeys").status_code == 404
+    assert client.get("/api/v1/admin/sessions").status_code == 404
+
+
+def test_passkey_authentication_options_do_not_enumerate_registered_credentials():
+    from app.admin_core import admin_settings
+    from app.models import AdminWebAuthnChallenge
+
+    original = admin_settings.cors_origins
+    try:
+        admin_settings.cors_origins = "https://admin.example.test"
+        response = admin_client.post("/api/v1/admin/passkeys/authentication/options")
+        assert response.status_code == 200, response.text
+        options = response.json()["options"]
+        assert options["rpId"] == "admin.example.test"
+        assert options["userVerification"] == "required"
+        assert "allowCredentials" not in options or options["allowCredentials"] == []
+        with SessionLocal() as db:
+            challenge = db.query(AdminWebAuthnChallenge).filter_by(
+                purpose="authentication", consumed_at=None
+            ).one()
+            assert challenge.expires_at > challenge.created_at
+    finally:
+        admin_settings.cors_origins = original
+
+
+def test_webauthn_challenge_is_scoped_and_consumed_once():
+    from datetime import datetime, timedelta, timezone
+    import hashlib
+    import secrets
+    from fastapi import HTTPException
+    from app.passkeys import _consume_challenge
+    from app.models import AdminWebAuthnChallenge
+
+    challenge = secrets.token_bytes(32)
+    now = datetime.now(timezone.utc)
+    with SessionLocal() as db:
+        db.add(AdminWebAuthnChallenge(
+            challenge_digest=hashlib.sha256(challenge).hexdigest(),
+            purpose="authentication",
+            admin_subject=None,
+            created_at=now,
+            expires_at=now + timedelta(minutes=5),
+            consumed_at=None,
+        ))
+        db.commit()
+        _consume_challenge(db, challenge, "authentication", None, now)
+        with pytest.raises(HTTPException) as error:
+            _consume_challenge(db, challenge, "authentication", None, now)
+        assert error.value.status_code == 401
+
+
+def test_webauthn_relying_party_rejects_ambiguous_origin_configuration():
+    from fastapi import HTTPException
+    from app.admin_core import admin_settings
+    from app.passkeys import _webauthn_relying_party
+
+    original = admin_settings.cors_origins
+    try:
+        admin_settings.cors_origins = "https://admin.example.test,https://preview.example.test"
+        with pytest.raises(HTTPException) as error:
+            _webauthn_relying_party()
+        assert error.value.status_code == 503
+    finally:
+        admin_settings.cors_origins = original

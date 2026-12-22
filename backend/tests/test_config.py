@@ -228,3 +228,16 @@ def test_legacy_redis_environment_variables_are_ignored(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_STORAGE_URI", "rediss://legacy.example:6379")
     settings = Settings(_env_file=None)
     assert not hasattr(settings, "rate_limit_storage_uri")
+
+
+
+def test_admin_settings_reject_vercel_development_defaults(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(ValidationError, match="APP_ENV must be production on Vercel"):
+        AdminSettings(_env_file=None, app_env="development", database_url="sqlite:///./portfolio.db")
+
+
+def test_admin_settings_reject_sqlite_on_vercel_even_with_production_env(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(ValidationError, match="DATABASE_URL must use PostgreSQL on Vercel"):
+        AdminSettings(_env_file=None, **production_admin_settings(database_url="sqlite:///./portfolio.db"))

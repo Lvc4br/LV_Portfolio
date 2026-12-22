@@ -34,12 +34,12 @@ def token_payload(token: str) -> dict:
     except (jwt.InvalidTokenError, ValueError, TypeError):
         raise _unauthorized()
 
-def create_token(username: str, db: Session) -> str:
+def create_token(username: str, db: Session, *, auth_method: str = "password_totp", user_agent: str = "") -> str:
     now = datetime.now(timezone.utc)
     expires = now + timedelta(minutes=admin_settings.jwt_expire_minutes)
     jti = secrets.token_urlsafe(32)
     session = models.AdminSession(jti_digest=hashlib.sha256(jti.encode()).hexdigest(),
-        admin_subject=username, created_at=now, expires_at=expires, last_seen_at=now)
+        admin_subject=username, created_at=now, expires_at=expires, last_seen_at=now, auth_method=auth_method, user_agent=user_agent[:500])
     db.add(session)
     db.flush()
     db.add(models.AdminAuditEvent(event_type="admin.login", admin_subject=username,

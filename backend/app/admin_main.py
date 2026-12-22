@@ -24,6 +24,7 @@ from .auth import current_admin, create_token, verify_admin, token_payload, oaut
 from .rate_limit import rate_limit
 from .admin_core import admin_settings
 from .mfa import (decrypt_totp_secret, verify_totp, recovery_code_digest, encrypt_totp_secret, generate_totp_secret, generate_recovery_codes, provisioning_uri)
+from .passkeys import router as passkeys_router
 
 
 def make_slug(value: str) -> str:
@@ -60,6 +61,28 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
+app.include_router(passkeys_router)
+
+@app.middleware("http")
+async def add_admin_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Robots-Tag", "noindex, nofollow, noarchive")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; "
+        "form-action 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; "
+        "connect-src 'self'; font-src 'self'",
+    )
+    if admin_settings.app_env.lower() in {"production", "prod"}:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in admin_settings.cors_origins.split(",") if origin.strip()],
@@ -181,6 +204,7 @@ def activate_admin_mfa(
 
 @app.post("/api/v1/admin/token")
 def login(
+    request: Request,
     form: OAuth2PasswordRequestForm = Depends(),
     totp_code: str | None = Form(default=None),
     recovery_code: str | None = Form(default=None),
@@ -258,7 +282,7 @@ def login(
         reject_login()
 
     # create_token persists the session and successful audit in this transaction.
-    return {"access_token": create_token(form.username, db), "token_type": "bearer"}
+    return {"access_token": create_token(form.username, db, auth_method="password_totp", user_agent=request.headers.get("user-agent", "")), "token_type": "bearer"}
 
 
 @app.post("/api/v1/admin/logout")
@@ -1121,4 +1145,19 @@ _admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candida
 if _admin_ui_dir is None:
     logger.error("Private admin UI assets are missing from the deployment bundle")
 else:
+    # Vercel's ephemeral filesystem is not a durable object store. Keep the
+    # upload control disabled there even if the private OCI config enables it.
+    @app.get("/admin/config.js", include_in_schema=False)
+    def admin_ui_config():
+        upload_enabled = os.getenv("VERCEL") != "1"
+        config = (
+            "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
+            f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"
+        )
+        return Response(
+            content=config,
+            media_type="application/javascript",
+            headers={"Cache-Control": "no-store"},
+        )
+
     app.mount("/admin", StaticFiles(directory=str(_admin_ui_dir), html=True), name="private-admin-ui")

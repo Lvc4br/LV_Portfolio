@@ -110,27 +110,28 @@ def test_vercel_admin_api_is_a_separate_backend_function():
     admin_vercel = (
         REPOSITORY_ROOT / "backend" / "vercel.json"
     ).read_text(encoding="utf-8")
+    admin_pyproject = (
+        REPOSITORY_ROOT / "backend" / "pyproject.toml"
+    ).read_text(encoding="utf-8")
 
     assert "from app.admin_main import app" in admin_entrypoint
     assert "admin_main" not in public_entrypoint
     assert '"maxDuration": 60' in admin_vercel
-    assert '"source": "/api/:path*"' in admin_vercel
-    assert '"source": "/health"' in admin_vercel
+    assert 'entrypoint = "app.admin_main:app"' in admin_pyproject
+    assert '"includeFiles": "admin-ui/**"' in admin_vercel
 
 
-def test_dashboard_route_is_noindex_and_rewrites_only_static_admin_assets():
+def test_public_vercel_project_does_not_route_to_private_admin_dashboard():
     import json
 
     config = json.loads((REPOSITORY_ROOT / "vercel.json").read_text(encoding="utf-8"))
     rewrites = config["rewrites"]
-    assert {"source": "/admin", "destination": "/admin/index.html"} in rewrites
-    assert not any(item["source"] == "/admin/:asset*" for item in rewrites)
+    assert not any(item["source"] == "/admin" or item["source"].startswith("/admin/") for item in rewrites)
+
+    # Defensive headers may remain on the public project, but the private UI
+    # itself is deployed separately and is never copied into this build.
     admin_headers = next(item for item in config["headers"] if item["source"] == "/admin")
     header_values = {item["key"]: item["value"] for item in admin_headers["headers"]}
     assert header_values["X-Robots-Tag"] == "noindex, nofollow, noarchive"
     assert header_values["X-Frame-Options"] == "DENY"
     assert header_values["Cache-Control"] == "no-store"
-    asset_headers = next(item for item in config["headers"] if item["source"] == "/admin/:asset*")
-    assert {item["key"]: item["value"] for item in asset_headers["headers"]}["Cache-Control"] == "no-store"
-    assert "frame-ancestors 'none'" in header_values["Content-Security-Policy"]
-    assert "connect-src 'self' https://*.vercel.app" in header_values["Content-Security-Policy"]
