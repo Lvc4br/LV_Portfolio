@@ -1321,20 +1321,28 @@ _admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candida
 if _admin_ui_dir is None:
     logger.error("Private admin UI assets are missing from the deployment bundle")
 else:
-    # Vercel's ephemeral filesystem is not a durable object store. Keep the
-    # upload control disabled there even if the private OCI config enables it.
+    # Vercel's ephemeral filesystem is not a durable object store. Enable
+    # uploads only on a durable runtime with distinct buckets and an HTTPS URL.
+    def _admin_ui_upload_enabled() -> bool:
+        if os.getenv("VERCEL") == "1":
+            return False
+        namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
+        ingest_bucket = os.getenv("OCI_INGEST_BUCKET", "").strip()
+        public_bucket = os.getenv("OCI_PUBLIC_BUCKET", "").strip()
+        region = os.getenv("OCI_REGION", "").strip()
+        public_base_url = os.getenv("OCI_PUBLIC_BASE_URL", "").strip()
+        return bool(
+            namespace
+            and ingest_bucket
+            and public_bucket
+            and ingest_bucket != public_bucket
+            and region
+            and public_base_url.startswith("https://")
+        )
+
     @app.get("/admin/config.js", include_in_schema=False)
     def admin_ui_config():
-        upload_enabled = (
-            os.getenv("VERCEL") != "1"
-            and all(os.getenv(name, "").strip() for name in (
-                "OCI_STORAGE_NAMESPACE",
-                "OCI_INGEST_BUCKET",
-                "OCI_PUBLIC_BUCKET",
-                "OCI_REGION",
-                "OCI_PUBLIC_BASE_URL",
-            ))
-        )
+        upload_enabled = _admin_ui_upload_enabled()
         config = (
             "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
             f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"
