@@ -396,7 +396,6 @@ function renderCatalogImportPreview(summary) {
 }
 
 async function previewCatalogImport(file) {
-  const panel = $("#catalog-import-preview");
   pendingCatalogImport = [];
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo de catálogo excede o limite de 2 MB.");
