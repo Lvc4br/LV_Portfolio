@@ -169,7 +169,7 @@ async function loginWithPasskey() {
     adminUsername = result.administrator || "";
     showDashboard();
   } catch (error) {
-    $("#login-error").textContent = error.message || "Não foi possível autenticar com Passkey.";
+    $("#login-error").textContent = explainPasskeyError(error, "login");
     $("#login-error").hidden = false;
   } finally {
     button.disabled = false;
@@ -198,11 +198,24 @@ async function loadSecurity() {
       </article>`).join("") : '<div class="empty-state">Nenhuma sessão registrada.</div>';
   } else sessionRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[1].reason?.message || "Falha ao carregar sessões.")}</div>`;
 }
+function explainPasskeyError(error, operation = "login") {
+  const message = String(error?.message || "");
+  if (error?.name === "NotAllowedError") return operation === "registration"
+    ? "O cadastro foi cancelado ou expirou. Mantenha o celular desbloqueado e conclua a confirmação biométrica/PIN dentro do prazo."
+    : "A autenticação foi cancelada ou expirou. Tente novamente e confirme com a biometria/PIN do dispositivo.";
+  if (error?.name === "NotSupportedError") return "Este dispositivo não oferece um autenticador compatível com Passkeys. Verifique o bloqueio de tela e o gerenciador de senhas do sistema.";
+  if (error?.name === "SecurityError") return "O navegador bloqueou o WebAuthn por segurança. Acesse o painel pelo endereço HTTPS oficial, sem modo incorporado.";
+  if (/Reautenticação inválida/i.test(message)) return "A confirmação expirou ou o código já foi usado. Informe sua senha e um NOVO código do Google Authenticator, diferente do usado no login.";
+  if (/Passkey inválida ou expirada/i.test(message)) return "A solicitação de segurança expirou. Recarregue o painel e tente novamente.";
+  return message || "Não foi possível concluir a operação com Passkey.";
+}
+
 async function registerPasskey(event) {
   event.preventDefault();
   const button = $("#register-passkey");
   button.disabled = true;
   try {
+    if (!window.isSecureContext) throw new Error("Passkeys exigem uma conexão segura HTTPS.");
     if (!window.PublicKeyCredential || !navigator.credentials?.create) throw new Error("Este navegador não oferece suporte a Passkeys.");
     const form = {
       username: adminUsername,
@@ -210,8 +223,13 @@ async function registerPasskey(event) {
       totp_code: $("#passkey-totp").value.trim(),
       label: $("#passkey-label").value.trim()
     };
+    if (!form.password || !/^\\d{6}$/.test(form.totp_code) || !form.label) {
+      throw new Error("Preencha o nome do dispositivo, sua senha e um código atual de 6 dígitos do Authenticator.");
+    }
     const start = await api("/passkeys/registration/options", { method: "POST", body: JSON.stringify(form) });
-    const credential = await navigator.credentials.create({ publicKey: preparePublicKeyOptions(start.options) });
+    const publicKey = preparePublicKeyOptions(start.options);
+    publicKey.timeout = Math.min(Number(publicKey.timeout) || 120000, 120000);
+    const credential = await navigator.credentials.create({ publicKey });
     if (!credential) throw new Error("Registro cancelado.");
     await api("/passkeys/registration/verify", {
       method: "POST",
@@ -222,7 +240,7 @@ async function registerPasskey(event) {
     $("#passkey-label").value = "";
     showToast("Passkey registrada neste dispositivo.");
     await loadSecurity();
-  } catch (error) { showToast(error.message, true); }
+  } catch (error) { showToast(explainPasskeyError(error, "registration"), true); }
   finally { button.disabled = false; }
 }
 async function removePasskey(id) {
