@@ -11,7 +11,8 @@
     "optimize:images": "node scripts/optimize-images.js",
     "preview": "vite preview",
     "deploy:oci": "bash scripts/deploy-oci.sh",
-    "smoke:production": "node scripts/smoke-production.mjs"
+    "smoke:production": "node scripts/smoke-production.mjs",
+    "catalog:export": "node scripts/export-admin-catalog.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
