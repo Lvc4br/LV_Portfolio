@@ -37,6 +37,7 @@ Configurar diretamente no painel da Vercel ou em um secret manager aprovado. Nun
 - `ADMIN_MFA_ENCRYPTION_KEY`: chave Fernet exclusiva.
 - `ADMIN_MFA_RECOVERY_PEPPER`: segredo independente, com pelo menos 32 caracteres.
 - `CORS_ORIGINS`: somente origens HTTPS estritamente necessárias.
+- Passkeys/WebAuthn usam a origem administrativa configurada como RP ID/origin. O fluxo atual exige exatamente uma origem em `CORS_ORIGINS`; não inclua aliases ou previews até que suporte multi-origin seja projetado e testado.
 
 Não definir segredos administrativos em variáveis `VITE_*`, código do navegador ou build público.
 
@@ -81,6 +82,8 @@ A lista abaixo foi conferida diretamente em `backend/app/core.py`, `backend/app/
 4. Confirmar que Vercel SSO cobre domínio de produção, aliases, previews, assets estáticos, API e redirects; qualquer rota que contorne SSO bloqueia a ativação.
 5. Testar startup fail-closed com configuração ausente/inválida, SQLite em produção e MFA desativado.
 6. Executar E2E protegido: senha + TOTP, senha sem segundo fator rejeitada, replay TOTP rejeitado, recovery code de uso único, expiração e revogação de sessão, rate limit e auditoria.
+7. Validar Passkeys em HTTPS com navegadores/dispositivos suportados: registro com reautenticação senha + TOTP, user verification obrigatória, challenge de uso único, RP ID/origin corretos, user handle, replay, revogação de credencial, login sem senha e revogação de sessões/dispositivos.
+8. Confirmar que a migration `0012_admin_passkeys_and_devices` e os grants das tabelas WebAuthn foram revisados e aprovados antes de qualquer aplicação no Neon principal.
 7. Verificar que o build público não contém UI, rotas ou segredos administrativos.
 8. Manter upload desabilitado até configurar e testar object storage persistente.
 9. Obter autorização explícita antes de deploy de produção, alteração de configuração produtiva ou migration no Neon principal.
