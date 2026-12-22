@@ -240,3 +240,17 @@ def test_project_editor_supports_direct_image_upload_without_manual_image_urls()
     assert 'MAX_PROJECT_IMAGE_UPLOAD_BYTES' in api
     assert 'storage.publish_object, object_key, object_key, content_type' in api
     assert 'Depends(current_admin)' in api
+
+
+def test_admin_ui_upload_flag_requires_durable_oci_configuration():
+    api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
+    assert 'os.getenv("VERCEL") != "1"' in api
+    for variable in (
+        "OCI_STORAGE_NAMESPACE",
+        "OCI_INGEST_BUCKET",
+        "OCI_PUBLIC_BUCKET",
+        "OCI_REGION",
+        "OCI_PUBLIC_BASE_URL",
+    ):
+        assert variable in api
+    assert "window.LV_ADMIN_UPLOAD_ENABLED" in api
