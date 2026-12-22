@@ -30,8 +30,8 @@ def test_detects_supported_image_formats_from_file_signatures(header, expected):
     ],
 )
 def test_rejects_unsupported_or_spoofed_image_signatures(header):
+    from app.admin_main import _detect_project_image
     with pytest.raises(HTTPException) as error:
-        from app.admin_main import _detect_project_image
         _detect_project_image(header)
     assert error.value.status_code == 415
 
@@ -57,6 +57,7 @@ def test_upload_controls_require_complete_durable_oci_configuration(monkeypatch)
         "OCI_PUBLIC_BASE_URL",
     ):
         monkeypatch.delenv(name, raising=False)
+    from app.admin_main import _admin_ui_upload_enabled
     assert _admin_ui_upload_enabled() is False
 
     monkeypatch.setenv("OCI_STORAGE_NAMESPACE", "namespace")
