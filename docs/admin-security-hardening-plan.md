@@ -2,17 +2,18 @@
 
 # Private administration security hardening
 
-## Current controls and production state — verified 20/12/2026
+## Current controls and production state — reviewed 22/12/2026
 - Admin credentials use constant-time username comparison and a password-hash verifier; JWT sessions expire and are revocable.
-- Admin login requires TOTP or a one-time recovery code in production; the endpoint is rate-limited to five attempts per minute.
-- The administrative API and UI are **private-only**: loopback-bound services, internal Docker network, no public DNS/proxy/firewall for ports 8001 or 8082, and access through an SSH tunnel. A Vercel admin-api project still exists as residual configuration and remains SSO-protected; it is not an approved or operational dashboard host.
-- The Neon main branch was read-only verified at `0011_postgres_rate_limits`; public-role catalog reads and least-privilege contact/admin table grants were checked on 20/12/2026.
-- The public Vercel project has a production deployment READY. Runtime errors from an older deployment showed a missing `projects.number` column; after the main schema reached revision 0011, the Vercel error query for the latest hour returned no runtime error groups. External HTTP smoke verification remains pending.
+- Production login requires TOTP or a one-time recovery code; the endpoint is rate-limited and PostgreSQL-backed.
+- The accepted target is a dedicated Vercel project `luca-toniolo-admin-ui`, same-origin UI + FastAPI, Neon PostgreSQL, and Vercel SSO on every deployment and alias. This is the target architecture, **not a statement that production is operational**.
+- CI and Backend CI passed for commit `b3722025544fdf6d52776d485cc9dcfe35aa529f`; production HTTP smoke was skipped. The runtime config route returns same-origin API configuration, disables uploads on Vercel, and sets `Cache-Control: no-store`.
+- No production secrets were provisioned and no production migration or activation was performed in this work.
 
 ## Remaining gaps
-- No private OCI VM, SSH host, Docker runtime, Nginx/TLS, private admin-ui/admin-api deployment or SSH tunnel has been provisioned and verified.
-- The Vercel admin-api project is residual, not the dashboard. Required private admin secrets are not provisioned on a private host; do not add them to the Vercel project.
-- MFA enrollment, recovery-code custody and periodic recovery drills must be completed on the private host after provisioning.
+- Production secrets are not provisioned; the dedicated Vercel admin project is not operational.
+- Neon runtime grants, migration-role separation, backup restoration and rollback must be re-verified before rollout.
+- Vercel SSO coverage for every production alias, preview, static asset, API route and redirect must be demonstrated.
+- MFA enrollment, recovery-code custody and periodic recovery drills must be completed through the protected production workflow.
 - Authentication remains single-administrator; there is no multi-user or role model.
 - There is no documented audit retention/partitioning policy or tamper-evident external audit sink.
 - OCI Object Storage buckets, Dynamic Group, IAM policy and end-to-end GLB upload/publish validation remain pending.
