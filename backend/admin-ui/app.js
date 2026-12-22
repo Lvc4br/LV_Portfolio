@@ -3,6 +3,67 @@ const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$
 const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED === true;
 let accessToken = null;
 let adminUsername = "";
+
+const SESSION_TOKEN_KEY = "lv_admin_session_token";
+const SESSION_USER_KEY = "lv_admin_session_user";
+
+function persistSession(token, username) {
+  accessToken = token;
+  adminUsername = username || "";
+  try {
+    sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    sessionStorage.setItem(SESSION_USER_KEY, adminUsername);
+  } catch {
+    // Private browsing/storage restrictions fall back to an in-memory session.
+  }
+}
+
+function clearStoredSession() {
+  accessToken = null;
+  adminUsername = "";
+  try {
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    sessionStorage.removeItem(SESSION_USER_KEY);
+  } catch {
+    // Nothing else is required when session storage is unavailable.
+  }
+}
+
+function restoreSession() {
+  try {
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    const username = sessionStorage.getItem(SESSION_USER_KEY) || "";
+    if (!token) return false;
+    const payloadPart = token.split(".")[1];
+    if (!payloadPart) throw new Error("Invalid session token");
+    const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(normalized + "=".repeat((4 - normalized.length % 4) % 4)));
+    if (!Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) {
+      clearStoredSession();
+      return false;
+    }
+    accessToken = token;
+    adminUsername = username || payload.sub || "";
+    return true;
+  } catch {
+    clearStoredSession();
+    return false;
+  }
+}
+
+function webAuthnErrorMessage(error, operation) {
+  const name = error?.name || "";
+  if (name === "NotAllowedError") {
+    return operation === "registration"
+      ? "O navegador cancelou ou não concluiu o cadastro. Verifique o bloqueio de tela/biometria e tente novamente."
+      : "Nenhuma Passkey foi selecionada ou a autenticação foi cancelada.";
+  }
+  if (name === "SecurityError") return "A origem do painel não foi aceita pelo navegador. Abra o endereço HTTPS oficial do painel.";
+  if (name === "InvalidStateError") return "Esta Passkey já está registrada neste dispositivo.";
+  if (name === "NotSupportedError") return "Este dispositivo ou navegador não oferece o tipo de Passkey exigido. Atualize o navegador ou use outro dispositivo.";
+  if (name === "AbortError") return "A operação de Passkey foi interrompida. Tente novamente.";
+  return error?.message || (operation === "registration" ? "Não foi possível registrar a Passkey." : "Não foi possível entrar com Passkey.");
+}
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
@@ -54,7 +115,7 @@ function setStatus(message, isError = false) {
   node.classList.toggle("is-error", isError);
 }
 function showLogin(message = "") {
-  accessToken = null;
+  clearStoredSession();
   $("#dashboard-view").hidden = true;
   $("#login-view").hidden = false;
   $("#login-error").textContent = message;
@@ -165,11 +226,10 @@ async function loginWithPasskey() {
     if (!credential) throw new Error("Autenticação cancelada.");
     const result = await publicApi("/passkeys/authentication/verify", credentialToJSON(credential));
     if (!result.access_token) throw new Error("Resposta de autenticação inválida.");
-    accessToken = result.access_token;
-    adminUsername = result.administrator || "";
+    persistSession(result.access_token, result.administrator || "");
     showDashboard();
   } catch (error) {
-    $("#login-error").textContent = error.message || "Não foi possível autenticar com Passkey.";
+    $("#login-error").textContent = webAuthnErrorMessage(error, "authentication");
     $("#login-error").hidden = false;
   } finally {
     button.disabled = false;
@@ -222,7 +282,7 @@ async function registerPasskey(event) {
     $("#passkey-label").value = "";
     showToast("Passkey registrada neste dispositivo.");
     await loadSecurity();
-  } catch (error) { showToast(error.message, true); }
+  } catch (error) { showToast(webAuthnErrorMessage(error, "registration"), true); }
   finally { button.disabled = false; }
 }
 async function removePasskey(id) {
@@ -809,8 +869,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.access_token) throw new Error(formatApiError(data.detail, "Não foi possível autenticar. Confira usuário, senha e segundo fator."));
-    accessToken = data.access_token;
-    adminUsername = form.get("username");
+    persistSession(data.access_token, form.get("username"));
     showDashboard();
   } catch (error) {
     $("#login-error").textContent = error.message;
@@ -896,8 +955,5 @@ if (!adminUploadEnabled) {
   uploadNotice.textContent = "Upload de GLB desativado nesta hospedagem: funções serverless têm limite de corpo menor que os modelos aceitos. O fluxo será reativado após integração de upload direto com OCI.";
   $(".upload-box").append(uploadNotice);
 }
-window.addEventListener("pagehide", () => { accessToken = null; });
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) showLogin("Sessão local encerrada. Autentique-se novamente.");
-});
-showLogin();
+if (restoreSession()) showDashboard();
+else showLogin();
