@@ -192,8 +192,8 @@ async function loadSecurity() {
     const items = results[1].value;
     sessionRoot.innerHTML = items.length ? items.map((item) => `
       <article class="security-device">
-        <div><strong>${item.is_current ? "Esta sessão" : "Sessão"} · ${escapeHtml(item.auth_method === "passkey" ? "Passkey" : "Senha + MFA")}</strong><small>${escapeHtml(item.user_agent || "Navegador não identificado")}</small><small>Criada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Última atividade: ${escapeHtml(new Date(item.last_seen_at).toLocaleString("pt-BR"))} · Expira: ${escapeHtml(new Date(item.expires_at).toLocaleString("pt-BR"))}</small><small>Estado: ${item.revoked_at ? "Encerrada" : "Ativa"}</small></div>
-        ${!item.revoked_at ? `<button class="button button-quiet button-small" data-revoke-session="${item.id}" data-current="${item.is_current}" type="button">Encerrar</button>` : ""}
+        <div><strong>${item.is_current ? "Esta sessão" : "Sessão"} · ${escapeHtml(item.auth_method === "passkey" ? "Passkey" : "Senha + MFA")}</strong><small>${escapeHtml(item.user_agent || "Navegador não identificado")}</small><small>Criada: ${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</small><small>Última atividade: ${escapeHtml(new Date(item.last_seen_at).toLocaleString("pt-BR"))} · Expira: ${escapeHtml(new Date(item.expires_at).toLocaleString("pt-BR"))}</small><small>Estado: ${item.revoked_at ? "Encerrada" : new Date(item.expires_at).getTime() <= Date.now() ? "Expirada" : "Ativa"}</small></div>
+        ${!item.revoked_at && new Date(item.expires_at).getTime() > Date.now() ? `<button class="button button-quiet button-small" data-revoke-session="${item.id}" data-current="${item.is_current}" type="button">Encerrar</button>` : ""}
       </article>`).join("") : '<div class="empty-state">Nenhuma sessão registrada.</div>';
   } else sessionRoot.innerHTML = `<div class="empty-state is-error">${escapeHtml(results[1].reason?.message || "Falha ao carregar sessões.")}</div>`;
 }
