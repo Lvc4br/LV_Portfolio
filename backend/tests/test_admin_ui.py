@@ -205,3 +205,16 @@ def test_project_editor_uses_structured_fields_and_explicit_publish_control():
     assert 'api(path, { method, body: JSON.stringify(payload) })' in script
     assert 'id="save-project"' in html
     assert 'Editar JSON</button>' not in script
+
+
+
+def test_project_catalogue_has_client_side_search_and_publication_filters():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="project-search"' in html
+    assert 'id="project-publication"' in html
+    assert 'id="refresh-projects"' in html
+    assert 'function renderProjects(items)' in script
+    assert 'searchable.includes(query)' in script
+    assert 'item.published === true' in script
+    assert 'renderProjects(JSON.parse($("#projects-list").dataset.items || "[]"))' in script
