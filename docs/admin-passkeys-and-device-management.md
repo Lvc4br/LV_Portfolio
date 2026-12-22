@@ -73,8 +73,8 @@ Todas as rotas administrativas exigem autenticação adequada, rate limit, audit
 Implementado na PR #317, ainda em draft e sem ativação produtiva:
 
 - Backend WebAuthn com geração e verificação de desafios de registro e autenticação.
-- Registro exige sessão administrativa, senha e novo TOTP; autenticação exige user verification, desafio de uso único, assinatura, RP ID/origin e user handle correspondentes.
-- Passkeys armazenam apenas chave pública, ID da credencial, contador, metadados limitados e estado de revogação. Nenhuma biometria é recebida ou persistida.
+- Registro exige sessão administrativa, senha e novo TOTP; autenticação exige user verification, desafio de uso único, assinatura, RP ID/origin e user handle opaco e aleatório correspondente.
+- Passkeys armazenam apenas chave pública, ID da credencial, contador, identificador opaco do usuário, metadados limitados e estado de revogação. Nenhuma biometria é recebida ou persistida.
 - Login por Passkey cria uma sessão administrativa normal, com método de autenticação identificado.
 - API de listagem/renomeação/revogação de Passkeys e listagem/revogação de sessões, incluindo encerramento de todas as outras sessões.
 - Interface administrativa com botão de login Passkey e seção “Segurança e dispositivos”.
