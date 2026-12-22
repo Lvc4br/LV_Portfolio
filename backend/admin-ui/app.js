@@ -520,6 +520,53 @@ function openEditor(kind, item = null) {
   $("#json-editor").value = JSON.stringify(source, null, 2);
   $("#json-dialog").showModal();
 }
+
+async function uploadProjectMedia() {
+  if (!editorState || editorState.kind !== "project" || !editorState.id) {
+    showToast("Salve o projeto como rascunho antes de enviar imagens.", true);
+    return;
+  }
+  if (!adminUploadEnabled) {
+    showToast("Uploads indisponíveis neste ambiente. O backend precisa estar conectado ao armazenamento persistente OCI.", true);
+    return;
+  }
+  const file = $("#project-media-file").files?.[0];
+  const alt = $("#project-media-alt").value.trim();
+  if (!file) { showToast("Selecione uma imagem primeiro.", true); return; }
+  if (!alt) { showToast("Informe o texto alternativo da imagem.", true); return; }
+  const button = $("#upload-project-media");
+  const status = $("#project-media-status");
+  button.disabled = true;
+  status.textContent = "Enviando e verificando integridade…";
+  try {
+    const form = new FormData();
+    form.set("file", file);
+    form.set("role", $("#project-media-role").value);
+    form.set("kind", $("#project-media-kind").value);
+    form.set("alt", alt);
+    const result = await api(`/projects/${editorState.id}/media`, { method: "POST", body: form });
+    const project = result.project;
+    const cover = document.querySelector('[data-project-field="image_url"]');
+    const coverAlt = document.querySelector('[data-project-field="image_alt"]');
+    const gallery = document.querySelector('[data-project-field="gallery"]');
+    if (cover) cover.value = project.image_url || "";
+    if (coverAlt) coverAlt.value = project.image_alt || "";
+    if (gallery) gallery.value = JSON.stringify(project.gallery || [], null, 2);
+    const preview = $("#project-media-preview");
+    preview.innerHTML = (project.gallery || []).map((item) => `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">`).join("");
+    if (project.image_url) preview.insertAdjacentHTML("afterbegin", `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.image_alt || "Capa do projeto")}" loading="lazy">`);
+    $("#project-media-file").value = "";
+    status.textContent = `Upload concluído · ${Math.ceil(result.size_bytes / 1024)} KB · SHA-256 verificado`;
+    showToast($("#project-media-role").value === "cover" ? "Imagem de capa enviada e vinculada." : "Imagem adicionada à galeria.");
+    await loadProjects();
+  } catch (error) {
+    status.textContent = error.message;
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function saveProjectEditor() {
   if (editorState?.kind !== "project") return;
   let payload;
@@ -880,6 +927,7 @@ $("#models-list").addEventListener("click", (event) => {
 });
 $("#save-json").addEventListener("click", saveEditor);
 $("#save-project").addEventListener("click", saveProjectEditor);
+$("#upload-project-media").addEventListener("click", uploadProjectMedia);
 $("#versions-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-activate-version]");
   if (button) activateVersion(Number(button.dataset.activateVersion));
