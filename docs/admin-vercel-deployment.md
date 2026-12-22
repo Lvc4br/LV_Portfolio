@@ -15,7 +15,7 @@
 - A PR [#317](https://github.com/Lvc4br/LV_Portfolio/pull/317) permanece aberta em draft; não foi feito merge.
 - A configuração de runtime falha fechada quando ambiente, banco ou segredos obrigatórios não atendem aos requisitos de produção.
 - `GET /admin/config.js` fornece API same-origin, `Cache-Control: no-store` e uploads desabilitados quando executado na Vercel.
-- CI e Backend CI passaram no commit `ca92656f8338c4b5747d4d148e1795b85141e6ed`. Os testes verificam cabeçalhos de segurança em respostas normais, 401 e 404. O smoke test de produção continua ignorado porque o ambiente não está operacional.
+- CI e Backend CI passaram no commit mais recente `a5caa1993b059320d59c0217e9e80adb4a485ed3`: [CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102580513) e [Backend CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102578948). A cobertura de regressão dos cabeçalhos em respostas normais, 401 e 404 foi introduzida e validada em `ca92656f8338c4b5747d4d148e1795b85141e6ed`. O smoke test de produção continua ignorado porque o ambiente não está operacional.
 - Nenhuma variável secreta foi provisionada, nenhuma migration foi aplicada no Neon principal e nenhuma produção foi ativada nesta etapa.
 
 ## Variáveis de ambiente
