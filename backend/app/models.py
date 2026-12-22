@@ -170,6 +170,41 @@ class AdminMfaRecoveryCode(Base):
 
 
 
+class AdminWebAuthnCredential(Base):
+    __tablename__ = "admin_webauthn_credentials"
+    __table_args__ = (
+        Index("ix_admin_webauthn_credentials_subject", "admin_subject"),
+        Index("ix_admin_webauthn_credentials_revoked_at", "revoked_at"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    admin_subject: Mapped[str] = mapped_column(String(160), nullable=False)
+    credential_id: Mapped[str] = mapped_column(String(1024), unique=True, nullable=False)
+    public_key: Mapped[str] = mapped_column(Text, nullable=False)
+    sign_count: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    transports: Mapped[list] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=list)
+    device_type: Mapped[str] = mapped_column(String(40), default="unknown")
+    backed_up: Mapped[bool] = mapped_column(Boolean, default=False)
+    label: Mapped[str] = mapped_column(String(100), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AdminWebAuthnChallenge(Base):
+    __tablename__ = "admin_webauthn_challenges"
+    __table_args__ = (
+        Index("ix_admin_webauthn_challenges_expires_at", "expires_at"),
+        CheckConstraint("purpose IN ('registration', 'authentication')", name="ck_admin_webauthn_challenge_purpose"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    challenge_digest: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    purpose: Mapped[str] = mapped_column(String(20), nullable=False)
+    admin_subject: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class RateLimitBucket(Base):
     __tablename__ = "rate_limit_buckets"
     __table_args__ = (
