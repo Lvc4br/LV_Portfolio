@@ -46,8 +46,10 @@ The target architecture is accepted, but this ADR does **not** authorize product
 
 ## Current implementation status
 
-- The Vercel admin project exists and SSO protection is enabled for all deployments.
-- The project has no production environment variables configured; it is not operational.
-- The latest PR adds fail-closed production configuration checks and disables uploads on Vercel.
-- Main CI and Backend CI passed on the latest documentation commit `a5caa1993b059320d59c0217e9e80adb4a485ed3`: [CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102580513) and [Backend CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51102578948). The underlying security-header regression coverage was added and validated on `ca92656f8338c4b5747d4d148e1795b85141e6ed`. Production smoke remains skipped because the environment is not operational.
-- The PR is still draft. Production smoke was skipped; no production readiness claim is made.
+- The dedicated Vercel admin project exists, has SSO protection enabled for all deployments, and is not live (`live: false`).
+- The project currently has no environment variables configured; it is not operational.
+- The latest deployment inspected (`dpl_9HxdnxB7YVQW3grWFpNkyyFJPoph`, commit `ba44bacc`) is **not a valid admin preview**: its build log reports entrypoint `.` and runs the repository-root npm/Vite portfolio build. The admin project's Root Directory has therefore not yet been set to `backend`.
+- The backend entrypoint configuration is internally consistent for the intended Root Directory: `backend/pyproject.toml` declares `app.admin_main:app`, and `backend/vercel.json` applies the function settings to `app/admin_main.py`. Do not change that function key merely because the separate `backend/api/index.py` wrapper exists; the custom pyproject entrypoint is the selected application entrypoint.
+- Root Directory must remain unchanged until the environment schema is reviewed and the backend can start safely. The next valid preview must be built from `backend`, protected by SSO, and verified without enabling production.
+- Main CI and Backend CI passed on commit `ba44bacc3ed8aa76690858a82d0a8fae1896de15`: [CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51104729124) and [Backend CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51104729001). Production HTTP smoke remains skipped because the environment is not operational.
+- The PR remains draft. No production deployment, Neon migration, or environment-variable change is authorized by this ADR.
