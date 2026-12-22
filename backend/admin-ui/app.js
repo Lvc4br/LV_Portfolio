@@ -466,15 +466,29 @@ async function executeCatalogImport() {
   await loadProjects();
 }
 
+function renderProjects(items) {
+  const root = $("#projects-list");
+  const query = $("#project-search").value.trim().toLocaleLowerCase("pt-BR");
+  const publication = $("#project-publication").value;
+  const filtered = items.filter((item) => {
+    const searchable = [item.title, item.slug, item.area, item.status, item.category]
+      .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+    const matchesQuery = !query || searchable.includes(query);
+    const matchesPublication = !publication || (publication === "published" ? item.published === true : item.published !== true);
+    return matchesQuery && matchesPublication;
+  });
+  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
+    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
+    : '<div class="empty-state">Nenhum projeto corresponde aos filtros atuais.</div>';
+  setStatus(`${filtered.length} de ${items.length} projeto(s) exibido(s).`);
+}
 async function loadProjects() {
   const root = $("#projects-list");
   root.innerHTML = '<p class="muted">Carregando projetos…</p>';
   try {
     const items = await api("/projects");
-    root.innerHTML = `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${items.map((item) => `
-      <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`;
     root.dataset.items = JSON.stringify(items);
-    setStatus(`${items.length} projeto(s) carregado(s).`);
+    renderProjects(items);
   } catch (error) {
     root.innerHTML = `<div class="empty-state is-error">${escapeHtml(error.message)}</div>`;
     setStatus(error.message, true);
