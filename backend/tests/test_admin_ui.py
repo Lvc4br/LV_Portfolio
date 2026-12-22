@@ -189,3 +189,19 @@ def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
     assert "published: false" in script
     assert 'api("/projects", { method: "POST"' in script
     assert "2 * 1024 * 1024" in script
+
+
+def test_project_editor_uses_structured_fields_and_explicit_publish_control():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="project-dialog"' in html
+    assert 'data-project-field="slug"' in html
+    assert 'data-project-field="description"' in html
+    assert 'data-project-field="tools"' in html
+    assert 'data-project-field="gallery"' in html
+    assert 'data-project-field="case_study"' in html
+    assert 'data-project-field="published" type="checkbox"' in html
+    assert "async function saveProjectEditor()" in script
+    assert 'api(path, { method, body: JSON.stringify(payload) })' in script
+    assert 'id="save-project"' in html
+    assert 'Editar JSON</button>' not in script
