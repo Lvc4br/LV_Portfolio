@@ -35,6 +35,8 @@
           <button class="button button-primary" type="submit">Autenticar <span aria-hidden="true">↗</span></button>
           <p id="login-error" class="error" role="alert" hidden></p>
         </form>
+        <button id="passkey-login" class="button button-secondary passkey-login" type="button">Entrar com biometria / Passkey</button>
+        <p class="muted passkey-hint">Use a impressão digital, reconhecimento facial ou PIN configurado no dispositivo, se disponível.</p>
         <details id="mfa-enrollment" class="security-note">
           <summary>Primeiro acesso? Configurar Google Authenticator</summary>
           <p class="muted">Use seu usuário e senha acima. O cadastro só pode ser iniciado uma vez. A ativação exige confirmar um código de seis dígitos.</p>
@@ -78,6 +80,7 @@
         <button class="tab" data-view="projects" type="button">Projetos</button>
         <button class="tab" data-view="models" type="button">Biblioteca 3D</button>
         <button class="tab" data-view="audit" type="button">Auditoria</button>
+        <button class="tab" data-view="security" type="button">Segurança e dispositivos</button>
       </nav>
       <p id="app-status" class="status-line" role="status" aria-live="polite"></p>
 
@@ -114,6 +117,24 @@
       <section id="view-audit" class="view" hidden>
         <div class="section-toolbar"><div><p class="eyebrow">TRILHA DE EVENTOS</p><h2>Auditoria administrativa</h2></div><button id="refresh-audit" class="button button-secondary" type="button">Atualizar</button></div>
         <div id="audit-list" class="table-wrap"><p class="muted">Carregando eventos…</p></div>
+      </section>
+
+      <section id="view-security" class="view" hidden>
+        <div class="section-toolbar"><div><p class="eyebrow">AUTENTICAÇÃO</p><h2>Dispositivos e sessões</h2></div><button id="revoke-other-sessions" class="button button-secondary" type="button">Encerrar outras sessões</button></div>
+        <article class="panel security-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PASSKEYS</p><h3>Registrar novo dispositivo</h3></div></div>
+          <p class="muted">O registro exige sua senha e um código atual do Google Authenticator. A biometria permanece no dispositivo e nunca é enviada ao servidor.</p>
+          <form id="passkey-registration-form" class="security-form">
+            <label for="passkey-label">Nome do dispositivo</label><input id="passkey-label" maxlength="100" placeholder="Ex.: Notebook pessoal" required>
+            <label for="passkey-password">Confirme sua senha</label><input id="passkey-password" type="password" autocomplete="current-password" required>
+            <label for="passkey-totp">Código do Authenticator</label><input id="passkey-totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+            <button id="register-passkey" class="button button-primary" type="submit">Registrar Passkey neste dispositivo</button>
+          </form>
+        </article>
+        <div class="security-columns">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CHAVES REGISTRADAS</p><h3>Passkeys</h3></div></div><div id="passkeys-list" class="security-listing"><p class="muted">Carregando…</p></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">ACESSOS</p><h3>Sessões conectadas</h3></div></div><div id="sessions-list" class="security-listing"><p class="muted">Carregando…</p></div></article>
+        </div>
       </section>
 
       <footer class="dashboard-footer"><span>LV DIGITAL WORKS</span><span>PAINEL PRIVADO · SENHA + MFA</span></footer>
