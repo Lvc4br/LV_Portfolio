@@ -1612,3 +1612,38 @@ def test_upload_accepts_padded_small_component_matrix_accessor():
     assert response.status_code == 200, response.text
     assert fake.objects
 
+
+
+def test_admin_security_lists_passkeys_and_sessions():
+    headers = admin_headers()
+    passkeys = admin_client.get("/api/v1/admin/passkeys", headers=headers)
+    assert passkeys.status_code == 200, passkeys.text
+    assert isinstance(passkeys.json(), list)
+    sessions = admin_client.get("/api/v1/admin/sessions", headers=headers)
+    assert sessions.status_code == 200, sessions.text
+    assert isinstance(sessions.json(), list)
+    current = next((item for item in sessions.json() if item["is_current"]), None)
+    assert current is not None
+    assert current["auth_method"] == "password_totp"
+    assert "testclient" in current["user_agent"].lower()
+
+
+def test_admin_security_routes_are_private_and_public_api_does_not_expose_them():
+    assert admin_client.get("/api/v1/admin/passkeys").status_code == 401
+    assert admin_client.get("/api/v1/admin/sessions").status_code == 401
+    assert client.get("/api/v1/admin/passkeys").status_code == 404
+    assert client.get("/api/v1/admin/sessions").status_code == 404
+
+
+def test_passkey_authentication_options_reject_when_no_credential_exists():
+    from app.passkeys import _webauthn_relying_party
+    from app.admin_core import admin_settings
+
+    original = admin_settings.cors_origins
+    try:
+        admin_settings.cors_origins = "https://admin.example.test"
+        response = admin_client.post("/api/v1/admin/passkeys/authentication/options")
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Não foi possível autenticar com Passkey."
+    finally:
+        admin_settings.cors_origins = original
