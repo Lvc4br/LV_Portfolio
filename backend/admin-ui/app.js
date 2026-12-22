@@ -229,7 +229,7 @@ async function loginWithPasskey() {
     persistSession(result.access_token, result.administrator || "");
     showDashboard();
   } catch (error) {
-    $("#login-error").textContent = error.message || "Não foi possível autenticar com Passkey.";
+    $("#login-error").textContent = webAuthnErrorMessage(error, "authentication");
     $("#login-error").hidden = false;
   } finally {
     button.disabled = false;
