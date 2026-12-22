@@ -78,7 +78,7 @@ Implementado na PR #317, ainda em draft e sem ativação produtiva:
 - Login por Passkey cria uma sessão administrativa normal, com método de autenticação identificado.
 - API de listagem/renomeação/revogação de Passkeys e listagem/revogação de sessões, incluindo encerramento de todas as outras sessões.
 - Interface administrativa com botão de login Passkey e seção “Segurança e dispositivos”.
-- Migration `0012_admin_passkeys_and_devices`, dependência `webauthn>=2.2.0,<3` e testes de fronteira/controle de acesso adicionados.
+- Migration `0012_admin_passkeys_and_devices`, dependência `webauthn>=3.1.0,<4` e testes de fronteira/controle de acesso adicionados.
 
 Pendências de validação e rollout:
 - Aguardar CI e corrigir qualquer falha reportada.
