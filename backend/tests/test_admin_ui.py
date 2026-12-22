@@ -144,3 +144,22 @@ def test_admin_ui_config_route_returns_runtime_vercel_guard():
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_admin_ui_exposes_passkey_login_and_device_management_without_biometrics_storage():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="passkey-login"' in html
+    assert 'data-view="security"' in html
+    assert 'id="passkey-registration-form"' in html
+    assert 'id="passkeys-list"' in html
+    assert 'id="sessions-list"' in html
+    assert "navigator.credentials.get" in script
+    assert "navigator.credentials.create" in script
+    assert "/passkeys/authentication/options" in script
+    assert "/passkeys/authentication/verify" in script
+    assert "/passkeys/registration/options" in script
+    assert "/sessions/revoke-others" in script
+    assert "localStorage" not in script
+    assert "sessionStorage" not in script
+    assert "fingerprint" not in script.lower()
