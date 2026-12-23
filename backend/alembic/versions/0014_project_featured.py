@@ -26,13 +26,9 @@ def upgrade() -> None:
             END
         WHERE slug IN ('planetary-scene', 'engineering-platform', 'laser-study', 'atem-mini-pro')
     """)
-    bind = op.get_bind()
-    if bind.dialect.name == "sqlite":
-        # SQLite cannot ALTER COLUMN DROP DEFAULT directly; batch mode recreates the table.
-        with op.batch_alter_table("projects") as batch_op:
-            batch_op.alter_column("featured", server_default=None)
-            batch_op.alter_column("featured_order", server_default=None)
-    else:
+    # PostgreSQL supports dropping column defaults in place. SQLite does not;
+    # keep its harmless defaults rather than rebuilding projects and breaking dependent views.
+    if op.get_bind().dialect.name != "sqlite":
         op.alter_column("projects", "featured", server_default=None)
         op.alter_column("projects", "featured_order", server_default=None)
     op.create_index("ix_projects_featured_order", "projects", ["featured", "featured_order"])
