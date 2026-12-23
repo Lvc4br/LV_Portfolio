@@ -177,7 +177,7 @@ def test_passkey_ui_explains_web_authn_platform_and_fresh_totp_errors():
     assert "publicKey.timeout = Math.min(Number(publicKey.timeout) || 120000, 120000)" in script
 
 
-def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
+def test_catalogue_import_reconciles_existing_public_projects_and_keeps_new_projects_as_drafts():
     import json
 
     package = json.loads((REPOSITORY_ROOT / "package.json").read_text(encoding="utf-8"))
@@ -196,9 +196,14 @@ def test_catalogue_import_is_reviewed_idempotent_and_draft_only():
     assert 'id="catalog-import-preview"' in html
     assert "async function previewCatalogImport(file)" in script
     assert "async function executeCatalogImport()" in script
-    assert "existingSlugs.has(source.slug)" in script
+    assert "existingBySlug.get(source.slug)" in script
     assert "pendingCatalogImport.push(payload)" in script
+    assert "pendingCatalogPublish.push" in script
+    assert 'method: "PUT"' in script
+    assert "published: true" in script
     assert "published: false" in script
+    assert "pendingCatalogPublish.length" in script
+    assert "Novos projetos continuam como rascunho" in script
     assert 'api("/projects", { method: "POST"' in script
     assert "2 * 1024 * 1024" in script
 
@@ -232,25 +237,24 @@ def test_project_catalogue_has_client_side_search_and_publication_filters():
     assert 'renderProjects(JSON.parse($("#projects-list").dataset.items || "[]"))' in script
 
 
-def test_project_editor_supports_direct_image_upload_without_manual_image_urls():
+def test_project_editor_supports_unified_project_asset_library():
     html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
     script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
     api = (REPOSITORY_ROOT / "backend" / "app" / "admin_main.py").read_text(encoding="utf-8")
-    assert 'id="project-media-file" type="file"' in html
     assert 'data-project-field="image_url" type="text"' in html
     assert 'readonly aria-readonly="true"' in html
-    assert "Não é necessário copiar ou colar URLs." in html
-    assert 'id="project-media-role"' in html
-    assert 'id="project-media-alt"' in html
-    assert 'id="upload-project-media"' in html
-    assert "async function uploadProjectMedia()" in script
-    assert 'form.set("file", file)' in script
-    assert 'form.set("role", $("#project-media-role").value)' in script
-    assert "uploadProjectMedia()" in script
-    assert '"/api/v1/admin/projects/{project_id}/media"' in api
-    assert "_detect_project_image(header)" in api
-    assert 'MAX_PROJECT_IMAGE_UPLOAD_BYTES' in api
-    assert 'storage.publish_object, object_key, object_key, content_type' in api
+    assert 'id="project-asset-file" type="file"' in html
+    assert 'id="project-asset-type"' in html
+    assert 'value="video"' in html and 'value="model3d"' in html
+    assert 'value="document"' in html and 'value="archive"' in html
+    assert 'id="project-assets-list"' in html
+    assert "async function uploadProjectAsset()" in script
+    assert "async function publishProjectAsset(id)" in script
+    assert "async function deleteProjectAsset(id)" in script
+    assert 'form.set("media_type", mediaType)' in script
+    assert '"/api/v1/admin/projects/{project_id}/assets"' in api
+    assert "_detect_project_asset(media_type, header, temp_path, total)" in api
+    assert "storage.sha256_object" in api
     assert 'Depends(current_admin)' in api
 
 

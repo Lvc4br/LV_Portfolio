@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app/admin_main.py": {
-      "maxDuration": 60,
+      "maxDuration": 300,
       "includeFiles": "admin-ui/**"
     }
   }

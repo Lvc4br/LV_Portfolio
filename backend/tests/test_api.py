@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import tempfile
 import uuid
 
 from pwdlib import PasswordHash
@@ -57,6 +58,92 @@ class FakeStorage:
 
     def delete_published_object(self, object_key):
         self.public_objects.pop(object_key, None)
+
+    def sha256_object(self, object_key, public=False):
+        payload = (self.public_objects if public else self.objects)[object_key]
+        return hashlib.sha256(payload).hexdigest(), len(payload)
+
+
+class FakeVercelBlobStorage:
+    def __init__(self):
+        self.objects = {}
+        self.public_objects = {}
+        self.content_types = {}
+        self.public_content_types = {}
+
+    def create_upload_url(self, pathname, content_type, maximum_size, access="private", ttl_seconds=1800):
+        return {
+            "upload_url": "https://blob.example.test/upload",
+            "storage_key": pathname,
+            "store_id": "publicStore" if access == "public" else "privateStore",
+            "access": access,
+            "expires_at": 1,
+            "maximum_size_bytes": maximum_size,
+            "content_type": content_type,
+        }
+
+    def create_private_read_url(self, pathname, ttl_seconds=900):
+        return f"https://private.example.test/{pathname}"
+
+    def head_object(self, pathname, public=False):
+        objects = self.public_objects if public else self.objects
+        content_types = self.public_content_types if public else self.content_types
+        payload = objects[pathname]
+        return {
+            "content_length": len(payload),
+            "content_type": content_types[pathname],
+            "etag": "fake-etag",
+            "url": "https://blob.example.test/object",
+            "pathname": pathname,
+        }
+
+    def download_to_temp(self, pathname, suffix="", public=False):
+        objects = self.public_objects if public else self.objects
+        payload = objects[pathname]
+        handle = tempfile.NamedTemporaryFile(prefix="test-blob-", suffix=suffix, delete=False)
+        handle.write(payload)
+        handle.close()
+        return {
+            "path": handle.name,
+            "size_bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "header": payload[:64],
+        }
+
+    def sha256_object(self, pathname, public=False):
+        objects = self.public_objects if public else self.objects
+        payload = objects[pathname]
+        return hashlib.sha256(payload).hexdigest(), len(payload)
+
+    def copy_private_to_public(self, pathname, content_type, expected_sha256):
+        payload = self.objects[pathname]
+        digest = hashlib.sha256(payload).hexdigest()
+        if digest != expected_sha256:
+            raise ValueError("checksum mismatch")
+        self.public_objects[pathname] = payload
+        self.public_content_types[pathname] = content_type
+        return {
+            "public_url": self.public_url(pathname),
+            "size_bytes": len(payload),
+            "sha256": digest,
+            "etag": "fake-etag",
+        }
+
+    def public_url(self, pathname):
+        return f"https://PPWhKs2JZVU5aiuF.public.blob.vercel-storage.com/{pathname}"
+
+    def storage_usage(self):
+        return {
+            "private_bytes": sum(len(value) for value in self.objects.values()),
+            "public_bytes": sum(len(value) for value in self.public_objects.values()),
+        }
+
+    def delete_object(self, pathname):
+        self.objects.pop(pathname, None)
+
+    def delete_published_object(self, pathname):
+        self.public_objects.pop(pathname, None)
+
 
 
 def make_glb(document, binary=None):
@@ -1709,6 +1796,10 @@ def test_admin_project_media_upload_persists_and_links_image(role, monkeypatch):
         json={"slug": slug, "title": "Media upload integration", "description": "Upload integration test."},
     )
     assert created.status_code == 200, created.text
+    with SessionLocal() as db:
+        project = db.query(models.Project).filter_by(id=created.json()["id"]).first()
+        project.published = True
+        db.commit()
 
     storage = FakeStorage()
     previous_storage = getattr(admin_app.state, "object_storage", None)
@@ -1746,3 +1837,289 @@ def test_admin_project_media_upload_persists_and_links_image(role, monkeypatch):
     assert result["url"].endswith(".png")
     assert len(storage.public_objects) == 1
     assert storage.objects == {}
+
+
+@pytest.mark.parametrize(
+    ("media_type", "filename", "payload", "expected_type"),
+    [
+        ("video", "demo.mp4", bytes.fromhex("000000186674797069736f6d64656d6f"), "video/mp4"),
+        ("video", "demo.webm", bytes.fromhex("1a45dfa37765626d2d64656d6f"), "video/webm"),
+        ("document", "guide.pdf", b"%PDF-1.7 demo-pdf", "application/pdf"),
+        ("archive", "materials.zip", bytes.fromhex("504b030464656d6f2d7a6970"), "application/zip"),
+    ],
+)
+def test_project_asset_upload_is_private_until_explicit_publish(media_type, filename, payload, expected_type, monkeypatch):
+    slug = f"project-assets-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post("/api/v1/admin/projects", headers=admin_headers(),
+        json={"slug": slug, "title": "Project assets", "description": "Asset upload test."})
+    assert created.status_code == 200, created.text
+    storage = FakeStorage()
+    previous_storage = getattr(admin_app.state, "object_storage", None)
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    try:
+        response = admin_client.post(f"/api/v1/admin/projects/{created.json()['id']}/assets",
+            headers=admin_headers(), data={"media_type": media_type, "role": "attachment", "title": "Arquivo de teste"},
+            files={"file": (filename, payload, expected_type)})
+        assert response.status_code == 200, response.text
+        asset = response.json()
+        assert asset["status"] == "ready" and asset["public_url"] is None
+        assert asset["content_type"] == expected_type
+        assert asset["checksum_sha256"] == hashlib.sha256(payload).hexdigest()
+        assert not storage.public_objects
+        assert len(storage.objects) == 1
+        object_key = next(iter(storage.objects))
+        with SessionLocal() as db:
+            project = db.query(models.Project).filter_by(id=created.json()["id"]).first()
+            project.published = True
+            db.commit()
+        publish = admin_client.post(f"/api/v1/admin/projects/{created.json()['id']}/assets/{asset['id']}/publish", headers=admin_headers())
+        assert publish.status_code == 200, publish.text
+        assert publish.json()["status"] == "published"
+        assert publish.json()["public_url"].startswith("https://")
+        assert object_key in storage.public_objects
+        public = client.get(f"/api/v1/projects/{slug}/media")
+        assert public.status_code == 200, public.text
+        assert len(public.json()) == 1
+    finally:
+        if previous_storage is None: delattr(admin_app.state, "object_storage")
+        else: admin_app.state.object_storage = previous_storage
+
+
+def test_vercel_blob_project_asset_upload_publish_and_delete(monkeypatch):
+    slug = f"blob-assets-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Blob assets", "description": "Vercel Blob workflow test."},
+    )
+    assert created.status_code == 200, created.text
+    project_id = created.json()["id"]
+    storage = FakeVercelBlobStorage()
+    previous_storage = getattr(admin_app.state, "project_media_storage", None)
+    admin_app.state.project_media_storage = storage
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_privateStore_secret")
+    monkeypatch.setenv("PUBLIC_BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_publicStore_secret")
+    payload = b"%PDF-1.7 Vercel Blob test document"
+
+    try:
+        metadata = {
+            "media_type": "document",
+            "role": "attachment",
+            "title": "Manual de teste",
+            "alt": "",
+            "description": "Arquivo privado até publicação.",
+            "filename": "manual.pdf",
+            "size_bytes": len(payload),
+            "parent_media_id": None,
+        }
+        intent = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/upload-intent",
+            headers=admin_headers(),
+            json=metadata,
+        )
+        assert intent.status_code == 200, intent.text
+        storage_key = intent.json()["storage_key"]
+        storage.objects[storage_key] = payload
+        storage.content_types[storage_key] = "application/pdf"
+
+        completed = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/upload-complete",
+            headers=admin_headers(),
+            json={**metadata, "storage_key": storage_key},
+        )
+        assert completed.status_code == 200, completed.text
+        asset = completed.json()
+        assert asset["status"] == "ready"
+        assert asset["public_url"] is None
+        assert asset["checksum_sha256"] == hashlib.sha256(payload).hexdigest()
+
+        with SessionLocal() as db:
+            project = db.query(models.Project).filter_by(id=project_id).first()
+            project.published = True
+            db.commit()
+
+        published = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/{asset['id']}/publish",
+            headers=admin_headers(),
+        )
+        assert published.status_code == 200, published.text
+        assert published.json()["status"] == "published"
+        assert published.json()["public_url"].startswith("https://PPWhKs2JZVU5aiuF.public.blob.vercel-storage.com/")
+        public_media = client.get(f"/api/v1/projects/{slug}/media")
+        assert public_media.status_code == 200
+        assert len(public_media.json()) == 1
+        assert public_media.json()[0]["public_url"].startswith("/media/projects/")
+
+        deleted = admin_client.delete(
+            f"/api/v1/admin/projects/{project_id}/assets/{asset['id']}",
+            headers=admin_headers(),
+        )
+        assert deleted.status_code == 200, deleted.text
+        assert deleted.json()["status"] == "deleted"
+        assert not storage.objects
+        assert not storage.public_objects
+    finally:
+        if previous_storage is None:
+            delattr(admin_app.state, "project_media_storage")
+        else:
+            admin_app.state.project_media_storage = previous_storage
+
+
+def test_vercel_blob_delete_failure_hides_asset_and_allows_retry(monkeypatch):
+    slug = f"blob-delete-retry-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Blob delete retry", "description": "Delete retry test."},
+    )
+    assert created.status_code == 200, created.text
+    project_id = created.json()["id"]
+    storage = FakeVercelBlobStorage()
+    previous_storage = getattr(admin_app.state, "project_media_storage", None)
+    admin_app.state.project_media_storage = storage
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_privateStore_secret")
+    monkeypatch.setenv("PUBLIC_BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_publicStore_secret")
+    payload = b"%PDF-1.7 deletion retry"
+
+    try:
+        metadata = {
+            "media_type": "document",
+            "role": "attachment",
+            "title": "Documento",
+            "alt": "",
+            "description": "Teste de remoção retryable.",
+            "filename": "documento.pdf",
+            "size_bytes": len(payload),
+            "parent_media_id": None,
+        }
+        intent = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/upload-intent",
+            headers=admin_headers(),
+            json=metadata,
+        )
+        assert intent.status_code == 200, intent.text
+        storage_key = intent.json()["storage_key"]
+        storage.objects[storage_key] = payload
+        storage.content_types[storage_key] = "application/pdf"
+        completed = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/upload-complete",
+            headers=admin_headers(),
+            json={**metadata, "storage_key": storage_key},
+        )
+        assert completed.status_code == 200, completed.text
+        asset_id = completed.json()["id"]
+        with SessionLocal() as db:
+            project = db.query(models.Project).filter_by(id=project_id).first()
+            project.published = True
+            db.commit()
+        published = admin_client.post(
+            f"/api/v1/admin/projects/{project_id}/assets/{asset_id}/publish",
+            headers=admin_headers(),
+        )
+        assert published.status_code == 200, published.text
+        original_delete = storage.delete_published_object
+
+        def fail_public_delete(pathname):
+            raise RuntimeError("temporary Blob deletion failure")
+
+        monkeypatch.setattr(storage, "delete_published_object", fail_public_delete)
+        failed = admin_client.delete(
+            f"/api/v1/admin/projects/{project_id}/assets/{asset_id}",
+            headers=admin_headers(),
+        )
+        assert failed.status_code == 502
+        assert client.get(f"/api/v1/projects/{slug}/media").json() == []
+        with SessionLocal() as db:
+            row = db.query(models.ProjectMedia).filter_by(id=asset_id).first()
+            assert row is not None and row.status == "failed"
+        assert storage.public_objects
+        assert not storage.objects
+
+        monkeypatch.setattr(storage, "delete_published_object", original_delete)
+        retried = admin_client.delete(
+            f"/api/v1/admin/projects/{project_id}/assets/{asset_id}",
+            headers=admin_headers(),
+        )
+        assert retried.status_code == 200, retried.text
+        assert not storage.public_objects
+        assert not storage.objects
+    finally:
+        if previous_storage is None:
+            delattr(admin_app.state, "project_media_storage")
+        else:
+            admin_app.state.project_media_storage = previous_storage
+
+
+def test_public_project_urls_use_same_origin_blob_rewrite():
+    slug = f"same-origin-media-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Same origin media", "description": "URL rewrite test."},
+    )
+    assert created.status_code == 200, created.text
+    project_id = created.json()["id"]
+    blob_url = f"https://PPWhKs2JZVU5aiuF.public.blob.vercel-storage.com/projects/{slug}/assets"
+    with SessionLocal() as db:
+        project = db.query(models.Project).filter_by(id=project_id).first()
+        project.published = True
+        project.image_url = f"{blob_url}/image/cover.png"
+        project.image_alt = "Capa"
+        project.gallery = [{"src": f"{blob_url}/image/gallery.png", "alt": "Galeria", "kind": "render"}]
+        project.video = {"src": f"{blob_url}/video/demo.mp4", "title": "Demonstração", "poster": f"{blob_url}/image/poster.png"}
+        project.model_url = f"{blob_url}/model3d/model.glb"
+        db.commit()
+
+    response = client.get(f"/api/v1/projects/{slug}")
+    assert response.status_code == 200, response.text
+    project = response.json()
+    assert project["image_url"] == f"/media/projects/{slug}/assets/image/cover.png"
+    assert project["gallery"][0]["src"] == f"/media/projects/{slug}/assets/image/gallery.png"
+    assert project["video"]["src"] == f"/media/projects/{slug}/assets/video/demo.mp4"
+    assert project["video"]["poster"] == f"/media/projects/{slug}/assets/image/poster.png"
+    assert project["model_url"] == f"/media/projects/{slug}/assets/model3d/model.glb"
+
+
+def test_project_asset_upload_rejects_mime_spoofing():
+    created = admin_client.post("/api/v1/admin/projects", headers=admin_headers(),
+        json={"slug": f"asset-bad-{uuid.uuid4().hex[:8]}", "title": "Bad asset", "description": "Bad asset test."})
+    response = admin_client.post(f"/api/v1/admin/projects/{created.json()['id']}/assets",
+        headers=admin_headers(), data={"media_type": "document", "role": "attachment"},
+        files={"file": ("fake.pdf", b"<html>not a pdf</html>", "application/pdf")})
+    assert response.status_code == 415
+
+
+def test_public_project_media_view_only_exposes_published_project_assets(monkeypatch):
+    slug = f"public-assets-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post("/api/v1/admin/projects", headers=admin_headers(),
+        json={"slug": slug, "title": "Public assets", "description": "Public asset test."})
+    assert created.status_code == 200
+    project_id = created.json()["id"]
+    storage = FakeStorage()
+    previous_storage = getattr(admin_app.state, "object_storage", None)
+    admin_app.state.object_storage = storage
+    monkeypatch.setenv("OCI_PUBLIC_BASE_URL", "https://cdn.example.test")
+    try:
+        uploaded = admin_client.post(f"/api/v1/admin/projects/{project_id}/assets", headers=admin_headers(),
+            data={"media_type":"document","role":"attachment","title":"Manual"},
+            files={"file":("manual.pdf",b"%PDF-1.7 content","application/pdf")})
+        assert uploaded.status_code == 200, uploaded.text
+        asset_id = uploaded.json()["id"]
+        published = admin_client.post(f"/api/v1/admin/projects/{project_id}/assets/{asset_id}/publish",headers=admin_headers())
+        assert published.status_code == 409
+        with SessionLocal() as db:
+            project = db.query(models.Project).filter_by(id=project_id).first()
+            project.published = True
+            db.commit()
+        published = admin_client.post(f"/api/v1/admin/projects/{project_id}/assets/{asset_id}/publish",headers=admin_headers())
+        assert published.status_code == 200, published.text
+        public = client.get(f"/api/v1/projects/{slug}/media")
+        assert public.status_code == 200, public.text
+        assert len(public.json()) == 1
+        assert public.json()[0]["media_type"] == "document"
+    finally:
+        if previous_storage is None: delattr(admin_app.state, "object_storage")
+        else: admin_app.state.object_storage = previous_storage

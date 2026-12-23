@@ -219,3 +219,10 @@ td .button + .button { margin-left: 5px; }
 .project-media-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .project-media-preview img { width: 92px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
 @media (max-width: 680px) { .project-media-upload-controls { grid-template-columns: 1fr; } .project-media-file { grid-column: auto; } .project-media-upload-heading { align-items: flex-start; flex-direction: column; } }
+
+.project-asset-library { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 8px 0 16px; }
+.project-assets-list { display: grid; gap: 8px; margin-top: 14px; }
+.project-asset-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.project-asset-row small { display: block; color: var(--muted); margin-top: 4px; }
+.project-asset-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 680px) { .project-asset-row { align-items: flex-start; flex-direction: column; } }

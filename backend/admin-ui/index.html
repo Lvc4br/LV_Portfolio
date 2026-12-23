@@ -154,17 +154,20 @@
         <label>Status <select data-project-field="status"><option>Complete</option><option>In progress</option><option>Planned</option><option>Archive</option><option>Unspecified</option></select></label>
         <label class="project-form-wide">Descrição <textarea data-project-field="description" required rows="4"></textarea></label>
         <label>Imagem de capa <input data-project-field="image_url" type="text" placeholder="Preenchida automaticamente após o upload" readonly aria-readonly="true"><small class="muted">O endereço é gerado pelo armazenamento. Não é necessário copiar ou colar URLs.</small></label>
-        <div class="project-media-upload project-form-wide">
-          <div class="project-media-upload-heading"><strong>Enviar imagens do dispositivo</strong><span>JPG, PNG, WebP ou AVIF · até 15 MB</span></div>
+        <section class="project-asset-library project-form-wide" aria-labelledby="project-assets-heading">
+          <div class="project-media-upload-heading"><strong id="project-assets-heading">Biblioteca de arquivos do projeto</strong><span>Uploads privados até publicação explícita · imagem 25 MB máx. · vídeo 150 MB · GLB 150 MB · PDF 50 MB · ZIP 150 MB</span></div>
           <div class="project-media-upload-controls">
-            <label>Destino <select id="project-media-role"><option value="cover">Imagem de capa</option><option value="gallery">Adicionar à galeria</option></select></label>
-            <label>Categoria da galeria <select id="project-media-kind"><option value="render">Render</option><option value="reference">Referência</option><option value="concept">Conceito</option><option value="material">Material</option><option value="wireframe">Wireframe</option><option value="screenshot">Captura de tela</option><option value="interface">Interface</option></select></label>
-            <label>Texto alternativo <input id="project-media-alt" maxlength="500" placeholder="Descreva a imagem"></label>
-            <label class="project-media-file">Arquivo <input id="project-media-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+            <label>Tipo de arquivo <select id="project-asset-type"><option value="video">Vídeo · MP4 / WebM</option><option value="model3d">Modelo 3D · GLB</option><option value="document">Documento · PDF</option><option value="archive">Pacote · ZIP</option><option value="image">Imagem complementar / miniatura</option></select></label>
+            <label>Função <select id="project-asset-role"><option value="primary">Principal</option><option value="attachment">Complementar / download</option><option value="cover">Capa</option><option value="gallery">Galeria</option><option value="thumbnail">Miniatura de modelo 3D</option></select></label>
+            <label>Título <input id="project-asset-title" maxlength="200" placeholder="Nome do material"></label>
+            <label>Texto alternativo <input id="project-asset-alt" maxlength="500" placeholder="Obrigatório para imagens"></label>
+            <label>ID do modelo GLB (para miniatura) <input id="project-asset-parent" type="number" min="1" step="1" placeholder="ID exibido na biblioteca"></label>
+            <label class="project-media-file">Arquivo <input id="project-asset-file" type="file" accept="video/mp4,video/webm,.glb,application/pdf,.zip,image/jpeg,image/png,image/webp,image/avif"></label>
+            <label class="project-form-wide">Descrição <input id="project-asset-description" maxlength="3000" placeholder="Contexto, versão ou conteúdo do arquivo"></label>
           </div>
-          <div class="project-media-actions"><button id="upload-project-media" class="button button-secondary" type="button">Enviar imagem selecionada</button><span id="project-media-status" class="muted" role="status">Salve o projeto antes de enviar imagens.</span></div>
-          <div id="project-media-preview" class="project-media-preview" aria-live="polite"></div>
-        </div>
+          <div class="project-media-actions"><button id="upload-project-asset" class="button button-secondary" type="button">Enviar para biblioteca privada</button><span id="project-asset-status" class="muted" role="status">Salve o projeto antes de enviar arquivos.</span></div>
+          <div id="project-assets-list" class="project-assets-list" aria-live="polite"></div>
+        </section>
         <label>Texto alternativo da imagem <input data-project-field="image_alt" maxlength="500"></label>
         <label>URL do repositório <input data-project-field="repository_url" type="url" placeholder="https://…"></label>
         <label>Texto do link do repositório <input data-project-field="repository_label" maxlength="200"></label>

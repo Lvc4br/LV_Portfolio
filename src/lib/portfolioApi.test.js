@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPublishedModels, fetchPublishedProjects, getPublicApiBaseUrl, mergePublishedProjectMetadata, normalizePublishedModel, normalizePublishedProject, submitContactMessage } from "./portfolioApi.js";
+import { fetchPublishedModels, fetchPublishedProjects, fetchPublishedProjectMedia, getPublicApiBaseUrl, mergePublishedProjectMetadata, normalizePublishedModel, normalizePublishedProject, normalizePublishedProjectMedia, submitContactMessage } from "./portfolioApi.js";
 
 const validModel = {
   id: 7,
@@ -247,5 +247,34 @@ describe("public portfolio model API", () => {
   it("rejects invalid API responses so the caller can fall back to local storage", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     await expect(fetchPublishedModels("https://api.example.com")).rejects.toThrow(/HTTP 503/);
+  });
+});
+
+
+describe("public project media API", () => {
+  const media = {
+    id: 44, media_type: "video", role: "primary", title: "Making of",
+    alt: "", description: "Bastidores", public_url: "https://cdn.example.com/projects/demo.mp4",
+    thumbnail_url: null, content_type: "video/mp4", size_bytes: 2048, checksum_sha256: "b".repeat(64),
+  };
+
+  it("normalizes published media and rejects unsafe URLs or invalid records", () => {
+    expect(normalizePublishedProjectMedia(media, "https://api.example.com")).toMatchObject({
+      id: 44, mediaType: "video", role: "primary", url: "https://cdn.example.com/projects/demo.mp4",
+      contentType: "video/mp4", sizeBytes: 2048,
+    });
+    expect(normalizePublishedProjectMedia({ ...media, public_url: "javascript:alert(1)" }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedProjectMedia({ ...media, size_bytes: -1 }, "https://api.example.com")).toBeNull();
+    expect(normalizePublishedProjectMedia({ ...media, media_type: "executable" }, "https://api.example.com")).toBeNull();
+  });
+
+  it("fetches only the public project media endpoint and handles unpublished projects", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => [media] }));
+    await expect(fetchPublishedProjectMedia("atem-mini-pro", "https://api.example.com")).resolves.toMatchObject([
+      { id: 44, mediaType: "video" },
+    ]);
+    expect(fetch).toHaveBeenCalledWith("https://api.example.com/api/v1/projects/atem-mini-pro/media", expect.objectContaining({ method: "GET" }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+    await expect(fetchPublishedProjectMedia("draft-project", "https://api.example.com")).resolves.toEqual([]);
   });
 });

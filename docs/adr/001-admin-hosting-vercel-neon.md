@@ -1,55 +1,54 @@
 # ADR 001 — Hospedagem do painel administrativo na Vercel com Neon
 
-- **Status:** Accepted as the target architecture; production rollout remains blocked by the gates below.
+- **Status:** Accepted; configuração de produção preparada, ativação ainda bloqueada por migration e testes E2E.
 - **Date:** 2026-12-21
-- **Scope:** Private administrative dashboard and API for LV Digital Works.
-- **Supersedes:** The private-host-only deployment direction in `admin-vercel-deployment.md` and `admin-security-hardening-plan.md`.
+- **Scope:** Painel administrativo e API do LV Digital Works.
+- **Supersedes:** Direção histórica de hospedagem somente em host privado/SSH para o painel.
 
-## Context
+## Contexto
 
-The project owner explicitly selected a same-origin deployment in which the administrative UI and FastAPI API run in the Vercel admin project, with Neon PostgreSQL as the persistent database. The dashboard is not linked or advertised from the public portfolio. The previous private-host-only policy conflicts with this requested target and must not silently block implementation.
+O proprietário escolheu UI administrativa e FastAPI no projeto Vercel dedicado `luca-toniolo-admin-ui`, com Neon PostgreSQL persistente. O painel não é incorporado à vitrine pública. A URL não divulgada não é controle de segurança; SSO Vercel e autenticação da aplicação são camadas distintas e ambas obrigatórias.
 
-A Vercel deployment is still internet-addressable infrastructure. A hidden URL is not an access control, and Vercel SSO is not a substitute for application authentication or authorization.
+## Decisão
 
-## Decision
+1. **Hospedagem:** Vercel dedicado `luca-toniolo-admin-ui`; UI e API FastAPI na mesma origem. Root Directory `backend`, framework Python, runtime Python 3.12 e Functions na região `gru1`.
+2. **Acesso externo:** Vercel SSO obrigatório em todos os deployments e aliases. Nunca desativar como atalho.
+3. **Autenticação da aplicação:** username não padrão, hash Argon2id, JWT independente, TOTP obrigatório, segredo TOTP cifrado, recovery codes de uso único, sessões revogáveis, rate limiting e auditoria. SSO não substitui esses controles.
+4. **Banco:** Neon PostgreSQL com role runtime `portfolio_admin` de privilégio mínimo. A role owner/migration é separada e não deve estar no runtime. SQLite não é permitido em produção.
+5. **Isolamento:** o build público não inclui UI, rotas ou segredos administrativos. O painel usa API same-origin e mantém bearer tokens apenas em memória.
+6. **Mídia:** biblioteca de arquivos usa Vercel Blob privado para ingestão e Blob público para distribuição. Tokens são server-side; upload inicial usa delegação temporária restrita; publicação é executada no backend. O fluxo OCI legado de versões de modelos continua desabilitado na Vercel.
+7. **Migrations:** nunca executar migrations no startup. Mudanças no Neon principal exigem backup/restauração verificados e autorização específica.
+8. **Segredos:** provisionar diretamente na Vercel/secret manager; não colocar valores em chat, commits, frontend, logs ou artefatos.
 
-1. **Hosting:** Use the dedicated Vercel project `luca-toniolo-admin-ui` for both the admin UI and FastAPI API. Serve both from the same origin; do not route admin endpoints through the public portfolio frontend or public API.
-2. **Vercel access gate:** Keep Vercel SSO protection enabled for every deployment and alias. Never disable it as a shortcut. Confirm that production aliases and every route are covered before operational use.
-3. **Application authentication:** Require a non-default admin username, Argon2id password hash, independent JWT signing secret, mandatory TOTP, encrypted TOTP secret, one-time recovery codes, revocable sessions, rate limiting and audit events. Vercel SSO is an outer access gate; application authentication remains mandatory.
-4. **Database:** Use Neon PostgreSQL with a dedicated least-privilege runtime role. Do not use SQLite in production. Keep migration credentials separate from runtime credentials; run migrations only through a reviewed, explicitly authorized process with a verified backup and recovery plan.
-5. **Frontend isolation:** The public portfolio build must continue excluding the admin dashboard and all admin secrets. The admin UI must use same-origin API requests and keep bearer tokens in memory only.
-6. **Object storage:** Keep model uploads disabled on Vercel until durable object storage is configured and verified. Vercel's function filesystem is not durable storage.
-7. **Secrets:** Configure secrets directly in the Vercel dashboard or another approved secret manager. Never put secret values in chat, source control, frontend variables, build output or logs.
+## Consequências e riscos residuais
 
-## Security consequences and residual risks
+- SSO adiciona uma fronteira de acesso, mas não transforma um deployment público em rede privada.
+- A aplicação deve falhar fechada se secrets, PostgreSQL ou MFA obrigatório estiverem ausentes/inválidos.
+- O domínio administrativo e os aliases devem permanecer protegidos, incluindo assets, API, redirects e previews.
+- Tokens Blob privados/públicos nunca devem aparecer em variáveis `VITE_*`, HTML, JavaScript do navegador ou logs.
+- O limite preventivo de 850 MB somados aos stores é proteção contra ultrapassar a franquia Hobby de 1 GB, não garantia de custo zero se outros projetos da conta consumirem recursos.
+- O fluxo de mídia não transcodifica vídeo. Range, reprodução, GLB, PDF/ZIP e reconciliação precisam de testes reais antes de ativar a biblioteca.
 
-- Vercel SSO adds an access boundary but does not make a public deployment equivalent to a private network or SSH-only host.
-- The deployment must fail closed if production configuration is incomplete, MFA is not mandatory, PostgreSQL is absent, or required secrets are missing/weak.
-- The dashboard's undisclosed URL is not a security control.
-- Access to Vercel project settings, deployment logs, environment variables and the Neon project must be restricted to trusted operators and protected with strong account security.
-- Validate SSO coverage for the production domain, preview deployments, aliases, static assets, API endpoints and redirects. If any route can bypass the SSO gate, do not enable the dashboard.
-- Keep security headers, noindex directives, same-origin policy, rate limiting, audit logging and session revocation tests in place.
+## Estado operacional verificado em 23/12/2026
 
-## Production rollout gates
+- Projeto administrativo Vercel configurado com Root Directory `backend`, framework Python, Python 3.12, região `gru1` e SSO `deploymentType: all`.
+- Projeto público e projeto administrativo permanecem `live: false`; nenhum deployment de produção foi executado.
+- Preview administrativo `dpl_62J45ZHSRrxtQLzeahbvaAy2byjp` está READY no commit `f0908c3`; o head atual avançou depois desse preview e ainda precisa de preview próprio.
+- Ambiente Production do painel possui `APP_ENV`, `DATABASE_URL` com role `portfolio_admin`, `ADMIN_USERNAME=lv-admin`, `ADMIN_PASSWORD_HASH` Argon2id, segredos JWT/MFA, `CORS_ORIGINS`, tokens Blob privado/público e limite preventivo de storage. Valores secretos não são registrados neste ADR.
+- Stores `lv-portfolio-ingest` (private) e `lv-portfolio-public` (public) estão provisionados em `gru1`; token do store público é mantido somente no backend administrativo.
+- A role `portfolio_admin` foi validada por leitura do catálogo de projetos; a role não consegue ler a tabela de controle de migrations, mantendo privilégio mínimo.
+- Neon principal permanece em `0012_admin_passkeys_and_devices`. A migration `0013_project_media_library` passa em CI PostgreSQL, inclusive grants e downgrade/reapply, mas não foi aplicada em produção. Até a migration ser aprovada e aplicada, o painel detecta a ausência do schema e mantém uploads desabilitados.
+- Frontend CI e Backend CI passaram no commit `17ba9d622a6ae9d47b04bda2b4f760c0ef868f19`. O commit seguinte `b10158e02e3bdb6b4fe121451a3727f2c54705ff` protege campos não relacionados à mídia contra sobrescrita durante sincronização do editor; a CI desse head ainda está pendente.
+- Não houve merge da PR #321, migration no Neon principal ou deployment de produção.
 
-The target architecture is accepted, but this ADR does **not** authorize production activation. Before changing Vercel settings or deploying the admin application:
+## Gates de ativação
 
-- [ ] Review the complete environment-variable schema and configure values directly in Vercel; do not transmit secret values through chat.
-- [ ] Verify Neon runtime role grants and connection behavior; do not apply pending migrations without a separately authorized migration window and verified backup.
-- [ ] Change the admin Vercel project's Root Directory to `backend` only after the environment is ready.
-- [ ] Confirm Vercel SSO protects all routes and production aliases.
-- [ ] Verify production startup fails closed for missing secrets, non-PostgreSQL databases and disabled MFA.
-- [ ] Run protected end-to-end checks for password + TOTP, recovery-code single use, replay rejection, session expiry/revocation, rate limits and audit events.
-- [ ] Verify the public portfolio build contains no admin UI, routes or secrets.
-- [ ] Keep uploads disabled until durable storage is configured and tested.
-- [ ] Obtain explicit authorization before production deployment or any Neon schema migration.
+- [ ] CI completa no head final, incluindo lint, frontend/backend tests, PostgreSQL, downgrade/reapply, audits e container.
+- [ ] Preview atual de ambos os projetos READY, com SSO obrigatório no painel.
+- [ ] E2E protegido de senha + TOTP, recovery, replay, sessão, rate limit e auditoria.
+- [ ] Backup restaurável e rollback validados antes da migration 0013.
+- [ ] Aprovação específica para aplicar `0013_project_media_library` no Neon principal.
+- [ ] E2E de upload, publicação, exclusão/retry, SHA-256, Range e isolamento público/rascunho.
+- [ ] Aprovação explícita para merge e deployment de produção.
 
-## Current implementation status
-
-- The dedicated Vercel admin project exists, has SSO protection enabled for all deployments, and is not live (`live: false`).
-- The project currently has no environment variables configured; it is not operational.
-- The latest deployment inspected (`dpl_541y6T5udKumRx7qijpigmf9Qpzq`, commit `78c0736`) is **not a valid admin preview**: its build log reports entrypoint `.` and runs the repository-root npm/Vite portfolio build. The admin project's Root Directory has therefore not yet been set to `backend`.
-- The backend entrypoint configuration is internally consistent for the intended Root Directory: `backend/pyproject.toml` declares `app.admin_main:app`, and `backend/vercel.json` applies the function settings to `app/admin_main.py`. Do not change that function key merely because the separate `backend/api/index.py` wrapper exists; the custom pyproject entrypoint is the selected application entrypoint.
-- Root Directory must remain unchanged until the environment schema is reviewed and the backend can start safely. The next valid preview must be built from `backend`, protected by SSO, and verified without enabling production.
-- Main CI and Backend CI passed on code commit `0ae484aeaaceda33c1b4995e02306bec9d75c4c1`: [CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526519) and [Backend CI](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526448). The later commit `78c07366d2db7282d694c14ea9aa14e0ea49af1e` updates this ADR and the deployment runbook only; no application code changed. Production HTTP smoke remains skipped because the environment is not operational.
-- The PR remains draft. No production deployment, Neon migration, or environment-variable change is authorized by this ADR.
+Este ADR aceita a arquitetura e documenta a configuração preparada; não autoriza por si só a migration nem a ativação de produção.

@@ -301,3 +301,49 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
     clearTimeout(timeout);
   }
 }
+
+
+export function normalizePublishedProjectMedia(item, baseUrl) {
+  const allowedTypes = ["image", "video", "model3d", "document", "archive"];
+  const allowedRoles = ["cover", "gallery", "primary", "thumbnail", "attachment"];
+  if (!item || typeof item !== "object" || !Number.isInteger(item.id) ||
+      !allowedTypes.includes(item.media_type) || !allowedRoles.includes(item.role)) return null;
+  const url = safeModelUrl(item.public_url, baseUrl);
+  if (!url || !Number.isSafeInteger(item.size_bytes) || item.size_bytes < 1) return null;
+  const thumbnail = item.thumbnail_url ? safeModelUrl(item.thumbnail_url, baseUrl) : null;
+  return {
+    id: item.id,
+    mediaType: item.media_type,
+    role: item.role,
+    title: typeof item.title === "string" ? item.title : "",
+    alt: typeof item.alt === "string" ? item.alt : "",
+    description: typeof item.description === "string" ? item.description : "",
+    url,
+    thumbnail,
+    contentType: typeof item.content_type === "string" ? item.content_type : "application/octet-stream",
+    sizeBytes: item.size_bytes,
+    checksumSha256: typeof item.checksum_sha256 === "string" ? item.checksum_sha256 : "",
+  };
+}
+
+export async function fetchPublishedProjectMedia(slug, baseUrl = getApiBaseUrl()) {
+  if (!baseUrl) return [];
+  if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+  const origin = validateApiBaseUrl(baseUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${origin}/api/v1/projects/${encodeURIComponent(slug)}/media`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`Mídia do projeto indisponível (HTTP ${response.status}).`);
+    const payload = await response.json();
+    if (!Array.isArray(payload)) throw new Error("A API retornou uma biblioteca de mídia inválida.");
+    return payload.map((item) => normalizePublishedProjectMedia(item, origin)).filter(Boolean);
+  } finally {
+    clearTimeout(timeout);
+  }
+}

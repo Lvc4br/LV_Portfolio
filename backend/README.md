@@ -215,3 +215,22 @@ Um limite estrutural excedido retorna HTTP 413; coleções malformadas continuam
 ### Validação de referências internas do GLB
 
 A validação estrutural também verifica se cada `bufferView` referencia o buffer embutido permitido e se seu intervalo (`byteOffset + byteLength`) permanece dentro do `byteLength` lógico declarado. O `byteStride`, quando informado, deve respeitar o intervalo de 4 a 252 bytes e alinhamento de 4 bytes. Accessors são verificados quanto ao índice de `bufferView`, offset, contagem, tipo e componente. Referências inválidas são rejeitadas com HTTP 422 antes do armazenamento. Essa verificação é estrutural; não substitui um validador glTF completo nem a análise isolada/renderização do modelo.
+
+
+## Biblioteca unificada de mídia por projeto
+
+A migration `0013_project_media_library` cria o catálogo de arquivos associado aos projetos, com upload privado, checksum SHA-256, validação de assinatura, publicação explícita e endpoint público filtrado por projeto publicado.
+
+| Tipo | Formatos | Limite padrão | Fluxo |
+|---|---|---:|---|
+| Imagens | JPG, PNG, WebP, AVIF | 15 MB | Capa, galeria e miniaturas |
+| Vídeos | MP4, WebM | 150 MB | Vídeo principal ou complementar |
+| Modelos 3D | GLB 2.0 | 100 MB | Modelo principal e miniatura vinculada |
+| Documentos | PDF | 30 MB | Material complementar |
+| Arquivos | ZIP | 100 MB | Pacotes para download |
+
+Limites: `MAX_PROJECT_IMAGE_UPLOAD_BYTES`, `MAX_PROJECT_VIDEO_UPLOAD_BYTES`, `MAX_PROJECT_GLB_UPLOAD_BYTES`, `MAX_PROJECT_DOCUMENT_UPLOAD_BYTES` e `MAX_PROJECT_ARCHIVE_UPLOAD_BYTES`.
+
+Uploads entram no bucket privado e permanecem em estado `ready`; uma ação administrativa explícita os promove ao bucket público. O endpoint `GET /api/v1/projects/{slug}/media` consulta a view `public_project_media`, que só expõe arquivos publicados de projetos publicados. Miniaturas usam `parent_media_id` para associação a um GLB do mesmo projeto. A API administrativa oferece listagem, upload, publicação e exclusão auditada.
+
+O fluxo exige runtime persistente com OCI Instance Principals, buckets distintos, IAM mínimo e HTTPS público. Upload permanece desabilitado na Vercel; não usar filesystem efêmero. Vídeos são armazenados sem transcodificação: navegador/CDN deve suportar requisições HTTP Range. A integração visual completa dos novos tipos na página pública, transcodificação/streaming adaptativo, geração automática de miniaturas e varredura antimalware de PDFs/ZIPs são gates separados antes de disponibilizar uploads irrestritos em produção.

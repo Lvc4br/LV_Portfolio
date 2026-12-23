@@ -2,6 +2,8 @@ import re
 from datetime import datetime
 from typing import Any, Literal
 from urllib.parse import urlsplit
+from pathlib import Path
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -124,6 +126,71 @@ class ProjectIn(BaseModel):
 class ProjectOut(ProjectIn):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class ProjectMediaUploadIntentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    media_type: Literal["image", "video", "model3d", "document", "archive"]
+    role: Literal["cover", "gallery", "primary", "thumbnail", "attachment"]
+    title: str = Field(default="", max_length=200)
+    alt: str = Field(default="", max_length=500)
+    description: str = Field(default="", max_length=3000)
+    filename: str = Field(min_length=1, max_length=255)
+    size_bytes: int = Field(gt=0, le=150 * 1024 * 1024)
+    parent_media_id: int | None = None
+
+    @field_validator("filename")
+    @classmethod
+    def validate_filename(cls, value: str) -> str:
+        if Path(value).name != value or "/" in value or "\\" in value or "\x00" in value:
+            raise ValueError("Nome de arquivo inválido")
+        return value.strip()
+
+
+class ProjectMediaUploadCompleteIn(ProjectMediaUploadIntentIn):
+    storage_key: str = Field(min_length=1, max_length=512)
+
+
+class ProjectMediaPublishCompleteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    size_bytes: int = Field(gt=0, le=150 * 1024 * 1024)
+    etag: str = Field(min_length=1, max_length=200)
+
+
+class ProjectMediaOut(BaseModel):
+    id: int
+    project_id: int
+    parent_media_id: int | None
+    media_type: Literal["image", "video", "model3d", "document", "archive"]
+    role: Literal["cover", "gallery", "primary", "thumbnail", "attachment"]
+    title: str
+    alt: str
+    description: str
+    public_url: str | None
+    thumbnail_url: str | None
+    content_type: str
+    extension: str
+    size_bytes: int
+    checksum_sha256: str
+    status: Literal["ready", "published", "failed"]
+    published_at: datetime | None
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ProjectMediaPublicOut(BaseModel):
+    id: int
+    media_type: Literal["image", "video", "model3d", "document", "archive"]
+    role: Literal["cover", "gallery", "primary", "thumbnail", "attachment"]
+    title: str
+    alt: str
+    description: str
+    public_url: str
+    thumbnail_url: str | None
+    content_type: str
+    size_bytes: int
+    checksum_sha256: str
+    created_at: datetime
 
 
 class ModelAssetIn(BaseModel):

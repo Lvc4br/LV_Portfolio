@@ -78,6 +78,10 @@
   ],
   "rewrites": [
     {
+      "source": "/media/:path*",
+      "destination": "https://ppwhks2jzvu5aiuf.public.blob.vercel-storage.com/:path*"
+    },
+    {
       "source": "/health",
       "destination": "/api/index.py"
     },
