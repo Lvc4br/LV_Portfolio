@@ -12,7 +12,7 @@ let pendingCatalogImport = [];
 let pendingCatalogPublish = [];
 
 const projectFields = [
-  "slug", "title", "description", "category", "image_url", "published", "number", "area", "status",
+  "slug", "title", "description", "category", "image_url", "published", "featured", "featured_order", "number", "area", "status",
   "image_alt", "disciplines", "specialties", "tools", "gallery", "case_study", "video", "code_sample",
   "visual", "visual_label", "gallery_label", "gallery_notice", "source_notice", "repository_url",
   "repository_label", "prototype_file", "model_url"
@@ -293,7 +293,8 @@ function projectPayload(source) {
   return Object.fromEntries(projectFields.map((key) => [key, source[key] ?? (
     ["disciplines", "specialties", "tools", "gallery", "case_study"].includes(key) ? [] :
     ["video", "code_sample"].includes(key) ? null :
-    key === "published" ? false : ""
+    key === "published" || key === "featured" ? false :
+    key === "featured_order" ? 0 : ""
   )]));
 }
 function modelPayload(source) {
@@ -520,8 +521,8 @@ function renderProjects(items) {
     const matchesPublication = !publication || (publication === "published" ? item.published === true : item.published !== true);
     return matchesQuery && matchesPublication;
   });
-  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
-    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
+  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Destaque</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
+    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td>${item.featured ? `Sim · ${Number(item.featured_order || 0)}` : "—"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
     : '<div class="empty-state">Nenhum projeto corresponde aos filtros atuais.</div>';
   setStatus(`${filtered.length} de ${items.length} projeto(s) exibido(s).`);
 }
@@ -541,7 +542,7 @@ function openEditor(kind, item = null) {
   const isProject = kind === "project";
   const source = item ? (isProject ? projectPayload(item) : modelPayload(item)) : (
     isProject
-      ? { slug: "", title: "", description: "", category: "", image_url: "", published: false, number: "", area: "code", status: "Unspecified", image_alt: "", disciplines: [], specialties: [], tools: [], gallery: [], case_study: [], video: null, code_sample: null, visual: "", visual_label: "", gallery_label: "", gallery_notice: "", source_notice: "", repository_url: "", repository_label: "", prototype_file: "", model_url: "" }
+      ? { slug: "", title: "", description: "", category: "", image_url: "", published: false, featured: false, featured_order: 0, number: "", area: "code", status: "Unspecified", image_alt: "", disciplines: [], specialties: [], tools: [], gallery: [], case_study: [], video: null, code_sample: null, visual: "", visual_label: "", gallery_label: "", gallery_notice: "", source_notice: "", repository_url: "", repository_label: "", prototype_file: "", model_url: "" }
       : { slug: "", name: "", description: "", category: "", thumbnail_url: "", format: "glb", tags: [], viewer_config: {}, published: false }
   );
   editorState = { kind, id: item?.id ?? null };
@@ -777,27 +778,48 @@ async function deleteProjectAsset(id) {
   }
 }
 
+function readProjectEditorPayload() {
+  const source = {};
+  document.querySelectorAll("[data-project-field]").forEach((field) => {
+    const key = field.dataset.projectField;
+    if (field.type === "checkbox") source[key] = field.checked;
+    else if (key === "featured_order") source[key] = Number(field.value || 0);
+    else if (["disciplines", "specialties", "tools"].includes(key)) source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
+    else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
+      const raw = field.value.trim();
+      source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
+    } else source[key] = field.value.trim();
+  });
+  const payload = projectPayload(source);
+  if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
+  if (!Number.isInteger(payload.featured_order) || payload.featured_order < 0 || payload.featured_order > 99) throw new Error("A ordem do destaque deve ser um número inteiro entre 0 e 99.");
+  return payload;
+}
+function safePreviewAsset(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.username || url.password || !["https:", "http:"].includes(url.protocol)) return "";
+    if (url.protocol === "http:" && url.origin !== window.location.origin) return "";
+    return url.href;
+  } catch { return ""; }
+}
+function previewProjectEditor() {
+  try {
+    const payload = readProjectEditorPayload();
+    const image = safePreviewAsset(payload.image_url) || safePreviewAsset(payload.gallery?.[0]?.src);
+    const gallery = (payload.gallery || []).map((item) => ({ ...item, src: safePreviewAsset(item.src) })).filter((item) => item.src);
+    const tags = [...payload.disciplines, ...payload.specialties, ...payload.tools].slice(0, 10);
+    const videoUrl = safePreviewAsset(payload.video?.src);
+    $("#project-preview-content").innerHTML = `<article class="project-preview"><div class="project-preview__media">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(payload.image_alt || payload.title)}">` : '<span>Sem imagem de capa</span>'}</div><div class="project-preview__body"><p class="eyebrow">${escapeHtml(payload.category || payload.area)} · ${escapeHtml(payload.status)}</p><h2>${escapeHtml(payload.title)}</h2><p>${escapeHtml(payload.description)}</p><div class="project-preview__state"><span>${payload.published ? "Publicado" : "Rascunho — não aparece no site público"}</span><span>${payload.featured ? `Destaque na Home · ordem ${payload.featured_order}` : "Sem destaque na Home"}</span></div>${tags.length ? `<div class="project-preview__tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>` : ""}${gallery.length ? `<div class="project-preview__gallery">${gallery.slice(0, 6).map((item) => `<figure><img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || payload.title)}"><figcaption>${escapeHtml(item.alt || "Imagem do projeto")}</figcaption></figure>`).join("")}</div>` : ""}${videoUrl ? `<p><a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer">Abrir vídeo: ${escapeHtml(payload.video.title || "Prévia")}</a></p>` : ""}</div></article>`;
+    $("#project-preview-dialog").showModal();
+  } catch (error) { showToast(`Não foi possível gerar a prévia: ${error.message}`, true); }
+}
 async function saveProjectEditor() {
   if (editorState?.kind !== "project") return;
   let payload;
-  try {
-    const source = {};
-    document.querySelectorAll("[data-project-field]").forEach((field) => {
-      const key = field.dataset.projectField;
-      if (field.type === "checkbox") source[key] = field.checked;
-      else if (["disciplines", "specialties", "tools"].includes(key)) {
-        source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
-      } else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
-        const raw = field.value.trim();
-        source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
-      } else source[key] = field.value.trim();
-    });
-    payload = projectPayload(source);
-    if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
-  } catch (error) {
-    showToast(`Revise os campos do projeto: ${error.message}`, true);
-    return;
-  }
+  try { payload = readProjectEditorPayload(); }
+  catch (error) { showToast(`Revise os campos do projeto: ${error.message}`, true); return; }
   const method = editorState.id ? "PUT" : "POST";
   const path = editorState.id ? `/projects/${editorState.id}` : "/projects";
   const button = $("#save-project");
@@ -1138,6 +1160,7 @@ $("#models-list").addEventListener("click", (event) => {
 });
 $("#save-json").addEventListener("click", saveEditor);
 $("#save-project").addEventListener("click", saveProjectEditor);
+$("#preview-project").addEventListener("click", previewProjectEditor);
 
 $("#upload-project-asset").addEventListener("click", uploadProjectAsset);
 $("#project-assets-list").addEventListener("click", (event) => {

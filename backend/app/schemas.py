@@ -68,6 +68,8 @@ class ProjectIn(BaseModel):
     category: str = Field(default="", max_length=100)
     image_url: str = Field(default="", max_length=500)
     published: bool = False
+    featured: bool = False
+    featured_order: int = Field(default=0, ge=0, le=99)
     number: str = Field(default="", max_length=10)
     area: Literal["3d", "code"] = "code"
     status: Literal["Complete", "In progress", "Planned", "Archive", "Unspecified"] = "Unspecified"

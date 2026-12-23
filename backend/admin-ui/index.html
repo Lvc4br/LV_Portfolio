@@ -188,11 +188,15 @@
           <label>Exemplo de código <textarea data-project-field="code_sample" rows="7" spellcheck="false" placeholder="null"></textarea></label>
         </details>
         <label class="project-publish-toggle"><input data-project-field="published" type="checkbox"> Publicado no portfólio público</label>
+        <label class="project-publish-toggle"><input data-project-field="featured" type="checkbox"> Destacar na página inicial</label>
+        <label>Ordem do destaque <input data-project-field="featured_order" type="number" min="0" max="99" step="1" value="0"><small class="muted">Menor número aparece primeiro. Use 1 a 4 para os destaques principais.</small></label>
       </div>
       <p class="muted">Alterações são validadas pela API e registradas na auditoria. Publicar torna o conteúdo elegível para o site; revise imagens, links e textos antes de ativar.</p>
-      <div class="dialog-actions"><button class="button button-quiet" value="cancel">Cancelar</button><button id="save-project" class="button button-primary" type="button">Validar e salvar projeto</button></div>
+      <div class="dialog-actions"><button class="button button-quiet" value="cancel">Cancelar</button><button id="preview-project" class="button button-secondary" type="button">Pré-visualizar rascunho</button><button id="save-project" class="button button-primary" type="button">Validar e salvar projeto</button></div>
     </form>
   </dialog>
+
+  <dialog id="project-preview-dialog" class="editor-dialog project-preview-dialog"><form method="dialog"><div class="dialog-heading"><div><p class="eyebrow">PRÉVIA INTERNA / CONTEÚDO NÃO PUBLICADO</p><h2>Pré-visualização do projeto</h2></div><button class="icon-button" value="cancel" aria-label="Fechar">×</button></div><div id="project-preview-content"></div><div class="dialog-actions"><button class="button button-quiet" value="cancel">Fechar prévia</button></div></form></dialog>
 
   <dialog id="json-dialog" class="editor-dialog">
     <form method="dialog" id="json-form">

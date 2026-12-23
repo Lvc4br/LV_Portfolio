@@ -103,6 +103,13 @@ def list_projects(db: Session = Depends(get_db)):
     return [_public_project_response(project) for project in projects]
 
 
+@app.get("/api/v1/projects/catalog-visibility")
+def get_project_catalog_visibility(db: Session = Depends(get_db)):
+    """Expose only slug visibility so the static fallback cannot resurrect unpublished managed projects."""
+    rows = db.query(models.Project.slug, models.Project.published).order_by(models.Project.slug.asc()).all()
+    return {"managed_slugs": [slug for slug, _published in rows], "published_slugs": [slug for slug, published in rows if published]}
+
+
 @app.get("/api/v1/projects/{slug}", response_model=schemas.ProjectOut)
 def get_project(slug: str, db: Session = Depends(get_db)):
     project = db.query(models.Project).filter_by(slug=slug, published=True).first()

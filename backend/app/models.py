@@ -14,6 +14,8 @@ class Project(Base):
     category: Mapped[str] = mapped_column(String(100), default="")
     image_url: Mapped[str] = mapped_column(String(500), default="")
     published: Mapped[bool] = mapped_column(Boolean, default=False)
+    featured: Mapped[bool] = mapped_column(Boolean, default=False)
+    featured_order: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     number: Mapped[str] = mapped_column(String(10), default="")
     area: Mapped[str] = mapped_column(String(10), default="code", index=True)

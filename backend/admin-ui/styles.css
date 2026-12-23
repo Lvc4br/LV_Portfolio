@@ -129,6 +129,20 @@ td .button + .button { margin-left: 5px; }
 .icon-button { width: 34px; height: 34px; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; font-size: 22px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .dialog-actions .button-primary { width: auto; margin: 0; }
+.project-preview-dialog { width: min(980px, calc(100% - 28px)); }
+.project-preview { overflow: hidden; border: 1px solid var(--line); background: #111511; }
+.project-preview__media { display: grid; place-items: center; min-height: 220px; max-height: 430px; overflow: hidden; background: #202520; color: var(--muted); }
+.project-preview__media img { width: 100%; max-height: 430px; object-fit: contain; }
+.project-preview__body { padding: clamp(18px, 4vw, 34px); }
+.project-preview__body h2 { margin-bottom: 14px; font-size: clamp(25px, 4vw, 38px); }
+.project-preview__body > p:not(.eyebrow) { max-width: 70ch; color: var(--soft); line-height: 1.7; }
+.project-preview__state, .project-preview__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.project-preview__state span, .project-preview__tags span { padding: 7px 10px; border: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.project-preview__gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 22px; }
+.project-preview__gallery figure { margin: 0; }
+.project-preview__gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #202520; }
+.project-preview__gallery figcaption { margin-top: 5px; color: var(--muted); font-size: 10px; }
+.project-preview a { color: var(--accent); }
 .toast { position: fixed; z-index: 10; right: 22px; bottom: 22px; max-width: min(420px, calc(100% - 44px)); padding: 13px 16px; border: 1px solid rgba(199,226,160,.4); background: #202820; color: var(--accent); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; font-size: 12px; }
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 .toast.is-error { border-color: rgba(228,164,160,.45); background: #2b201f; color: var(--danger); }
