@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from app.main import app as public_app
 import app.main as public_main
 from app.admin_main import app as admin_app
+import app.admin_main as admin_main_module
 from app.db import SessionLocal
 from app import models
 
@@ -2146,3 +2147,27 @@ def test_public_project_media_view_only_exposes_published_project_assets(monkeyp
     finally:
         if previous_storage is None: delattr(admin_app.state, "object_storage")
         else: admin_app.state.object_storage = previous_storage
+
+
+def test_project_media_fallback_limits_match_documented_defaults():
+    mib = 1024 * 1024
+    assert {
+        media_type: policy["default_limit"]
+        for media_type, policy in admin_main_module._MEDIA_POLICIES.items()
+    } == {
+        "image": 15 * mib,
+        "video": 150 * mib,
+        "model3d": 100 * mib,
+        "document": 30 * mib,
+        "archive": 100 * mib,
+    }
+    assert {
+        media_type: policy["hard_limit"]
+        for media_type, policy in admin_main_module._MEDIA_POLICIES.items()
+    } == {
+        "image": 25 * mib,
+        "video": 150 * mib,
+        "model3d": 150 * mib,
+        "document": 50 * mib,
+        "archive": 150 * mib,
+    }
