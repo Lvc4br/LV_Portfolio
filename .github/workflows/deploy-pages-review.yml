@@ -3,7 +3,7 @@ name: Deploy portfolio review to GitHub Pages
 on:
   push:
     branches:
-      - feat/lv-digital-works-faithful-port
+      - feat/project-media-library
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Run focused regression tests
-        run: npx vitest run src/components/layout/Navbar.test.jsx src/components/layout/Footer.test.jsx src/components/sections/Hero.test.jsx src/components/sections/ThreeJSViewer.test.jsx
+        run: npx vitest run src/components/layout/Navbar.test.jsx src/components/layout/Footer.test.jsx src/components/sections/Hero.test.jsx src/components/sections/HomeProjectStrip.test.jsx src/components/sections/ThreeJSViewer.test.jsx src/pages/ProjectDetail.test.jsx
       - name: Build for GitHub Pages project path
         run: npm run build
         env:
