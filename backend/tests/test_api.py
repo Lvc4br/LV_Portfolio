@@ -258,6 +258,23 @@ def test_public_project_list():
     assert isinstance(response.json(), list)
 
 
+def test_public_catalog_visibility_exposes_only_managed_slugs_and_publication_state():
+    slug = f"private-draft-{uuid.uuid4().hex[:8]}"
+    created = admin_client.post(
+        "/api/v1/admin/projects",
+        headers=admin_headers(),
+        json={"slug": slug, "title": "Private draft title", "description": "Private draft description", "published": False},
+    )
+    assert created.status_code == 200, created.text
+    visibility = client.get("/api/v1/projects/catalog-visibility")
+    assert visibility.status_code == 200
+    payload = visibility.json()
+    assert slug in payload["managed_slugs"]
+    assert slug not in payload["published_slugs"]
+    assert "Private draft title" not in visibility.text
+    assert "Private draft description" not in visibility.text
+
+
 def test_admin_project_slug_matches_public_catalog_contract():
     from app.schemas import ProjectIn
 
@@ -294,6 +311,8 @@ def test_admin_project_full_catalog_content_roundtrips_to_public_api():
         "category": "3D",
         "image_url": "https://cdn.example.com/projects/full-catalog.webp",
         "published": True,
+        "featured": True,
+        "featured_order": 3,
         "number": "23",
         "area": "3d",
         "status": "In progress",
@@ -327,6 +346,8 @@ def test_admin_project_full_catalog_content_roundtrips_to_public_api():
     assert created.status_code == 200, created.text
     result = created.json()
     assert result["area"] == "3d"
+    assert result["featured"] is True
+    assert result["featured_order"] == 3
     assert result["status"] == "In progress"
     assert result["tools"] == ["Blender", "Python"]
     assert result["gallery"][0]["alt"] == "Detalhe do modelo"
@@ -338,6 +359,8 @@ def test_admin_project_full_catalog_content_roundtrips_to_public_api():
     public = client.get("/api/v1/projects").json()
     published = next(project for project in public if project["slug"] == slug)
     assert published["area"] == "3d"
+    assert published["featured"] is True
+    assert published["featured_order"] == 3
     assert published["case_study"] == payload["case_study"]
 
 

@@ -37,6 +37,10 @@ Não configurar CORS de bucket OCI nem Dynamic Groups para este fluxo. O navegad
 
 ## Banco de dados e ativação
 
+- Aplicar em ordem `0013_project_media_library` e `0014_project_featured` antes de habilitar a biblioteca de mídia e o controle dos destaques da Home.
+- A API pública expõe somente slugs e estado de publicação para impedir que projetos gerenciados e despublicados reapareçam pelo catálogo estático local.
+
+
 1. [x] Migration `0013_project_media_library` passa em CI PostgreSQL: upgrade, grants, consistência ORM, downgrade e reaplicação.
 2. [ ] Criar e validar backup restaurável do Neon principal e plano de rollback.
 3. [ ] Obter aprovação específica para a janela de migration no branch principal.
