@@ -508,12 +508,13 @@ async def upload_project_media(
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
 
+# Keep fallback defaults aligned with backend/.env.example and the go-live checklist.
 _MEDIA_POLICIES = {
-    "image": {"limit_env": "MAX_PROJECT_IMAGE_UPLOAD_BYTES", "default_limit": 25 * 1024 * 1024, "hard_limit": 25 * 1024 * 1024},
+    "image": {"limit_env": "MAX_PROJECT_IMAGE_UPLOAD_BYTES", "default_limit": 15 * 1024 * 1024, "hard_limit": 25 * 1024 * 1024},
     "video": {"limit_env": "MAX_PROJECT_VIDEO_UPLOAD_BYTES", "default_limit": 150 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
-    "model3d": {"limit_env": "MAX_PROJECT_GLB_UPLOAD_BYTES", "default_limit": 150 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
-    "document": {"limit_env": "MAX_PROJECT_DOCUMENT_UPLOAD_BYTES", "default_limit": 50 * 1024 * 1024, "hard_limit": 50 * 1024 * 1024},
-    "archive": {"limit_env": "MAX_PROJECT_ARCHIVE_UPLOAD_BYTES", "default_limit": 150 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
+    "model3d": {"limit_env": "MAX_PROJECT_GLB_UPLOAD_BYTES", "default_limit": 100 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
+    "document": {"limit_env": "MAX_PROJECT_DOCUMENT_UPLOAD_BYTES", "default_limit": 30 * 1024 * 1024, "hard_limit": 50 * 1024 * 1024},
+    "archive": {"limit_env": "MAX_PROJECT_ARCHIVE_UPLOAD_BYTES", "default_limit": 100 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
 }
 
 
