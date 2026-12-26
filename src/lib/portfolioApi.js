@@ -150,6 +150,8 @@ export function normalizePublishedProject(project, baseUrl) {
     number: typeof project.number === "string" ? project.number : "",
     area: ["3d", "code"].includes(project.area) ? project.area : null,
     status: validStatuses.includes(project.status) ? project.status : null,
+    featured: project.featured === true,
+    featuredOrder: Number.isInteger(project.featured_order) ? project.featured_order : 0,
     imageAlt: typeof project.image_alt === "string" ? project.image_alt : "",
     disciplines: labels(project.disciplines),
     specialties: labels(project.specialties),
@@ -171,10 +173,13 @@ export function normalizePublishedProject(project, baseUrl) {
   };
 }
 
-export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
-  const localIds = new Set(localProjects.map((project) => project.id));
+export function mergePublishedProjectMetadata(localProjects, remoteProjects, visibility = null) {
+  const managedSlugs = new Set(Array.isArray(visibility?.managed_slugs) ? visibility.managed_slugs : []);
+  const publishedSlugs = new Set(Array.isArray(visibility?.published_slugs) ? visibility.published_slugs : []);
+  const visibleLocal = visibility ? localProjects.filter((project) => !managedSlugs.has(project.id) || publishedSlugs.has(project.id)) : localProjects;
+  const localIds = new Set(visibleLocal.map((project) => project.id));
   const remoteBySlug = new Map(remoteProjects.map((project) => [project.slug, project]));
-  const mergedLocal = localProjects.map((project) => {
+  const mergedLocal = visibleLocal.map((project) => {
     const remote = remoteBySlug.get(project.id);
     if (!remote) return project;
     return {
@@ -186,6 +191,8 @@ export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
       number: remote.number || project.number,
       area: remote.area || project.area,
       status: remote.status && remote.status !== "Unspecified" ? remote.status : project.status,
+      featured: remote.featured,
+      featuredOrder: remote.featuredOrder,
       imageAlt: remote.imageAlt || project.imageAlt,
       disciplines: remote.disciplines.length ? remote.disciplines : project.disciplines,
       specialties: remote.specialties.length ? remote.specialties : project.specialties,
@@ -217,6 +224,8 @@ export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
       category: project.apiCategory || (project.area === "3d" ? "3D" : "Code"),
       area: project.area,
       status: project.status || "Unspecified",
+      featured: project.featured,
+      featuredOrder: project.featuredOrder,
       description: project.apiDescription,
       image: project.apiImage,
       imageAlt: project.imageAlt,
@@ -245,6 +254,21 @@ export function mergePublishedProjectMetadata(localProjects, remoteProjects) {
     }));
 
   return [...mergedLocal, ...newProjects];
+}
+
+export async function fetchProjectVisibility(baseUrl = getApiBaseUrl()) {
+  if (!baseUrl) return null;
+  const origin = validateApiBaseUrl(baseUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${origin}/api/v1/projects/catalog-visibility`, { method: "GET", headers: { Accept: "application/json" }, signal: controller.signal });
+    if (!response.ok) throw new Error(`Visibilidade do catálogo indisponível (HTTP ${response.status}).`);
+    const payload = await response.json();
+    const validSlug = (value) => typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+    if (!payload || !Array.isArray(payload.managed_slugs) || !Array.isArray(payload.published_slugs) || !payload.managed_slugs.every(validSlug) || !payload.published_slugs.every(validSlug)) throw new Error("A API retornou o estado de publicação do catálogo em formato inválido.");
+    return { managed_slugs: payload.managed_slugs, published_slugs: payload.published_slugs };
+  } finally { clearTimeout(timeout); }
 }
 
 export async function fetchPublishedProjects(baseUrl = getApiBaseUrl()) {
@@ -297,6 +321,52 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
     const result = await response.json();
     if (result?.status !== "received") throw new Error("A API retornou uma confirmação de contato inválida.");
     return result;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+
+export function normalizePublishedProjectMedia(item, baseUrl) {
+  const allowedTypes = ["image", "video", "model3d", "document", "archive"];
+  const allowedRoles = ["cover", "gallery", "primary", "thumbnail", "attachment"];
+  if (!item || typeof item !== "object" || !Number.isInteger(item.id) ||
+      !allowedTypes.includes(item.media_type) || !allowedRoles.includes(item.role)) return null;
+  const url = safeModelUrl(item.public_url, baseUrl);
+  if (!url || !Number.isSafeInteger(item.size_bytes) || item.size_bytes < 1) return null;
+  const thumbnail = item.thumbnail_url ? safeModelUrl(item.thumbnail_url, baseUrl) : null;
+  return {
+    id: item.id,
+    mediaType: item.media_type,
+    role: item.role,
+    title: typeof item.title === "string" ? item.title : "",
+    alt: typeof item.alt === "string" ? item.alt : "",
+    description: typeof item.description === "string" ? item.description : "",
+    url,
+    thumbnail,
+    contentType: typeof item.content_type === "string" ? item.content_type : "application/octet-stream",
+    sizeBytes: item.size_bytes,
+    checksumSha256: typeof item.checksum_sha256 === "string" ? item.checksum_sha256 : "",
+  };
+}
+
+export async function fetchPublishedProjectMedia(slug, baseUrl = getApiBaseUrl()) {
+  if (!baseUrl) return [];
+  if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+  const origin = validateApiBaseUrl(baseUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${origin}/api/v1/projects/${encodeURIComponent(slug)}/media`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`Mídia do projeto indisponível (HTTP ${response.status}).`);
+    const payload = await response.json();
+    if (!Array.isArray(payload)) throw new Error("A API retornou uma biblioteca de mídia inválida.");
+    return payload.map((item) => normalizePublishedProjectMedia(item, origin)).filter(Boolean);
   } finally {
     clearTimeout(timeout);
   }

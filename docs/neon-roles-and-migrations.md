@@ -1,16 +1,14 @@
 # Neon — roles e migrations do backend
 
-Estado operacional revisado em 18/12/2026. Esta documentação descreve o estado observado e não representa autorização para alterar o banco.
+Estado operacional revisado em 23/12/2026. Esta documentação descreve o estado observado e não representa autorização para alterar o banco.
 
 ## Alvo verificado
 
 - Projeto Neon: `restless-pond-53230465`
-- Branch principal: `main` (`br-still-queen-b6c41rus`), estado `ready` na verificação de 18/12/2026
+- Branch principal: `main` (`br-still-queen-b6c41rus`), estado `ready`
 - Database: `portfolio`; schema: `public`
 - PostgreSQL 16, região São Paulo
-- Revisão Alembic confirmada por consulta SQL read-only em 18/12/2026: `0003_autoincrement_ids`
-
-O estado live verificado em 18/12 substitui a observação histórica de 13/12 que descrevia a branch como arquivada/suspensa. Não inferir que a branch permanece ativa sem nova consulta.
+- Revisão Alembic confirmada por consulta SQL read-only em 23/12/2026: `0012_admin_passkeys_and_devices`
 
 ## Estado das migrations
 
@@ -18,8 +16,6 @@ Aplicadas no Neon principal:
 - `0001_initial_schema`
 - `0002_contact_consent`
 - `0003_autoincrement_ids`
-
-Pendentes no Neon principal:
 - `0004_model_asset_metadata`
 - `0005_model_asset_versions`
 - `0006_model_asset_version_grants`
@@ -27,44 +23,41 @@ Pendentes no Neon principal:
 - `0008_admin_audit_entity`
 - `0009_admin_mfa_credentials`
 - `0010_project_catalog_content`
-- `0011_postgres_rate_limits` (proposta na PR #277; pendente de merge, validação e aprovação para produção)
-- `0012_admin_passkeys_and_devices` (adiciona credenciais/challenges WebAuthn e metadados de dispositivo/sessão; pendente de CI, revisão, merge e autorização de produção)
+- `0011_postgres_rate_limits`
+- `0012_admin_passkeys_and_devices`
 
-As migrations pendentes estão versionadas. A migration 0012 ainda aguarda CI e revisão; nenhuma migration posterior a 0003 foi aplicada no Neon principal. A cadeia já existente passou por verificações anteriores de upgrade, consistência e downgrade/reapply em bancos PostgreSQL efêmeros no Backend CI. Isso não equivale a um ensaio de restauração do Neon nem autoriza sua aplicação no banco principal.
+Pendente no Neon principal:
+- `0013_project_media_library` — cria a tabela privada `project_media`, índices e view `public_project_media`, com grants específicos para `portfolio_admin` e SELECT somente na view para `portfolio_public`.
+
+A migration 0013 está versionada na PR #321 e passou pela integração PostgreSQL do Backend CI, incluindo upgrade/downgrade/reapply em banco efêmero. Isso não equivale a aplicá-la no banco principal nem a um ensaio de restauração do Neon.
 
 ## Roles e privilégios observados
 
-- `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; SELECT somente da coluna `id` de `contact_messages`; USAGE na sequence de contato.
-- `portfolio_admin`: SELECT/INSERT/UPDATE/DELETE nas tabelas atuais `contact_messages`, `model_assets` e `projects`; USAGE nas sequences correspondentes.
-- `portfolio_owner`: role reservada para migrations; não deve ser usada por serviços de runtime.
-- Nenhuma role de runtime tem acesso à tabela `alembic_version`.
-- As tabelas MFA, sessões, auditoria e versões de modelos definidas nas migrations pendentes ainda não existem no Neon principal; não confundir os grants previstos nessas migrations com privilégios live.
-- A role legada `portfolio_app` ainda existe com privilégios antigos. Não a use em novos serviços. Revogação final somente após confirmar que nenhum deploy legado depende dela.
+Consulta read-only de `information_schema.role_table_grants` em 23/12/2026:
+- `portfolio_public`: SELECT em `projects` e `model_assets`; INSERT em `contact_messages`; DML em `rate_limit_buckets` para rate limiting público.
+- `portfolio_admin`: SELECT/INSERT/UPDATE/DELETE nas tabelas administrativas e editoriais existentes, incluindo sessões/auditoria/MFA, mensagens, projetos, modelos e rate limits, conforme grants específicos das migrations.
+- `portfolio_owner`: role proprietária reservada para migrations; não deve ser usada por serviços de runtime.
+- `portfolio_app`: role legada ainda existente com privilégios antigos. Não usar em novos serviços; revogação somente após confirmar que nenhum serviço legado depende dela.
 
-A migration `0011_postgres_rate_limits` prevê grants mínimos de SELECT/INSERT/UPDATE/DELETE na tabela de contadores para `portfolio_public` e `portfolio_admin`; a tabela ainda não existe no Neon principal. As migrations `0006`–`0009` definem grants específicos para tabelas privadas. A API pública não deve receber acesso às tabelas administrativas. Eventos de auditoria são append-only para a role administrativa; códigos de recuperação MFA podem ser removidos durante rotação, mas credenciais MFA não recebem DELETE da role administrativa.
+A migration 0013 concede à role `portfolio_admin` acesso de administração à tabela `project_media`, e à role `portfolio_public` somente SELECT na view filtrada `public_project_media`. Ela revoga acesso público direto à tabela privada. Até a aplicação da migration, os endpoints de mídia não podem ser considerados operacionais no banco principal.
 
 ## Variáveis privadas
 
-Configure somente no ambiente privado do host, nunca no Git, frontend, Vite ou logs:
-
-- `PUBLIC_DATABASE_URL`: role `portfolio_public`.
-- `ADMIN_DATABASE_URL`: role `portfolio_admin`.
-- `MIGRATION_DATABASE_URL`: role `portfolio_owner`, conexão direta sem Neon pooler, exclusiva do serviço one-shot `migrate`.
+No projeto Vercel administrativo dedicado, a aplicação lê `DATABASE_URL` com a role `portfolio_admin`. No runtime público, usar a role `portfolio_public`. A role `portfolio_owner` é exclusiva do processo isolado de migrations e deve usar conexão direta, sem Neon pooler.
 
 Nunca reutilize a URL legada `portfolio_app` para novos serviços. Não compartilhe strings de conexão ou segredos em issues, commits ou chat.
 
 ## Cutover e critérios obrigatórios
 
-1. Confirmar custo, provisionamento, firewall, DNS e TLS da infraestrutura de hospedagem.
-2. Preparar backup restaurável e executar ensaio de restauração em alvo isolado.
-3. Revisar o diff de schema, dados existentes, grants e compatibilidade da aplicação.
-4. Executar upgrade em ambiente isolado e validar smoke tests, API pública e API administrativa privada.
-5. Obter autorização explícita para o banco principal, com alvo e revisão Alembic identificados.
-6. Aplicar migrations usando somente o serviço `migrate` e `MIGRATION_DATABASE_URL`; nunca executar upgrade a partir de uma API.
-7. Verificar `/ready`, grants efetivos, fluxos de contato, MFA e auditoria antes do cutover.
+1. Confirmar custo, provisionamento, backup restaurável e ensaio de restauração em alvo isolado.
+2. Revisar o diff de schema, dados existentes, grants e compatibilidade da aplicação.
+3. Executar upgrade em ambiente isolado e validar smoke tests, API pública e API administrativa privada.
+4. Obter autorização explícita para o banco principal, com alvo e revisão Alembic identificados.
+5. Aplicar migrations usando somente o processo isolado de migration e `MIGRATION_DATABASE_URL`; nunca executar upgrade a partir de uma API.
+6. Verificar grants efetivos, readiness, fluxos de contato, MFA, auditoria e biblioteca de mídia antes do cutover.
 
-Não expor as portas 8000 ou 8001. A API administrativa deve permanecer fora do DNS/proxy público e ser acessada operacionalmente por túnel SSH.
+Não expor as portas 8000 ou 8001. A API administrativa deve permanecer protegida por SSO e MFA; não publicar rotas de documentação ou endpoints administrativos no projeto público.
 
 ## Estado de hospedagem
 
-Em 18/12/2026, o frontend está publicado na Vercel. O deployment do frontend não comprova que a API FastAPI esteja saudável ou conectada ao frontend. A proposta de rate limiting PostgreSQL está na PR #277; a migration `0011_postgres_rate_limits` ainda não foi aplicada no Neon principal. OCI continua sendo uma opção planejada, não uma infraestrutura provisionada. A publicação de recursos pagos requer avaliação e aprovação explícita de custo.
+O frontend público e o painel administrativo possuem projetos Vercel separados. Em 23/12/2026, ambos os builds de preview do commit da PR #321 concluíram `READY`; o painel administrativo usa Root Directory `backend`, Python 3.12 e SSO obrigatório. Isso comprova o build, não o startup operacional: os segredos de runtime ainda precisam ser provisionados e a migration 0013 permanece pendente no Neon principal. OCI Object Storage não está provisionado; uploads permanecem desabilitados no runtime Vercel até armazenamento durável e testes reais.

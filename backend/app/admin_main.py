@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import json
 import logging
 import os
@@ -103,7 +104,7 @@ def readiness(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
     except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Database unavailable")
+        raise HTTPException(status_code=503, detail="Database schema is not ready")
     return {"status": "ready"}
 
 
@@ -334,6 +335,8 @@ def delete_project(project_id: int, request: Request, db: Session = Depends(get_
     item = db.query(models.Project).filter_by(id=project_id).first()
     if not item:
         raise HTTPException(404, "Projeto não encontrado")
+    if _project_media_schema_ready(db) and db.query(models.ProjectMedia.id).filter_by(project_id=project_id).first():
+        raise HTTPException(409, "Remova os arquivos associados antes de excluir o projeto.")
     _audit_mutation(db, request, "project.delete", "project", item.id)
     db.delete(item)
     db.commit()
@@ -376,10 +379,14 @@ async def upload_project_media(
     db: Session = Depends(get_db),
     _rate_limit: None = Depends(rate_limit("admin-project-media-upload", 20, 3600)),
 ):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(409, "Use a biblioteca de arquivos do projeto para enviar imagens.")
     """Upload a project image directly from the admin device into OCI object storage."""
     project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
     if not project:
         raise HTTPException(404, "Projeto não encontrado")
+    if not project.published:
+        raise HTTPException(409, "Para projetos em rascunho, use a biblioteca privada de arquivos. Publique o projeto antes de expor imagens.")
     if role not in {"cover", "gallery"}:
         raise HTTPException(422, "Destino de imagem inválido")
     if not alt.strip() or len(alt.strip()) > 500:
@@ -445,8 +452,6 @@ async def upload_project_media(
             project.image_alt = alt.strip()
         else:
             gallery = list(project.gallery or [])
-            if len(gallery) >= 40:
-                raise HTTPException(409, "A galeria já atingiu o limite de 40 imagens.")
             gallery.append({"src": public_url, "alt": alt.strip(), "kind": kind})
             project.gallery = gallery
 
@@ -503,6 +508,671 @@ async def upload_project_media(
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
 
+# Keep fallback defaults aligned with backend/.env.example and the go-live checklist.
+_MEDIA_POLICIES = {
+    "image": {"limit_env": "MAX_PROJECT_IMAGE_UPLOAD_BYTES", "default_limit": 15 * 1024 * 1024, "hard_limit": 25 * 1024 * 1024},
+    "video": {"limit_env": "MAX_PROJECT_VIDEO_UPLOAD_BYTES", "default_limit": 150 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
+    "model3d": {"limit_env": "MAX_PROJECT_GLB_UPLOAD_BYTES", "default_limit": 100 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
+    "document": {"limit_env": "MAX_PROJECT_DOCUMENT_UPLOAD_BYTES", "default_limit": 30 * 1024 * 1024, "hard_limit": 50 * 1024 * 1024},
+    "archive": {"limit_env": "MAX_PROJECT_ARCHIVE_UPLOAD_BYTES", "default_limit": 100 * 1024 * 1024, "hard_limit": 150 * 1024 * 1024},
+}
+
+
+def _detect_project_asset(media_type: str, header: bytes, path: str, total: int) -> tuple[str, str]:
+    suffix = Path(path).suffix.lower()
+    if media_type == "image":
+        content_type, extension = _detect_project_image(header)
+        if suffix == ".jpeg" and extension == ".jpg": suffix = ".jpg"
+        if extension != suffix: raise HTTPException(415, "A extensão não corresponde ao conteúdo real.")
+        return content_type, extension
+    if media_type == "video":
+        if suffix == ".mp4" and len(header) >= 12 and header[4:8] == b"ftyp": return "video/mp4", suffix
+        if suffix == ".webm" and header.startswith(b"\x1a\x45\xdf\xa3"): return "video/webm", suffix
+    elif media_type == "model3d" and suffix == ".glb":
+        _validate_glb_file(path, total, header)
+        return "model/gltf-binary", suffix
+    elif media_type == "document" and suffix == ".pdf" and header.startswith(b"%PDF-"):
+        return "application/pdf", suffix
+    elif media_type == "archive" and suffix == ".zip" and header.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08")):
+        return "application/zip", suffix
+    raise HTTPException(415, "Formato incompatível ou assinatura de arquivo inválida.")
+
+
+_PROJECT_MEDIA_EXTENSIONS = {
+    "image": {".jpg": ("image/jpeg", ".jpg"), ".jpeg": ("image/jpeg", ".jpg"), ".png": ("image/png", ".png"), ".webp": ("image/webp", ".webp"), ".avif": ("image/avif", ".avif")},
+    "video": {".mp4": ("video/mp4", ".mp4"), ".webm": ("video/webm", ".webm")},
+    "model3d": {".glb": ("model/gltf-binary", ".glb")},
+    "document": {".pdf": ("application/pdf", ".pdf")},
+    "archive": {".zip": ("application/zip", ".zip")},
+}
+_PROJECT_MEDIA_ROLES = {
+    "image": {"cover", "gallery", "thumbnail"},
+    "video": {"primary", "attachment"},
+    "model3d": {"primary", "attachment"},
+    "document": {"attachment"},
+    "archive": {"attachment"},
+}
+
+
+def _project_media_upload_metadata(payload, project_id: int, db: Session):
+    if payload.role not in _PROJECT_MEDIA_ROLES[payload.media_type]:
+        raise HTTPException(422, "Função incompatível com o tipo de arquivo.")
+    if payload.media_type == "image" and not payload.alt.strip():
+        raise HTTPException(422, "Imagens precisam de texto alternativo.")
+    if payload.role == "thumbnail":
+        parent = db.query(models.ProjectMedia).filter_by(
+            id=payload.parent_media_id, project_id=project_id, media_type="model3d"
+        ).first()
+        if not parent:
+            raise HTTPException(422, "Miniatura deve pertencer a um modelo GLB deste projeto.")
+    elif payload.parent_media_id is not None:
+        raise HTTPException(422, "Associação pai só é aceita para miniaturas.")
+    suffix = Path(payload.filename).suffix.lower()
+    detected = _PROJECT_MEDIA_EXTENSIONS[payload.media_type].get(suffix)
+    if not detected:
+        raise HTTPException(415, "Extensão não permitida para este tipo de arquivo.")
+    content_type, extension = detected
+    policy = _MEDIA_POLICIES[payload.media_type]
+    try:
+        max_bytes = int(os.getenv(policy["limit_env"], str(policy["default_limit"])))
+    except ValueError:
+        raise HTTPException(500, "Limite de upload inválido.")
+    if max_bytes < 1 or max_bytes > policy["hard_limit"]:
+        raise HTTPException(500, "Limite de upload fora da faixa permitida.")
+    if payload.size_bytes > max_bytes:
+        raise HTTPException(413, f"Arquivo excede o limite configurado para {payload.media_type}.")
+    return content_type, extension, max_bytes
+
+
+def _project_media_blob_quota(db: Session, incoming_bytes: int = 0, storage=None) -> None:
+    try:
+        maximum = int(os.getenv("BLOB_MAX_TOTAL_BYTES", "850000000"))
+    except ValueError:
+        raise HTTPException(500, "Limite total do armazenamento Blob inválido.")
+    if maximum < 1 or maximum > 1_000_000_000:
+        raise HTTPException(500, "Limite total do armazenamento Blob fora da faixa permitida.")
+    if storage is not None and callable(getattr(storage, "storage_usage", None)):
+        usage = storage.storage_usage()
+        used = int(usage.get("private_bytes", 0)) + int(usage.get("public_bytes", 0))
+    else:
+        used = _project_media_total_bytes(db)
+    if used + incoming_bytes > maximum:
+        raise HTTPException(
+            413,
+            f"Biblioteca atingiu o limite preventivo de armazenamento ({used} de {maximum} bytes). Remova arquivos antigos antes de continuar.",
+        )
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/assets/upload-intent",
+    dependencies=[Depends(current_admin)],
+)
+def create_project_asset_upload_intent(
+    project_id: int,
+    payload: schemas.ProjectMediaUploadIntentIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-assets", 30, 3600)),
+):
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    project = db.query(models.Project).filter_by(id=project_id).first()
+    if not project:
+        raise HTTPException(404, "Projeto não encontrado.")
+    if os.getenv("VERCEL") != "1":
+        raise HTTPException(409, "Upload direto por Blob está habilitado somente no runtime Vercel.")
+    content_type, extension, _ = _project_media_upload_metadata(payload, project_id, db)
+    storage = _project_media_storage_for_request(request)
+    _project_media_blob_quota(db, payload.size_bytes, storage)
+    storage_key = f"projects/{project.slug}/assets/{payload.media_type}/{uuid.uuid4().hex}{extension}"
+    try:
+        intent = storage.create_upload_url(
+            storage_key, content_type, payload.size_bytes, access="private"
+        )
+    except Exception:
+        logger.exception("Could not create private Blob upload intent")
+        raise HTTPException(502, "Não foi possível preparar o upload seguro.")
+    return {
+        **intent,
+        "filename": payload.filename,
+        "media_type": payload.media_type,
+        "role": payload.role,
+    }
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/assets/upload-complete",
+    response_model=schemas.ProjectMediaOut,
+    dependencies=[Depends(current_admin)],
+)
+async def complete_project_asset_upload(
+    project_id: int,
+    payload: schemas.ProjectMediaUploadCompleteIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-assets", 30, 3600)),
+):
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    if os.getenv("VERCEL") != "1":
+        raise HTTPException(409, "Este fluxo de Blob só está disponível no runtime Vercel.")
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    if not project:
+        raise HTTPException(404, "Projeto não encontrado.")
+    existing = db.query(models.ProjectMedia).filter_by(storage_key=payload.storage_key).first()
+    if existing:
+        if existing.project_id != project_id:
+            raise HTTPException(409, "O arquivo já está associado a outro projeto.")
+        return existing
+    content_type, extension, _ = _project_media_upload_metadata(payload, project_id, db)
+    prefix = f"projects/{project.slug}/assets/{payload.media_type}/"
+    key_suffix = payload.storage_key[len(prefix):-len(extension)] if (
+        payload.storage_key.startswith(prefix)
+        and payload.storage_key.endswith(extension)
+        and len(payload.storage_key) > len(prefix) + len(extension)
+    ) else ""
+    if not re.fullmatch(r"[0-9a-f]{32}", key_suffix):
+        raise HTTPException(422, "Referência de armazenamento inválida.")
+    storage = _project_media_storage_for_request(request)
+    uploaded = False
+    temp_path = None
+    try:
+        uploaded = True
+        metadata = await run_in_threadpool(storage.head_object, payload.storage_key, False)
+        if int(metadata.get("content_length") or 0) != payload.size_bytes:
+            raise HTTPException(422, "O tamanho recebido não corresponde ao arquivo enviado.")
+        if metadata.get("content_type") != content_type:
+            raise HTTPException(415, "O tipo MIME armazenado não corresponde ao arquivo.")
+        verified = await run_in_threadpool(storage.download_to_temp, payload.storage_key, extension, False)
+        temp_path = verified["path"]
+        if verified["size_bytes"] != payload.size_bytes:
+            raise HTTPException(422, "O tamanho do arquivo não passou pela verificação.")
+        detected_type, detected_extension = _detect_project_asset(
+            payload.media_type, verified["header"], temp_path, verified["size_bytes"]
+        )
+        if detected_type != content_type or detected_extension != extension:
+            raise HTTPException(415, "A assinatura do arquivo não corresponde ao tipo declarado.")
+        item = models.ProjectMedia(
+            project_id=project_id,
+            parent_media_id=payload.parent_media_id,
+            media_type=payload.media_type,
+            role=payload.role,
+            title=payload.title.strip() or Path(payload.filename).stem[:200],
+            alt=payload.alt.strip(),
+            description=payload.description.strip(),
+            storage_key=payload.storage_key,
+            content_type=content_type,
+            extension=extension,
+            size_bytes=payload.size_bytes,
+            checksum_sha256=verified["sha256"],
+            status="ready",
+            created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+        )
+        db.add(item)
+        db.flush()
+        _audit_mutation(db, request, "project.asset.upload", "project", project_id)
+        db.commit()
+        db.refresh(item)
+        return item
+    except HTTPException:
+        db.rollback()
+        if uploaded:
+            try:
+                await run_in_threadpool(storage.delete_object, payload.storage_key)
+            except Exception:
+                logger.exception("Private Blob upload cleanup failed")
+        raise
+    except Exception:
+        db.rollback()
+        if uploaded:
+            try:
+                await run_in_threadpool(storage.delete_object, payload.storage_key)
+            except Exception:
+                logger.exception("Private Blob upload cleanup failed")
+        logger.exception("Project Blob upload completion failed (project_id=%s)", project_id)
+        raise HTTPException(502, "Não foi possível validar e registrar o arquivo.")
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/assets/{media_id}/publish-intent",
+    dependencies=[Depends(current_admin)],
+)
+def create_project_asset_publish_intent(
+    project_id: int,
+    media_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-assets-publish", 30, 3600)),
+):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(410, "Use o endpoint /publish para publicação atômica no Vercel.")
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    item = db.query(models.ProjectMedia).filter_by(id=media_id, project_id=project_id).first()
+    if not item:
+        raise HTTPException(404, "Arquivo não encontrado.")
+    if item.status == "published":
+        return {"already_published": True, "asset": schemas.ProjectMediaOut.model_validate(item).model_dump(mode="json")}
+    if item.status != "ready":
+        raise HTTPException(409, "Somente arquivos verificados podem ser publicados.")
+    project = db.query(models.Project).filter_by(id=project_id).first()
+    if not project or not project.published:
+        raise HTTPException(409, "Publique o projeto antes de publicar seus arquivos.")
+    if item.role == "thumbnail" and item.parent_media_id:
+        parent = db.query(models.ProjectMedia).filter_by(
+            id=item.parent_media_id, project_id=project_id, media_type="model3d"
+        ).first()
+        if not parent or parent.status != "published":
+            raise HTTPException(409, "Publique o modelo GLB antes de sua miniatura.")
+    if item.media_type == "image" and item.role == "gallery" and len(project.gallery or []) >= 40:
+        raise HTTPException(409, "A galeria já atingiu o limite de 40 imagens.")
+    if os.getenv("VERCEL") != "1":
+        raise HTTPException(409, "Use o fluxo de publicação OCI neste runtime.")
+    storage = _project_media_storage_for_request(request)
+    _project_media_blob_quota(db, item.size_bytes, storage)
+    try:
+        source_url = storage.create_private_read_url(item.storage_key, ttl_seconds=1800)
+        public_upload = storage.create_upload_url(
+            item.storage_key, item.content_type, item.size_bytes, access="public", ttl_seconds=1800
+        )
+    except Exception:
+        logger.exception("Could not create public Blob upload intent")
+        raise HTTPException(502, "Não foi possível preparar a publicação segura.")
+    return {
+        "source_url": source_url,
+        "public_upload": public_upload,
+        "size_bytes": item.size_bytes,
+        "checksum_sha256": item.checksum_sha256,
+        "title": item.title,
+    }
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/assets/{media_id}/publish-abort",
+    dependencies=[Depends(current_admin)],
+)
+def abort_project_asset_publication(
+    project_id: int,
+    media_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(410, "Use o endpoint /publish para publicação atômica no Vercel.")
+    if os.getenv("VERCEL") != "1":
+        raise HTTPException(409, "Este fluxo de Blob só está disponível no runtime Vercel.")
+    item = db.query(models.ProjectMedia).filter_by(id=media_id, project_id=project_id).first()
+    if not item:
+        raise HTTPException(404, "Arquivo não encontrado.")
+    if item.status == "published" or item.public_url:
+        raise HTTPException(409, "Não é possível cancelar um arquivo já publicado.")
+    storage = _project_media_storage_for_request(request)
+    try:
+        storage.delete_published_object(item.storage_key)
+    except Exception:
+        logger.exception("Could not clean up abandoned public Blob upload")
+        raise HTTPException(502, "Não foi possível limpar a cópia pública incompleta.")
+    return {"status": "aborted"}
+
+
+@app.post(
+    "/api/v1/admin/projects/{project_id}/assets/{media_id}/publish-complete",
+    response_model=schemas.ProjectMediaOut,
+    dependencies=[Depends(current_admin)],
+)
+async def complete_project_asset_publication(
+    project_id: int,
+    media_id: int,
+    payload: schemas.ProjectMediaPublishCompleteIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-assets-publish", 30, 3600)),
+):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(410, "Use o endpoint /publish para publicação atômica no Vercel.")
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    if os.getenv("VERCEL") != "1":
+        raise HTTPException(409, "Este fluxo de Blob só está disponível no runtime Vercel.")
+    item = db.query(models.ProjectMedia).filter_by(
+        id=media_id, project_id=project_id
+    ).with_for_update().first()
+    if not item:
+        raise HTTPException(404, "Arquivo não encontrado.")
+    if item.status == "published":
+        return item
+    if item.status != "ready":
+        raise HTTPException(409, "Arquivo não está pronto para publicação.")
+    if payload.size_bytes != item.size_bytes:
+        raise HTTPException(422, "O tamanho publicado não corresponde ao arquivo privado.")
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    if not project or not project.published:
+        raise HTTPException(409, "Publique o projeto antes de publicar seus arquivos.")
+    storage = _project_media_storage_for_request(request)
+    parent = None
+    if item.role == "thumbnail" and item.parent_media_id:
+        parent = db.query(models.ProjectMedia).filter_by(
+            id=item.parent_media_id, project_id=project_id, media_type="model3d"
+        ).first()
+        if not parent or parent.status != "published":
+            raise HTTPException(409, "Publique o modelo GLB antes de sua miniatura.")
+    if item.media_type == "image" and item.role == "gallery" and len(project.gallery or []) >= 40:
+        raise HTTPException(409, "A galeria já atingiu o limite de 40 imagens.")
+    _project_media_blob_quota(db, 0, storage)
+    commit_started = False
+    try:
+        metadata = await run_in_threadpool(storage.head_object, item.storage_key, True)
+        if int(metadata.get("content_length") or 0) != item.size_bytes:
+            raise HTTPException(502, "O tamanho da cópia pública não corresponde ao original.")
+        if metadata.get("content_type") != item.content_type:
+            raise HTTPException(415, "O tipo MIME da cópia pública não corresponde ao original.")
+        public_checksum, public_size = await run_in_threadpool(storage.sha256_object, item.storage_key, True)
+        if public_size != item.size_bytes or public_checksum.lower() != item.checksum_sha256.lower():
+            raise HTTPException(409, "A cópia pública não corresponde ao SHA-256 do arquivo privado.")
+        item.public_url = storage.public_url(item.storage_key)
+        item.status = "published"
+        item.published_at = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        if item.media_type == "image" and item.role == "cover":
+            project.image_url = item.public_url
+            project.image_alt = item.alt
+        elif item.media_type == "image" and item.role == "gallery":
+            gallery = list(project.gallery or [])
+            if len(gallery) >= 40:
+                raise HTTPException(409, "A galeria já atingiu o limite de 40 imagens.")
+            gallery.append({"src": item.public_url, "alt": item.alt, "kind": "render"})
+            project.gallery = gallery
+        elif item.media_type == "video" and item.role == "primary":
+            project.video = {"src": item.public_url, "title": item.title or project.title, "poster": ""}
+        elif item.media_type == "model3d" and item.role == "primary":
+            project.model_url = item.public_url
+        if item.role == "thumbnail" and item.parent_media_id:
+            parent = db.query(models.ProjectMedia).filter_by(
+                id=item.parent_media_id, project_id=project_id
+            ).first()
+            if parent:
+                parent.thumbnail_url = item.public_url
+        _audit_mutation(db, request, "project.asset.publish", "project", project_id)
+        db.commit()
+        commit_started = True
+        db.refresh(item)
+        return item
+    except HTTPException:
+        db.rollback()
+        if not commit_started:
+            try:
+                await run_in_threadpool(storage.delete_published_object, item.storage_key)
+            except Exception:
+                logger.exception("Failed to clean up uncommitted public Blob object")
+        raise
+    except Exception:
+        db.rollback()
+        logger.exception("Project Blob publication failed")
+        if not commit_started:
+            try:
+                await run_in_threadpool(storage.delete_published_object, item.storage_key)
+            except Exception:
+                logger.exception("Failed to clean up uncommitted public Blob object")
+        raise HTTPException(502, "Não foi possível confirmar a publicação do arquivo.")
+
+
+@app.get("/api/v1/admin/projects/{project_id}/assets", response_model=list[schemas.ProjectMediaOut], dependencies=[Depends(current_admin)])
+def admin_project_assets(project_id: int, db: Session = Depends(get_db)):
+    if not db.query(models.Project.id).filter_by(id=project_id).first(): raise HTTPException(404, "Projeto não encontrado")
+    if not _project_media_schema_ready(db):
+        return []
+    return db.query(models.ProjectMedia).filter_by(project_id=project_id).order_by(models.ProjectMedia.created_at.desc()).all()
+
+
+@app.post("/api/v1/admin/projects/{project_id}/assets", response_model=schemas.ProjectMediaOut, dependencies=[Depends(current_admin)])
+async def upload_project_asset(project_id: int, request: Request, file: UploadFile = File(...),
+    media_type: str = Form(...), role: str = Form("attachment"), title: str = Form(""),
+    alt: str = Form(""), description: str = Form(""), parent_media_id: int | None = Form(None),
+    db: Session = Depends(get_db), _rate_limit: None = Depends(rate_limit("admin-project-assets", 30, 3600))):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(409, "Use o upload direto para Vercel Blob; arquivos não devem passar pelo corpo da Function.")
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    if not project: raise HTTPException(404, "Projeto não encontrado")
+    if media_type not in _MEDIA_POLICIES: raise HTTPException(422, "Tipo de arquivo inválido.")
+    roles = {"image": {"cover", "gallery", "thumbnail"}, "video": {"primary", "attachment"},
+             "model3d": {"primary", "attachment"}, "document": {"attachment"}, "archive": {"attachment"}}
+    if role not in roles[media_type]: raise HTTPException(422, "Função incompatível com o tipo de arquivo.")
+    if len(title) > 200 or len(alt) > 500 or len(description) > 3000: raise HTTPException(422, "Metadados excedem o limite.")
+    if media_type == "image" and not alt.strip(): raise HTTPException(422, "Imagens precisam de texto alternativo.")
+    if role == "thumbnail":
+        parent = db.query(models.ProjectMedia).filter_by(id=parent_media_id, project_id=project_id, media_type="model3d").first()
+        if not parent: raise HTTPException(422, "Miniatura deve pertencer a um modelo GLB deste projeto.")
+    elif parent_media_id is not None: raise HTTPException(422, "Associação pai só é aceita para miniaturas.")
+    policy = _MEDIA_POLICIES[media_type]
+    try: max_bytes = int(os.getenv(policy["limit_env"], str(policy["default_limit"])))
+    except ValueError: raise HTTPException(500, "Limite de upload inválido.")
+    if max_bytes < 1 or max_bytes > policy["hard_limit"]: raise HTTPException(500, "Limite de upload fora da faixa permitida.")
+    total, header, digest, temp_path = 0, b"", hashlib.sha256(), None
+    storage, uploaded, object_key = None, False, None
+    try:
+        suffix = Path(file.filename or "").suffix.lower()
+        with tempfile.NamedTemporaryFile(prefix="portfolio-project-asset-", suffix=suffix, delete=False) as temp:
+            temp_path = temp.name
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk: break
+                total += len(chunk)
+                if total > max_bytes: raise HTTPException(413, f"Arquivo excede o limite configurado para {media_type}.")
+                if len(header) < 64: header += chunk[:64-len(header)]
+                digest.update(chunk); temp.write(chunk)
+        if total == 0: raise HTTPException(422, "Arquivo vazio.")
+        content_type, extension = _detect_project_asset(media_type, header, temp_path, total)
+        object_key = f"projects/{project.slug}/assets/{media_type}/{uuid.uuid4().hex}{extension}"
+        storage = _storage_for_request(request)
+        await run_in_threadpool(storage.upload_file, object_key, temp_path, content_type); uploaded = True
+        metadata = await run_in_threadpool(storage.head_object, object_key)
+        stored_hash, stored_size = await run_in_threadpool(storage.sha256_object, object_key, public=False)
+        if metadata.get("content_length") != total or stored_size != total or stored_hash != digest.hexdigest():
+            raise HTTPException(502, "A integridade do arquivo privado não foi confirmada.")
+        item = models.ProjectMedia(project_id=project_id, parent_media_id=parent_media_id, media_type=media_type,
+            role=role, title=title.strip() or (file.filename or "Arquivo")[:200], alt=alt.strip(),
+            description=description.strip(), storage_key=object_key, content_type=content_type,
+            extension=extension, size_bytes=total, checksum_sha256=digest.hexdigest(), status="ready",
+            created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc))
+        db.add(item); _audit_mutation(db, request, "project.asset.upload", "project", project_id)
+        db.commit(); db.refresh(item)
+        return item
+    except HTTPException:
+        db.rollback()
+        if uploaded and storage is not None and object_key:
+            try: await run_in_threadpool(storage.delete_object, object_key)
+            except Exception: logger.exception("Private project asset cleanup failed")
+        raise
+    except Exception:
+        db.rollback()
+        if uploaded and storage is not None and object_key:
+            try: await run_in_threadpool(storage.delete_object, object_key)
+            except Exception: logger.exception("Private project asset cleanup failed")
+        logger.exception("Project asset upload failed (project_id=%s)", project_id)
+        raise HTTPException(502, "Não foi possível concluir o upload.")
+    finally:
+        await file.close()
+        if temp_path and os.path.exists(temp_path): os.unlink(temp_path)
+
+
+@app.post("/api/v1/admin/projects/{project_id}/assets/{media_id}/publish", response_model=schemas.ProjectMediaOut, dependencies=[Depends(current_admin)])
+async def publish_project_asset(
+    project_id: int,
+    media_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(rate_limit("admin-project-assets-publish", 30, 3600)),
+):
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    item = db.query(models.ProjectMedia).filter_by(id=media_id, project_id=project_id).with_for_update().first()
+    if not item:
+        raise HTTPException(404, "Arquivo não encontrado")
+    if item.status == "published" and item.public_url:
+        return item
+    if item.status != "ready":
+        raise HTTPException(409, "O arquivo precisa estar íntegro e pronto antes da publicação.")
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    if not project or not project.published:
+        raise HTTPException(409, "Publique o projeto antes de publicar seus arquivos.")
+    parent = None
+    if item.role == "thumbnail":
+        parent = db.query(models.ProjectMedia).filter_by(id=item.parent_media_id, project_id=project_id).with_for_update().first()
+        if not parent or parent.media_type != "model3d" or parent.status != "published":
+            raise HTTPException(409, "A miniatura exige um modelo GLB já publicado.")
+    if item.media_type == "image" and item.role == "gallery":
+        gallery = list(project.gallery or [])
+        if len(gallery) >= 30:
+            raise HTTPException(409, "Limite de 30 imagens na galeria atingido.")
+    storage = _project_media_storage_for_request(request)
+    is_vercel = os.getenv("VERCEL") == "1"
+    _project_media_blob_quota(db, item.size_bytes, storage)
+    public_created = False
+    committed = False
+    try:
+        if is_vercel:
+            result = await run_in_threadpool(
+                storage.copy_private_to_public,
+                item.storage_key,
+                item.content_type,
+                item.checksum_sha256,
+            )
+            if (
+                int(result["size_bytes"]) != int(item.size_bytes)
+                or not hmac.compare_digest(str(result["sha256"]).lower(), item.checksum_sha256.lower())
+            ):
+                raise HTTPException(502, "A cópia pública não passou na verificação de integridade.")
+            public_url = str(result["public_url"])
+        else:
+            result = await run_in_threadpool(
+                storage.publish_object,
+                item.storage_key,
+                item.storage_key,
+                item.content_type,
+            )
+            if (
+                int(result.get("content_length", -1)) != int(item.size_bytes)
+                or not hmac.compare_digest(str(result.get("sha256", "")).lower(), item.checksum_sha256.lower())
+            ):
+                raise HTTPException(502, "O objeto publicado não corresponde ao arquivo privado.")
+            public_url = _public_object_url(item.storage_key)
+        public_created = True
+        if is_vercel:
+            _project_media_blob_quota(db, 0, storage)
+
+        item.public_url = public_url
+        item.status = "published"
+        item.published_at = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        if item.role == "cover" and item.media_type == "image":
+            project.image_url = public_url
+            project.image_alt = item.alt
+        elif item.role == "gallery" and item.media_type == "image":
+            gallery = list(project.gallery or [])
+            gallery.append({"src": public_url, "alt": item.alt, "kind": "render"})
+            project.gallery = gallery
+        elif item.role == "primary" and item.media_type == "video":
+            project.video = {"src": public_url, "title": item.title}
+        elif item.role == "primary" and item.media_type == "model3d":
+            project.model_url = public_url
+        elif item.role == "thumbnail" and parent:
+            parent.thumbnail_url = public_url
+
+        _audit_mutation(
+            db,
+            request,
+            "project_media.published",
+            "project_media",
+            item.id,
+        )
+        db.commit()
+        committed = True
+        db.refresh(item)
+        return item
+    except HTTPException:
+        db.rollback()
+        if public_created and not committed:
+            try:
+                await run_in_threadpool(storage.delete_published_object, item.storage_key)
+            except Exception:
+                logger.exception("Failed to clean up public media after rejected publication")
+        raise
+    except Exception as exc:
+        db.rollback()
+        if public_created and not committed:
+            try:
+                await run_in_threadpool(storage.delete_published_object, item.storage_key)
+            except Exception:
+                logger.exception("Failed to clean up public media after publication failure")
+        logger.exception("Project media publication failed")
+        raise HTTPException(502, "Não foi possível publicar o arquivo. Tente novamente após verificar a reconciliação.") from exc
+
+
+@app.delete("/api/v1/admin/projects/{project_id}/assets/{media_id}", dependencies=[Depends(current_admin)])
+async def delete_project_asset(project_id: int, media_id: int, request: Request, db: Session = Depends(get_db)):
+    if not _project_media_schema_ready(db):
+        raise HTTPException(503, "A migração da biblioteca de mídia ainda não foi aplicada ao banco.")
+    item = db.query(models.ProjectMedia).filter_by(id=media_id, project_id=project_id).with_for_update().first()
+    if not item:
+        raise HTTPException(404, "Arquivo não encontrado.")
+    if db.query(models.ProjectMedia.id).filter_by(parent_media_id=media_id).first():
+        raise HTTPException(409, "Remova primeiro a miniatura associada a este modelo.")
+
+    project = db.query(models.Project).filter_by(id=project_id).with_for_update().first()
+    storage = _project_media_storage_for_request(request)
+    storage_key = item.storage_key
+    was_public = bool(item.public_url)
+
+    # Hide the asset from the public view and clear project references before
+    # deleting objects. If storage or the final DB commit fails, retry remains safe.
+    if item.media_type == "image" and item.role == "cover" and project and project.image_url == item.public_url:
+        project.image_url = ""
+        project.image_alt = ""
+    if item.media_type == "image" and item.role == "gallery" and project:
+        project.gallery = [
+            entry for entry in (project.gallery or [])
+            if not isinstance(entry, dict) or entry.get("src") != item.public_url
+        ]
+    if item.media_type == "video" and item.role == "primary" and project and isinstance(project.video, dict) and project.video.get("src") == item.public_url:
+        project.video = None
+    if item.media_type == "model3d" and item.role == "primary" and project and project.model_url == item.public_url:
+        project.model_url = ""
+    if item.role == "thumbnail" and item.parent_media_id:
+        parent = db.query(models.ProjectMedia).filter_by(id=item.parent_media_id, project_id=project_id).first()
+        if parent and parent.thumbnail_url == item.public_url:
+            parent.thumbnail_url = None
+    item.status = "failed"
+    try:
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(503, "Não foi possível registrar a remoção antes de limpar o armazenamento.") from exc
+
+    deletion_errors = []
+    if was_public:
+        try:
+            await run_in_threadpool(storage.delete_published_object, storage_key)
+        except Exception as exc:
+            deletion_errors.append(exc)
+            logger.exception("Published project asset deletion failed")
+    try:
+        await run_in_threadpool(storage.delete_object, storage_key)
+    except Exception as exc:
+        deletion_errors.append(exc)
+        logger.exception("Private project asset deletion failed")
+    if deletion_errors:
+        raise HTTPException(502, "O arquivo foi ocultado do portfólio, mas a limpeza do armazenamento falhou. O registro foi preservado para nova tentativa.")
+
+    try:
+        _audit_mutation(db, request, "project.asset.delete", "project", project_id)
+        db.delete(item)
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(503, "Os objetos foram removidos; o registro ficou preservado para reconciliação e nova tentativa.") from exc
+    return {"status": "deleted"}
+
 
 @app.get("/api/v1/admin/models", response_model=list[schemas.ModelAssetOut], dependencies=[Depends(current_admin)])
 def admin_models(db: Session = Depends(get_db)):
@@ -512,22 +1182,25 @@ def admin_models(db: Session = Depends(get_db)):
 @app.get("/api/v1/admin/storage/reconciliation", dependencies=[Depends(current_admin)])
 def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)):
     """Read-only inventory comparison. Never deletes or modifies stored objects."""
-    storage = _storage_for_request(request)
+    storage = _project_media_storage_for_request(request)
     if not callable(getattr(storage, "list_bucket_objects", None)):
         raise HTTPException(503, "Inventário de objetos não suportado pelo storage configurado")
     try:
         private_inventory = storage.list_bucket_objects(public=False)
         public_inventory = storage.list_bucket_objects(public=True)
-        versions = db.query(models.ModelAssetVersion).filter(
+        versions = [] if os.getenv("VERCEL") == "1" else db.query(models.ModelAssetVersion).filter(
             models.ModelAssetVersion.processing_status == "ready"
         ).all()
         referenced_private = {version.storage_key for version in versions}
-        # Retain public copies for every ready version, including rollback candidates.
+        media_assets = db.query(models.ProjectMedia).all() if _project_media_schema_ready(db) else []
+        referenced_private.update(asset.storage_key for asset in media_assets)
+        # Retain public copies only when the DB has a published reference.
         referenced_public = {
             version.storage_key
             for version in versions
             if bool(version.file_url)
         }
+        referenced_public.update(asset.storage_key for asset in media_assets if asset.status == "published" and bool(asset.public_url))
         public_base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/") + "/"
         if public_base != "/":
             for project in db.query(models.Project).all():
@@ -556,6 +1229,27 @@ def admin_storage_reconciliation(request: Request, db: Session = Depends(get_db)
         checksum_mismatch_public = []
         checksum_unavailable = []
         hash_cache = {}
+        for asset in media_assets:
+            key = asset.storage_key
+            stores_to_check = [False, True] if asset.public_url else [False]
+            for is_public in stores_to_check:
+                inventory = public_by_name if is_public else private_by_name
+                if key not in inventory:
+                    continue
+                actual_size = inventory[key].get("size")
+                mismatch_sizes = size_mismatch_public if is_public else size_mismatch_private
+                mismatch_hashes = checksum_mismatch_public if is_public else checksum_mismatch_private
+                if actual_size is not None and int(actual_size) != asset.size_bytes:
+                    mismatch_sizes.append(key)
+                cache_key = (is_public, key)
+                if cache_key not in hash_cache:
+                    hash_cache[cache_key] = storage.sha256_object(key, public=is_public)
+                actual_hash, actual_bytes = hash_cache[cache_key]
+                if actual_bytes != asset.size_bytes and key not in mismatch_sizes:
+                    mismatch_sizes.append(key)
+                if actual_hash.lower() != asset.checksum_sha256.lower():
+                    mismatch_hashes.append(key)
+
         for version in versions:
             expected_size = version.size_bytes
             expected_hash = version.checksum_sha256
@@ -1059,6 +1753,44 @@ def _storage_for_request(request: Request):
         raise HTTPException(503, "Não foi possível inicializar o armazenamento")
 
 
+def _project_media_schema_ready(db: Session) -> bool:
+    try:
+        db.query(models.ProjectMedia.id).limit(0).all()
+        return True
+    except SQLAlchemyError as exc:
+        db.rollback()
+        original = getattr(exc, "orig", None)
+        sqlstate = getattr(original, "sqlstate", None) or getattr(original, "pgcode", None)
+        if sqlstate == "42P01" or "no such table" in str(exc).lower():
+            return False
+        raise HTTPException(503, "Não foi possível verificar o schema da biblioteca de mídia.") from exc
+
+
+def _project_media_storage_for_request(request: Request):
+    configured = getattr(request.app.state, "project_media_storage", None)
+    if configured is not None:
+        return configured
+    configured = getattr(request.app.state, "object_storage", None)
+    if configured is not None:
+        return configured
+    if os.getenv("VERCEL") == "1":
+        try:
+            from .vercel_blob_storage import VercelBlobStorage
+            return VercelBlobStorage()
+        except Exception:
+            logger.exception("Could not initialize Vercel Blob project-media storage")
+            raise HTTPException(503, "Stores Vercel Blob privados e públicos não configurados")
+    return _storage_for_request(request)
+
+
+def _project_media_total_bytes(db: Session) -> int:
+    private_bytes = db.query(func.coalesce(func.sum(models.ProjectMedia.size_bytes), 0)).scalar() or 0
+    public_bytes = db.query(func.coalesce(func.sum(models.ProjectMedia.size_bytes), 0)).filter(
+        models.ProjectMedia.status == "published"
+    ).scalar() or 0
+    return int(private_bytes) + int(public_bytes)
+
+
 def _public_object_url(object_key: str) -> str:
     base = os.getenv("OCI_PUBLIC_BASE_URL", "").strip().rstrip("/")
     if not base.startswith("https://"):
@@ -1077,6 +1809,8 @@ def create_model_version(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(409, "Use a biblioteca de arquivos do projeto para cadastrar GLB.")
     asset = (
         db.query(models.ModelAsset)
         .filter_by(id=asset_id)
@@ -1124,6 +1858,8 @@ async def upload_model_version(
     db: Session = Depends(get_db),
     _rate_limit: None = Depends(rate_limit("admin-model-upload", 10, 3600)),
 ):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(409, "O versionamento legado OCI está desabilitado na Vercel; use a biblioteca de arquivos do projeto.")
     version = (
         db.query(models.ModelAssetVersion)
         .filter_by(id=version_id, model_asset_id=asset_id)
@@ -1231,6 +1967,8 @@ def activate_model_version(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    if os.getenv("VERCEL") == "1":
+        raise HTTPException(409, "O versionamento legado OCI está desabilitado na Vercel; publique o GLB pela biblioteca de arquivos do projeto.")
     asset = (
         db.query(models.ModelAsset)
         .filter_by(id=asset_id)
@@ -1321,31 +2059,44 @@ _admin_ui_dir = next((candidate for candidate in _admin_ui_candidates if candida
 if _admin_ui_dir is None:
     logger.error("Private admin UI assets are missing from the deployment bundle")
 else:
-    # Vercel's ephemeral filesystem is not a durable object store. Enable
-    # uploads only on a durable runtime with distinct buckets and an HTTPS URL.
-    def _admin_ui_upload_enabled() -> bool:
+    def _admin_ui_upload_mode() -> str:
         if os.getenv("VERCEL") == "1":
-            return False
+            return "vercel-blob" if (
+                os.getenv("BLOB_READ_WRITE_TOKEN", "").strip()
+                and os.getenv("PUBLIC_BLOB_READ_WRITE_TOKEN", "").strip()
+            ) else "disabled"
         namespace = os.getenv("OCI_STORAGE_NAMESPACE", "").strip()
         ingest_bucket = os.getenv("OCI_INGEST_BUCKET", "").strip()
         public_bucket = os.getenv("OCI_PUBLIC_BUCKET", "").strip()
         region = os.getenv("OCI_REGION", "").strip()
         public_base_url = os.getenv("OCI_PUBLIC_BASE_URL", "").strip()
-        return bool(
-            namespace
-            and ingest_bucket
-            and public_bucket
-            and ingest_bucket != public_bucket
-            and region
+        return "oci" if (
+            namespace and ingest_bucket and public_bucket
+            and ingest_bucket != public_bucket and region
             and public_base_url.startswith("https://")
-        )
+        ) else "disabled"
+
+    def _admin_ui_model_upload_enabled() -> bool:
+        return os.getenv("VERCEL") != "1" and _admin_ui_upload_mode() == "oci"
+
+    def _admin_ui_upload_enabled() -> bool:
+        """Legacy OCI upload gate retained for compatibility with private deployments."""
+        if os.getenv("VERCEL") == "1":
+            return False
+        return _admin_ui_upload_mode() == "oci"
 
     @app.get("/admin/config.js", include_in_schema=False)
-    def admin_ui_config():
-        upload_enabled = _admin_ui_upload_enabled()
+    def admin_ui_config(db: Session = Depends(get_db)):
+        upload_mode = _admin_ui_upload_mode()
+        if upload_mode == "vercel-blob" and not _project_media_schema_ready(db):
+            upload_mode = "disabled"
+        upload_enabled = upload_mode in {"vercel-blob", "oci"}
+        model_upload_enabled = _admin_ui_model_upload_enabled()
         config = (
             "window.LV_ADMIN_API_BASE_URL = window.location.origin;\n"
+            f"window.LV_ADMIN_UPLOAD_MODE = {json.dumps(upload_mode)};\n"
             f"window.LV_ADMIN_UPLOAD_ENABLED = {str(upload_enabled).lower()};\n"
+            f"window.LV_ADMIN_MODEL_UPLOAD_ENABLED = {str(model_upload_enabled).lower()};\n"
         )
         return Response(
             content=config,

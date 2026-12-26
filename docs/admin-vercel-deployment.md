@@ -1,100 +1,86 @@
 # Implantação do painel administrativo — Vercel + Neon
 
-> **Fonte normativa:** [ADR 001 — Hospedagem Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). Este runbook substitui as instruções históricas de host privado/SSH que ainda possam aparecer em documentos antigos. A arquitetura-alvo está aceita, mas **produção continua bloqueada** até todos os gates abaixo serem aprovados.
+> **Fonte normativa:** [ADR 001 — Hospedagem Vercel + Neon](adr/001-admin-hosting-vercel-neon.md). Este runbook descreve a arquitetura realmente configurada. A preparação está avançada, mas **a ativação de produção continua bloqueada** pelos gates listados abaixo.
 
 ## Arquitetura vigente
 
-- Projeto Vercel dedicado: `luca-toniolo-admin-ui`, com UI e FastAPI no mesmo domínio/origem.
-- Neon PostgreSQL com role de runtime de privilégio mínimo; credenciais de migration separadas.
-- Vercel SSO obrigatório em todos os deployments, aliases e rotas. SSO é uma camada adicional, nunca substitui senha + TOTP/recovery.
+- Projeto Vercel dedicado: `luca-toniolo-admin-ui`, com UI e FastAPI na mesma origem.
+- Root Directory: `backend`; framework Python; runtime Python 3.12; região de Functions `gru1`.
+- SSO da Vercel obrigatório em todos os deployments (`deploymentType: all`). O SSO é uma camada adicional, não substitui autenticação da aplicação.
+- Neon PostgreSQL com role de runtime `portfolio_admin`; credenciais de migration separadas.
 - O site público não incorpora o painel, endpoints administrativos nem segredos.
-- Uploads de modelos permanecem desabilitados na Vercel até haver object storage durável validado.
+- A biblioteca de arquivos usa dois Vercel Blob stores: ingestão privada e publicação pública. O upload inicial é direto do navegador ao store privado, com token temporário limitado por caminho, MIME, tamanho e validade. A publicação privada→pública é executada pelo backend.
 
-## Estado conhecido na revisão de 22/12/2026
+## Estado operacional verificado em 23/12/2026
 
-- A PR [#317](https://github.com/Lvc4br/LV_Portfolio/pull/317) permanece aberta em draft; não foi feito merge.
-- Commit mais recente verificado antes desta atualização documental: `962ef1fb26c9fa41576308b0a99e6e683b76493c`.
-- CI passou no commit mais recente: [run 51115526519](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526519). O build, lint, testes, auditoria, isolamento do painel no build público e testes de migração PostgreSQL concluíram com sucesso.
-- Backend CI passou no commit mais recente: [run 51115526448](https://github.com/Lvc4br/LV_Portfolio/actions/runs/51115526448). Os testes de API com PostgreSQL, grants de runtime, migrações, auditoria de dependências, container administrativo e Docker Compose concluíram com sucesso.
-- O projeto Vercel está com `live: false`, SSO habilitado para todos os deployments (`deploymentType: all`) e sem variáveis de ambiente configuradas (`envs: []`, `hiddenProductionEnvCount: 0`).
-- A listagem de domínios confirmou apenas `luca-toniolo-admin-ui.vercel.app` como domínio anexado/verificado. Outros nomes que aparecem no resumo do projeto não foram confirmados na listagem de domínios; não os tratar como aliases ativos.
-- O deployment mais recente inspecionado (`dpl_5cbSMNQHjGoQzdkKXFMdfjCBXzE4`, commit `962ef1f`) está `READY`, mas é preview (`target: null`) e o log registra `entrypoint: .`, `npm run build` e `vite build` do portfólio público. **Não é um preview válido da aplicação administrativa.**
-- `backend/pyproject.toml` define `app.admin_main:app` e `backend/vercel.json` configura `app/admin_main.py`; essa configuração de função é coerente. O bloqueio identificado é o Root Directory do projeto Vercel ainda apontar para a raiz do repositório, não uma incompatibilidade entre esses dois arquivos.
-- A configuração de runtime falha fechada quando ambiente, banco ou segredos obrigatórios não atendem aos requisitos de produção. `GET /admin/config.js` fornece API same-origin, `Cache-Control: no-store` e uploads desabilitados quando executado na Vercel.
-- Nenhuma variável secreta foi provisionada, nenhuma migration foi aplicada no Neon principal, nenhuma configuração do projeto Vercel foi alterada e nenhuma produção foi ativada nesta etapa.
-- O smoke test de produção permanece ignorado porque o ambiente não está operacional.
+- PR #321 (`feat/project-media-library`) permanece aberta em draft e sem merge.
+- Último commit de código validado integralmente: `17ba9d622a6ae9d47b04bda2b4f760c0ef868f19`. Frontend CI e Backend CI passaram: lint, testes, build público, auditorias, testes de API, PostgreSQL integration, grants, downgrade/reapply, Docker Compose, smoke test do painel e build da imagem backend.
+- O commit seguinte `b10158e02e3bdb6b4fe121451a3727f2c54705ff` preserva campos não relacionados à mídia quando o editor sincroniza o projeto após publicar/excluir arquivos; sua CI ainda precisa terminar.
+- Preview administrativo `dpl_62J45ZHSRrxtQLzeahbvaAy2byjp` está READY no commit `f0908c3a91bc04a97adfb01638e732cc0ebe6398`, com Python 3.12 e região `gru1`. Ele é anterior ao head atual e não é produção.
+- O preview do commit atual ainda precisa ser gerado e verificado. A Vercel já havia limitado builds por rate limit; o preview anterior voltou a concluir com sucesso.
+- Os projetos público e administrativo continuam `live: false`; nenhum deployment de produção, merge ou ativação pública foi feito.
+- SSO administrativo está habilitado para todos os deployments. Domínio administrativo confirmado: `luca-toniolo-admin-ui.vercel.app`.
+- O projeto administrativo já possui as variáveis de produção necessárias: `APP_ENV=production`, `DATABASE_URL` com a role `portfolio_admin`, `ADMIN_USERNAME=lv-admin`, hash Argon2id `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES=20`, `ADMIN_MFA_REQUIRED=true`, `ADMIN_MFA_ENCRYPTION_KEY`, `ADMIN_MFA_RECOVERY_PEPPER`, `CORS_ORIGINS=https://luca-toniolo-admin-ui.vercel.app`, tokens Blob privado/público e limite preventivo `BLOB_MAX_TOTAL_BYTES=850000000`. Os valores secretos não são documentados nem expostos ao frontend.
+- O projeto público usa `DATABASE_URL` com role `portfolio_public` e chamadas same-origin.
+- O catálogo Neon contém 26 registros importados, todos em rascunho (`published=false`). Isso é intencional: a importação não publica conteúdo automaticamente. Não fazer publicação em massa; revisar cada projeto e publicar somente materiais aprovados para a vitrine. O catálogo estático atual continua servindo o conteúdo público enquanto os registros administrativos permanecem em rascunho.
+- O Neon principal continua na revisão `0012_admin_passkeys_and_devices`. A revisão `0013_project_media_library` ainda não foi aplicada. O painel detecta a ausência do schema e mantém a biblioteca de arquivos desabilitada; o restante do painel não depende da tabela nova.
+- A role Neon `portfolio_admin` foi validada por consulta de leitura ao catálogo de projetos; não possui permissão para ler a tabela de controle de migrations, preservando a separação de privilégios.
+- Nenhuma migration foi aplicada ao banco principal. A revisão 0013 exige backup/restauração verificados e autorização específica antes da execução.
+
+## Vercel Blob — stores e fluxo
+
+- Store privado: `lv-portfolio-ingest`, região `gru1`, acesso privado, conectado ao projeto administrativo.
+- Store público: `lv-portfolio-public`, região `gru1`, acesso público, conectado ao projeto da vitrine.
+- `BLOB_READ_WRITE_TOKEN` é o token do store privado. `PUBLIC_BLOB_READ_WRITE_TOKEN` é o token do store público e fica como secret somente no backend administrativo; nunca é enviado ao navegador.
+- O navegador recebe um token temporário para upload privado, limitado a path, MIME, tamanho e expiração. Arquivos acima de 100 MB usam multipart em partes de 8 MiB; o corpo da Function não transporta o arquivo.
+- A publicação exige projeto publicado e ação administrativa explícita. O backend copia o objeto privado para o store público, verifica tamanho e SHA-256 e só então marca o registro como publicado.
+- A vitrine recebe caminhos same-origin `/media/...` por rewrite Vercel para o Blob público. O navegador não recebe URL privada nem token de escrita.
+- Exclusão remove cópias privada e pública. Se a limpeza falhar, o registro é ocultado da vitrine e permanece em estado retryable para nova tentativa.
+- Limite preventivo do produto: 850.000.000 bytes somados entre os stores. A franquia Hobby do Blob inclui 1 GB de armazenamento, 10 GB de transferência, 10.000 operações simples e 2.000 avançadas por mês. O limite de 850 MB é proteção adicional, não garantia de custo zero se outros projetos consumirem a franquia. Monitorar Blob Observability.
+- O fluxo legado de versões de modelos OCI permanece desabilitado na Vercel. Não configurar Redis nem filesystem efêmero como storage.
+
 ## Variáveis de ambiente
 
-Configurar diretamente no painel da Vercel ou em um secret manager aprovado. Nunca enviar valores pelo chat, commits, issues, logs ou variáveis frontend.
+Configurar somente na Vercel/secret manager. Nunca incluir valores secretos em commits, issues, logs, chat ou variáveis `VITE_*`.
 
-- `APP_ENV=production`
-- `DATABASE_URL`: conexão PostgreSQL/Neon usando somente a role de runtime.
-- `ADMIN_USERNAME`: identificador administrativo não padrão.
-- `ADMIN_PASSWORD_HASH`: hash Argon2id; nunca senha em texto puro.
-- `JWT_SECRET`: segredo independente e aleatório, com pelo menos 32 caracteres.
-- `JWT_EXPIRE_MINUTES=20` (entre 5 e 60).
-- `ADMIN_MFA_REQUIRED=true`.
-- `ADMIN_MFA_ENCRYPTION_KEY`: chave Fernet exclusiva.
-- `ADMIN_MFA_RECOVERY_PEPPER`: segredo independente, com pelo menos 32 caracteres.
-- `CORS_ORIGINS`: somente origens HTTPS estritamente necessárias.
-- Passkeys/WebAuthn usam a origem administrativa configurada como RP ID/origin. O fluxo atual exige exatamente uma origem em `CORS_ORIGINS`; não inclua aliases ou previews até que suporte multi-origin seja projetado e testado.
-
-Não definir segredos administrativos em variáveis `VITE_*`, código do navegador ou build público.
-
-### Matriz operacional das variáveis
-
-A lista abaixo foi conferida diretamente em `backend/app/core.py`, `backend/app/admin_main.py`, `backend/app/db.py` e `backend/app/storage.py`. “Obrigatória” significa necessária para inicializar o painel em produção; não significa que deva ser configurada agora, enquanto o Root Directory ainda está incorreto.
-
-| Variável | Classificação | Uso / regra |
+| Variável | Ambiente | Regra |
 |---|---|---|
-| `APP_ENV` | Obrigatória, não secreta | Definir `production`. O Admin API recusa iniciar na Vercel fora de produção. |
-| `DATABASE_URL` | Obrigatória, **secreta** | PostgreSQL/Neon com role de runtime de privilégio mínimo. Não usar role owner/migration. |
-| `CORS_ORIGINS` | Obrigatória, não secreta | Lista explícita de origens HTTPS autorizadas. Para UI/API same-origin, usar a origem exata do domínio administrativo confirmado; não usar `*`. |
-| `ADMIN_USERNAME` | Obrigatória, confidencial | Identificador administrativo não padrão; mínimo de 3 caracteres. |
-| `ADMIN_PASSWORD_HASH` | Obrigatória, **secreta** | Hash Argon2id, nunca a senha em texto puro. |
-| `JWT_SECRET` | Obrigatória, **secreta** | Segredo aleatório e exclusivo, mínimo de 32 caracteres; não reutilizar chave MFA. |
-| `JWT_EXPIRE_MINUTES` | Opcional, não secreta | Padrão 20; produção aceita de 5 a 60 minutos. |
-| `ADMIN_MFA_REQUIRED` | Obrigatória, não secreta | Deve ser `true` em produção. |
-| `ADMIN_MFA_ENCRYPTION_KEY` | Obrigatória, **secreta** | Chave Fernet válida, independente do JWT; protege o segredo TOTP armazenado. |
-| `ADMIN_MFA_RECOVERY_PEPPER` | Obrigatória, **secreta** | Segredo independente das outras chaves, mínimo de 32 caracteres; usado para derivar os hashes dos códigos de recuperação. |
-| `MIGRATION_DATABASE_URL` | Condicional, **secreta** | Conexão direta PostgreSQL com role de migration/owner; não usar endpoint Neon pooler. Não deve ser disponibilizada ao runtime normal. |
-| `MIGRATION_MODE` | Condicional, não secreta | Ativar somente no processo isolado de migration; exige `MIGRATION_DATABASE_URL`. Não manter habilitado no serviço web. |
-| `OCI_STORAGE_NAMESPACE` | Opcional, não secreta | Namespace OCI para armazenamento de modelos. |
-| `OCI_INGEST_BUCKET` | Opcional, não secreta | Bucket privado de ingestão; deve ser diferente do bucket público. |
-| `OCI_PUBLIC_BUCKET` | Opcional, não secreta | Bucket de publicação. |
-| `OCI_REGION` | Opcional, não secreta | Região OCI usada pelo SDK. |
-| `OCI_PUBLIC_BASE_URL` | Opcional, não secreta | Base HTTPS usada para montar URLs públicas de objetos. |
-| `MAX_MODEL_UPLOAD_BYTES` | Opcional, não secreta | Limite de upload; padrão 100 MiB. Só se aplica quando o fluxo de upload estiver habilitado. |
-| `MAX_MODEL_NODES`, `MAX_MODEL_MESHES`, `MAX_MODEL_PRIMITIVES`, `MAX_MODEL_ACCESSORS`, `MAX_MODEL_ACCESSOR_ELEMENTS`, `MAX_MODEL_MATERIALS`, `MAX_MODEL_TEXTURES`, `MAX_MODEL_IMAGES`, `MAX_MODEL_BUFFER_VIEWS`, `MAX_MODEL_ANIMATIONS` | Opcionais, não secretas | Limites estruturais do GLB; os padrões estão definidos no código. Não precisam ser provisionados para o painel sem upload. |
-| `VERCEL` | Automática da plataforma | Indicador gerenciado pela Vercel; não cadastrar manualmente. Ativa validações específicas e pool pequeno de conexões. |
+| `APP_ENV` | Production | `production`; startup fail-closed fora desse valor na Vercel. |
+| `DATABASE_URL` | Production | Neon com role de runtime `portfolio_admin`, não owner/migration. |
+| `ADMIN_USERNAME` | Production | `lv-admin`. |
+| `ADMIN_PASSWORD_HASH` | Production | Hash Argon2id; senha em texto puro nunca é armazenada. |
+| `JWT_SECRET` | Production | Segredo aleatório independente, mínimo 32 caracteres. |
+| `JWT_EXPIRE_MINUTES` | Production | 20 (intervalo aceito 5–60). |
+| `ADMIN_MFA_REQUIRED` | Production | `true`. |
+| `ADMIN_MFA_ENCRYPTION_KEY` | Production | Chave Fernet exclusiva para segredos TOTP. |
+| `ADMIN_MFA_RECOVERY_PEPPER` | Production | Segredo independente, mínimo 32 caracteres. |
+| `CORS_ORIGINS` | Production | Somente a origem HTTPS administrativa confirmada. |
+| `BLOB_READ_WRITE_TOKEN` | Production | Token do store privado de ingestão. |
+| `PUBLIC_BLOB_READ_WRITE_TOKEN` | Production | Token do store público; server-side only. |
+| `BLOB_MAX_TOTAL_BYTES` | Production | 850.000.000 bytes, limite preventivo somado. |
+| `VERCEL` | Gerenciada | Variável automática da plataforma; não cadastrar manualmente. |
+| `MIGRATION_DATABASE_URL` / `MIGRATION_MODE` | Somente processo isolado | Role owner/migration e execução controlada; nunca no runtime web. |
 
-**Não configurar Redis:** o rate limit atual é persistido no PostgreSQL, sem dependência de `REDIS_URL` ou `RATE_LIMIT_STORAGE_URI`. **Não configurar OCI ainda:** uploads permanecem desabilitados na Vercel e a autenticação OCI usa Instance Principals; as variáveis de storage só entram quando a infraestrutura durável for aprovada e testada.
+Não configurar Redis. Variáveis `OCI_*` são reservadas ao fluxo legado/Compose, não à biblioteca de arquivos Vercel Blob.
 
-**Origem CORS:** a UI obtém a URL da API a partir de `window.location.origin`; portanto, a operação normal é same-origin. Ainda assim, a validação de produção exige pelo menos uma origem HTTPS explícita. Não adicionar domínio de preview ou domínio público do portfólio por conveniência. Confirmar a origem final após corrigir a configuração do projeto e validar SSO.
+## Gates restantes antes da ativação
 
-**Separação de ambientes:** `DATABASE_URL` e os segredos administrativos pertencem ao runtime privado. `MIGRATION_DATABASE_URL` é restrita a uma execução administrativa isolada, com backup/restauração verificados e aprovação explícita. Nenhuma dessas variáveis deve usar prefixo `VITE_` nem ser exposta ao navegador.
-
-## Gates obrigatórios antes da ativação
-
-1. Revisar a matriz completa de variáveis e provisionar secrets diretamente na Vercel; conferir que nenhum segredo aparece em logs ou artefatos.
-2. Confirmar grants da role Neon de runtime e separação da role de migration. Verificar backup restaurável, recuperação e rollback.
-3. Não alterar o Root Directory para `backend` até que configuração, build e revisão estejam prontas.
-4. Confirmar que Vercel SSO cobre domínio de produção, aliases, previews, assets estáticos, API e redirects; qualquer rota que contorne SSO bloqueia a ativação.
-5. Testar startup fail-closed com configuração ausente/inválida, SQLite em produção e MFA desativado.
-6. Executar E2E protegido: senha + TOTP, senha sem segundo fator rejeitada, replay TOTP rejeitado, recovery code de uso único, expiração e revogação de sessão, rate limit e auditoria.
-7. Validar Passkeys em HTTPS com navegadores/dispositivos suportados: registro com reautenticação senha + TOTP, user verification obrigatória, challenge de uso único, RP ID/origin corretos, user handle, replay, revogação de credencial, login sem senha e revogação de sessões/dispositivos.
-8. Confirmar que a migration `0012_admin_passkeys_and_devices` e os grants das tabelas WebAuthn foram revisados e aprovados antes de qualquer aplicação no Neon principal.
-7. Verificar que o build público não contém UI, rotas ou segredos administrativos.
-8. Manter upload desabilitado até configurar e testar object storage persistente.
-9. Obter autorização explícita antes de deploy de produção, alteração de configuração produtiva ou migration no Neon principal.
+1. Aguardar a CI do head atual e gerar previews dos dois projetos com o commit final.
+2. Validar o runtime protegido do painel em HTTPS: senha + TOTP, recuperação de uso único, replay, expiração/revogação de sessão, rate limit, auditoria e passkeys.
+3. Verificar backup restaurável e rollback do Neon antes de aplicar `0013_project_media_library`. Aplicar somente após autorização específica.
+4. Após a migration, confirmar grants: `portfolio_admin` com acesso necessário à tabela privada e `portfolio_public` somente SELECT na view filtrada `public_project_media`, sem acesso direto à tabela privada.
+5. Executar E2E real dos cinco tipos de arquivo (imagem, MP4/WebM, GLB, PDF, ZIP), upload multipart, publicação, SHA-256, exclusão/retry e reconciliação.
+6. Testar HTTP Range real para vídeo/GLB, visualização Three.js, downloads PDF/ZIP e isolamento de mídia de projetos em rascunho.
+7. Confirmar SSO em domínio, aliases, previews, assets estáticos, API e redirects.
+8. Obter aprovação explícita para merge e deployment de produção.
 
 ## Não fazer
 
-- Não desativar Vercel SSO como atalho.
-- Não usar URL escondida como controle de segurança.
+- Não desativar SSO como atalho.
 - Não executar migrations automaticamente no startup.
-- Não reutilizar credenciais de migration no runtime.
+- Não reutilizar credenciais owner/migration no runtime.
+- Não expor tokens Blob ao navegador.
 - Não habilitar uploads em filesystem efêmero.
-- Não declarar o painel operacional apenas porque o deployment está `Ready`.
+- Não declarar o painel operacional apenas porque um deployment está `READY`.
 
 A aprovação para publicar a vitrine pública não autoriza ativar o painel administrativo.

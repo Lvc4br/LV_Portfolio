@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { projects } from "../../data/projects.js";
 import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
+import { useProjectCatalogState } from "../../hooks/useProjectCatalog.js";
 
-const featured = projects.find((project) => project.id === "tcc-etec");
 const selectedIds = ["planetary-scene", "engineering-platform", "laser-study", "atem-mini-pro"];
-const selected = selectedIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
+const fallbackSelected = selectedIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
 
 const collections = [
   { title: "3D & Arte Digital", description: "Composição, escala, luz e construção visual.", to: "/work/3d" },
@@ -33,6 +33,13 @@ function ProjectCard({ project, index }) {
 }
 
 export default function Highlights() {
+  const { catalog, catalogManaged } = useProjectCatalogState();
+  const featured = catalog.find((project) => project.id === "tcc-etec") || (!catalogManaged ? projects.find((project) => project.id === "tcc-etec") : null);
+  const selected = catalogManaged
+    ? catalog.filter((project) => project.featured === true)
+      .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
+      .slice(0, 4)
+    : fallbackSelected;
   return (
     <>
       {featured && (

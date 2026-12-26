@@ -116,7 +116,7 @@ def test_vercel_admin_api_is_a_separate_backend_function():
 
     assert "from app.admin_main import app" in admin_entrypoint
     assert "admin_main" not in public_entrypoint
-    assert '"maxDuration": 60' in admin_vercel
+    assert '"maxDuration": 300' in admin_vercel
     assert 'entrypoint = "app.admin_main:app"' in admin_pyproject
     assert '"includeFiles": "admin-ui/**"' in admin_vercel
 

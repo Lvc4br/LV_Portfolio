@@ -1,15 +1,18 @@
 const $ = (selector) => document.querySelector(selector);
 const adminApiBaseUrl = String(window.LV_ADMIN_API_BASE_URL || "").replace(/\/+$/, "");
 const adminUploadEnabled = window.LV_ADMIN_UPLOAD_ENABLED === true;
+const uploadMode = String(window.LV_ADMIN_UPLOAD_MODE || "disabled");
+const modelUploadEnabled = window.LV_ADMIN_MODEL_UPLOAD_ENABLED === true;
 let accessToken = null;
 let adminUsername = "";
 let editorState = null;
 let activeModelId = null;
 let toastTimer = null;
 let pendingCatalogImport = [];
+let pendingCatalogPublish = [];
 
 const projectFields = [
-  "slug", "title", "description", "category", "image_url", "published", "number", "area", "status",
+  "slug", "title", "description", "category", "image_url", "published", "featured", "featured_order", "number", "area", "status",
   "image_alt", "disciplines", "specialties", "tools", "gallery", "case_study", "video", "code_sample",
   "visual", "visual_label", "gallery_label", "gallery_notice", "source_notice", "repository_url",
   "repository_label", "prototype_file", "model_url"
@@ -290,7 +293,8 @@ function projectPayload(source) {
   return Object.fromEntries(projectFields.map((key) => [key, source[key] ?? (
     ["disciplines", "specialties", "tools", "gallery", "case_study"].includes(key) ? [] :
     ["video", "code_sample"].includes(key) ? null :
-    key === "published" ? false : ""
+    key === "published" || key === "featured" ? false :
+    key === "featured_order" ? 0 : ""
   )]));
 }
 function modelPayload(source) {
@@ -404,17 +408,19 @@ function renderCatalogImportPreview(summary) {
     <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / PRÉVIA</p><h3>Reconciliação do catálogo</h3></div><button class="button button-quiet button-small" type="button" data-catalog-import-cancel>Fechar</button></div>
     <div class="metric-grid catalog-import-metrics">
       <article class="metric-card"><span>Novos</span><strong>${summary.created}</strong><small>Serão cadastrados como rascunho</small></article>
-      <article class="metric-card"><span>Já existentes</span><strong>${summary.existing}</strong><small>Serão preservados sem sobrescrita</small></article>
+      <article class="metric-card"><span>Já existentes</span><strong>${summary.existing}</strong><small>Dados e mídias serão preservados</small></article>
+      <article class="metric-card"><span>Ativação</span><strong>${summary.publish}</strong><small>Projetos já presentes no portfólio público</small></article>
       <article class="metric-card"><span>Inválidos</span><strong>${summary.invalid}</strong><small>Não serão importados</small></article>
     </div>
-    <p class="muted">Nenhum registro será publicado automaticamente. Imagens e galerias continuam no catálogo editorial do site; esta importação não grava URLs temporárias do Vite nem altera mídias existentes.</p>
+    <p class="muted">A confirmação ativa somente os projetos existentes cujos slugs aparecem neste catálogo editorial. Seus textos, mídias e status editorial são preservados. Novos projetos continuam como rascunho; registros que não constam no catálogo não são alterados.</p>
     ${summary.errors.length ? `<ul class="import-errors">${summary.errors.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-    ${pendingCatalogImport.length ? '<button class="button button-primary" type="button" data-catalog-import-confirm>Importar novos projetos como rascunhos</button>' : '<p class="muted">Não há novos registros válidos para importar.</p>'}
+    ${pendingCatalogImport.length || pendingCatalogPublish.length ? '<button class="button button-primary" type="button" data-catalog-import-confirm>Sincronizar projetos existentes e importar novos rascunhos</button>' : '<p class="muted">O catálogo já está sincronizado; nenhuma alteração necessária.</p>'}
   `;
 }
 
 async function previewCatalogImport(file) {
   pendingCatalogImport = [];
+  pendingCatalogPublish = [];
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo de catálogo excede o limite de 2 MB.");
   const document = JSON.parse(await file.text());
@@ -422,7 +428,7 @@ async function previewCatalogImport(file) {
     throw new Error("Formato de catálogo inválido ou quantidade de projetos acima do limite.");
   }
   const existing = await api("/projects");
-  const existingSlugs = new Set(existing.map((item) => item.slug));
+  const existingBySlug = new Map(existing.map((item) => [item.slug, item]));
   const incomingSlugs = new Set();
   const errors = [];
   let alreadyExists = 0;
@@ -443,8 +449,16 @@ async function previewCatalogImport(file) {
       continue;
     }
     incomingSlugs.add(source.slug);
-    if (existingSlugs.has(source.slug)) {
+    const existingProject = existingBySlug.get(source.slug);
+    if (existingProject) {
       alreadyExists += 1;
+      if (existingProject.published !== true) {
+        pendingCatalogPublish.push({
+          id: existingProject.id,
+          payload: { ...projectPayload(existingProject), published: true },
+          slug: existingProject.slug,
+        });
+      }
       continue;
     }
     const payload = projectPayload({ ...source, published: false });
@@ -453,6 +467,7 @@ async function previewCatalogImport(file) {
   renderCatalogImportPreview({
     created: pendingCatalogImport.length,
     existing: alreadyExists,
+    publish: pendingCatalogPublish.length,
     invalid,
     errors,
   });
@@ -460,27 +475,38 @@ async function previewCatalogImport(file) {
 
 async function executeCatalogImport() {
   const button = $("[data-catalog-import-confirm]");
-  if (!pendingCatalogImport.length || !button) return;
+  if ((!pendingCatalogImport.length && !pendingCatalogPublish.length) || !button) return;
   button.disabled = true;
-  const batch = [...pendingCatalogImport];
+  const createBatch = [...pendingCatalogImport];
+  const publishBatch = [...pendingCatalogPublish];
   let created = 0;
+  let published = 0;
   const failures = [];
-  for (const project of batch) {
+  for (const item of publishBatch) {
+    try {
+      await api(`/projects/${item.id}`, { method: "PUT", body: JSON.stringify(item.payload) });
+      published += 1;
+    } catch (error) {
+      failures.push(`${item.slug} (publicação): ${error.message}`);
+    }
+  }
+  for (const project of createBatch) {
     try {
       await api("/projects", { method: "POST", body: JSON.stringify({ ...project, published: false }) });
       created += 1;
     } catch (error) {
-      failures.push(`${project.slug}: ${error.message}`);
+      failures.push(`${project.slug} (importação): ${error.message}`);
     }
   }
   pendingCatalogImport = [];
+  pendingCatalogPublish = [];
   const panel = $("#catalog-import-preview");
   panel.innerHTML = `
     <div class="panel-heading"><div><p class="eyebrow">IMPORTAÇÃO / RESULTADO</p><h3>Processamento concluído</h3></div></div>
-    <p><strong>${created} de ${batch.length}</strong> projeto(s) cadastrado(s) como rascunho.</p>
-    ${failures.length ? `<ul class="import-errors">${failures.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="muted">Todos os novos registros foram cadastrados.</p>'}
+    <p><strong>${published} projeto(s) existente(s)</strong> ativado(s) e <strong>${created} novo(s)</strong> cadastrado(s) como rascunho.</p>
+    ${failures.length ? `<ul class="import-errors">${failures.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="muted">Catálogo sincronizado sem sobrescrever conteúdo editorial ou mídias.</p>'}
   `;
-  showToast(failures.length ? `Importação parcial: ${created} projeto(s) criado(s).` : `${created} projeto(s) importado(s) como rascunho.`, failures.length > 0);
+  showToast(failures.length ? `Sincronização parcial: ${published} ativado(s), ${created} importado(s).` : `Catálogo sincronizado: ${published} projeto(s) ativado(s), ${created} novo(s) rascunho(s).`, failures.length > 0);
   await loadProjects();
 }
 
@@ -495,8 +521,8 @@ function renderProjects(items) {
     const matchesPublication = !publication || (publication === "published" ? item.published === true : item.published !== true);
     return matchesQuery && matchesPublication;
   });
-  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
-    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
+  root.innerHTML = filtered.length ? `<table><thead><tr><th>ID</th><th>Projeto</th><th>Área</th><th>Status</th><th>Publicado</th><th>Destaque</th><th>Ações</th></tr></thead><tbody>${filtered.map((item) => `
+    <tr><td>#${item.id}</td><td><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.slug)}</small></td><td>${escapeHtml(item.area)}</td><td>${escapeHtml(item.status)}</td><td>${item.published ? "Sim" : "Não"}</td><td>${item.featured ? `Sim · ${Number(item.featured_order || 0)}` : "—"}</td><td><button class="button button-quiet button-small" data-edit-project="${item.id}">Editar</button><button class="button button-quiet button-small" data-delete-project="${item.id}">Excluir</button></td></tr>`).join("")}</tbody></table>`
     : '<div class="empty-state">Nenhum projeto corresponde aos filtros atuais.</div>';
   setStatus(`${filtered.length} de ${items.length} projeto(s) exibido(s).`);
 }
@@ -516,7 +542,7 @@ function openEditor(kind, item = null) {
   const isProject = kind === "project";
   const source = item ? (isProject ? projectPayload(item) : modelPayload(item)) : (
     isProject
-      ? { slug: "", title: "", description: "", category: "", image_url: "", published: false, number: "", area: "code", status: "Unspecified", image_alt: "", disciplines: [], specialties: [], tools: [], gallery: [], case_study: [], video: null, code_sample: null, visual: "", visual_label: "", gallery_label: "", gallery_notice: "", source_notice: "", repository_url: "", repository_label: "", prototype_file: "", model_url: "" }
+      ? { slug: "", title: "", description: "", category: "", image_url: "", published: false, featured: false, featured_order: 0, number: "", area: "code", status: "Unspecified", image_alt: "", disciplines: [], specialties: [], tools: [], gallery: [], case_study: [], video: null, code_sample: null, visual: "", visual_label: "", gallery_label: "", gallery_notice: "", source_notice: "", repository_url: "", repository_label: "", prototype_file: "", model_url: "" }
       : { slug: "", name: "", description: "", category: "", thumbnail_url: "", format: "glb", tags: [], viewer_config: {}, published: false }
   );
   editorState = { kind, id: item?.id ?? null };
@@ -531,6 +557,8 @@ function openEditor(kind, item = null) {
       else field.value = value ?? "";
     });
     $("#project-dialog").showModal();
+    if (item?.id) loadProjectAssets();
+    else $("#project-assets-list").innerHTML = '<p class="muted">Salve o projeto antes de enviar arquivos.</p>';
     return;
   }
   $("#editor-eyebrow").textContent = "ASSETS / MODELOS 3D";
@@ -539,73 +567,259 @@ function openEditor(kind, item = null) {
   $("#json-dialog").showModal();
 }
 
-async function uploadProjectMedia() {
-  if (!editorState || editorState.kind !== "project" || !editorState.id) {
-    showToast("Salve o projeto como rascunho antes de enviar imagens.", true);
-    return;
-  }
-  if (!adminUploadEnabled) {
-    showToast("Uploads indisponíveis neste ambiente. O backend precisa estar conectado ao armazenamento persistente OCI.", true);
-    return;
-  }
-  const file = $("#project-media-file").files?.[0];
-  const alt = $("#project-media-alt").value.trim();
-  if (!file) { showToast("Selecione uma imagem primeiro.", true); return; }
-  if (!alt) { showToast("Informe o texto alternativo da imagem.", true); return; }
-  const button = $("#upload-project-media");
-  const status = $("#project-media-status");
-  button.disabled = true;
-  status.textContent = "Enviando e verificando integridade…";
+async function loadProjectAssets() {
+  const root = $("#project-assets-list");
+  if (!root || !editorState?.id) return;
+  root.innerHTML = '<p class="muted">Carregando biblioteca…</p>';
   try {
-    const form = new FormData();
-    form.set("file", file);
-    form.set("role", $("#project-media-role").value);
-    form.set("kind", $("#project-media-kind").value);
-    form.set("alt", alt);
-    const result = await api(`/projects/${editorState.id}/media`, { method: "POST", body: form });
-    const project = result.project;
-    const cover = document.querySelector('[data-project-field="image_url"]');
-    const coverAlt = document.querySelector('[data-project-field="image_alt"]');
-    const gallery = document.querySelector('[data-project-field="gallery"]');
-    if (cover) cover.value = project.image_url || "";
-    if (coverAlt) coverAlt.value = project.image_alt || "";
-    if (gallery) gallery.value = JSON.stringify(project.gallery || [], null, 2);
-    const preview = $("#project-media-preview");
-    preview.innerHTML = (project.gallery || []).map((item) => `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">`).join("");
-    if (project.image_url) preview.insertAdjacentHTML("afterbegin", `<img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.image_alt || "Capa do projeto")}" loading="lazy">`);
-    $("#project-media-file").value = "";
-    status.textContent = `Upload concluído · ${Math.ceil(result.size_bytes / 1024)} KB · SHA-256 verificado`;
-    showToast($("#project-media-role").value === "cover" ? "Imagem de capa enviada e vinculada." : "Imagem adicionada à galeria.");
-    await loadProjects();
-  } catch (error) {
+    const items = await api(`/projects/${editorState.id}/assets`);
+    root.innerHTML = items.length ? items.map((item) => `
+      <article class="project-asset-row">
+        <div><strong>${escapeHtml(item.title || item.extension)}</strong><small>${escapeHtml(item.media_type)} · ${Math.ceil(item.size_bytes / 1024)} KB · ${escapeHtml(item.status)} · ID #${item.id}</small></div>
+        <div class="project-asset-actions">
+          ${item.status === "ready" ? `<button class="button button-quiet button-small" data-publish-project-asset="${item.id}">Publicar arquivo</button>` : item.status === "published" ? '<span class="muted">Publicado</span>' : item.status === "failed" ? '<span class="muted">Falha · limpeza pendente</span>' : '<span class="muted">Pendente</span>'}
+          <button class="button button-quiet button-small" data-delete-project-asset="${item.id}">Excluir</button>
+        </div>
+      </article>`).join("") : '<p class="muted">Nenhum arquivo adicional enviado.</p>';
+  } catch (error) { root.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`; }
+}
+async function uploadToVercelBlob(file, intent, onProgress = () => {}) {
+  const requestHeaders = (extra = {}) => ({
+    "x-vercel-blob-store-id": intent.store_id,
+    "x-vercel-blob-access": intent.access,
+    "x-content-type": intent.content_type,
+    "x-api-version": "13",
+    "x-api-blob-request-id": crypto.randomUUID(),
+    "x-api-blob-request-attempt": "0",
+    ...extra
+  });
+  const readResponse = async (response) => {
+    if (response.ok) return response.json();
+    const detail = await response.text().catch(() => "");
+    throw new Error(detail || `Falha no armazenamento Blob (HTTP ${response.status}).`);
+  };
+
+  if (file.size <= 100 * 1024 * 1024) {
+    const response = await fetch(intent.upload_url, {
+      method: "PUT",
+      headers: requestHeaders(),
+      body: file
+    });
+    return readResponse(response);
+  }
+
+  const multipartUrl = new URL(intent.upload_url);
+  multipartUrl.pathname = "/api/blob/mpu";
+  const createResponse = await fetch(multipartUrl, {
+    method: "POST",
+    headers: requestHeaders({"x-mpu-action": "create"})
+  });
+  const created = await readResponse(createResponse);
+  const partSize = 8 * 1024 * 1024;
+  const parts = [];
+  let uploadedBytes = 0;
+
+  for (let batchStart = 0; batchStart < file.size; batchStart += partSize * 6) {
+    const tasks = [];
+    for (let offset = 0; offset < 6; offset += 1) {
+      const start = batchStart + offset * partSize;
+      if (start >= file.size) break;
+      const end = Math.min(start + partSize, file.size);
+      const partNumber = Math.floor(start / partSize) + 1;
+      tasks.push((async () => {
+        const response = await fetch(multipartUrl, {
+          method: "POST",
+          headers: requestHeaders({
+            "x-mpu-action": "upload",
+            "x-mpu-key": encodeURIComponent(created.key),
+            "x-mpu-upload-id": created.uploadId,
+            "x-mpu-part-number": String(partNumber)
+          }),
+          body: file.slice(start, end)
+        });
+        const result = await readResponse(response);
+        uploadedBytes += end - start;
+        onProgress(uploadedBytes, file.size);
+        return {partNumber, etag: result.etag};
+      })());
+    }
+    parts.push(...await Promise.all(tasks));
+  }
+
+  parts.sort((a, b) => a.partNumber - b.partNumber);
+  const completeResponse = await fetch(multipartUrl, {
+    method: "POST",
+    headers: requestHeaders({
+      "content-type": "application/json",
+      "x-mpu-action": "complete",
+      "x-mpu-key": encodeURIComponent(created.key),
+      "x-mpu-upload-id": created.uploadId
+    }),
+    body: JSON.stringify(parts)
+  });
+  return readResponse(completeResponse);
+}
+
+async function uploadProjectAsset() {
+  if (!editorState || editorState.kind !== "project" || !editorState.id) { showToast("Salve o projeto antes de enviar arquivos.", true); return; }
+  if (!adminUploadEnabled) { showToast("Biblioteca de mídia indisponível: armazenamento ou migração do banco pendente.", true); return; }
+  const file = $("#project-asset-file").files?.[0], mediaType = $("#project-asset-type").value;
+  let role = $("#project-asset-role").value;
+  if (mediaType === "image" && ["primary", "attachment"].includes(role)) role = "gallery";
+  if (["document", "archive"].includes(mediaType)) role = "attachment";
+  if (["video", "model3d"].includes(mediaType) && ["cover", "gallery", "thumbnail"].includes(role)) role = "primary";
+  const alt = $("#project-asset-alt").value.trim();
+  if (!file) { showToast("Selecione um arquivo.", true); return; }
+  if (mediaType === "image" && !alt) { showToast("Informe o texto alternativo da imagem.", true); return; }
+  if (role === "thumbnail" && mediaType !== "image") { showToast("Miniaturas precisam ser imagens.", true); return; }
+  const button = $("#upload-project-asset"), status = $("#project-asset-status");
+  button.disabled = true; status.textContent = "Preparando upload seguro…";
+  const metadata = {
+    media_type: mediaType,
+    role,
+    title: $("#project-asset-title").value.trim(),
+    alt,
+    description: $("#project-asset-description").value.trim(),
+    filename: file.name,
+    size_bytes: file.size,
+    parent_media_id: null
+  };
+  if (role === "thumbnail") {
+    const parent = Number($("#project-asset-parent").value);
+    if (!Number.isInteger(parent) || parent < 1) {
+      button.disabled = false;
+      showToast("Informe o ID do modelo GLB associado.", true);
+      return;
+    }
+    metadata.parent_media_id = parent;
+  }
+  try {
+    if (uploadMode === "vercel-blob") {
+      const intent = await api(`/projects/${editorState.id}/assets/upload-intent`, {
+        method: "POST", body: JSON.stringify(metadata)
+      });
+      await uploadToVercelBlob(file, intent, (loaded, total) => {
+        status.textContent = `Enviando diretamente ao armazenamento… ${Math.round(loaded / total * 100)}%`;
+      });
+      const saved = await api(`/projects/${editorState.id}/assets/upload-complete`, {
+        method: "POST",
+        body: JSON.stringify({...metadata, storage_key: intent.storage_key})
+      });
+      $("#project-asset-file").value = "";
+      status.textContent = `Arquivo verificado · ${Math.ceil(saved.size_bytes / 1024)} KB · privado até publicação`;
+      showToast("Arquivo enviado e verificado na biblioteca privada.");
+    } else {
+      const form = new FormData();
+      form.set("file", file); form.set("media_type", mediaType); form.set("role", role);
+      form.set("title", metadata.title); form.set("alt", alt);
+      form.set("description", metadata.description);
+      if (metadata.parent_media_id) form.set("parent_media_id", String(metadata.parent_media_id));
+      const result = await api(`/projects/${editorState.id}/assets`, {method:"POST", body:form});
+      $("#project-asset-file").value = "";
+      status.textContent = `Arquivo recebido · ${Math.ceil(result.size_bytes/1024)} KB · privado até publicação`;
+      showToast("Arquivo enviado para a biblioteca privada.");
+    }
+    await loadProjectAssets();
+  } catch(error) {
     status.textContent = error.message;
-    showToast(error.message, true);
+    showToast(error.message,true);
   } finally {
     button.disabled = false;
   }
 }
+async function syncProjectEditorFromServer() {
+  if (editorState?.kind !== "project" || !editorState.id) return;
+  const projects = await api("/projects");
+  const project = projects.find((item) => Number(item.id) === Number(editorState.id));
+  if (!project) return;
+  const mediaFields = new Set(["image_url", "image_alt", "gallery", "video", "model_url"]);
+  document.querySelectorAll("[data-project-field]").forEach((field) => {
+    const key = field.dataset.projectField;
+    if (!mediaFields.has(key)) return;
+    const value = project[key];
+    if (field.type === "checkbox") {
+      field.checked = Boolean(value);
+    } else if (["disciplines", "specialties", "tools"].includes(key)) {
+      field.value = Array.isArray(value) ? value.join("\n") : "";
+    } else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
+      const fallback = ["gallery", "case_study"].includes(key) ? "[]" : "null";
+      field.value = value === null || value === undefined ? fallback : JSON.stringify(value, null, 2);
+    } else {
+      field.value = value ?? "";
+    }
+  });
+}
 
+async function publishProjectAsset(id) {
+  if (!adminUploadEnabled) { showToast("Biblioteca de mídia indisponível: armazenamento ou migração do banco pendente.", true); return; }
+  if (!confirm("Publicar este arquivo no portfólio?")) return;
+  const status = document.querySelector("#project-asset-status");
+  status.textContent = "Publicando no armazenamento público e verificando integridade…";
+  try {
+    await api(`/projects/${editorState.id}/assets/${id}/publish`, { method: "POST" });
+    await Promise.allSettled([syncProjectEditorFromServer(), loadProjectAssets(), loadProjects()]);
+    status.textContent = "Arquivo publicado e verificado.";
+    showToast("Arquivo publicado.");
+  } catch (error) {
+    status.textContent = error.message;
+    showToast(error.message, true);
+  }
+}
+
+async function deleteProjectAsset(id) {
+  if (!window.confirm("Excluir permanentemente este arquivo?")) return;
+  try {
+    const result = await api(`/projects/${editorState.id}/assets/${id}`, { method: "DELETE" });
+    showToast(result.status === "deleted" ? "Arquivo removido." : "Arquivo ocultado; limpeza pendente.");
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    await Promise.allSettled([syncProjectEditorFromServer(), loadProjectAssets(), loadProjects()]);
+  }
+}
+
+function readProjectEditorPayload() {
+  const source = {};
+  document.querySelectorAll("[data-project-field]").forEach((field) => {
+    const key = field.dataset.projectField;
+    if (field.type === "checkbox") source[key] = field.checked;
+    else if (key === "featured_order") source[key] = Number(field.value || 0);
+    else if (["disciplines", "specialties", "tools"].includes(key)) source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
+    else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
+      const raw = field.value.trim();
+      source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
+    } else source[key] = field.value.trim();
+  });
+  const payload = projectPayload(source);
+  if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
+  if (!Number.isInteger(payload.featured_order) || payload.featured_order < 0 || payload.featured_order > 99) throw new Error("A ordem do destaque deve ser um número inteiro entre 0 e 99.");
+  return payload;
+}
+function safePreviewAsset(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.username || url.password || !["https:", "http:"].includes(url.protocol)) return "";
+    if (url.protocol === "http:" && url.origin !== window.location.origin) return "";
+    return url.href;
+  } catch { return ""; }
+}
+function previewProjectEditor() {
+  try {
+    const payload = readProjectEditorPayload();
+    const image = safePreviewAsset(payload.image_url) || safePreviewAsset(payload.gallery?.[0]?.src);
+    const gallery = (payload.gallery || []).map((item) => ({ ...item, src: safePreviewAsset(item.src) })).filter((item) => item.src);
+    const tags = [...payload.disciplines, ...payload.specialties, ...payload.tools].slice(0, 10);
+    const videoUrl = safePreviewAsset(payload.video?.src);
+    $("#project-preview-content").innerHTML = `<article class="project-preview"><div class="project-preview__media">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(payload.image_alt || payload.title)}">` : '<span>Sem imagem de capa</span>'}</div><div class="project-preview__body"><p class="eyebrow">${escapeHtml(payload.category || payload.area)} · ${escapeHtml(payload.status)}</p><h2>${escapeHtml(payload.title)}</h2><p>${escapeHtml(payload.description)}</p><div class="project-preview__state"><span>${payload.published ? "Publicado" : "Rascunho — não aparece no site público"}</span><span>${payload.featured ? `Destaque na Home · ordem ${payload.featured_order}` : "Sem destaque na Home"}</span></div>${tags.length ? `<div class="project-preview__tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>` : ""}${gallery.length ? `<div class="project-preview__gallery">${gallery.slice(0, 6).map((item) => `<figure><img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || payload.title)}"><figcaption>${escapeHtml(item.alt || "Imagem do projeto")}</figcaption></figure>`).join("")}</div>` : ""}${videoUrl ? `<p><a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer">Abrir vídeo: ${escapeHtml(payload.video.title || "Prévia")}</a></p>` : ""}</div></article>`;
+    $("#project-preview-dialog").showModal();
+  } catch (error) { showToast(`Não foi possível gerar a prévia: ${error.message}`, true); }
+}
 async function saveProjectEditor() {
   if (editorState?.kind !== "project") return;
   let payload;
-  try {
-    const source = {};
-    document.querySelectorAll("[data-project-field]").forEach((field) => {
-      const key = field.dataset.projectField;
-      if (field.type === "checkbox") source[key] = field.checked;
-      else if (["disciplines", "specialties", "tools"].includes(key)) {
-        source[key] = field.value.split("\\n").map((item) => item.trim()).filter(Boolean);
-      } else if (["gallery", "case_study", "video", "code_sample"].includes(key)) {
-        const raw = field.value.trim();
-        source[key] = raw ? JSON.parse(raw) : (["gallery", "case_study"].includes(key) ? [] : null);
-      } else source[key] = field.value.trim();
-    });
-    payload = projectPayload(source);
-    if (!payload.slug || !payload.title || !payload.description) throw new Error("Slug, título e descrição são obrigatórios.");
-  } catch (error) {
-    showToast(`Revise os campos do projeto: ${error.message}`, true);
-    return;
-  }
+  try { payload = readProjectEditorPayload(); }
+  catch (error) { showToast(`Revise os campos do projeto: ${error.message}`, true); return; }
   const method = editorState.id ? "PUT" : "POST";
   const path = editorState.id ? `/projects/${editorState.id}` : "/projects";
   const button = $("#save-project");
@@ -682,8 +896,8 @@ async function loadVersions() {
   }
 }
 async function createAndUploadVersion() {
-  if (!adminUploadEnabled) {
-    showToast("Upload de GLB está desativado nesta hospedagem. Use o fluxo de armazenamento OCI quando estiver disponível.", true);
+  if (!modelUploadEnabled) {
+    showToast("O versionamento legado está desativado. Envie GLB pela biblioteca de arquivos do projeto.", true);
     return;
   }
   const file = $("#model-file").files[0];
@@ -918,6 +1132,7 @@ $("#catalog-import-file").addEventListener("change", async (event) => {
 $("#catalog-import-preview").addEventListener("click", (event) => {
   if (event.target.closest("[data-catalog-import-cancel]")) {
     pendingCatalogImport = [];
+    pendingCatalogPublish = [];
     $("#catalog-import-preview").hidden = true;
   }
   if (event.target.closest("[data-catalog-import-confirm]")) executeCatalogImport();
@@ -945,7 +1160,15 @@ $("#models-list").addEventListener("click", (event) => {
 });
 $("#save-json").addEventListener("click", saveEditor);
 $("#save-project").addEventListener("click", saveProjectEditor);
-$("#upload-project-media").addEventListener("click", uploadProjectMedia);
+$("#preview-project").addEventListener("click", previewProjectEditor);
+
+$("#upload-project-asset").addEventListener("click", uploadProjectAsset);
+$("#project-assets-list").addEventListener("click", (event) => {
+  const publish = event.target.closest("[data-publish-project-asset]");
+  const remove = event.target.closest("[data-delete-project-asset]");
+  if (publish) publishProjectAsset(Number(publish.dataset.publishProjectAsset));
+  if (remove) deleteProjectAsset(Number(remove.dataset.deleteProjectAsset));
+});
 $("#versions-list").addEventListener("click", (event) => {
   const button = event.target.closest("[data-activate-version]");
   if (button) activateVersion(Number(button.dataset.activateVersion));
@@ -954,14 +1177,18 @@ $("#create-version").addEventListener("click", createAndUploadVersion);
 $("#reconcile-storage").addEventListener("click", reconcileStorage);
 $("#refresh-audit").addEventListener("click", loadAudit);
 if (!adminUploadEnabled) {
-  $("#upload-project-media").disabled = true;
-  $("#project-media-status").textContent = "Upload será ativado quando o backend estiver conectado ao armazenamento persistente OCI.";
+  const projectAssetUpload = $("#upload-project-asset");
+  if (projectAssetUpload) projectAssetUpload.disabled = true;
+  const projectAssetStatus = $("#project-asset-status");
+  if (projectAssetStatus) projectAssetStatus.textContent = "Biblioteca de mídia indisponível: armazenamento ou migração do banco pendente.";
+}
+if (!modelUploadEnabled) {
   $("#model-file").disabled = true;
   $("#create-version").disabled = true;
-  $("#create-version").title = "Upload GLB indisponível nesta hospedagem.";
+  $("#create-version").title = "Use a biblioteca de arquivos do projeto para enviar GLB nesta hospedagem.";
   const uploadNotice = document.createElement("p");
   uploadNotice.className = "muted";
-  uploadNotice.textContent = "Upload de GLB desativado nesta hospedagem: funções serverless têm limite de corpo menor que os modelos aceitos. O fluxo será reativado após integração de upload direto com OCI.";
+  uploadNotice.textContent = "O versionamento legado está desativado neste runtime. Envie GLB pela biblioteca de arquivos do projeto.";
   $(".upload-box").append(uploadNotice);
 }
 window.addEventListener("pagehide", () => { accessToken = null; });

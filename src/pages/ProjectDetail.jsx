@@ -8,6 +8,8 @@ import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
 import tracker from "../lib/analytics.js";
 import ProjectArchitecture from "../components/ui/ProjectArchitecture.jsx";
 import { hasProjectArchitecture } from "../data/projectArchitecture.js";
+import { fetchPublishedProjectMedia } from "../lib/portfolioApi.js";
+import "../styles/pages/project-detail-media.css";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
 
 const galleryKindLabels = {
@@ -127,7 +129,7 @@ function ProjectVideo({ title, video, poster }) {
       >
         <source
           src={resolveProjectAsset(video.src)}
-          type="video/mp4"
+          type={video.contentType || "video/mp4"}
         />
         Seu navegador não oferece suporte a vídeo HTML.
       </video>
@@ -139,6 +141,18 @@ export default function ProjectDetail({ area }) {
   const { id } = useParams();
   const { catalog, loading: catalogLoading } = useProjectCatalogState();
   const projectData = catalog.find((item) => item.id === id);
+  const [mediaState, setMediaState] = useState({ slug: null, items: [] });
+  const publishedMedia = mediaState.slug === projectData?.id ? mediaState.items : [];
+
+  useEffect(() => {
+    if (!projectData?.id) return undefined;
+    let active = true;
+    const slug = projectData.id;
+    fetchPublishedProjectMedia(slug)
+      .then((items) => { if (active) setMediaState({ slug, items }); })
+      .catch(() => { if (active) setMediaState({ slug, items: [] }); });
+    return () => { active = false; };
+  }, [projectData?.id]);
   const localizedContent = projectData ? ptBRProjectContent[projectData.id] : null;
   const project = projectData ? {
     ...projectData,
@@ -154,6 +168,15 @@ export default function ProjectDetail({ area }) {
     codeSample: projectData.codeSample ? { ...projectData.codeSample, ...localizedContent?.codeSample } : projectData.codeSample,
   } : null;
   const projectId = project?.area === area ? project.id : null;
+  const primaryVideoAsset = publishedMedia.find((item) => item.mediaType === "video" && item.role === "primary");
+  const primaryModelAsset = publishedMedia.find((item) => item.mediaType === "model3d" && item.role === "primary");
+  const displayVideo = primaryVideoAsset
+    ? { src: primaryVideoAsset.url, title: primaryVideoAsset.title || "Vídeo principal", contentType: primaryVideoAsset.contentType }
+    : project?.video || null;
+  const displayModelUrl = primaryModelAsset?.url || project?.modelUrl || null;
+  const extraVideos = publishedMedia.filter((item) => item.mediaType === "video" && item.role !== "primary");
+  const projectDownloads = publishedMedia.filter((item) => ["document", "archive"].includes(item.mediaType));
+  const extraModels = publishedMedia.filter((item) => item.mediaType === "model3d" && item.role !== "primary");
   const technicalBreakdown = {
     "planetary-scene": planetarySceneBreakdown,
     "laser-study": laserStudyBreakdown,
@@ -197,7 +220,8 @@ export default function ProjectDetail({ area }) {
   const sectionNavigation = [
     project.prototypeFile && { id: "project-prototype", label: "Protótipo" },
     project.area === "3d" && { id: "project-model", label: "Visualização 3D" },
-    project.video && { id: "project-video", label: "Vídeo" },
+    (displayVideo || extraVideos.length > 0) && { id: "project-video", label: "Vídeo" },
+    (projectDownloads.length > 0 || extraModels.length > 0) && { id: "project-downloads", label: "Materiais" },
     galleryImages.length > 0 && { id: "project-gallery", label: "Galeria" },
     hasProjectArchitecture(project.id) && project.portfolioOrigin !== "professional-confidential" && { id: "project-architecture", label: "Arquitetura" },
     project.caseStudy && { id: "project-story", label: "Processo" },
@@ -340,18 +364,40 @@ export default function ProjectDetail({ area }) {
             </section>
           )}
 
-          {area === "3d" && project.modelUrl && (
+          {area === "3d" && displayModelUrl && (
             <div id="project-model" className="project-detail__model-anchor">
-              <ThreeJSViewer modelUrl={project.modelUrl} modelTitle={project.title} />
+              {primaryModelAsset?.thumbnail && <img className="project-detail__model-thumbnail" src={primaryModelAsset.thumbnail} alt={`Miniatura do modelo 3D ${project.title}`} loading="lazy" />}
+              <ThreeJSViewer modelUrl={displayModelUrl} modelTitle={project.title} />
             </div>
           )}
 
-          {project.video && (
+          {displayVideo && (
             <ProjectVideo
               title={project.title}
-              video={project.video}
+              video={displayVideo}
               poster={project.image}
             />
+          )}
+
+          {extraVideos.map((media) => (
+            <ProjectVideo key={media.id} title={project.title} video={{ src: media.url, title: media.title || "Vídeo complementar", contentType: media.contentType }} poster={media.thumbnail || project.image} />
+          ))}
+
+          {(projectDownloads.length > 0 || extraModels.length > 0) && (
+            <section id="project-downloads" className="project-detail__downloads" aria-label="Arquivos complementares do projeto">
+              <div className="project-detail__story-heading"><span className="eyebrow">Materiais do projeto</span><h2>Documentos e arquivos complementares</h2></div>
+              <ul>
+                {[...projectDownloads, ...extraModels].map((media) => (
+                  <li key={media.id}>
+                    <a href={media.url} target="_blank" rel="noreferrer" type={media.contentType}>
+                      <span>{media.title || (media.mediaType === "model3d" ? "Modelo 3D GLB" : media.mediaType === "document" ? "Documento PDF" : "Pacote ZIP")}</span>
+                      <small>{media.mediaType.toUpperCase()} · {(media.sizeBytes / (1024 * 1024)).toFixed(2)} MB</small>
+                    </a>
+                    {media.description && <p>{media.description}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
           {galleryImages.length > 0 && (
