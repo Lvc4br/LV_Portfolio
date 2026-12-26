@@ -23,6 +23,25 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
+function formatApiError(detail, fallback = "Não foi possível concluir a operação.") {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail.map((item) => {
+      if (typeof item === "string") return item;
+      if (!item || typeof item !== "object") return "";
+      const location = Array.isArray(item.loc)
+        ? item.loc.filter((part) => part !== "body").join(".")
+        : "";
+      const message = typeof item.msg === "string" ? item.msg : "Dados inválidos";
+      return location ? `${location}: ${message}` : message;
+    }).filter(Boolean);
+    if (messages.length) return messages.join("; ");
+  }
+  if (detail && typeof detail === "object" && typeof detail.message === "string") {
+    return detail.message;
+  }
+  return fallback;
+}
 function showToast(message, isError = false) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -774,10 +793,12 @@ $("#start-mfa-enrollment").addEventListener("click", async () => {
   button.disabled = true;
   try {
     if (!adminApiBaseUrl) throw new Error("API administrativa ainda não configurada.");
-    const form = new URLSearchParams({
-      username: $("#username").value.trim(),
-      password: $("#password").value
-    });
+    const username = $("#username").value.trim();
+    const password = $("#password").value;
+    if (!username || !password) {
+      throw new Error("Preencha o usuário administrativo e a senha antes de iniciar o cadastro.");
+    }
+    const form = new URLSearchParams({ username, password });
     const response = await fetch(`${adminApiBaseUrl}/api/v1/admin/mfa/enroll`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
