@@ -1,6 +1,6 @@
 # Matriz de hospedagem — Luca Toniolo Portfolio
 
-> **Estado operacional — 18/12/2026:** frontend público oficial em Vercel. A função FastAPI pública possui deployment temporário na Vercel e `VITE_API_BASE_URL` está cadastrada, mas o runtime ainda não foi validado. A PR #277 propõe rate limiting PostgreSQL sem Redis; Neon principal segue em `0003_autoincrement_ids`, e migrations 0004–0011 continuam pendentes. OCI não foi provisionada. O painel administrativo agora tem UI estática em `backend/admin-ui`, servida pelo Compose apenas em `127.0.0.1:8082` com proxy interno para `admin-api:8001`; nenhum host privado está ativo. Não tratar a API, formulário ou painel como serviços operacionais em produção.
+ > **Estado operacional — 27/12/2026:** frontend público no GitHub Pages: [https://lvc4br.github.io/LV_Portfolio/](https://lvc4br.github.io/LV_Portfolio/). O workflow `Deploy to GitHub Pages` (execução #346, commit `90933725a1fe942d34bcefe593fa34132595c917`) concluiu build, validações e deploy em 26/12/2026. Vercel não é destino de publicação do frontend. OCI não foi provisionada. API, formulário e dashboard não devem ser considerados operacionais sem os testes de runtime, segurança, persistência e E2E correspondentes.
 
 ---
 
@@ -9,21 +9,18 @@ Aplicação estática React + Vite com rotas pré-renderizadas. Após o build, `
 ## Arquitetura atual
 
 - **GitHub:** repositório público para código, histórico e automações (visibilidade escolhida pelo autor).
-- **Vercel:** hospedagem pública oficial do frontend, em [https://luca-toniolo.vercel.app](https://luca-toniolo.vercel.app).
-- **Neon:** PostgreSQL provisionado para o backend, projeto `restless-pond-53230465`, database `portfolio`, branch `main`; migrations até `0003_autoincrement_ids` e roles dedicadas `portfolio_public`, `portfolio_admin` e `portfolio_owner` já configuradas.
-- **GitHub Pages:** fluxo alternativo legado. Não é o endereço oficial; disponibilidade depende do plano e das configurações do Pages.
+- **GitHub Pages:** publicação pública atual do frontend em [https://lvc4br.github.io/LV_Portfolio/](https://lvc4br.github.io/LV_Portfolio/), via GitHub Actions.
+- **Vercel:** não é o destino de publicação do frontend; não usar para substituir o GitHub Pages.
+- **Neon:** banco PostgreSQL do backend. A existência do banco não comprova que API, formulário ou painel estejam operacionais.
 - **Oracle Cloud Infrastructure (OCI):** destino planejado para o backend, mas VM, DNS, TLS, firewall e deploy ainda não foram provisionados/verificados. Não afirmar que a API está em produção.
 
-## 1. Vercel — publicação atual
+## 1. GitHub Pages — publicação atual
 
-O Vercel é o endereço público oficial. Fluxo recomendado:
-1. Desenvolver em branches de trabalho no repositório público; manter segredos e arquivos de ambiente fora do Git.
-2. Executar lint, testes e build localmente ou via CI.
-3. Validar Preview quando disponível.
-4. Integrar alterações à branch principal.
-5. Conferir o deployment Production e testar rotas e funcionalidades essenciais.
+O frontend público é publicado em `https://lvc4br.github.io/LV_Portfolio/` pelo workflow `.github/workflows/deploy-github-pages.yml`.
 
-Não divulgue URLs temporárias de deployment como substitutas do domínio oficial.
+O workflow dispara em push para `main` e também permite execução manual restrita à `main`. Ele configura `VITE_BASE_PATH=/LV_Portfolio/` e `VITE_SITE_URL=https://lvc4br.github.io`, executa `npm ci`, `npm run lint`, `npm test`, `npm run build` e publica o diretório `dist/`.
+
+A execução #346, no commit `90933725a1fe942d34bcefe593fa34132595c917`, concluiu os jobs `build` e `deploy` com sucesso em 26/12/2026. A execução bem-sucedida comprova o deploy do artefato, não a aprovação de QA visual em navegador real.
 
 ## 2. Oracle Cloud — migração futura
 
@@ -84,17 +81,13 @@ O usuário SSH precisa de escrita no diretório de destino. Não use root. Depoi
 
 O backend usa Docker Compose com serviço one-shot de migração (único consumidor da role proprietária), API pública em `127.0.0.1:8000`, API administrativa separada em `127.0.0.1:8001`, painel estático privado em `127.0.0.1:8082`; A UI administrativa só é acessível por túnel SSH; o Nginx público encaminha somente para a API pública. Os processos de API recebem roles runtime distintas: `portfolio_public` para a vitrine e `portfolio_admin` para operações privadas; a API pública não recebe segredos administrativos. A rede `proxy_ingress` reserva o gateway `172.30.0.1` como proxy confiável do Uvicorn, e o Nginx sobrescreve `X-Forwarded-For` com `$remote_addr` para impedir falsificação do IP do visitante. Antes de publicar, ainda é necessário provisionar uma VM, instalar Docker Engine e o plugin Compose, configurar um proxy reverso com TLS e criar `backend/.env` no servidor. O `.env` deve conter as URLs Neon de runtime/migração, identidade administrativa, hash Argon2 e segredo JWT; nunca deve ser versionado ou enviado ao frontend. A rota `/ready` verifica conectividade com o banco; `/health` verifica somente liveness. O workflow manual `.github/workflows/deploy-oci-backend.yml` publica o diretório `backend/` em `/opt/luca-portfolio-backend`, sem copiar `.env`, e só conclui quando `http://127.0.0.1:8000/ready` responde na VM. Ele pressupõe VM, Docker/Compose, usuário SSH dedicado, arquivo `.env` preparado manualmente, Nginx, DNS e TLS já configurados. O exemplo de proxy está em `deploy/oci/nginx-api.conf.example`. A porta 8000 é acessível somente pelo proxy reverso local; 8001 (admin) nunca deve ser exposta publicamente. A administração deve ser acessada por túnel SSH para `127.0.0.1:8001`, sem DNS ou proxy público. O site público não inclui login nem painel administrativo. As rotas de administração foram retiradas da API pública e movidas para um serviço FastAPI separado, acessível somente por túnel SSH. O formulário exige confirmação do aviso de privacidade; a API registra data/hora UTC e versão do aviso junto à mensagem. As migrações `0002_contact_consent` e `0003_autoincrement_ids` já foram aplicadas ao Neon `main`; registram a confirmação do aviso e corrigem IDs sem sequence default no schema existente. O formulário do frontend agora prioriza a API quando `VITE_API_BASE_URL` está definida; enquanto vazia, mantém Getform como fallback temporário. Depois de publicar a API, definir essa variável no ambiente de build e incluir a origem HTTPS do frontend em `CORS_ORIGINS`. O backend não deve ser considerado implantado até executar smoke tests externos com HTTPS.
 
-## 3. GitHub Pages — fluxo alternativo legado
+## 3. Vercel — destino anterior do frontend
 
-O workflow `.github/workflows/deploy-github-pages.yml` permanece no repositório e usa:
-- `VITE_BASE_PATH=/LV_Portfolio/`;
-- `VITE_SITE_URL=https://lvc4br.github.io`.
-
-Esse fluxo não é a publicação oficial. A disponibilidade e as permissões do Pages dependem do plano e da configuração do repositório. Verifique Settings → Pages e o status da execução antes de depender dele.
+O Vercel não é o destino atual de publicação do site. Não promover deployments nem alterar o endereço público para Vercel. O backend/API, se houver deployments nesse provedor, deve ser tratado como serviço separado e não como hospedagem do frontend.
 
 ## Variáveis de build
 
-- `VITE_BASE_PATH`: prefixo. `/` para domínio na raiz; `/LV_Portfolio/` no build legado Pages.
+- `VITE_BASE_PATH`: prefixo. `/LV_Portfolio/` para GitHub Pages; `/` somente em hospedagem na raiz, quando explicitamente configurada.
 - `VITE_SITE_URL`: origem sem barra final, usada em canonical, Open Graph, sitemap e robots.
 - `VITE_NEXO_COLLECT_URL` e `VITE_NEXO_SITE_ID`: opcionais; endpoint HTTPS externo do Nexo. Não são segredos, pois variáveis `VITE_` ficam públicas.
 - Não inclua chaves privadas, tokens ou credenciais OCI em variáveis `VITE_`.
@@ -107,7 +100,7 @@ A biblioteca 3D usa IndexedDB local; não existe sincronização automática ent
 - [ ] Abrir diretamente `/work`, `/work/3d`, `/work/code`, um estudo de caso, `/biblioteca-3d`, `/curriculo` e `/privacidade`.
 - [ ] Navegação interna, voltar/avançar e recarregar uma rota funcionam.
 - [ ] Modelos GLB e imagens carregam.
-- [ ] Formulário envia para Getform e a mensagem chega.
+- [ ] Formulário/API: validar separadamente somente após os gates de backend e autorização de teste.
 - [ ] Sitemap, robots.txt e URLs canônicas apontam para o domínio publicado.
 - [ ] Verificar mobile, desktop, impressão do currículo e logs do servidor.
 
