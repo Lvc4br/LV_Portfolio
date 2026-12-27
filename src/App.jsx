@@ -24,7 +24,7 @@ import useProjectCatalog from "./hooks/useProjectCatalog.js";
 import "./styles/journey.css";
 import { ptBRProjectContent } from "./data/ptBRProjectContent.js";
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://lvc4br.github.io";
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function ScrollToTop() {
