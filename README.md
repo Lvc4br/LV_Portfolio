@@ -2,9 +2,9 @@
 
 > Portfólio pessoal que reúne desenvolvimento de software, experiências web e trabalhos de 3D/arte digital.
 
-<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · Vercel · GitHub Actions · Oracle Cloud (planejada)</sub>
+<sub>React 19 · Vite 8 · JavaScript · CSS · Vitest · GitHub Pages · GitHub Actions · Oracle Cloud (planejada)</sub>
 
-**Portfólio público:** https://luca-toniolo.vercel.app  
+**Portfólio público:** https://lvc4br.github.io/LV_Portfolio/  
 **GitHub:** https://github.com/Lvc4br
 
 Este projeto apresenta estudos e projetos selecionados em duas frentes — **Software Development** e **Creative Technology**. As páginas identificam o escopo e o estágio de cada trabalho; galerias e protótipos não representam, por si só, sistemas comerciais completos.
@@ -16,16 +16,15 @@ Este projeto apresenta estudos e projetos selecionados em duas frentes — **Sof
 ## Publicação e desenvolvimento
 
 - **GitHub (público):** código, histórico, issues, pull requests e automações. O repositório está público por decisão do autor.
-- **Vercel (produção):** plataforma pública oficial. [Abrir portfólio](https://luca-toniolo.vercel.app).
+- **GitHub Pages (publicação pública):** endereço oficial atual: [abrir LV Digital Works](https://lvc4br.github.io/LV_Portfolio/). O workflow `Deploy to GitHub Pages` publica a partir da `main`.
+- **Vercel:** não é o destino de publicação do frontend; o fluxo foi bloqueado e não deve ser usado para substituir o GitHub Pages.
 - **Oracle Cloud Infrastructure (futura):** infraestrutura alternativa planejada; ainda não configurada.
 
-O Vercel é o endereço público para currículo, LinkedIn e divulgação. O CI executa verificações no push para `main` e em pull requests. Deploys podem gerar ambientes Preview para validação e Production para publicação, conforme a integração e configuração do projeto.
-
-GitHub Pages permanece como fluxo alternativo legado, não como endereço oficial. A disponibilidade do Pages depende do plano e das configurações; não se deve pressupor que esse fluxo esteja acessível.
+O GitHub Pages é o destino público do frontend. O workflow de publicação executa lint, testes, build com o subpath `/LV_Portfolio/` e deploy do artefato. O Vercel não deve ser usado como destino alternativo de publicação do site.
 
 ## Arquitetura
 
-A aplicação pública segue sendo uma SPA React/Vite, com conteúdo local. A fundação FastAPI está versionada. O deployment do frontend Vercel associado ao commit `ee39d25` está `READY`; a API administrativa residual da Vercel permanece protegida por SSO e não hospeda a interface do dashboard. O estado `READY` comprova build/deploy, não a saúde do runtime nem a integração ponta a ponta com o frontend.
+A aplicação pública é uma SPA React/Vite com conteúdo local, publicada no GitHub Pages. O deploy #346, referente ao commit `90933725a1fe942d34bcefe593fa34132595c917`, concluiu build, validações e publicação em 26/12/2026. Isso comprova a execução bem-sucedida do workflow, mas não substitui QA visual no navegador. A fundação FastAPI está versionada; API, formulário e dashboard continuam sujeitos aos gates de runtime, segurança e validação descritos na documentação de backend.
 
 ```mermaid
 flowchart TD
@@ -126,7 +125,7 @@ O tracker Nexo envia eventos para `POST /api/v1/collect` apenas quando `VITE_NEX
 
 ## Jornada e árvore de processos
 
-A página [Experiência](https://luca-toniolo.vercel.app/experience) mantém o histórico profissional separado de estudos de caso. Ela inclui uma árvore interativa do **Engineering Platform**, organizada em cinco ramificações e 17 marcos agrupados a partir de evidências do Git.
+A página [Experiência](https://lvc4br.github.io/LV_Portfolio/experience) mantém o histórico profissional separado de estudos de caso. Ela inclui uma árvore interativa do **Engineering Platform**, organizada em cinco ramificações e 17 marcos agrupados a partir de evidências do Git.
 
 Cada marco permite consultar os commits correspondentes. A visualização oferece filtro por área e busca textual, funciona em telas menores e respeita a preferência por movimento reduzido. A contagem histórica é apresentada como fotografia da branch `main` em 14/12/2026 — não como quantidade de funcionalidades concluídas. A origem pessoal da ideia permanece sem data presumida até existir evidência documental confiável.
 
@@ -147,11 +146,11 @@ Consulte o status de cada projeto no catálogo. Galerias e wireframes são demon
 | Plataforma | Papel | Estado |
 |---|---|---|
 | **GitHub** | Código-fonte e automações | Público (decisão do autor) |
-| **Vercel** | Site público principal | Produção |
-| **GitHub Pages** | Publicação alternativa/legada | Configuração presente; não oficial |
+| **GitHub Pages** | Site público do portfólio | Publicação ativa; workflow #346 concluído |
+| **Vercel** | Destino anterior do frontend | Bloqueado; não usar para publicar o site |
 | **Oracle Cloud** | Infraestrutura futura (Ubuntu + Nginx) | Planejada, não implantada |
 
-`VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. Hospedagem na raiz usa `/`; o workflow legado do Pages usa `/LV_Portfolio/`.
+`VITE_BASE_PATH` define o prefixo de publicação e `VITE_SITE_URL` define a origem canônica. O GitHub Pages usa `VITE_BASE_PATH=/LV_Portfolio/` e `VITE_SITE_URL=https://lvc4br.github.io`.
 
 **Guia:** [docs/deployment-matrix.md](docs/deployment-matrix.md).
 
@@ -160,9 +159,9 @@ Não coloque credenciais em variáveis `VITE_`, pois elas são incorporadas ao b
 **Autor:** Luca Toniolo — [GitHub](https://github.com/Lvc4br) · [LinkedIn](https://linkedin.com/in/luca-toniolo)
 
 
-## Backend (API temporária na Vercel; runtime não validado)
+## Backend (API e dashboard — validação operacional pendente)
 
-A fundação FastAPI e o entrypoint público estão integrados à `main`. Existe um deployment temporário da API na Vercel em estado `Ready`, mas o runtime ainda não passou por smoke test de saúde e persistência. O frontend mantém o formulário desativado (`VITE_CONTACT_ENABLED=false`). O rate limiting PostgreSQL depende de migrations ainda não aplicadas no banco principal. O dashboard administrativo tem interface privada em `backend/admin-ui`, servida pelo Compose somente em `127.0.0.1:8082` e encaminhada internamente à Admin API. Ainda não foi implantado em host privado; acesso futuro deve ocorrer por túnel SSH, nunca pela Vercel pública. Não use o envio de contato nem a API como operacionais até concluir os gates de runtime, banco, segurança e testes ponta a ponta. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), [integração frontend/API](docs/frontend-public-api-integration.md) e [segurança de backend](backend/app/security_notes.md).
+A fundação FastAPI e o entrypoint público estão integrados à `main`. O frontend publicado no GitHub Pages não implica que a API esteja operacional; o runtime, a persistência e a integração ponta a ponta precisam ser validados separadamente. O frontend mantém o formulário desativado (`VITE_CONTACT_ENABLED=false`). O rate limiting PostgreSQL depende de migrations ainda não aplicadas no banco principal. O dashboard administrativo tem interface privada em `backend/admin-ui`, servida pelo Compose somente em `127.0.0.1:8082` e encaminhada internamente à Admin API. Ainda não foi implantado em host privado; acesso futuro deve ocorrer por túnel SSH, nunca pela Vercel pública. Não use o envio de contato nem a API como operacionais até concluir os gates de runtime, banco, segurança e testes ponta a ponta. Consulte [backend README](backend/README.md), [status do MVP](docs/backend-mvp-status.md), [integração frontend/API](docs/frontend-public-api-integration.md) e [segurança de backend](backend/app/security_notes.md).
 
 ## Estado e documentação de evolução
 
