@@ -6,7 +6,7 @@ const contactLinks = [
   { name:"Behance",handle:"Toniolo_Luca",href:"https://behance.net/Toniolo_Luca",note:"Trabalhos visuais e projetos criativos" },
   { name:"ArtStation",handle:"lvc4br",href:"https://artstation.com/lvc4br",note:"Portfólio de arte digital" },
   { name:"The Rookies",handle:"Lvc4br",href:"https://therookies.co/u/Lvc4br",note:"Comunidade de aprendizado criativo" },
-  { name:"Portfolio",handle:"luca-toniolo.vercel.app",href:"https://luca-toniolo.vercel.app",note:"Outro endereço do portfólio" },
+  { name:"Portfolio",handle:"lvc4br.github.io/LV_Portfolio",href:"https://lvc4br.github.io/LV_Portfolio/",note:"Site público do portfólio" },
 ];
 export default function ContactPage() {
   return <div className="editorial-page">
