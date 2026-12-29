@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { ptBRProjectContent } from "../src/data/ptBRProjectContent.js";
 
-const siteUrl = (process.env.VITE_SITE_URL || "https://luca-toniolo.vercel.app").replace(/\/+$/, "");
+const siteUrl = (process.env.VITE_SITE_URL || "https://lvc4br.github.io").replace(/\/+$/, "");
 const basePath = (process.env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "");
 const publicBasePath = basePath ? "/" + basePath : "";
 const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
