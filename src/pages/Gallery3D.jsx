@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
-import cubeModelUrl from "../assets/cubo.glb?url";
+import cubeModelUrl from "../../assets/cubo.glb?url";
 
 const specialtyLabels = {
   "product-visualization": "Visualização de produto",
