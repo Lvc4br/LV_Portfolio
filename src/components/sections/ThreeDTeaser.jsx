@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import cubeModelUrl from "../../../assets/cubo.glb?url";
 import ThreeJSViewer from "./ThreeJSViewer.jsx";
 
 const items = [["Modelagem", "modelagem"], ["Materiais", "materiais"], ["Iluminação", "iluminacao"], ["Ambientes", "ambientes"], ["Procedural 3D", "procedural"], ["Visualização", "visualizacao"]];
@@ -26,7 +25,7 @@ export default function ThreeD() {
           </div>
         </div>
         <div className="three-d__viewer">
-          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact autoStart />
+          <ThreeJSViewer modelTitle="Cubo de teste" compact />
         </div>
       </div>
     </section>
