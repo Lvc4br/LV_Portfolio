@@ -21,6 +21,6 @@ describe("ProjectGrid covers", () => {
     );
 
     const cover = screen.getByRole("img", { name: "Capa padrão de Projeto sem imagem" });
-    expect(cover.getAttribute("src")).toContain("project-cover-default");
+    expect(cover.getAttribute("src")).toMatch(/^data:image\/svg\+xml;base64,/);
   });
 });
