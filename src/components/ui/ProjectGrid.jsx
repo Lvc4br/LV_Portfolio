@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
+import defaultProjectCover from "../../assets/project-cover-default.svg";
 
 const portfolioTierLabels = { flagship: "Projeto principal", tool: "Ferramenta", study: "Estudo" };
 
@@ -21,18 +22,14 @@ export default function ProjectGrid({ projects }) {
           to={`/work/${project.area}/${project.id}`}
         >
           <div className={`project-card__visual ${project.visual}`}>
-            {(project.apiImage || project.image) ? (
-              <img
-                src={project.apiImage || project.image}
-                alt={project.apiImage ? (project.imageAlt || `Imagem publicada do projeto ${project.apiTitle || project.title}`) : (ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Prévia de ${project.title}`)}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div className={`project-card__placeholder project-card__placeholder--${project.id}`} aria-hidden="true">
-                {ptBRProjectContent[project.id]?.visualLabel || project.visualLabel}
-              </div>
-            )}
+            <img
+              src={project.apiImage || project.image || defaultProjectCover}
+              alt={project.apiImage
+                ? (project.imageAlt || `Imagem publicada do projeto ${project.apiTitle || project.title}`)
+                : (ptBRProjectContent[project.id]?.imageAlt || project.imageAlt || `Capa padrão de ${project.title}`)}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="project-card__body">
             <div>
