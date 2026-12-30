@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import ProjectGrid from "../components/ui/ProjectGrid.jsx";
 import ThreeJSViewer from "../components/sections/ThreeJSViewer.jsx";
-import cubeModelUrl from "../../assets/cubo.glb?url";
 
 const specialtyLabels = {
   "product-visualization": "Visualização de produto",
@@ -97,7 +96,7 @@ export default function Gallery3D() {
               <p className="section-copy">Modelo de teste para validar carregamento, geometria, iluminação e navegação em tempo real.</p>
             </div>
           </div>
-          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact autoStart />
+          <ThreeJSViewer modelTitle="Cubo de teste" compact />
         </div>
       </section>
 
