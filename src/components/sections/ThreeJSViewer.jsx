@@ -6,7 +6,7 @@ export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D
   const keyboardHelpId = useId();
   const onReadyRef = useRef(onReady);
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
-  const [active, setActive] = useState(false), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
+  const [active, setActive] = useState(compact), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [inspection, setInspection] = useState(null);
