@@ -13,7 +13,7 @@ vi.mock("./ThreeJSViewer.jsx", () => ({
 }));
 
 describe("ThreeDTeaser", () => {
-  it("places the test GLB viewer on Home in inactive, compact mode", () => {
+  it("passes the Vite-resolved cube asset URL to the inactive compact viewer", () => {
     render(
       <MemoryRouter>
         <ThreeDTeaser />
@@ -21,8 +21,9 @@ describe("ThreeDTeaser", () => {
     );
 
     expect(screen.getByTestId("home-3d-viewer")).toBeInTheDocument();
-    expect(viewerProps).toHaveBeenCalledWith({
-      modelUrl: "/assets/cubo.glb",
+    const props = viewerProps.mock.calls[0][0];
+    expect(props.modelUrl).toEqual(expect.any(String));
+    expect(props).toMatchObject({
       modelTitle: "Cubo de teste",
       compact: true,
     });

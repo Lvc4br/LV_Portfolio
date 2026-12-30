@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">LV Digital Works — capa padrão de projeto</title>
+  <desc id="desc">Composição abstrata em grafite e branco lunar com geometria técnica e luz suave.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090b0e"/><stop offset=".58" stop-color="#20252b"/><stop offset="1" stop-color="#090b0e"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#dfe6ed" stop-opacity=".2"/><stop offset="1" stop-color="#dfe6ed" stop-opacity="0"/></radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6f8" stop-opacity=".8"/><stop offset="1" stop-color="#89939e" stop-opacity=".08"/></linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#dce2e8" stroke-opacity=".07" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <rect width="1200" height="750" fill="url(#grid)"/>
+  <ellipse cx="790" cy="360" rx="430" ry="340" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#line)" stroke-width="2">
+    <path d="M660 160 930 315 930 625 660 470Z"/>
+    <path d="M660 160 385 315 385 625 660 470Z" opacity=".5"/>
+    <path d="M385 315 660 470 930 315"/>
+    <path d="M660 160V470"/>
+    <path d="m520 238 270 155M520 548l270-155" opacity=".45"/>
+    <circle cx="660" cy="393" r="190" stroke-dasharray="3 12" opacity=".55"/>
+    <circle cx="660" cy="393" r="245" stroke-dasharray="1 16" opacity=".3"/>
+  </g>
+  <g fill="#eef2f5" opacity=".85"><circle cx="660" cy="393" r="5"/><circle cx="385" cy="315" r="4"/><circle cx="930" cy="315" r="4"/></g>
+  <path d="M72 650H1128" stroke="#e6ebef" stroke-opacity=".2"/>
+  <text x="72" y="696" fill="#eef2f5" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">LV DIGITAL WORKS</text>
+  <text x="1128" y="696" fill="#aeb8c2" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" text-anchor="end">PROJECT PREVIEW</text>
+</svg>
