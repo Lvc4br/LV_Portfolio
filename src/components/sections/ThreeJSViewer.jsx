@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createThreeScene } from "./threeViewerEngine.js";
 
-export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D", compact = false, onReady }) {
+export default function ThreeJSViewer({ modelUrl = null, modelTitle = "Modelo 3D", compact = false, autoStart = false, onReady }) {
   const stage = useRef(null), layout = useRef(null), engine = useRef(null);
   const keyboardHelpId = useId();
   const onReadyRef = useRef(onReady);
   useEffect(() => { onReadyRef.current = onReady; }, [onReady]);
-  const [active, setActive] = useState(compact), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
+  const [active, setActive] = useState(autoStart), [retry, setRetry] = useState(0), [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("Carregando modelo interativo…");
   const [stats, setStats] = useState({ meshes: 0, vertices: 0, triangles: 0, materials: 0, dimensions: "—" });
   const [inspection, setInspection] = useState(null);
