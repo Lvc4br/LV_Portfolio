@@ -1,15 +1,20 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { projects } from "../data/projects.js";
 import Gallery3D from "./Gallery3D.jsx";
+
+vi.mock("../components/sections/ThreeJSViewer.jsx", () => ({
+  default: ({ modelTitle }) => <div data-testid="3d-test-model">{modelTitle}</div>,
+}));
 
 describe("3D specialty discovery", () => {
   it("shows only 3D projects and derives its specialty options from published metadata", () => {
     render(<MemoryRouter><Gallery3D /></MemoryRouter>);
 
     const threeDProjects = projects.filter((project) => project.area === "3d");
+    expect(screen.getByTestId("3d-test-model")).toHaveTextContent("Cubo de teste");
     const gallery = screen.getByRole("region", { name: /projetos por especialidade/i });
     const group = within(gallery).getByRole("group", { name: /filtrar projetos 3d por especialidade/i });
 
