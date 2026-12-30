@@ -26,7 +26,7 @@ export default function ThreeD() {
           </div>
         </div>
         <div className="three-d__viewer">
-          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact />
+          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact autoStart />
         </div>
       </div>
     </section>
