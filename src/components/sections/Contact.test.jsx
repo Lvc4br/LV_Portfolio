@@ -66,24 +66,26 @@ describe("Contact form", () => {
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
   });
 
-  it("allows an empty message and enforces only the 280-character maximum", async () => {
+  it("requires a non-empty message, accepts short greetings and enforces 280 characters", async () => {
     vi.stubEnv("VITE_CONTACT_ENABLED", "true");
     fetch.mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) });
     render(<Contact />);
 
     const message = screen.getByLabelText("Mensagem");
-    expect(message).not.toBeRequired();
+    expect(message).toBeRequired();
+    expect(message).toHaveAttribute("minLength", "1");
     expect(message).toHaveAttribute("maxLength", "280");
 
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Visitante" } });
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "visitante@example.com" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
-    fireEvent.click(screen.getByRole("button", { name: /enviar mensagem/i }));
 
-    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    const [, options] = fetch.mock.calls[0];
-    expect(JSON.parse(options.body).message).toBe("");
-    expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
+    for (const greeting of ["Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"]) {
+      fireEvent.change(message, { target: { value: greeting } });
+      fireEvent.click(screen.getByRole("button", { name: /enviar mensagem/i }));
+      await waitFor(() => expect(fetch).toHaveBeenCalled());
+      fetch.mockClear();
+    }
   });
 
   it("does not send personal data to a third-party provider when the API is not configured", () => {
