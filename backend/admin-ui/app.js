@@ -333,9 +333,10 @@ async function loadOverview() {
   $("#metric-new").textContent = summary?.new ?? "—";
   $("#metric-projects").textContent = projects?.length ?? "—";
   $("#metric-models").textContent = models?.length ?? "—";
-  $("#metric-moderation-pending").textContent = summary?.moderation_pending ?? "—";
+
   const serviceRows = [
     ["Caixa de entrada", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
+    ["Moderação", summaryResult, summary ? `${summary.moderation_pending ?? 0} pendente(s), `${summary.moderation_priority ?? 0} prioritária(s)` : ""],
     ["Catálogo", projectsResult, projects ? `${projects.length} projetos` : ""],
     ["Modelos 3D", modelsResult, models ? `${models.length} registros` : ""]
   ];
