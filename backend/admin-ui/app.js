@@ -336,7 +336,7 @@ async function loadOverview() {
 
   const serviceRows = [
     ["Caixa de entrada", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
-    ["Moderação", summaryResult, summary ? `${summary.moderation_pending ?? 0} pendente(s), `${summary.moderation_priority ?? 0} prioritária(s)` : ""],
+    ["Moderação", summaryResult, summary ? `${summary.moderation_pending ?? 0} pendente(s), ${summary.moderation_priority ?? 0} prioritária(s)` : ""],
     ["Catálogo", projectsResult, projects ? `${projects.length} projetos` : ""],
     ["Modelos 3D", modelsResult, models ? `${models.length} registros` : ""]
   ];
