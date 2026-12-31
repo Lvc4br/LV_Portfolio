@@ -308,6 +308,58 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
     assert accepted.status_code == 200, accepted.text
 
 
+def test_contact_persists_moderation_scores_and_admin_can_review(monkeypatch):
+    from app.models import ContactMessage, AdminAuditEvent
+
+    result = {
+        "status": "review",
+        "scores": {"overall": 0.55, "profanity": 0.55, "threat": 0.0, "profanity_matches": 1, "languages_checked": 75},
+        "categories": ["profanity"],
+        "reasons": ["Léxico multilíngue identificou 1 termo(s) potencialmente ofensivo(s)."],
+    }
+    monkeypatch.setattr(public_main, "moderate_message", lambda message: result)
+    payload = {
+        "name": "Visitante moderação",
+        "email": f"moderation-{uuid.uuid4().hex[:8]}@example.com",
+        "subject": "Teste",
+        "message": "Mensagem de teste",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    created = client.post("/api/v1/contact", json=payload)
+    assert created.status_code == 200, created.text
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(email=payload["email"]).one()
+        message_id = item.id
+        assert item.moderation_status == "review"
+        assert item.moderation_scores["overall"] == 0.55
+        assert item.moderation_categories == ["profanity"]
+        assert item.moderation_decision == "pending"
+
+    headers = admin_headers()
+    listed = admin_client.get("/api/v1/admin/messages?moderation_status=review", headers=headers)
+    assert listed.status_code == 200, listed.text
+    assert any(item["id"] == message_id for item in listed.json())
+
+    reviewed = admin_client.patch(
+        f"/api/v1/admin/messages/{message_id}/moderation",
+        headers=headers,
+        json={"decision": "legitimate"},
+    )
+    assert reviewed.status_code == 200, reviewed.text
+    assert reviewed.json()["decision"] == "legitimate"
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(id=message_id).one()
+        assert item.moderation_decision == "legitimate"
+        assert item.moderation_reviewed_at is not None
+        assert item.moderation_reviewed_by == "portfolio-admin"
+        event = db.query(AdminAuditEvent).filter_by(
+            event_type="contact.moderation.legitimate", entity_id=message_id
+        ).one()
+        assert event.entity_type == "contact_message"
+
+
 def test_contact_honeypot_returns_received():
     response = client.post(
         "/api/v1/contact",

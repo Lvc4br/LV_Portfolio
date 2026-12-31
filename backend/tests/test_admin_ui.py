@@ -147,6 +147,19 @@ def test_admin_ui_config_route_returns_runtime_vercel_guard():
     assert result.returncode == 0, result.stderr
 
 
+def test_admin_ui_exposes_hybrid_contact_moderation_controls():
+    html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
+    script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
+    assert 'id="message-moderation"' in html
+    assert "Análise automática é indicativa" in html
+    assert "data-moderation-decision" in script
+    assert "moderation_status" in script
+    assert "moderation_scores" in script
+    assert "Confirmar abuso" in script
+    assert "Marcar legítima" in script
+    assert "moderation_pending" in script
+
+
 def test_admin_ui_exposes_passkey_login_and_device_management_without_biometrics_storage():
     html = (ADMIN_UI / "index.html").read_text(encoding="utf-8")
     script = (ADMIN_UI / "app.js").read_text(encoding="utf-8")
