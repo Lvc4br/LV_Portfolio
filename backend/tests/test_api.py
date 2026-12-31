@@ -283,6 +283,9 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
 
 
 def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
+    from app.schemas import ContactIn
+    from pydantic import ValidationError
+
     payload = {
         "name": "Visitante",
         "email": "visitante@example.com",
@@ -293,17 +296,16 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
         "privacy_notice_version": "2026-11-28",
     }
     for greeting in ("Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"):
-        response = client.post("/api/v1/contact", json={**payload, "message": greeting})
-        assert response.status_code == 200, response.text
+        assert ContactIn.model_validate({**payload, "message": greeting}).message == greeting
 
-    whitespace = client.post("/api/v1/contact", json={**payload, "message": "   \\n\\t"})
-    assert whitespace.status_code == 422
+    with pytest.raises(ValidationError):
+        ContactIn.model_validate({**payload, "message": "   \\n\\t"})
+    assert len(ContactIn.model_validate({**payload, "message": "x" * 280}).message) == 280
+    with pytest.raises(ValidationError):
+        ContactIn.model_validate({**payload, "message": "x" * 281})
 
-    too_long = client.post("/api/v1/contact", json={**payload, "message": "x" * 281})
-    assert too_long.status_code == 422
-
-    exactly_280 = client.post("/api/v1/contact", json={**payload, "message": "x" * 280})
-    assert exactly_280.status_code == 200
+    accepted = client.post("/api/v1/contact", json=payload)
+    assert accepted.status_code == 200, accepted.text
 
 
 def test_contact_honeypot_returns_received():
