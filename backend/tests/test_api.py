@@ -282,6 +282,27 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
     assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
 
 
+def test_contact_message_is_optional_and_limited_to_280_characters():
+    payload = {
+        "name": "Visitante",
+        "email": "visitante@example.com",
+        "subject": "Contato",
+        "message": "",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    empty = client.post("/api/v1/contact", json=payload)
+    assert empty.status_code == 200, empty.text
+    assert empty.json()["status"] == "received"
+
+    short = client.post("/api/v1/contact", json={**payload, "message": "Oi"})
+    assert short.status_code == 200, short.text
+
+    too_long = client.post("/api/v1/contact", json={**payload, "message": "x" * 281})
+    assert too_long.status_code == 422
+
+
 def test_contact_honeypot_returns_received():
     response = client.post(
         "/api/v1/contact",
