@@ -16,6 +16,11 @@ export default function Contact() {
     event.preventDefault();
     if (sending || !contactEnabled) return;
     const form = event.currentTarget;
+    const normalizedMessage = String(new FormData(form).get("message") || "").trim();
+    if (!normalizedMessage) {
+      setError("Escreva ao menos um caractere na mensagem.");
+      return;
+    }
 
     setSending(true);
     setSent(false);
@@ -80,11 +85,11 @@ export default function Contact() {
             Mensagem
             <textarea
               required
+              minLength={1}
               name="message"
               aria-label="Mensagem"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              minLength={10}
               maxLength={MAX_CHARS}
               rows={3}
               aria-describedby="contact-message-count"

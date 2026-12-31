@@ -282,6 +282,32 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
     assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
 
 
+def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
+    from app.schemas import ContactIn
+    from pydantic import ValidationError
+
+    payload = {
+        "name": "Visitante",
+        "email": "visitante@example.com",
+        "subject": "Contato",
+        "message": "Oi",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    for greeting in ("Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"):
+        assert ContactIn.model_validate({**payload, "message": greeting}).message == greeting
+
+    with pytest.raises(ValidationError):
+        ContactIn.model_validate({**payload, "message": "   " + chr(10) + chr(9)})
+    assert len(ContactIn.model_validate({**payload, "message": "x" * 280}).message) == 280
+    with pytest.raises(ValidationError):
+        ContactIn.model_validate({**payload, "message": "x" * 281})
+
+    accepted = client.post("/api/v1/contact", json=payload)
+    assert accepted.status_code == 200, accepted.text
+
+
 def test_contact_honeypot_returns_received():
     response = client.post(
         "/api/v1/contact",

@@ -70,6 +70,23 @@ describe("public contact API client", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("accepts short greetings and enforces the 280-character contact limit", async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: "received" }),
+    });
+    vi.stubGlobal("fetch", request);
+    await expect(submitContactMessage({ ...validContact, message: "Oi" }, "https://api.example.com"))
+      .resolves.toEqual({ status: "received" });
+    await expect(submitContactMessage({ ...validContact, message: "嗨" }, "https://api.example.com"))
+      .resolves.toEqual({ status: "received" });
+    await expect(submitContactMessage({ ...validContact, message: " " }, "https://api.example.com"))
+      .rejects.toThrow(/contrato de contato/i);
+    await expect(submitContactMessage({ ...validContact, message: "x".repeat(281) }, "https://api.example.com"))
+      .rejects.toThrow(/contrato de contato/i);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects HTTP failures and unexpected acknowledgement payloads", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503 }));
     await expect(submitContactMessage(validContact, "https://api.example.com")).rejects.toThrow(/HTTP 503/);
