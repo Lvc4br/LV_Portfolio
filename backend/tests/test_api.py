@@ -282,25 +282,28 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
     assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
 
 
-def test_contact_message_is_optional_and_limited_to_280_characters():
+def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
     payload = {
         "name": "Visitante",
         "email": "visitante@example.com",
         "subject": "Contato",
-        "message": "",
+        "message": "Oi",
         "honeypot": "",
         "privacy_consent": True,
         "privacy_notice_version": "2026-11-28",
     }
-    empty = client.post("/api/v1/contact", json=payload)
-    assert empty.status_code == 200, empty.text
-    assert empty.json()["status"] == "received"
+    for greeting in ("Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"):
+        response = client.post("/api/v1/contact", json={**payload, "message": greeting})
+        assert response.status_code == 200, response.text
 
-    short = client.post("/api/v1/contact", json={**payload, "message": "Oi"})
-    assert short.status_code == 200, short.text
+    whitespace = client.post("/api/v1/contact", json={**payload, "message": "   \\n\\t"})
+    assert whitespace.status_code == 422
 
     too_long = client.post("/api/v1/contact", json={**payload, "message": "x" * 281})
     assert too_long.status_code == 422
+
+    exactly_280 = client.post("/api/v1/contact", json={**payload, "message": "x" * 280})
+    assert exactly_280.status_code == 200
 
 
 def test_contact_honeypot_returns_received():
