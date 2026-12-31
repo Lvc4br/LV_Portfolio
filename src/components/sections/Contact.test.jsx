@@ -66,6 +66,26 @@ describe("Contact form", () => {
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
   });
 
+  it("allows an empty message and enforces only the 280-character maximum", async () => {
+    vi.stubEnv("VITE_CONTACT_ENABLED", "true");
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ status: "received" }) });
+    render(<Contact />);
+
+    const message = screen.getByLabelText("Mensagem");
+    expect(message).not.toBeRequired();
+    expect(message).toHaveAttribute("maxLength", "280");
+
+    fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Visitante" } });
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "visitante@example.com" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /estou ciente/i }));
+    fireEvent.click(screen.getByRole("button", { name: /enviar mensagem/i }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    const [, options] = fetch.mock.calls[0];
+    expect(JSON.parse(options.body).message).toBe("");
+    expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
+  });
+
   it("does not send personal data to a third-party provider when the API is not configured", () => {
     vi.stubEnv("VITE_API_BASE_URL", "");
     render(<Contact />);
