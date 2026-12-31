@@ -174,7 +174,7 @@ export const ptBRProjectContent = {
     visualLabel: "TCC · Dois repositórios · Desenvolvimento independente",
     caseStudy: [
       { title: "Organização do trabalho", description: "O TCC está organizado em dois repositórios separados na organização Lab-Tecnico-Etec: Portal-CPS-Web e NSA. Eles não são subpastas nem um único sistema já integrado." },
-      { title: "CPS — Portal Etec Web", description: "O repositório Portal-CPS-Web contém a preparação do MVP de uma experiência web pública para apresentar projetos, portfólios e iniciativas relacionadas ao ecossistema de ensino técnico. O README ressalta que não é um produto oficial do Centro Paula Souza e que integrações institucionais dependem de autorização." },
+      { title: "Portal Etec Web", description: "O repositório Portal-CPS-Web contém a preparação do MVP de uma experiência web pública para apresentar projetos, portfólios e iniciativas relacionadas ao ecossistema de ensino técnico. O README ressalta que não é um produto oficial do Centro Paula Souza e que integrações institucionais dependem de autorização." },
       { title: "NSA — Em breve", description: "O repositório NSA reúne a concepção e os requisitos iniciais. O desenvolvimento funcional será planejado para uma etapa futura; não há produto implementado ou integração oficial confirmada." },
       { title: "Integração futura", description: "Os dois projetos poderão compor o trabalho final do TCC, mas permanecem repositórios e iniciativas independentes durante o desenvolvimento. Não apresentar integração, migração de dados ou autorização institucional como concluídas." },
     ]
