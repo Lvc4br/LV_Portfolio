@@ -36,7 +36,7 @@ describe("portfolio journey pages", () => {
     render(<MemoryRouter><TCC /></MemoryRouter>);
     expect(screen.getByText(/tema proposto.*aprovação acadêmica pendente/i)).toBeInTheDocument();
     expect(screen.getByText(/A equipe propôs um TCC organizado em dois projetos independentes/i)).toBeInTheDocument();
-    expect(screen.getByText(/Portal CPS Web, cujo repositório já existe e está em desenvolvimento/i)).toBeInTheDocument();
+    expect(screen.getByText(/Portal Etec Web, cujo repositório já existe e está em desenvolvimento/i)).toBeInTheDocument();
     expect(screen.getByText(/NSA — Em breve/i)).toBeInTheDocument();
     expect(screen.getByText(/não há implementação funcional a apresentar/i)).toBeInTheDocument();
     expect(screen.queryByText(/plataforma para gestão e acompanhamento escolar/i)).not.toBeInTheDocument();

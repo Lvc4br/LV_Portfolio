@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { sortProjects } from "../data/projects.js";
 import useProjectCatalog from "../hooks/useProjectCatalog.js";
 import { ptBRProjectContent } from "../data/ptBRProjectContent.js";
+import defaultProjectCover from "../assets/project-cover-default.svg";
 
 const categories = [
   { id: "all", label: "Todos os projetos" },
@@ -46,18 +47,14 @@ function getCategory(project) {
 function ProjectRow({ project, index }) {
   const title = project.apiTitle || ptBRProjectContent[project.id]?.title || project.title;
   const description = project.apiDescription || ptBRProjectContent[project.id]?.description || project.description;
-  const image = project.apiImage || project.image;
+  const image = project.apiImage || project.image || defaultProjectCover;
   const area = project.area === "3d" ? "3d" : "code";
   const destination = `/work/${area}/${project.id}`;
 
   return (
     <article className={`work-list-item work-list-layout-${index % 3}`}>
       <Link to={destination} className="work-list-visual" aria-label={`Abrir ${title}`}>
-        {image ? (
-          <img src={image} alt={project.imageAlt || title} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-        ) : (
-          <div className="work-list-placeholder">{project.visualLabel || "Estudo visual"}</div>
-        )}
+        <img src={image} alt={project.imageAlt || title} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
         <span className="work-list-index">{project.number || String(index + 1).padStart(2, "0")}</span>
       </Link>
       <div className="work-list-copy">

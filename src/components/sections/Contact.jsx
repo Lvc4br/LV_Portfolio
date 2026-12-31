@@ -7,7 +7,6 @@ const BASE_PATH = import.meta.env.BASE_URL;
 export default function Contact() {
   const apiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
   const contactEnabled = apiConfigured && import.meta.env.VITE_CONTACT_ENABLED === "true";
-  const apiDeploymentLabel = apiConfigured ? (import.meta.env.VITE_API_DEPLOYMENT_LABEL?.trim() || "API PRÓPRIA · NEON POSTGRESQL") : "";
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
@@ -65,11 +64,6 @@ export default function Contact() {
 
         <div className="contact__links"><a href="https://www.linkedin.com/in/luca-toniolo/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Lvc4br" target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${BASE_PATH}curriculo`}>Visualizar currículo ↗</a></div>
 
-        {apiDeploymentLabel && (
-          <p className="contact__deployment-status" role="note">
-            <span aria-hidden="true" /> {apiDeploymentLabel}
-          </p>
-        )}
 
         <form className="contact__form" onSubmit={handleSubmit}>
           <label>
