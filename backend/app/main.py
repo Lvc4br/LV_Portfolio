@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import logging
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -8,6 +9,9 @@ from .core import settings
 from .db import get_db
 from . import models, schemas
 from .rate_limit import rate_limit
+from .moderation import moderate_message, moderation_unavailable
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="LV Portfolio Public API", version="1.0.0", description="API pública da vitrine do portfólio.")
 origins = [x.strip() for x in settings.cors_origins.split(",") if x.strip()]
@@ -112,6 +116,12 @@ def submit_contact(
 ):
     if payload.honeypot:
         return {"status": "received"}
+    try:
+        moderation = moderate_message(payload.message)
+    except Exception:
+        # Keep contact submission available; the private inbox shows not_analyzed.
+        logger.exception("Contact moderation analysis unavailable")
+        moderation = moderation_unavailable()
     message = models.ContactMessage(
         name=payload.name,
         email=payload.email,
@@ -119,6 +129,10 @@ def submit_contact(
         message=payload.message,
         privacy_consent_at=datetime.now(timezone.utc),
         privacy_notice_version=payload.privacy_notice_version,
+        moderation_status=moderation["status"],
+        moderation_scores=moderation["scores"],
+        moderation_categories=moderation["categories"],
+        moderation_reasons=moderation["reasons"],
     )
     db.add(message)
     db.commit()

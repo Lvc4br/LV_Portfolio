@@ -195,7 +195,19 @@ class ContactOut(BaseModel):
     created_at: datetime
     privacy_consent_at: datetime | None
     privacy_notice_version: str | None
+    moderation_status: str
+    moderation_scores: dict[str, Any]
+    moderation_categories: list[str]
+    moderation_reasons: list[str]
+    moderation_decision: str
+    moderation_reviewed_at: datetime | None
+    moderation_reviewed_by: str | None
     model_config = ConfigDict(from_attributes=True)
+
+
+class ContactModerationDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["pending", "legitimate", "abusive"]
 
 
 class AdminAuditEventOut(BaseModel):
