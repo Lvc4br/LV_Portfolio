@@ -97,7 +97,7 @@ export default function Gallery3D() {
               <p className="section-copy">Modelo de teste para validar carregamento, geometria, iluminação e navegação em tempo real.</p>
             </div>
           </div>
-          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact autoStart />
+          <ThreeJSViewer modelUrl={cubeModelUrl} modelTitle="Cubo de teste" compact />
         </div>
       </section>
 
