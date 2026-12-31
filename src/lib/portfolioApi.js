@@ -278,7 +278,7 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
   if (!payload || typeof payload !== "object" ||
       typeof payload.name !== "string" || !payload.name.trim() ||
       typeof payload.email !== "string" || !payload.email.trim() ||
-      typeof payload.message !== "string" || payload.message.trim().length < 10 ||
+      typeof payload.message !== "string" || payload.message.trim().length < 1 || payload.message.trim().length > 280 ||
       payload.privacy_consent !== true ||
       payload.privacy_notice_version !== "2026-11-28") {
     throw new Error("Os dados do formulário não atendem ao contrato de contato.");
