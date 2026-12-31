@@ -90,6 +90,7 @@
           <article class="metric-card"><span>Novas mensagens</span><strong id="metric-new">—</strong><small>Aguardando leitura</small></article>
           <article class="metric-card"><span>Projetos cadastrados</span><strong id="metric-projects">—</strong><small>Catálogo editorial</small></article>
           <article class="metric-card"><span>Modelos 3D</span><strong id="metric-models">—</strong><small>Ativos e versões</small></article>
+          <article class="metric-card"><span>Moderação pendente</span><strong id="metric-moderation-pending">—</strong><small>Aguardando revisão humana</small></article>
         </div>
         <div class="panel-grid">
           <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SISTEMA</p><h2>Estado dos serviços</h2></div></div><div id="service-state" class="service-list"><p class="muted">Consultando APIs privadas…</p></div></article>
@@ -98,7 +99,8 @@
       </section>
 
       <section id="view-messages" class="view" hidden>
-        <div class="section-toolbar"><div><p class="eyebrow">CAIXA DE ENTRADA</p><h2>Mensagens recebidas</h2></div><div class="toolbar-controls"><input id="message-search" placeholder="Buscar nome, e-mail ou assunto" aria-label="Buscar mensagens"><select id="message-status" aria-label="Filtrar status"><option value="">Todos os status</option><option value="new">Novas</option><option value="read">Lidas</option><option value="replied">Respondidas</option><option value="archived">Arquivadas</option></select><button id="refresh-messages" class="button button-secondary" type="button">Atualizar</button></div></div>
+        <div class="section-toolbar"><div><p class="eyebrow">CAIXA DE ENTRADA</p><h2>Mensagens recebidas</h2></div><div class="toolbar-controls"><input id="message-search" placeholder="Buscar nome, e-mail ou assunto" aria-label="Buscar mensagens"><select id="message-status" aria-label="Filtrar status"><option value="">Todos os status</option><option value="new">Novas</option><option value="read">Lidas</option><option value="replied">Respondidas</option><option value="archived">Arquivadas</option></select><select id="message-moderation" aria-label="Filtrar moderação"><option value="">Todas as classificações</option><option value="clear">Sem sinais</option><option value="review">Revisar</option><option value="priority">Prioridade</option><option value="not_analyzed">Não analisadas</option></select><button id="refresh-messages" class="button button-secondary" type="button">Atualizar</button></div></div>
+        <p class="moderation-note">Análise automática é indicativa: mensagens não são bloqueadas. Revise o contexto antes de marcar uma decisão.</p>
         <div id="messages-list" class="stack-list"><p class="muted">Carregando mensagens…</p></div>
       </section>
 
