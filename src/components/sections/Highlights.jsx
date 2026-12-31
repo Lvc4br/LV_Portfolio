@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { projects } from "../../data/projects.js";
 import { ptBRProjectContent } from "../../data/ptBRProjectContent.js";
+import defaultProjectCover from "../../assets/project-cover-default.svg";
 
 const featured = projects.find((project) => project.id === "tcc-etec");
 const selectedIds = ["planetary-scene", "engineering-platform", "laser-study", "atem-mini-pro"];
@@ -19,7 +20,7 @@ function ProjectCard({ project, index }) {
   return (
     <article className={`editorial-project editorial-project-${index + 1}`}>
       <Link to={`/work/${project.area}/${project.id}`} className="editorial-project__visual" aria-label={`Abrir projeto ${title}`}>
-        {project.image ? <img src={project.image} alt={project.imageAlt || title} loading="lazy" decoding="async" /> : <span>{project.visualLabel || "Visual study"}</span>}
+        <img src={project.image || defaultProjectCover} alt={project.image ? (project.imageAlt || title) : `Capa padrão de ${title}`} loading="lazy" decoding="async" />
         <span className="editorial-project__index">{project.number || String(index + 1).padStart(2, "0")}</span>
       </Link>
       <div className="editorial-project__copy">
@@ -44,7 +45,7 @@ export default function Highlights() {
             </div>
             <Link to={`/work/${featured.area}/${featured.id}`} className="featured-case__link">
               <div className="featured-case__image">
-                {featured.image ? <img src={featured.image} alt={featured.imageAlt || featured.title} loading="lazy" /> : <div className="featured-case__placeholder">PORTAL CPS / NSA — EM BREVE</div>}
+                <img src={featured.image || defaultProjectCover} alt={featured.image ? (featured.imageAlt || featured.title) : "Capa padrão do projeto de TCC"} loading="lazy" decoding="async" />
                 <span>TCC / 01</span>
               </div>
               <div className="featured-case__copy">
@@ -52,7 +53,7 @@ export default function Highlights() {
                 <div><p>{ptBRProjectContent[featured.id]?.description || featured.description}</p><span className="featured-case__cta">Ver TCC <b aria-hidden="true">↗</b></span></div>
               </div>
             </Link>
-            <div className="featured-case__disclosure"><strong>Escopo e situação acadêmica.</strong><p>Proposta de TCC organizada em dois projetos independentes: Portal CPS Web, em desenvolvimento, e NSA — Em breve, cuja concepção está prevista para uma etapa futura. A integração entre eles ainda não existe e o tema depende de validação formal pela ETEC.</p></div>
+            <div className="featured-case__disclosure"><strong>Escopo e situação acadêmica.</strong><p>Proposta de TCC organizada em dois projetos independentes: Portal Etec Web, em desenvolvimento, e NSA — Em breve, cuja concepção está prevista para uma etapa futura. A integração entre eles ainda não existe e o tema depende de validação formal pela ETEC.</p></div>
           </div>
         </section>
       )}
