@@ -85,12 +85,10 @@ export default function Contact() {
           <label>
             Mensagem
             <textarea
-              required
               name="message"
               aria-label="Mensagem"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              minLength={10}
               maxLength={MAX_CHARS}
               rows={3}
               aria-describedby="contact-message-count"
