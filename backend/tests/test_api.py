@@ -299,7 +299,7 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
         assert ContactIn.model_validate({**payload, "message": greeting}).message == greeting
 
     with pytest.raises(ValidationError):
-        ContactIn.model_validate({**payload, "message": "   \\n\\t"})
+        ContactIn.model_validate({**payload, "message": "   " + chr(10) + chr(9)})
     assert len(ContactIn.model_validate({**payload, "message": "x" * 280}).message) == 280
     with pytest.raises(ValidationError):
         ContactIn.model_validate({**payload, "message": "x" * 281})
