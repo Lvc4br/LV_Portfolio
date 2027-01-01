@@ -276,7 +276,7 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
         "message": "Mensagem de contato válida.",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     assert client.post("/api/v1/contact", json={**payload, "privacy_consent": False}).status_code == 422
     assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
@@ -293,7 +293,7 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
         "message": "Oi",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     for greeting in ("Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"):
         assert ContactIn.model_validate({**payload, "message": greeting}).message == greeting
@@ -325,7 +325,7 @@ def test_contact_persists_moderation_scores_and_admin_can_review(monkeypatch):
         "message": "Mensagem de teste",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     created = client.post("/api/v1/contact", json=payload)
     assert created.status_code == 200, created.text
@@ -370,7 +370,7 @@ def test_contact_honeypot_returns_received():
             "message": "spam message long enough",
             "honeypot": "filled",
             "privacy_consent": True,
-            "privacy_notice_version": "2026-11-28",
+            "privacy_notice_version": "2027-01-01",
         },
     )
     assert response.status_code == 200
@@ -411,7 +411,7 @@ def test_admin_contact_erasure_requires_confirmation_and_writes_minimal_audit():
         "message": "Solicito a exclusão dos meus dados de contato.",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     created = client.post("/api/v1/contact", json=payload)
     assert created.status_code == 200, created.text
@@ -1845,7 +1845,7 @@ def test_explicitly_blocked_contact_is_persisted_in_quarantine_not_normal_inbox(
         "message": "filho da puta",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     response = client.post("/api/v1/contact", json=payload)
     assert response.status_code == 422
