@@ -133,7 +133,10 @@ def moderate_message(message: str) -> dict:
     profanity_detected = bool(profanity_count or explicit_matches)
     threat_score = 0.98 if threat_detected else 0.0
     profanity_score = 0.98 if explicit_matches else (min(0.90, 0.55 + 0.10 * max(0, profanity_count - 1)) if profanity_count else 0.0)
-    overall_score = max(profanity_score, threat_score)
+    harassment_score = 0.95 if harassment_detected else 0.0
+    discrimination_score = 0.95 if discrimination_detected else 0.0
+    self_harm_score = 0.98 if self_harm_encouragement else 0.0
+    overall_score = max(profanity_score, threat_score, harassment_score, discrimination_score, self_harm_score)
     categories = []
     reasons = []
     if profanity_detected:
@@ -166,6 +169,9 @@ def moderate_message(message: str) -> dict:
             "overall": round(overall_score, 3),
             "profanity": round(profanity_score, 3),
             "threat": round(threat_score, 3),
+            "harassment": round(harassment_score, 3),
+            "discrimination": round(discrimination_score, 3),
+            "self_harm_encouragement": round(self_harm_score, 3),
             "profanity_matches": profanity_count + explicit_matches,
             "explicit_rule_matches": explicit_matches,
             "languages_checked": languages_checked,
