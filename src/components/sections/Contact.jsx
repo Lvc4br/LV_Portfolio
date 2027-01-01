@@ -110,7 +110,7 @@ export default function Contact() {
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
             <label htmlFor="contact-privacy-consent">
-              Estou ciente de que meu nome, e-mail e mensagem serão usados para responder a este contato, conforme o{" "}
+              Estou ciente de que meu nome, e-mail e mensagem serão tratados para responder ao contato e para moderação e segurança. Mensagens com sinais explícitos de abuso podem ser preservadas em quarentena restrita, conforme o{" "}
               <a href={`${BASE_PATH}privacidade`}>Aviso de Privacidade</a>. Sem marcar esta caixa, não será possível enviar a mensagem.
             </label>
           </div>
