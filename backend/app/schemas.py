@@ -182,7 +182,7 @@ class ContactIn(BaseModel):
         return value.strip()
     honeypot: str = Field(default="", max_length=100)
     privacy_consent: Literal[True]
-    privacy_notice_version: Literal["2026-11-28"]
+    privacy_notice_version: Literal["2027-01-01"]
 
 
 class ContactOut(BaseModel):
