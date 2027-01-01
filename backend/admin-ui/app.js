@@ -18,7 +18,7 @@ const modelFields = ["slug", "name", "description", "category", "thumbnail_url",
 const messageStatusLabels = { new: "Nova", read: "Lida", replied: "Respondida", archived: "Arquivada" };
 const moderationStatusLabels = { clear: "Sem sinais", review: "Revisar", priority: "Prioridade", not_analyzed: "Não analisada", blocked: "Quarentena" };
 const moderationDecisionLabels = { pending: "Aguardando revisão", legitimate: "Marcada legítima", abusive: "Abuso confirmado" };
-const moderationCategoryLabels = { profanity: "Ofensa/palavrão", threat: "Ameaça" };
+const moderationCategoryLabels = { profanity: "Ofensa/palavrão", threat: "Ameaça", harassment: "Assédio/intimidação", discrimination: "Hostilidade discriminatória", self_harm_encouragement: "Incentivo à autolesão" };
 const processingStatusLabels = { pending: "Pendente", processing: "Processando", ready: "Pronto", failed: "Falhou", quarantined: "Em quarentena" };
 
 function escapeHtml(value) {
