@@ -60,6 +60,24 @@ _EXPLICIT_ABUSE_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
     r"\b(?:sohn\s+einer\s+hure|fick\s+dich)\b",
 ))
 
+_HARASSMENT_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\\b(?:vou te perseguir|não vou te deixar em paz|vou te infernizar)\\b",
+    r"\\b(?:i will stalk you|i won t leave you alone|i will keep harassing you)\\b",
+    r"\\b(?:te voy a acosar|no te voy a dejar en paz)\\b",
+    r"\\b(?:je vais te harceler|ich werde dich verfolgen)\\b",
+))
+
+_DISCRIMINATION_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\\b(?:volta para o seu país|volte para seu país|volta pro seu país)\\b",
+    r"\\b(?:go back to your country|you people should leave)\\b",
+    r"\\b(?:vuelve a tu país|retourne dans ton pays|geh zurück in dein land)\\b",
+))
+
+_SELF_HARM_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\\b(?:vai se matar|se mata logo|go kill yourself|you should kill yourself)\\b",
+    r"\\b(?:mátate|suicide toi|bring dich um)\\b",
+))
+
 @lru_cache(maxsize=len(SUPPORTED_LANGUAGES))
 def _detector(language: str):
     if Wiqaya is None:
@@ -87,6 +105,9 @@ def moderate_message(message: str) -> dict:
     normalized = _normalize(message)
     threat_detected = any(pattern.search(normalized) for pattern in _THREAT_PATTERNS)
     explicit_matches = sum(bool(pattern.search(normalized)) for pattern in _EXPLICIT_ABUSE_PATTERNS)
+    harassment_detected = any(pattern.search(normalized) for pattern in _HARASSMENT_PATTERNS)
+    discrimination_detected = any(pattern.search(normalized) for pattern in _DISCRIMINATION_PATTERNS)
+    self_harm_encouragement = any(pattern.search(normalized) for pattern in _SELF_HARM_PATTERNS)
 
     matched_languages: set[str] = set()
     matched_terms: set[str] = set()
@@ -121,12 +142,21 @@ def moderate_message(message: str) -> dict:
     if threat_detected:
         categories.append("threat")
         reasons.append("Padrão textual compatível com ameaça explícita identificado.")
+    if harassment_detected:
+        categories.append("harassment")
+        reasons.append("Padrão explícito de perseguição ou intimidação identificado.")
+    if discrimination_detected:
+        categories.append("discrimination")
+        reasons.append("Padrão explícito de hostilidade discriminatória identificado.")
+    if self_harm_encouragement:
+        categories.append("self_harm_encouragement")
+        reasons.append("Padrão de incentivo explícito à autolesão identificado.")
     if detector_failures:
         reasons.append(f"{detector_failures} idioma(s) não puderam ser analisados; a cobertura não é completa.")
 
     # Explicit directed abuse/threats are quarantined. Lexicon-only hits are
     # deliberately reviewable because quoted or reclaimed language can be benign.
-    blocked = bool(explicit_matches or threat_detected)
+    blocked = bool(explicit_matches or threat_detected or harassment_detected or discrimination_detected or self_harm_encouragement)
     status = "blocked" if blocked else "review" if profanity_detected else "clear"
     if blocked:
         reasons.append("Conteúdo retido em quarentena; não foi encaminhado à caixa de entrada normal.")
