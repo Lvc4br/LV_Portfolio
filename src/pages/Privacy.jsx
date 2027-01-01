@@ -73,6 +73,26 @@ export default function Privacy() {
         </section>
 
         <section className="resume-page__section">
+          <h2>Moderação e segurança das mensagens</h2>
+          <p>
+            As mensagens podem passar por análise automática de linguagem para identificar
+            insultos explícitos, ameaças e outros sinais de abuso. Essa análise usa regras
+            e léxicos locais; seus resultados são indicativos e podem exigir revisão humana.
+            Mensagens identificadas com sinais explícitos de ameaça ou abuso podem ser
+            recusadas e preservadas em uma área restrita de quarentena, separada da caixa
+            de entrada comum. O registro pode incluir nome, e-mail, assunto, texto enviado,
+            data e hora, categorias, justificativas e pontuações da análise.
+          </p>
+          <p>
+            O conteúdo em quarentena não é publicado nem usado automaticamente como
+            depoimento ou menção. O acesso é limitado à administração do portfólio e os
+            registros devem ser revistos periodicamente, mantidos apenas pelo período
+            necessário à segurança, ao exercício regular de direitos ou ao cumprimento
+            de obrigações legais, e eliminados quando deixarem de ser necessários.
+          </p>
+        </section>
+
+        <section className="resume-page__section">
           <h2>Métricas de navegação</h2>
           <p>Este portfólio não utiliza Vercel Web Analytics. As métricas opcionais descritas abaixo referem-se exclusivamente ao rastreador Nexo.</p>
 
