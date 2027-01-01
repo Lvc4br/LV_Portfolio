@@ -1,7 +1,7 @@
-"""Lightweight multilingual contact-message triage.
+"""Layered multilingual contact moderation.
 
-Heuristic signals are not calibrated probabilities. Positive results go to
-human review; messages are never blocked or deleted by this module.
+Signals are heuristic and are not calibrated probabilities. High-confidence
+explicit abuse is quarantined; ambiguous cases remain available for human review.
 """
 from __future__ import annotations
 
@@ -14,8 +14,6 @@ try:
 except ImportError:
     Wiqaya = None
 
-
-# All 75 language dictionaries advertised by Wiqaya 0.2.4.
 SUPPORTED_LANGUAGES = (
     "af", "am", "ar", "az", "be", "bg", "ca", "ceb", "cs", "cy", "da",
     "de", "dz", "el", "en", "eo", "es", "et", "eu", "fa", "fi", "fil",
@@ -26,20 +24,41 @@ SUPPORTED_LANGUAGES = (
     "tlh", "to", "tr", "uk", "uz", "vi", "yid", "zh", "zu",
 )
 
-_THREAT_PATTERNS = (
-    re.compile(r"\b(?:i(?:'m| am)? going to kill you|i will kill you|i'll kill you)\b"),
-    re.compile(r"\b(?:vou te matar|vou matar você|vou acabar com você|te mato)\b"),
-    re.compile(r"\b(?:te voy a matar|voy a matarte|te mataré)\b"),
-    re.compile(r"\b(?:je vais te tuer|je te tuerai)\b"),
-    re.compile(r"\b(?:ti ammazzo|ti ucciderò)\b"),
-    re.compile(r"\b(?:ich werde dich töten|ich bringe dich um)\b"),
-    re.compile(r"\b(?:я тебя убью|убью тебя)\b"),
-    re.compile(r"\b(?:seni öldüreceğim|seni öldürürüm)\b"),
-    re.compile(r"(?:سأقتلك|سوف أقتلك|سأقوم بقتلك)"),
-    re.compile(r"(?:我要杀了你|我会杀了你)"),
-    re.compile(r"(?:殺してやる|お前を殺す)"),
-)
+# Normalize common obfuscation before applying high-confidence rules.
+_TRANSLATION = str.maketrans({
+    "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+    "@": "a", "$": "s",
+})
+_ZERO_WIDTH = {"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060"}
 
+# Only explicit, directed threats are auto-blocked. These patterns are
+# intentionally conservative; uncertain language is routed to human review.
+_THREAT_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\b(?:i(?:'m| am)? going to kill you|i will kill you|i'll kill you)\b",
+    r"\b(?:vou te matar|vou matar você|vou acabar com você|te mato)\b",
+    r"\b(?:te voy a matar|voy a matarte|te mataré)\b",
+    r"\b(?:je vais te tuer|je te tuerai)\b",
+    r"\b(?:ti ammazzo|ti ucciderò)\b",
+    r"\b(?:ich werde dich töten|ich bringe dich um)\b",
+    r"\b(?:я тебя убью|убью тебя)\b",
+    r"\b(?:seni öldüreceğim|seni öldürürüm)\b",
+    r"(?:سأقتلك|سوف أقتلك|سأقوم بقتلك)",
+    r"(?:我要杀了你|我会杀了你)",
+    r"(?:殺してやる|お前を殺す)",
+))
+
+# High-confidence directed insults/slurs. This is a seed ruleset, not a
+# complete catalogue of abuse or a substitute for contextual review.
+_EXPLICIT_ABUSE_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
+    r"\bfilho\s+da\s+puta\b",
+    r"\bfilha\s+da\s+puta\b",
+    r"\b(?:vai\s+tomar\s+no\s+cu|vai\s+se\s+foder|seu\s+merda|sua\s+merda)\b",
+    r"\b(?:motherfucker|son\s+of\s+a\s+bitch|piece\s+of\s+shit|fuck\s+you)\b",
+    r"\b(?:hijo\s+de\s+puta|vete\s+a\s+la\s+mierda|me\s+cago\s+en\s+ti)\b",
+    r"\b(?:fils\s+de\s+pute|va\s+te\s+faire\s+foutre)\b",
+    r"\b(?:figlio\s+di\s+puttana|vaffanculo)\b",
+    r"\b(?:sohn\s+einer\s+hure|fick\s+dich)\b",
+))
 
 @lru_cache(maxsize=len(SUPPORTED_LANGUAGES))
 def _detector(language: str):
@@ -49,8 +68,10 @@ def _detector(language: str):
 
 
 def _normalize(value: str) -> str:
-    normalized = unicodedata.normalize("NFKC", value).casefold()
-    return "".join(char for char in normalized if char not in {"\u200b", "\u200c", "\u200d", "\ufeff"})
+    value = unicodedata.normalize("NFKC", value).casefold().translate(_TRANSLATION)
+    value = "".join(char for char in value if char not in _ZERO_WIDTH)
+    # Collapse punctuation/spacing used to evade simple word matching.
+    return re.sub(r"[\W_]+", " ", value, flags=re.UNICODE).strip()
 
 
 def moderation_unavailable() -> dict:
@@ -64,15 +85,19 @@ def moderation_unavailable() -> dict:
 
 def moderate_message(message: str) -> dict:
     normalized = _normalize(message)
-    matched_terms: set[str] = set()
-    matched_languages: set[str] = set()
-    languages_checked = 0
+    threat_detected = any(pattern.search(normalized) for pattern in _THREAT_PATTERNS)
+    explicit_matches = sum(bool(pattern.search(normalized)) for pattern in _EXPLICIT_ABUSE_PATTERNS)
 
+    matched_languages: set[str] = set()
+    matched_terms: set[str] = set()
+    languages_checked = 0
+    detector_failures = 0
     for language in SUPPORTED_LANGUAGES:
         try:
             found = _detector(language).get_profane_words(normalized) or []
             languages_checked += 1
         except Exception:
+            detector_failures += 1
             continue
         if found:
             matched_languages.add(language)
@@ -83,36 +108,39 @@ def moderate_message(message: str) -> dict:
     if languages_checked == 0:
         raise RuntimeError("No multilingual profanity dictionaries could be loaded")
 
-    threat_detected = any(pattern.search(normalized) for pattern in _THREAT_PATTERNS)
     profanity_count = len(matched_terms)
-    profanity_score = (
-        min(0.95, 0.55 + 0.10 * max(0, profanity_count - 1))
-        if profanity_count else 0.0
-    )
-    threat_score = 0.95 if threat_detected else 0.0
+    profanity_detected = bool(profanity_count or explicit_matches)
+    threat_score = 0.98 if threat_detected else 0.0
+    profanity_score = 0.98 if explicit_matches else (min(0.90, 0.55 + 0.10 * max(0, profanity_count - 1)) if profanity_count else 0.0)
     overall_score = max(profanity_score, threat_score)
-
     categories = []
     reasons = []
-    if profanity_count:
+    if profanity_detected:
         categories.append("profanity")
-        reasons.append(
-            f"Léxico multilíngue identificou {profanity_count} termo(s) potencialmente ofensivo(s)."
-        )
+        reasons.append("Sinais de linguagem ofensiva identificados por regras explícitas e/ou léxico multilíngue.")
     if threat_detected:
         categories.append("threat")
         reasons.append("Padrão textual compatível com ameaça explícita identificado.")
+    if detector_failures:
+        reasons.append(f"{detector_failures} idioma(s) não puderam ser analisados; a cobertura não é completa.")
 
-    status = "priority" if threat_detected else "review" if profanity_count else "clear"
+    # Explicit directed abuse/threats are quarantined. Lexicon-only hits are
+    # deliberately reviewable because quoted or reclaimed language can be benign.
+    blocked = bool(explicit_matches or threat_detected)
+    status = "blocked" if blocked else "review" if profanity_detected else "clear"
+    if blocked:
+        reasons.append("Conteúdo retido em quarentena; não foi encaminhado à caixa de entrada normal.")
     return {
         "status": status,
         "scores": {
             "overall": round(overall_score, 3),
             "profanity": round(profanity_score, 3),
             "threat": round(threat_score, 3),
-            "profanity_matches": profanity_count,
+            "profanity_matches": profanity_count + explicit_matches,
+            "explicit_rule_matches": explicit_matches,
             "languages_checked": languages_checked,
             "languages_with_matches": sorted(matched_languages),
+            "detector_failures": detector_failures,
         },
         "categories": categories,
         "reasons": reasons,
