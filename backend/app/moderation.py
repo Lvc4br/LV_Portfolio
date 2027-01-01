@@ -34,7 +34,7 @@ _ZERO_WIDTH = {"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060"}
 # Only explicit, directed threats are auto-blocked. These patterns are
 # intentionally conservative; uncertain language is routed to human review.
 _THREAT_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
-    r"\b(?:i(?:'m| am)? going to kill you|i will kill you|i'll kill you)\b",
+    r"\b(?:i(?: am)? going to kill you|i will kill you|i ll kill you)\b",
     r"\b(?:vou te matar|vou matar você|vou acabar com você|te mato)\b",
     r"\b(?:te voy a matar|voy a matarte|te mataré)\b",
     r"\b(?:je vais te tuer|je te tuerai)\b",
@@ -61,21 +61,21 @@ _EXPLICIT_ABUSE_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
 ))
 
 _HARASSMENT_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
-    r"\\b(?:vou te perseguir|não vou te deixar em paz|vou te infernizar)\\b",
-    r"\\b(?:i will stalk you|i won t leave you alone|i will keep harassing you)\\b",
-    r"\\b(?:te voy a acosar|no te voy a dejar en paz)\\b",
-    r"\\b(?:je vais te harceler|ich werde dich verfolgen)\\b",
+    r"\b(?:vou te perseguir|não vou te deixar em paz|vou te infernizar)\b",
+    r"\b(?:i will stalk you|i won t leave you alone|i will keep harassing you)\b",
+    r"\b(?:te voy a acosar|no te voy a dejar en paz)\b",
+    r"\b(?:je vais te harceler|ich werde dich verfolgen)\b",
 ))
 
 _DISCRIMINATION_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
-    r"\\b(?:volta para o seu país|volte para seu país|volta pro seu país)\\b",
-    r"\\b(?:go back to your country|you people should leave)\\b",
-    r"\\b(?:vuelve a tu país|retourne dans ton pays|geh zurück in dein land)\\b",
+    r"\b(?:volta para o seu país|volte para seu país|volta pro seu país)\b",
+    r"\b(?:go back to your country|you people should leave)\b",
+    r"\b(?:vuelve a tu país|retourne dans ton pays|geh zurück in dein land)\b",
 ))
 
 _SELF_HARM_PATTERNS = tuple(re.compile(p, re.IGNORECASE) for p in (
-    r"\\b(?:vai se matar|se mata logo|go kill yourself|you should kill yourself)\\b",
-    r"\\b(?:mátate|suicide toi|bring dich um)\\b",
+    r"\b(?:vai se matar|se mata logo|go kill yourself|you should kill yourself)\b",
+    r"\b(?:mátate|suicide toi|bring dich um)\b",
 ))
 
 @lru_cache(maxsize=len(SUPPORTED_LANGUAGES))
