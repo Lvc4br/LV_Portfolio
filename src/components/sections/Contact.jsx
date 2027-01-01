@@ -46,8 +46,14 @@ export default function Contact() {
       setMessage("");
       setSent(true);
       tracker.track("contact_submit");
-    } catch {
-      setError(apiConfigured ? "Não foi possível enviar a mensagem. Tente novamente em alguns instantes." : "O formulário ainda não está conectado ao banco de dados. O envio ficará disponível assim que a API entrar em produção.");
+    } catch (submissionError) {
+      if (submissionError?.code === "message_blocked") {
+        const warning = submissionError.message || "Sua mensagem contém linguagem ofensiva. Reformule o texto e tente novamente.";
+        window.alert(warning);
+        setError("A mensagem não foi enviada. Revise o texto e tente novamente.");
+      } else {
+        setError(apiConfigured ? "Não foi possível enviar a mensagem. Tente novamente em alguns instantes." : "O formulário ainda não está conectado ao banco de dados. O envio ficará disponível assim que a API entrar em produção.");
+      }
     } finally {
       setSending(false);
     }
