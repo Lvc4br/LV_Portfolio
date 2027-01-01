@@ -133,7 +133,19 @@ def submit_contact(
         moderation_scores=moderation["scores"],
         moderation_categories=moderation["categories"],
         moderation_reasons=moderation["reasons"],
+        moderation_decision="pending",
     )
     db.add(message)
     db.commit()
+
+    if moderation["status"] == "blocked":
+        # Preserve the complete report in the restricted administrative quarantine.
+        # It is excluded from the ordinary inbox by the admin API default filter.
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "message_blocked",
+                "message": "Sua mensagem contém linguagem ofensiva ou ameaçadora. Por favor, reformule o texto com respeito e tente novamente.",
+            },
+        )
     return {"status": "received"}
