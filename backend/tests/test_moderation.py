@@ -37,6 +37,20 @@ def test_explicit_threat_is_blocked(monkeypatch):
     assert result["scores"]["threat"] == 0.98
 
 
+def test_harassment_discrimination_and_self_harm_are_blocked(monkeypatch):
+    monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
+    cases = [
+        ("vou te perseguir", "harassment"),
+        ("go back to your country", "discrimination"),
+        ("go kill yourself", "self_harm_encouragement"),
+    ]
+    for message, category in cases:
+        result = moderation.moderate_message(message)
+        assert result["status"] == "blocked"
+        assert category in result["categories"]
+        assert result["scores"]["overall"] >= 0.95
+
+
 def test_clean_message_has_no_detected_signals(monkeypatch):
     monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
     result = moderation.moderate_message("Thank you for your portfolio")
