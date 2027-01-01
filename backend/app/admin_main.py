@@ -687,6 +687,9 @@ def admin_messages(
     limit = min(max(limit, 1), 100)
     offset = max(offset, 0)
     query = db.query(models.ContactMessage)
+    # Quarantined records never appear in the ordinary inbox unless explicitly requested.
+    if moderation_status != "blocked":
+        query = query.filter(models.ContactMessage.moderation_status != "blocked")
     if status:
         if status not in {"new", "read", "replied", "archived"}:
             raise HTTPException(422, "Status inválido")
@@ -700,7 +703,7 @@ def admin_messages(
                 | models.ContactMessage.subject.ilike(f"%{term}%")
             )
     if moderation_status:
-        if moderation_status not in {"clear", "review", "priority", "not_analyzed"}:
+        if moderation_status not in {"clear", "review", "priority", "not_analyzed", "blocked"}:
             raise HTTPException(422, "Status de moderação inválido")
         query = query.filter(models.ContactMessage.moderation_status == moderation_status)
     if moderation_decision:
