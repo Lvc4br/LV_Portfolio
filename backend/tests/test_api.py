@@ -1824,3 +1824,50 @@ def test_admin_project_media_upload_persists_and_links_image(role, monkeypatch):
     assert result["url"].endswith(".png")
     assert len(storage.public_objects) == 1
     assert storage.objects == {}
+
+
+
+def test_explicitly_blocked_contact_is_persisted_in_quarantine_not_normal_inbox(monkeypatch):
+    from app.db import SessionLocal
+    from app.models import ContactMessage
+
+    result = {
+        "status": "blocked",
+        "scores": {"overall": 0.98, "profanity": 0.98, "threat": 0.0, "explicit_rule_matches": 1},
+        "categories": ["profanity"],
+        "reasons": ["Sinais explícitos de linguagem ofensiva identificados."],
+    }
+    monkeypatch.setattr(public_main, "moderate_message", lambda message: result)
+    payload = {
+        "name": "Visitante teste",
+        "email": f"quarantine-{uuid.uuid4().hex[:8]}@example.com",
+        "subject": "Teste de moderação",
+        "message": "filho da puta",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2026-11-28",
+    }
+    response = client.post("/api/v1/contact", json=payload)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "message_blocked"
+
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(email=payload["email"]).one()
+        message_id = item.id
+        assert item.message == payload["message"]
+        assert item.moderation_status == "blocked"
+        assert item.moderation_scores["overall"] == 0.98
+        assert item.moderation_categories == ["profanity"]
+
+    headers = admin_headers()
+    ordinary = admin_client.get("/api/v1/admin/messages", headers=headers)
+    assert ordinary.status_code == 200
+    assert all(item["id"] != message_id for item in ordinary.json())
+
+    quarantine = admin_client.get(
+        "/api/v1/admin/messages?moderation_status=blocked",
+        headers=headers,
+    )
+    assert quarantine.status_code == 200
+    quarantined = next(item for item in quarantine.json() if item["id"] == message_id)
+    assert quarantined["message"] == payload["message"]
