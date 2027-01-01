@@ -293,7 +293,9 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-    const result = await response.json().catch(() => ({}));
+    const result = typeof response.json === "function"
+      ? await response.json().catch(() => ({}))
+      : {};
     if (!response.ok) {
       const detail = result?.detail;
       const error = new Error(
