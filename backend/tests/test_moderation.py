@@ -6,22 +6,35 @@ class FakeDetector:
         return ["idiot"] if "idiot" in text else []
 
 
-def test_multilingual_lexicon_flags_for_human_review(monkeypatch):
+def test_lexicon_only_signal_is_sent_to_human_review(monkeypatch):
     monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
     result = moderation.moderate_message("You are an idiot")
     assert result["status"] == "review"
     assert result["categories"] == ["profanity"]
     assert result["scores"]["profanity"] == 0.55
     assert result["scores"]["languages_checked"] == len(moderation.SUPPORTED_LANGUAGES)
-    assert "idiot" not in " ".join(result["reasons"])
 
 
-def test_explicit_threat_gets_priority_without_automatic_block(monkeypatch):
+def test_explicit_portuguese_insult_is_blocked_and_quarantined(monkeypatch):
+    monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
+    result = moderation.moderate_message("Você é um FILHO DA PUTA")
+    assert result["status"] == "blocked"
+    assert "profanity" in result["categories"]
+    assert result["scores"]["explicit_rule_matches"] == 1
+
+
+def test_obfuscated_explicit_insult_is_detected(monkeypatch):
+    monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
+    result = moderation.moderate_message("filho.da.puta")
+    assert result["status"] == "blocked"
+
+
+def test_explicit_threat_is_blocked(monkeypatch):
     monkeypatch.setattr(moderation, "_detector", lambda language: FakeDetector())
     result = moderation.moderate_message("I will kill you")
-    assert result["status"] == "priority"
+    assert result["status"] == "blocked"
     assert "threat" in result["categories"]
-    assert result["scores"]["threat"] == 0.95
+    assert result["scores"]["threat"] == 0.98
 
 
 def test_clean_message_has_no_detected_signals(monkeypatch):
