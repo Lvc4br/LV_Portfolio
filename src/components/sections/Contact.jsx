@@ -39,7 +39,7 @@ export default function Contact() {
         message: String(formData.get("message") || "").trim(),
         honeypot: "",
         privacy_consent: formData.get("privacy_consent") === "yes",
-        privacy_notice_version: "2026-11-28",
+        privacy_notice_version: "2027-01-01",
       }, apiBaseUrl);
 
       form.reset();
@@ -105,7 +105,7 @@ export default function Contact() {
             </span>
           </label>
 
-          <input type="hidden" name="privacy_notice_version" value="2026-11-28" />
+          <input type="hidden" name="privacy_notice_version" value="2027-01-01" />
 
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
