@@ -280,7 +280,7 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
       typeof payload.email !== "string" || !payload.email.trim() ||
       typeof payload.message !== "string" || payload.message.trim().length < 1 || payload.message.trim().length > 280 ||
       payload.privacy_consent !== true ||
-      payload.privacy_notice_version !== "2026-11-28") {
+      payload.privacy_notice_version !== "2027-01-01") {
     throw new Error("Os dados do formulário não atendem ao contrato de contato.");
   }
 
