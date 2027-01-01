@@ -60,7 +60,7 @@ describe("Contact form", () => {
       message: "Gostaria de conversar sobre um projeto.",
       honeypot: "",
       privacy_consent: true,
-      privacy_notice_version: "2026-11-28",
+      privacy_notice_version: "2027-01-01",
     });
     expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
