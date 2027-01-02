@@ -108,4 +108,26 @@ describe("Contact form", () => {
     expect(screen.getByRole("link", { name: /linkedin para solicitar um canal alternativo de contato/i })).toHaveAttribute("href", "https://www.linkedin.com/in/luca-toniolo/");
     expect(fetch).not.toHaveBeenCalled();
   });
+  it("shows a warning and inline error when moderation blocks a message", async () => {
+    vi.stubEnv("VITE_CONTACT_ENABLED", "true");
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({
+        detail: {
+          code: "message_blocked",
+          message: "Mensagem bloqueada por linguagem ofensiva.",
+        },
+      }),
+    });
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    render(<Contact />);
+    fillAndSubmit();
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(alert).toHaveBeenCalledWith("Mensagem bloqueada por linguagem ofensiva.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/mensagem não foi enviada/i);
+    expect(tracker.track).not.toHaveBeenCalled();
+  });
+
 });
