@@ -67,6 +67,13 @@ class ContactMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     privacy_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     privacy_notice_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    moderation_status: Mapped[str] = mapped_column(String(24), default="not_analyzed", server_default=text("'not_analyzed'"), index=True)
+    moderation_scores: Mapped[dict] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=dict, server_default=text("'{}'"))
+    moderation_categories: Mapped[list] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=list, server_default=text("'[]'"))
+    moderation_reasons: Mapped[list] = mapped_column(JSON().with_variant(postgresql.JSONB(), "postgresql"), default=list, server_default=text("'[]'"))
+    moderation_decision: Mapped[str] = mapped_column(String(24), default="pending", server_default=text("'pending'"), index=True)
+    moderation_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    moderation_reviewed_by: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
 
 

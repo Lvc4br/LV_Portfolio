@@ -280,7 +280,7 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
       typeof payload.email !== "string" || !payload.email.trim() ||
       typeof payload.message !== "string" || payload.message.trim().length < 1 || payload.message.trim().length > 280 ||
       payload.privacy_consent !== true ||
-      payload.privacy_notice_version !== "2026-11-28") {
+      payload.privacy_notice_version !== "2027-01-01") {
     throw new Error("Os dados do formulário não atendem ao contrato de contato.");
   }
 
@@ -293,8 +293,22 @@ export async function submitContactMessage(payload, baseUrl = getApiBaseUrl()) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`API de contato indisponível (HTTP ${response.status}).`);
-    const result = await response.json();
+    const result = typeof response.json === "function"
+      ? await response.json().catch(() => ({}))
+      : {};
+    if (!response.ok) {
+      const detail = result?.detail;
+      const error = new Error(
+        typeof detail === "object" && detail?.message
+          ? detail.message
+          : typeof detail === "string"
+            ? detail
+            : `API de contato indisponível (HTTP ${response.status}).`
+      );
+      error.status = response.status;
+      error.code = typeof detail === "object" ? detail?.code : undefined;
+      throw error;
+    }
     if (result?.status !== "received") throw new Error("A API retornou uma confirmação de contato inválida.");
     return result;
   } finally {

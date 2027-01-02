@@ -12,14 +12,14 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 
 Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
-## Neon — estado live verificado em 20/12/2026
+## Neon — estado live verificado em 31/12/2026
 
 - Projeto: `restless-pond-53230465`
 - Database: `portfolio`
 - Branch principal: `main` (`br-still-queen-b6c41rus`), estado `ready`; PostgreSQL 16.16, região São Paulo.
-- Consulta SQL somente leitura em 20/12/2026 confirmou `alembic_version = 0011_postgres_rate_limits` na branch principal `main`.
+- Consulta SQL somente leitura em 31/12/2026 confirmou `alembic_version = 0012_admin_passkeys_and_devices` na branch principal `main`.
 - A inspeção de catálogo confirmou as colunas expandidas de `projects`, incluindo `number`, `area`, `case_study` e os demais campos do contrato público.
-- As migrations encadeadas `0004` a `0011` estão aplicadas na branch principal. A consulta foi feita em modo somente leitura; não executar novas migrations sem backup restaurável, ensaio de recuperação, revisão de grants e autorização explícita para alvo e versões.
+- As migrations encadeadas `0004` a `0012` estão aplicadas na branch principal. A consulta foi feita em modo somente leitura; não executar novas migrations sem backup restaurável, ensaio de recuperação, revisão de grants e autorização explícita para alvo e versões.
 - A role `portfolio_public` conseguiu executar consultas de leitura no catálogo de projetos/modelos; os grants de contato permitem INSERT e leitura apenas da coluna `id`, sem acesso às tabelas de sessão administrativa.
 
 O estado anterior `0003_autoincrement_ids`, registrado em 18/12, foi superado pela verificação live de 20/12. O erro de runtime anterior (`projects.number` ausente) pertence a um deployment anterior à aplicação da revisão `0011`; a consulta de erros da Vercel na última hora não encontrou novos grupos. O teste HTTP externo ponta a ponta ainda precisa ser concluído.
@@ -105,9 +105,24 @@ API privada (somente via painel/túnel SSH; Bearer obrigatório nas operações 
 - Exclusão administrativa individual de mensagens mediante confirmação explícita; a operação registra evento de auditoria sem copiar nome, e-mail, assunto ou conteúdo para o log.
 - A exclusão é manual e sob demanda. Não existe prazo de retenção automática definido ou job de expurgo; a política e o prazo precisam ser aprovados antes de automatização.
 
+## Moderação híbrida de contatos
+
+Mensagens novas passam por duas camadas locais: o léxico Wiqaya 0.2.4 (75 dicionários de idioma anunciados pelo pacote) e padrões textuais complementares para ameaças explícitas. A análise gera um índice heurístico, categorias e justificativas sem armazenar os termos detectados. Os índices não são probabilidades calibradas e não devem ser usados isoladamente para decisões.
+
+- `clear`: nenhum sinal reconhecido; a mensagem segue para a caixa de entrada. Isso não garante que o conteúdo seja seguro.
+- `review`: o léxico encontrou possível ofensa/palavrão sem regra explícita de bloqueio; a mensagem segue para a caixa de entrada com indicação de revisão humana.
+- `blocked`: uma regra explícita identificou ameaça, insulto direcionado ou outro abuso de alta confiança; a mensagem é gravada e retorna HTTP 422 ao remetente, ficando fora da caixa de entrada comum e disponível apenas na quarentena administrativa autenticada.
+- `not_analyzed`: a análise automática ficou indisponível; a mensagem é recebida e sinalizada para revisão manual.
+
+A API pública não descarta silenciosamente mensagens: casos `blocked` são persistidos com seus metadados de moderação, mas não são encaminhados à caixa de entrada comum. A API administrativa permite consultar a quarentena e registrar uma decisão humana (`pending`, `legitimate` ou `abusive`), com evento mínimo de auditoria. A role `portfolio_public` mantém somente INSERT e leitura da coluna `id`; a API administrativa usa os privilégios existentes de SELECT/UPDATE.
+
+`0013_contact_moderation` acrescenta metadados e índices à tabela `contact_messages`. A migration está versionada nesta branch, mas não foi aplicada ao Neon de produção. A execução exige aprovação explícita do alvo e do momento.
+
+Limitações: a cobertura depende dos dicionários disponíveis no Wiqaya; "todos os idiomas" significa todos os códigos anunciados pelo pacote, não todos os idiomas existentes. O léxico não compreende ironia, citação, contexto ou insultos sem palavrões. Os padrões de ameaça cobrem apenas algumas formulações comuns. A camada de revisão humana reduz, mas não elimina, falsos positivos e falsos negativos. O modelo Horizon de 141M parâmetros foi adiado nesta etapa porque seu ONNX quantizado tem centenas de MB e a API pública atual é serverless.
+
 ## Armazenamento de modelos 3D
 
-Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004`–`0011` estão aplicadas na branch principal, conforme consulta live de 20/12/2026. O provisionamento de OCI Object Storage (buckets, Dynamic Group, IAM policy, CORS e CDN) continua pendente.
+Neon armazena metadados e histórico de versões; OCI Object Storage armazena os binários. As migrations `0004`–`0012` estão aplicadas na branch principal, conforme consulta live de 31/12/2026. O provisionamento de OCI Object Storage (buckets, Dynamic Group, IAM policy, CORS e CDN) continua pendente.
 
 O adapter OCI usa Instance Principals e UploadManager. O fluxo de upload administrativo está implementado:
 1. Criar metadados em `POST /api/v1/admin/models` (estado inicial `pending`).
@@ -120,7 +135,7 @@ O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de
 
 Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
-Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. As migrations 0004–0011 estão aplicadas no Neon principal; a migration 0009 concede à role `portfolio_admin` somente os privilégios necessários nas tabelas MFA e sequences, revogando acesso de `PUBLIC`/`portfolio_public`.
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. As migrations 0004–0012 estão aplicadas no Neon principal; a migration 0009 concede à role `portfolio_admin` somente os privilégios necessários nas tabelas MFA e sequences, revogando acesso de `PUBLIC`/`portfolio_public`.
 
 ## Testes
 
@@ -144,7 +159,7 @@ Pré-requisitos ainda a provisionar/verificar:
 
 O workflow valida pré-requisitos, envia somente `backend/` (exclui `.env`), executa Compose e verifica `/ready` nas duas APIs. `/health` permanece disponível como endpoint de liveness, mas não é consultado pelo workflow. Ele não cria VM, DNS, TLS, firewall, usuário ou arquivo de ambiente. Não executar até todos os pré-requisitos serem verificados.
 
-Depois do deploy privado, testar HTTPS da API pública, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` e `VITE_CONTACT_ENABLED=true` estão configuradas na vitrine. A branch principal do Neon está na revisão `0011_postgres_rate_limits`; consultas somente leitura com `portfolio_public` confirmaram o contrato de catálogo e os grants mínimos. O erro `projects.number` visto em deployments anteriores não voltou a aparecer na consulta de erros da última hora. Ainda falta smoke test HTTP externo e teste controlado do formulário com confirmação de persistência antes de declarar o fluxo ponta a ponta concluído. Não há fallback ativo para Getform.
+Depois do deploy privado, testar HTTPS da API pública, CORS, envio de contato e acesso administrativo exclusivamente por túnel SSH. `VITE_API_BASE_URL` e `VITE_CONTACT_ENABLED=true` estão configuradas na vitrine. A branch principal do Neon estava na revisão `0012_admin_passkeys_and_devices` na consulta de 31/12/2026; a migration `0013_contact_moderation` desta branch ainda não foi aplicada; consultas somente leitura com `portfolio_public` confirmaram o contrato de catálogo e os grants mínimos. O erro `projects.number` visto em deployments anteriores não voltou a aparecer na consulta de erros da última hora. Ainda falta smoke test HTTP externo e teste controlado do formulário com confirmação de persistência antes de declarar o fluxo ponta a ponta concluído. Não há fallback ativo para Getform.
 
 ## Segurança e limitações conhecidas
 

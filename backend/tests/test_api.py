@@ -276,7 +276,7 @@ def test_contact_requires_privacy_consent_and_known_notice_version():
         "message": "Mensagem de contato válida.",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     assert client.post("/api/v1/contact", json={**payload, "privacy_consent": False}).status_code == 422
     assert client.post("/api/v1/contact", json={**payload, "privacy_notice_version": "unknown"}).status_code == 422
@@ -293,7 +293,7 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
         "message": "Oi",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     for greeting in ("Oi", "Hi", "Hola", "Salut", "嗨", "こんにちは", "مرحبا"):
         assert ContactIn.model_validate({**payload, "message": greeting}).message == greeting
@@ -308,6 +308,58 @@ def test_contact_message_requires_one_non_whitespace_character_and_limits_280():
     assert accepted.status_code == 200, accepted.text
 
 
+def test_contact_persists_moderation_scores_and_admin_can_review(monkeypatch):
+    from app.models import ContactMessage, AdminAuditEvent
+
+    result = {
+        "status": "review",
+        "scores": {"overall": 0.55, "profanity": 0.55, "threat": 0.0, "profanity_matches": 1, "languages_checked": 75},
+        "categories": ["profanity"],
+        "reasons": ["Léxico multilíngue identificou 1 termo(s) potencialmente ofensivo(s)."],
+    }
+    monkeypatch.setattr(public_main, "moderate_message", lambda message: result)
+    payload = {
+        "name": "Visitante moderação",
+        "email": f"moderation-{uuid.uuid4().hex[:8]}@example.com",
+        "subject": "Teste",
+        "message": "Mensagem de teste",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2027-01-01",
+    }
+    created = client.post("/api/v1/contact", json=payload)
+    assert created.status_code == 200, created.text
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(email=payload["email"]).one()
+        message_id = item.id
+        assert item.moderation_status == "review"
+        assert item.moderation_scores["overall"] == 0.55
+        assert item.moderation_categories == ["profanity"]
+        assert item.moderation_decision == "pending"
+
+    headers = admin_headers()
+    listed = admin_client.get("/api/v1/admin/messages?moderation_status=review", headers=headers)
+    assert listed.status_code == 200, listed.text
+    assert any(item["id"] == message_id for item in listed.json())
+
+    reviewed = admin_client.patch(
+        f"/api/v1/admin/messages/{message_id}/moderation",
+        headers=headers,
+        json={"decision": "legitimate"},
+    )
+    assert reviewed.status_code == 200, reviewed.text
+    assert reviewed.json()["decision"] == "legitimate"
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(id=message_id).one()
+        assert item.moderation_decision == "legitimate"
+        assert item.moderation_reviewed_at is not None
+        assert item.moderation_reviewed_by == "portfolio-admin"
+        event = db.query(AdminAuditEvent).filter_by(
+            event_type="contact.moderation.legitimate", entity_id=message_id
+        ).one()
+        assert event.entity_type == "contact_message"
+
+
 def test_contact_honeypot_returns_received():
     response = client.post(
         "/api/v1/contact",
@@ -318,7 +370,7 @@ def test_contact_honeypot_returns_received():
             "message": "spam message long enough",
             "honeypot": "filled",
             "privacy_consent": True,
-            "privacy_notice_version": "2026-11-28",
+            "privacy_notice_version": "2027-01-01",
         },
     )
     assert response.status_code == 200
@@ -359,7 +411,7 @@ def test_admin_contact_erasure_requires_confirmation_and_writes_minimal_audit():
         "message": "Solicito a exclusão dos meus dados de contato.",
         "honeypot": "",
         "privacy_consent": True,
-        "privacy_notice_version": "2026-11-28",
+        "privacy_notice_version": "2027-01-01",
     }
     created = client.post("/api/v1/contact", json=payload)
     assert created.status_code == 200, created.text
@@ -1772,3 +1824,51 @@ def test_admin_project_media_upload_persists_and_links_image(role, monkeypatch):
     assert result["url"].endswith(".png")
     assert len(storage.public_objects) == 1
     assert storage.objects == {}
+
+
+
+def test_explicitly_blocked_contact_is_persisted_in_quarantine_not_normal_inbox(monkeypatch):
+    from app.db import SessionLocal
+    from app.models import ContactMessage
+
+    result = {
+        "status": "blocked",
+        "scores": {"overall": 0.98, "profanity": 0.98, "threat": 0.0, "explicit_rule_matches": 1},
+        "categories": ["profanity"],
+        "reasons": ["Sinais explícitos de linguagem ofensiva identificados."],
+    }
+    monkeypatch.setattr(public_main, "moderate_message", lambda message: result)
+    payload = {
+        "name": "Visitante teste",
+        "email": f"quarantine-{uuid.uuid4().hex[:8]}@example.com",
+        "subject": "Teste de moderação",
+        "message": "filho da puta",
+        "honeypot": "",
+        "privacy_consent": True,
+        "privacy_notice_version": "2027-01-01",
+    }
+    response = client.post("/api/v1/contact", json=payload)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "message_blocked"
+    assert "preservado em uma área restrita" in response.json()["detail"]["message"]
+
+    with SessionLocal() as db:
+        item = db.query(ContactMessage).filter_by(email=payload["email"]).one()
+        message_id = item.id
+        assert item.message == payload["message"]
+        assert item.moderation_status == "blocked"
+        assert item.moderation_scores["overall"] == 0.98
+        assert item.moderation_categories == ["profanity"]
+
+    headers = admin_headers()
+    ordinary = admin_client.get("/api/v1/admin/messages", headers=headers)
+    assert ordinary.status_code == 200
+    assert all(item["id"] != message_id for item in ordinary.json())
+
+    quarantine = admin_client.get(
+        "/api/v1/admin/messages?moderation_status=blocked",
+        headers=headers,
+    )
+    assert quarantine.status_code == 200
+    quarantined = next(item for item in quarantine.json() if item["id"] == message_id)
+    assert quarantined["message"] == payload["message"]

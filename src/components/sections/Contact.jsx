@@ -22,6 +22,10 @@ export default function Contact() {
       return;
     }
 
+    window.alert(
+      "Antes de enviar: mantenha a mensagem respeitosa e não inclua ofensas, ameaças ou conteúdo discriminatório. As mensagens passam por análise automática de segurança. Se forem identificados sinais explícitos de abuso, o envio poderá ser recusado e o registro poderá ser preservado em uma área restrita para análise de segurança e eventual apuração de incidente. Registros em quarentena não são publicados como menções ou depoimentos."
+    );
+
     setSending(true);
     setSent(false);
     setError("");
@@ -39,15 +43,21 @@ export default function Contact() {
         message: String(formData.get("message") || "").trim(),
         honeypot: "",
         privacy_consent: formData.get("privacy_consent") === "yes",
-        privacy_notice_version: "2026-11-28",
+        privacy_notice_version: "2027-01-01",
       }, apiBaseUrl);
 
       form.reset();
       setMessage("");
       setSent(true);
       tracker.track("contact_submit");
-    } catch {
-      setError(apiConfigured ? "Não foi possível enviar a mensagem. Tente novamente em alguns instantes." : "O formulário ainda não está conectado ao banco de dados. O envio ficará disponível assim que a API entrar em produção.");
+    } catch (submissionError) {
+      if (submissionError?.code === "message_blocked") {
+        const warning = submissionError.message || "Sua mensagem contém linguagem ofensiva. Reformule o texto e tente novamente.";
+        window.alert(warning);
+        setError("A mensagem não foi enviada. Revise o texto e tente novamente.");
+      } else {
+        setError(apiConfigured ? "Não foi possível enviar a mensagem. Tente novamente em alguns instantes." : "O formulário ainda não está conectado ao banco de dados. O envio ficará disponível assim que a API entrar em produção.");
+      }
     } finally {
       setSending(false);
     }
@@ -99,12 +109,12 @@ export default function Contact() {
             </span>
           </label>
 
-          <input type="hidden" name="privacy_notice_version" value="2026-11-28" />
+          <input type="hidden" name="privacy_notice_version" value="2027-01-01" />
 
           <div className="contact__consent">
             <input id="contact-privacy-consent" type="checkbox" name="privacy_consent" value="yes" required />
             <label htmlFor="contact-privacy-consent">
-              Estou ciente de que meu nome, e-mail e mensagem serão usados para responder a este contato, conforme o{" "}
+              Estou ciente de que meu nome, e-mail e mensagem serão tratados para responder ao contato e para moderação e segurança. Mensagens com sinais explícitos de abuso podem ser preservadas em quarentena restrita, conforme o{" "}
               <a href={`${BASE_PATH}privacidade`}>Aviso de Privacidade</a>. Sem marcar esta caixa, não será possível enviar a mensagem.
             </label>
           </div>

@@ -42,7 +42,7 @@ const validContact = {
   message: "Gostaria de conversar sobre um projeto.",
   honeypot: "",
   privacy_consent: true,
-  privacy_notice_version: "2026-11-28",
+  privacy_notice_version: "2027-01-01",
 };
 
 describe("public contact API client", () => {

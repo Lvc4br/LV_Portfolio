@@ -98,7 +98,8 @@
       </section>
 
       <section id="view-messages" class="view" hidden>
-        <div class="section-toolbar"><div><p class="eyebrow">CAIXA DE ENTRADA</p><h2>Mensagens recebidas</h2></div><div class="toolbar-controls"><input id="message-search" placeholder="Buscar nome, e-mail ou assunto" aria-label="Buscar mensagens"><select id="message-status" aria-label="Filtrar status"><option value="">Todos os status</option><option value="new">Novas</option><option value="read">Lidas</option><option value="replied">Respondidas</option><option value="archived">Arquivadas</option></select><button id="refresh-messages" class="button button-secondary" type="button">Atualizar</button></div></div>
+        <div class="section-toolbar"><div><p class="eyebrow">CAIXA DE ENTRADA</p><h2>Mensagens recebidas</h2></div><div class="toolbar-controls"><input id="message-search" placeholder="Buscar nome, e-mail ou assunto" aria-label="Buscar mensagens"><select id="message-status" aria-label="Filtrar status"><option value="">Todos os status</option><option value="new">Novas</option><option value="read">Lidas</option><option value="replied">Respondidas</option><option value="archived">Arquivadas</option></select><select id="message-moderation" aria-label="Filtrar moderação"><option value="">Todas as classificações</option><option value="clear">Sem sinais</option><option value="review">Revisar</option><option value="priority">Prioridade</option><option value="not_analyzed">Não analisadas</option><option value="blocked">Quarentena / bloqueadas</option></select><button id="refresh-messages" class="button button-secondary" type="button">Atualizar</button></div></div>
+        <p class="moderation-note">A análise automática é indicativa: sinais explícitos podem bloquear mensagens e enviá-las à quarentena. Revise o contexto antes de confirmar uma decisão.</p>
         <div id="messages-list" class="stack-list"><p class="muted">Carregando mensagens…</p></div>
       </section>
 

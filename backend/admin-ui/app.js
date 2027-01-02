@@ -16,6 +16,9 @@ const projectFields = [
 ];
 const modelFields = ["slug", "name", "description", "category", "thumbnail_url", "format", "tags", "viewer_config", "published"];
 const messageStatusLabels = { new: "Nova", read: "Lida", replied: "Respondida", archived: "Arquivada" };
+const moderationStatusLabels = { clear: "Sem sinais", review: "Revisar", priority: "Prioridade", not_analyzed: "Não analisada", blocked: "Quarentena" };
+const moderationDecisionLabels = { pending: "Aguardando revisão", legitimate: "Marcada legítima", abusive: "Abuso confirmado" };
+const moderationCategoryLabels = { profanity: "Ofensa/palavrão", threat: "Ameaça", harassment: "Assédio/intimidação", discrimination: "Hostilidade discriminatória", self_harm_encouragement: "Incentivo à autolesão" };
 const processingStatusLabels = { pending: "Pendente", processing: "Processando", ready: "Pronto", failed: "Falhou", quarantined: "Em quarentena" };
 
 function escapeHtml(value) {
@@ -330,8 +333,10 @@ async function loadOverview() {
   $("#metric-new").textContent = summary?.new ?? "—";
   $("#metric-projects").textContent = projects?.length ?? "—";
   $("#metric-models").textContent = models?.length ?? "—";
+
   const serviceRows = [
     ["Caixa de entrada", summaryResult, summary ? `${summary.total ?? 0} registros` : ""],
+    ["Moderação", summaryResult, summary ? `${summary.moderation_pending ?? 0} pendente(s), ${summary.moderation_priority ?? 0} prioritária(s)` : ""],
     ["Catálogo", projectsResult, projects ? `${projects.length} projetos` : ""],
     ["Modelos 3D", modelsResult, models ? `${models.length} registros` : ""]
   ];
@@ -354,6 +359,8 @@ async function loadMessages() {
   const status = $("#message-status").value;
   const search = $("#message-search").value.trim();
   if (status) params.set("status", status);
+  const moderationStatus = $("#message-moderation").value;
+  if (moderationStatus) params.set("moderation_status", moderationStatus);
   if (search) params.set("search", search);
   try {
     const messages = await api(`/messages?${params}`);
@@ -362,11 +369,29 @@ async function loadMessages() {
       setStatus("Inbox atualizada.");
       return;
     }
-    list.innerHTML = messages.map((item) => `
+    list.innerHTML = messages.map((item) => {
+      const moderationStatus = moderationStatusLabels[item.moderation_status] || "Não analisada";
+      const decision = moderationDecisionLabels[item.moderation_decision] || "Aguardando revisão";
+      const categories = (item.moderation_categories || []).map((value) => moderationCategoryLabels[value] || value);
+      const reasons = item.moderation_reasons || [];
+      const score = Number(item.moderation_scores?.overall);
+      const scoreLabel = Number.isFinite(score) ? `${Math.round(score * 100)} / 100` : "—";
+      return `
       <article class="message-card">
         <div class="message-top"><div><span class="eyebrow">CONTATO #${item.id}</span><h3>${escapeHtml(item.name)}</h3><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div><span class="status-pill status-${escapeHtml(item.status)}">${escapeHtml(messageStatusLabels[item.status] || item.status)}</span></div>
         <p class="message-subject">${escapeHtml(item.subject || "Sem assunto")} · <time>${escapeHtml(new Date(item.created_at).toLocaleString("pt-BR"))}</time></p>
         <p class="message-body">${escapeHtml(item.message)}</p>
+        <section class="moderation-panel" aria-label="Resultado da moderação">
+          <div class="moderation-heading"><span class="status-pill moderation-${escapeHtml(item.moderation_status)}">${escapeHtml(moderationStatus)}</span><strong>Índice heurístico: ${escapeHtml(scoreLabel)}</strong></div>
+          <p><strong>Sinais:</strong> ${escapeHtml(categories.length ? categories.join(" · ") : "Nenhum sinal reconhecido")}</p>
+          <p><strong>Justificativa:</strong> ${escapeHtml(reasons.length ? reasons.join(" ") : "Nenhuma regra foi acionada.")}</p>
+          <p class="moderation-decision">Revisão humana: ${escapeHtml(decision)}${item.moderation_reviewed_by ? ` · ${escapeHtml(item.moderation_reviewed_by)}` : ""}</p>
+          <div class="moderation-actions">
+            <button class="button button-secondary button-small" data-moderation-decision="${item.id}" data-decision="legitimate" type="button">Marcar legítima</button>
+            <button class="button button-quiet button-small" data-moderation-decision="${item.id}" data-decision="abusive" type="button">Confirmar abuso</button>
+            <button class="button button-quiet button-small" data-moderation-decision="${item.id}" data-decision="pending" type="button">Reabrir revisão</button>
+          </div>
+        </section>
         <div class="card-actions">
           <label class="inline-label" for="status-${item.id}">Status</label>
           <select id="status-${item.id}" data-message-status="${item.id}">
@@ -374,13 +399,23 @@ async function loadMessages() {
           </select>
           <button class="button button-quiet button-small" data-delete-message="${item.id}" type="button">Excluir com auditoria</button>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
     setStatus(`${messages.length} mensagem(ns) carregada(s).`);
   } catch (error) {
     list.innerHTML = `<div class="empty-state is-error">${escapeHtml(error.message)}</div>`;
     setStatus(error.message, true);
   }
 }
+async function updateModerationDecision(id, decision) {
+  if (decision === "abusive" && !window.confirm("Confirmar que esta mensagem é abusiva? A decisão ficará registrada na auditoria.")) return;
+  try {
+    await api(`/messages/${id}/moderation`, { method: "PATCH", body: JSON.stringify({ decision }) });
+    showToast("Decisão de moderação registrada.");
+    await loadMessages();
+  } catch (error) { showToast(error.message, true); }
+}
+
 async function updateMessageStatus(id, status) {
   try {
     await api(`/messages/${id}/status?${new URLSearchParams({ status })}`, { method: "PATCH" });
@@ -898,6 +933,7 @@ $("#logout-button").addEventListener("click", async () => {
 });
 document.querySelectorAll(".tab").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
 $("#message-status").addEventListener("change", loadMessages);
+$("#message-moderation").addEventListener("change", loadMessages);
 $("#refresh-messages").addEventListener("click", loadMessages);
 $("#message-search").addEventListener("keydown", (event) => { if (event.key === "Enter") loadMessages(); });
 $("#messages-list").addEventListener("change", (event) => {
@@ -905,6 +941,11 @@ $("#messages-list").addEventListener("change", (event) => {
   if (id) updateMessageStatus(id, event.target.value);
 });
 $("#messages-list").addEventListener("click", (event) => {
+  const moderationButton = event.target.closest("[data-moderation-decision]");
+  if (moderationButton) {
+    updateModerationDecision(Number(moderationButton.dataset.moderationDecision), moderationButton.dataset.decision);
+    return;
+  }
   const button = event.target.closest("[data-delete-message]");
   if (button) deleteMessage(button.dataset.deleteMessage);
 });

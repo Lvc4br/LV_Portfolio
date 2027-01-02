@@ -11,6 +11,7 @@ describe("Contact form", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
     vi.stubGlobal("fetch", vi.fn());
+    vi.spyOn(window, "alert").mockImplementation(() => {});
     vi.mocked(tracker.track).mockClear();
   });
 
@@ -60,9 +61,10 @@ describe("Contact form", () => {
       message: "Gostaria de conversar sobre um projeto.",
       honeypot: "",
       privacy_consent: true,
-      privacy_notice_version: "2026-11-28",
+      privacy_notice_version: "2027-01-01",
     });
     expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
+    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining("mantenha a mensagem respeitosa"));
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
   });
 
@@ -108,4 +110,28 @@ describe("Contact form", () => {
     expect(screen.getByRole("link", { name: /linkedin para solicitar um canal alternativo de contato/i })).toHaveAttribute("href", "https://www.linkedin.com/in/luca-toniolo/");
     expect(fetch).not.toHaveBeenCalled();
   });
+  it("shows a warning and inline error when moderation blocks a message", async () => {
+    vi.stubEnv("VITE_CONTACT_ENABLED", "true");
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({
+        detail: {
+          code: "message_blocked",
+          message: "Sua mensagem contém linguagem ofensiva ou ameaçadora e não foi enviada à caixa de entrada. O registro foi preservado em uma área restrita para análise de segurança e eventual apuração de incidente; ele não será publicado como menção. Reformule o texto com respeito se deseja entrar em contato.",
+        },
+      }),
+    });
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    render(<Contact />);
+    fillAndSubmit();
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(alert).toHaveBeenCalledTimes(2);
+    expect(alert).toHaveBeenNthCalledWith(1, expect.stringContaining("mantenha a mensagem respeitosa"));
+    expect(alert).toHaveBeenNthCalledWith(2, expect.stringContaining("preservado em uma área restrita"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/mensagem não foi enviada/i);
+    expect(tracker.track).not.toHaveBeenCalled();
+  });
+
 });

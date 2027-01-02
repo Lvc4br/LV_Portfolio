@@ -678,6 +678,8 @@ def delete_model(asset_id: int, request: Request, db: Session = Depends(get_db))
 def admin_messages(
     status: str | None = None,
     search: str | None = None,
+    moderation_status: str | None = None,
+    moderation_decision: str | None = None,
     limit: int = 25,
     offset: int = 0,
     db: Session = Depends(get_db),
@@ -685,6 +687,9 @@ def admin_messages(
     limit = min(max(limit, 1), 100)
     offset = max(offset, 0)
     query = db.query(models.ContactMessage)
+    # Quarantined records never appear in the ordinary inbox unless explicitly requested.
+    if moderation_status != "blocked":
+        query = query.filter(models.ContactMessage.moderation_status != "blocked")
     if status:
         if status not in {"new", "read", "replied", "archived"}:
             raise HTTPException(422, "Status inválido")
@@ -697,6 +702,14 @@ def admin_messages(
                 | models.ContactMessage.email.ilike(f"%{term}%")
                 | models.ContactMessage.subject.ilike(f"%{term}%")
             )
+    if moderation_status:
+        if moderation_status not in {"clear", "review", "priority", "not_analyzed", "blocked"}:
+            raise HTTPException(422, "Status de moderação inválido")
+        query = query.filter(models.ContactMessage.moderation_status == moderation_status)
+    if moderation_decision:
+        if moderation_decision not in {"pending", "legitimate", "abusive"}:
+            raise HTTPException(422, "Decisão de moderação inválida")
+        query = query.filter(models.ContactMessage.moderation_decision == moderation_decision)
     return query.order_by(
         models.ContactMessage.created_at.desc(),
         models.ContactMessage.id.desc(),
@@ -719,6 +732,28 @@ def update_message_status(
     _audit_mutation(db, request, "contact.status.update", "contact_message", item.id)
     db.commit()
     return {"status": status}
+
+
+@app.patch("/api/v1/admin/messages/{message_id}/moderation", dependencies=[Depends(current_admin)])
+def update_message_moderation(
+    message_id: int,
+    payload: schemas.ContactModerationDecision,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    item = db.query(models.ContactMessage).filter_by(id=message_id).first()
+    if not item:
+        raise HTTPException(404, "Mensagem não encontrada")
+    item.moderation_decision = payload.decision
+    if payload.decision == "pending":
+        item.moderation_reviewed_at = None
+        item.moderation_reviewed_by = None
+    else:
+        item.moderation_reviewed_at = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+        item.moderation_reviewed_by = getattr(request.state, "admin_subject", None)
+    _audit_mutation(db, request, f"contact.moderation.{payload.decision}", "contact_message", item.id)
+    db.commit()
+    return {"decision": item.moderation_decision, "reviewed_at": item.moderation_reviewed_at, "reviewed_by": item.moderation_reviewed_by}
 
 
 @app.delete("/api/v1/admin/messages/{message_id}", dependencies=[Depends(current_admin)])
@@ -775,6 +810,13 @@ def admin_message_summary(db: Session = Depends(get_db)):
     for status in ("new", "read", "replied", "archived"):
         summary.setdefault(status, 0)
     summary["total"] = sum(summary.values())
+    summary["moderation_pending"] = db.query(func.count(models.ContactMessage.id)).filter(
+        models.ContactMessage.moderation_decision == "pending",
+        models.ContactMessage.moderation_status.in_({"review", "priority", "not_analyzed"}),
+    ).scalar() or 0
+    summary["moderation_priority"] = db.query(func.count(models.ContactMessage.id)).filter(
+        models.ContactMessage.moderation_status == "priority",
+    ).scalar() or 0
     return summary
 
 
