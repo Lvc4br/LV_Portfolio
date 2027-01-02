@@ -36,7 +36,7 @@ export default function Privacy() {
           <p className="resume-page__role">
             Como os dados são tratados neste portfólio e no formulário de contato.
           </p>
-          <p className="resume-page__muted">Última atualização: 16 de dezembro de 2026</p>
+          <p className="resume-page__muted">Última atualização: 1º de janeiro de 2027</p>
         </header>
 
         <section className="resume-page__section">
@@ -56,12 +56,15 @@ export default function Privacy() {
           <p>
             O formulário coleta nome, endereço de e-mail e conteúdo da mensagem, além
             da confirmação de ciência deste aviso, data e hora do registro e versão do
-            aviso apresentada no envio. Na versão atual, o envio permanece desabilitado
-            até que a API própria e o banco de dados estejam operacionais. Quando
-            habilitado, os dados serão enviados exclusivamente ao backend do portfólio
-            e armazenados no banco de dados do projeto para receber, ler e responder
-            à solicitação. Não há encaminhamento automático para serviços externos
-            de formulários.
+            aviso apresentada no envio. Em produção, o envio público permanece
+            desabilitado até que a API própria, o banco de dados e as condições de
+            privacidade estejam validados. Durante a validação técnica, um ambiente de
+            Preview pode habilitar o formulário exclusivamente para um banco isolado
+            de testes; esses registros não integram a base de produção e o Preview não
+            é destinado ao recebimento de contatos reais. Quando habilitado em produção,
+            os dados serão enviados ao backend do portfólio e armazenados no banco de
+            dados do projeto para receber, ler e responder à solicitação. Não há
+            encaminhamento automático para serviços externos de formulários.
           </p>
           <p>
             O formulário só será habilitado após a configuração da API pública em HTTPS.
@@ -85,10 +88,13 @@ export default function Privacy() {
           </p>
           <p>
             O conteúdo em quarentena não é publicado nem usado automaticamente como
-            depoimento ou menção. O acesso é limitado à administração do portfólio e os
-            registros devem ser revistos periodicamente, mantidos apenas pelo período
-            necessário à segurança, ao exercício regular de direitos ou ao cumprimento
-            de obrigações legais, e eliminados quando deixarem de ser necessários.
+            depoimento ou menção. O acesso é limitado à administração do portfólio.
+            A preservação pode apoiar a análise de incidentes e, quando cabível, o
+            exercício regular de direitos; não há publicação nem encaminhamento automático
+            a terceiros ou autoridades. Os registros devem ser revistos periodicamente,
+            mantidos apenas pelo período necessário à segurança, ao exercício regular de
+            direitos ou ao cumprimento de obrigações legais, e eliminados quando deixarem
+            de ser necessários.
           </p>
         </section>
 
