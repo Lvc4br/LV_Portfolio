@@ -12,7 +12,7 @@ Backend FastAPI separado em dois processos: API pública da vitrine e API admini
 
 Compose oficial: `backend/compose.yaml`. A imagem da API executa como usuário não privilegiado `app`; dependências de teste ficam em `requirements-dev.txt` e não são instaladas na imagem runtime. A configuração Compose antiga e duplicada foi removida para evitar execução acidental de uma arquitetura desatualizada.
 
-## Neon — estado live verificado em 20/12/2026
+## Neon — estado live verificado em 31/12/2026
 
 - Projeto: `restless-pond-53230465`
 - Database: `portfolio`
@@ -109,12 +109,12 @@ API privada (somente via painel/túnel SSH; Bearer obrigatório nas operações 
 
 Mensagens novas passam por duas camadas locais: o léxico Wiqaya 0.2.4 (75 dicionários de idioma anunciados pelo pacote) e padrões textuais complementares para ameaças explícitas. A análise gera um índice heurístico, categorias e justificativas sem armazenar os termos detectados. Os índices não são probabilidades calibradas e não devem ser usados isoladamente para decisões.
 
-- `clear`: nenhum sinal reconhecido; não significa garantia de conteúdo seguro.
-- `review`: léxico encontrou possível ofensa/palavrão; aguarda revisão.
-- `priority`: padrão textual compatível com ameaça; revisão prioritária.
-- `not_analyzed`: mecanismo indisponível; a mensagem continua sendo recebida e aparece para revisão manual.
+- `clear`: nenhum sinal reconhecido; a mensagem segue para a caixa de entrada. Isso não garante que o conteúdo seja seguro.
+- `review`: o léxico encontrou possível ofensa/palavrão sem regra explícita de bloqueio; a mensagem segue para a caixa de entrada com indicação de revisão humana.
+- `blocked`: uma regra explícita identificou ameaça, insulto direcionado ou outro abuso de alta confiança; a mensagem é gravada e retorna HTTP 422 ao remetente, ficando fora da caixa de entrada comum e disponível apenas na quarentena administrativa autenticada.
+- `not_analyzed`: a análise automática ficou indisponível; a mensagem é recebida e sinalizada para revisão manual.
 
-A API pública nunca bloqueia, descarta ou apaga uma mensagem por causa da classificação. O painel privado permite marcar a decisão humana como legítima ou abusiva; a alteração gera evento mínimo de auditoria. A API pública mantém somente a permissão INSERT existente; a API administrativa usa as permissões já existentes de SELECT/UPDATE.
+A API pública não descarta silenciosamente mensagens: casos `blocked` são persistidos com seus metadados de moderação, mas não são encaminhados à caixa de entrada comum. A API administrativa permite consultar a quarentena e registrar uma decisão humana (`pending`, `legitimate` ou `abusive`), com evento mínimo de auditoria. A role `portfolio_public` mantém somente INSERT e leitura da coluna `id`; a API administrativa usa os privilégios existentes de SELECT/UPDATE.
 
 `0013_contact_moderation` acrescenta metadados e índices à tabela `contact_messages`. A migration está versionada nesta branch, mas não foi aplicada ao Neon de produção. A execução exige aprovação explícita do alvo e do momento.
 
@@ -135,7 +135,7 @@ O cliente não fornece `file_url`, `storage_key`, checksum, tamanho ou estado de
 
 Variáveis OCI privadas do serviço `admin-api`: `OCI_REGION`, `OCI_STORAGE_NAMESPACE`, `OCI_INGEST_BUCKET`, `OCI_PUBLIC_BUCKET`, `OCI_PUBLIC_BASE_URL` e `MAX_MODEL_UPLOAD_BYTES`. O bucket de ingestão deve permanecer privado. O bucket público deve ser distinto e pode usar leitura sem listagem apenas para conteúdo aprovado. Upload marca a versão como `ready` ainda privada; a ativação promove o objeto, valida tamanho e SHA-256 e só então publica a URL no catálogo. A autenticação usa Instance Principals; não configure API keys OCI. Consulte [a decisão de armazenamento](../docs/oci-object-storage-decision.md) e [a arquitetura de assets 3D](../docs/3d-asset-storage-architecture.md).
 
-Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. As migrations 0004–0011 estão aplicadas no Neon principal; a migration 0009 concede à role `portfolio_admin` somente os privilégios necessários nas tabelas MFA e sequences, revogando acesso de `PUBLIC`/`portfolio_public`.
+Nenhum bucket, Dynamic Group, IAM policy, CORS ou CDN foi provisionado. As migrations 0004–0012 estão aplicadas no Neon principal; a migration 0009 concede à role `portfolio_admin` somente os privilégios necessários nas tabelas MFA e sequences, revogando acesso de `PUBLIC`/`portfolio_public`.
 
 ## Testes
 
