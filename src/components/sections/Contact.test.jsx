@@ -125,7 +125,7 @@ describe("Contact form", () => {
     fillAndSubmit();
 
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    expect(alert).toHaveBeenCalledWith("Mensagem bloqueada por linguagem ofensiva.");
+    expect(alert).toHaveBeenCalledWith(expect.stringContaining("preservado em uma área restrita"));
     expect(await screen.findByRole("alert")).toHaveTextContent(/mensagem não foi enviada/i);
     expect(tracker.track).not.toHaveBeenCalled();
   });
