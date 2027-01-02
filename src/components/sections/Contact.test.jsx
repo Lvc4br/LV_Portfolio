@@ -11,6 +11,7 @@ describe("Contact form", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
     vi.stubGlobal("fetch", vi.fn());
+    vi.spyOn(window, "alert").mockImplementation(() => {});
     vi.mocked(tracker.track).mockClear();
   });
 
@@ -63,6 +64,7 @@ describe("Contact form", () => {
       privacy_notice_version: "2027-01-01",
     });
     expect(await screen.findByRole("status")).toHaveTextContent(/enviada com sucesso/i);
+    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining("mantenha a mensagem respeitosa"));
     expect(tracker.track).toHaveBeenCalledWith("contact_submit");
   });
 
@@ -125,7 +127,9 @@ describe("Contact form", () => {
     fillAndSubmit();
 
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    expect(alert).toHaveBeenCalledWith(expect.stringContaining("preservado em uma área restrita"));
+    expect(alert).toHaveBeenCalledTimes(2);
+    expect(alert).toHaveBeenNthCalledWith(1, expect.stringContaining("mantenha a mensagem respeitosa"));
+    expect(alert).toHaveBeenNthCalledWith(2, expect.stringContaining("preservado em uma área restrita"));
     expect(await screen.findByRole("alert")).toHaveTextContent(/mensagem não foi enviada/i);
     expect(tracker.track).not.toHaveBeenCalled();
   });
