@@ -145,7 +145,7 @@ def submit_contact(
             status_code=422,
             detail={
                 "code": "message_blocked",
-                "message": "Sua mensagem contém linguagem ofensiva ou ameaçadora. Por favor, reformule o texto com respeito e tente novamente.",
+                "message": "Sua mensagem contém linguagem ofensiva ou ameaçadora e não foi enviada à caixa de entrada. O registro foi preservado em uma área restrita para análise de segurança e eventual apuração de incidente; ele não será publicado como menção. Reformule o texto com respeito se deseja entrar em contato.",
             },
         )
     return {"status": "received"}
