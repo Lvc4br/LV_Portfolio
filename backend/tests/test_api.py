@@ -1850,6 +1850,7 @@ def test_explicitly_blocked_contact_is_persisted_in_quarantine_not_normal_inbox(
     response = client.post("/api/v1/contact", json=payload)
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "message_blocked"
+    assert "preservado em uma área restrita" in response.json()["detail"]["message"]
 
     with SessionLocal() as db:
         item = db.query(ContactMessage).filter_by(email=payload["email"]).one()
