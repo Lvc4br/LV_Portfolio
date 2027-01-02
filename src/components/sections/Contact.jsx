@@ -22,6 +22,10 @@ export default function Contact() {
       return;
     }
 
+    window.alert(
+      "Antes de enviar: mantenha a mensagem respeitosa e não inclua ofensas, ameaças ou conteúdo discriminatório. As mensagens passam por análise automática de segurança. Se forem identificados sinais explícitos de abuso, o envio poderá ser recusado e o registro poderá ser preservado em uma área restrita para análise de segurança e eventual apuração de incidente. Registros em quarentena não são publicados como menções ou depoimentos."
+    );
+
     setSending(true);
     setSent(false);
     setError("");
