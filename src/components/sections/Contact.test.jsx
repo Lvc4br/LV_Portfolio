@@ -116,7 +116,7 @@ describe("Contact form", () => {
       json: async () => ({
         detail: {
           code: "message_blocked",
-          message: "Mensagem bloqueada por linguagem ofensiva.",
+          message: "Sua mensagem contém linguagem ofensiva ou ameaçadora e não foi enviada à caixa de entrada. O registro foi preservado em uma área restrita para análise de segurança e eventual apuração de incidente; ele não será publicado como menção. Reformule o texto com respeito se deseja entrar em contato.",
         },
       }),
     });
